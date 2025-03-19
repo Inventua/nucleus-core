@@ -179,9 +179,15 @@ namespace Nucleus.Modules.Forums.Controllers
     }
 
     [HttpPost]
+    [AllowAnonymous]  // permissions checks are done in application logic
     public async Task<ActionResult> DeletePostAttachment(ViewModels.ViewForumPost viewModel, Guid id)
     {
       viewModel.Forum = await this.ForumsManager.Get(viewModel.Forum.Id);
+
+      if (!this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_EDIT_POST))
+      {
+        return Forbid();
+      }
 
       Models.Attachment attachment = viewModel.Post.Attachments.Where(attachment => attachment.Id == id).FirstOrDefault();
       if (attachment != null)
@@ -240,9 +246,15 @@ namespace Nucleus.Modules.Forums.Controllers
     }
 
     [HttpPost]
+    [AllowAnonymous]  // permissions checks are done in application logic
     public async Task<ActionResult> DeleteReplyAttachment(ViewModels.ReplyForumPost viewModel, Guid id)
     {
       viewModel.Forum = await this.ForumsManager.Get(viewModel.Forum.Id);
+
+      if (!this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_EDIT_POST))
+      {
+        return Forbid();
+      }
 
       Models.Attachment attachment = viewModel.Reply.Attachments.Where(attachment => attachment.Id == id).FirstOrDefault();
       if (attachment != null)
@@ -282,6 +294,7 @@ namespace Nucleus.Modules.Forums.Controllers
     }
 
     [HttpPost]
+    [AllowAnonymous]  // permissions checks are done in application logic
     public async Task<ActionResult> SaveForumPost(ViewModels.ViewForumPost viewModel)
     {
       if (!ModelState.IsValid)
@@ -641,6 +654,8 @@ namespace Nucleus.Modules.Forums.Controllers
     }
 
     [HttpPost]
+    [AllowAnonymous]  // permissions checks are done in application logic
+
     public async Task<ActionResult> DeleteForumPost(ViewModels.ViewForumPost viewModel)
     {
       Models.Forum forum = await this.ForumsManager.Get(viewModel.Forum.Id);
@@ -689,6 +704,7 @@ namespace Nucleus.Modules.Forums.Controllers
     }
 
     [HttpPost]
+    [AllowAnonymous]  // permissions checks are done in application logic
     public async Task<ActionResult> SaveForumPostReply(ViewModels.ReplyForumPost viewModel)
     {
       // Remove modelstate for properties which are not validated for replies
@@ -764,6 +780,7 @@ namespace Nucleus.Modules.Forums.Controllers
 
 
     [HttpPost]
+    [AllowAnonymous]  // permissions checks are done in application logic
     public async Task<ActionResult> DeleteForumPostReply(Guid replyId)
     {
       Models.Reply reply = await this.ForumsManager.GetForumPostReply(replyId);
@@ -947,7 +964,7 @@ namespace Nucleus.Modules.Forums.Controllers
       if (viewModel.Post != null)
       {
         // the data provider only populates some properties for attachments, get full File object(s)
-        foreach (Models.Attachment attachment in viewModel.Post.Attachments)
+        foreach (Models.Attachment attachment in viewModel.Post.Attachments.Where(attachment => attachment.File?.Id != null))
         {
           attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
         }
@@ -1049,7 +1066,7 @@ namespace Nucleus.Modules.Forums.Controllers
         if (reply != null)
         {
           // the data provider only populates the Id property for attachments, get full File object(s)
-          foreach (Models.Attachment attachment in reply.Attachments)
+          foreach (Models.Attachment attachment in reply.Attachments.Where(attachment => attachment.File?.Id != null))
           {
             attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
           }

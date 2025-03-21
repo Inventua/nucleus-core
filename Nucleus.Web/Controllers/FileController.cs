@@ -12,6 +12,7 @@ using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Extensions.Logging;
+using RazorEngineCore;
 
 namespace Nucleus.Web.Controllers;
 
@@ -125,44 +126,52 @@ public class FileController : Controller
       ////	folder.Permissions = await this.FileSystemManager.ListPermissions(folder);
       ////}
 
-      if (folder != null && HttpContext.User.HasViewPermission(this.Context.Site, folder))
+      if (folder != null)
       {
-        DateTimeOffset? ifModifiedSince = ControllerContext.HttpContext.Request.GetTypedHeaders().IfModifiedSince;
-        if (ifModifiedSince.HasValue && ifModifiedSince.Value >= lastModifiedDate)
+        if (HttpContext.User.HasViewPermission(this.Context.Site, folder))
         {
-          return StatusCode((int)System.Net.HttpStatusCode.NotModified);
-        }
-
-        headers.LastModified = lastModifiedDate;
-        headers.CacheControl = new Microsoft.Net.Http.Headers.CacheControlHeaderValue
-        {
-          Public = true,
-          MaxAge = TimeSpan.FromDays(30)
-        };
-
-        // For file system providers that support it, we redirect to the "direct" url for files, so as
-        // to avoid additional data traffic charges in cloud-hosted environments.  
-        // By rendering a Nucleus file link (to this controller) and then returning a redirect, we still check
-        // for Nucleus permissions, but are using the direct link to serve the file content.
-        if (file.Capabilities.CanDirectLink)
-        {
-          System.Uri uri = await this.FileSystemManager.GetFileDirectUrl(this.Context.Site, file);
-          if (uri != null)
+          DateTimeOffset? ifModifiedSince = ControllerContext.HttpContext.Request.GetTypedHeaders().IfModifiedSince;
+          if (ifModifiedSince.HasValue && ifModifiedSince.Value >= lastModifiedDate)
           {
-            return Redirect(uri.AbsoluteUri);
+            return StatusCode((int)System.Net.HttpStatusCode.NotModified);
           }
+
+          headers.LastModified = lastModifiedDate;
+          headers.CacheControl = new Microsoft.Net.Http.Headers.CacheControlHeaderValue
+          {
+            Public = true,
+            MaxAge = TimeSpan.FromDays(30)
+          };
+
+          // For file system providers that support it, we redirect to the "direct" url for files, so as
+          // to avoid additional data traffic charges in cloud-hosted environments.  
+          // By rendering a Nucleus file link (to this controller) and then returning a redirect, we still check
+          // for Nucleus permissions, but are using the direct link to serve the file content.
+          if (file.Capabilities.CanDirectLink)
+          {
+            System.Uri uri = await this.FileSystemManager.GetFileDirectUrl(this.Context.Site, file);
+            if (uri != null)
+            {
+              return Redirect(uri.AbsoluteUri);
+            }
+          }
+
+          headers.ContentDisposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue(inline ? "inline" : "attachment")
+          {
+            FileName = file.Name,
+          };
+
+          return File(await this.FileSystemManager.GetFileContents(this.Context.Site, file), file.GetMIMEType(true));
         }
-
-        headers.ContentDisposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue(inline ? "inline" : "attachment")
+        else
         {
-          FileName = file.Name,
-        };
-
-        return File(await this.FileSystemManager.GetFileContents(this.Context.Site, file), file.GetMIMEType(true));
+          // User does not have permission to view the file
+          return Unauthorized();
+        }
       }
       else
       {
-        this.Logger.LogInformation("File not specified (null).");
+        this.Logger.LogInformation("File not specified (folder is null).");       
         return NotFound();
       }
     }

@@ -326,7 +326,7 @@ namespace Nucleus.ViewFeatures.HtmlHelpers
       ClientResources pageResources = (ClientResources)context.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
       stylesheetPath = new Microsoft.AspNetCore.Mvc.Routing.UrlHelper(context).Content(context.ResolveExtensionUrl(stylesheetPath));
 
-      if (!pageResources.StyleSheets.ContainsKey(stylesheetPath))
+      if (!pageResources.StylesLocked && !pageResources.StyleSheets.ContainsKey(stylesheetPath))
       {
         string finalStylesheetPath = stylesheetPath;
 

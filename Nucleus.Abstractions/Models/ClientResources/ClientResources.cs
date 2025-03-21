@@ -16,6 +16,19 @@ public class ClientResources
   /// </summary>
   public const string ITEMS_KEY = "PAGE_RESOURCES";
 
+
+  public Boolean ScriptsLocked { get; private set; }
+  public void LockScripts() 
+  { 
+    this.ScriptsLocked = true;
+  }
+
+  public Boolean StylesLocked { get; private set; }
+  public void LockStyles()
+  {
+    this.StylesLocked = true;
+  }
+
   /// <summary>
   /// A list of scripts to add to the current page output.
   /// </summary>

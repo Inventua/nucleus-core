@@ -64,7 +64,7 @@ other Nucleus data because files stored within `/App_Data`{.file-name} are never
 storage. 
 
 14. Get your site Url from the Azure portal by clicking "App services", then select your App Service. Click the site Url to 
-launch your site to, [run the setup wizard](/getting-started/#setup-wizard).
+launch your site and [run the setup wizard](/getting-started/#setup-wizard).
 
 [Return to the Installing Nucleus page](/getting-started/#setup-wizard) to continue. 
 

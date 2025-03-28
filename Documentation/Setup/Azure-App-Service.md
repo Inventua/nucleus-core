@@ -57,6 +57,8 @@ to save log files within the Azure `%HOME%` folder. For more information, refer 
         "DataFolder": "{WebRootFolder}/App_Data/Nucleus"
     }
     ```  
+    > You must manually create the `App_Data` folder in `/site/wwwroot`.
+ 
     > In an Azure App Service, `{WebRootFolder}` is replaced at run-time by `/site/wwwroot/`{.file-name}, so the logs would be written to 
 `/site/wwwroot/App_Data/Nucleus/Logs`{.file-name}. `/site/wwwroot/App_Data`{.file-name} is a safe location to use for logs and 
 other Nucleus data because files stored within `/App_Data`{.file-name} are never directly served by IIS. The 

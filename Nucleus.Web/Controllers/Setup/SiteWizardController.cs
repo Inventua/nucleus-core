@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -57,10 +58,10 @@ public class SiteWizardController : Controller
     FriendlyName = "Amazon S3",
     Properties =
       [
-        new("Access Key", "AccessKey", ""),
-        new("Secret", "Secret", ""),
-        new("Service Url", "ServiceUrl", ""),
-        new("Root Path", "RootPath", "")
+        new("Access Key", "AccessKey", "", true),
+        new("Secret", "Secret", "", true),
+        new("Service Url", "ServiceUrl", "", true),
+        new("Root Path", "RootPath", "", false)
       ],
     ProviderType = "Nucleus.Extensions.AmazonS3FileSystemProvider.FileSystemProvider,Nucleus.Extensions.AmazonS3FileSystemProvider",
     DefaultKey = "amazon",
@@ -71,7 +72,7 @@ public class SiteWizardController : Controller
   {
     PackageId = Guid.Parse("e27c5782-df19-462f-806c-9b6897dd8ae9"),
     FriendlyName = "Azure Storage",
-    Properties = [new("Connection String", "ConnectionString", "")],
+    Properties = [new("Connection String", "ConnectionString", "", true)],
     ProviderType = "Nucleus.Extensions.AzureBlobStorageFileSystemProvider.FileSystemProvider,Nucleus.Extensions.AzureBlobStorageFileSystemProvider",
     DefaultKey = "azure",
     DefaultName = "Azure"
@@ -250,7 +251,7 @@ public class SiteWizardController : Controller
     }
 
     // repopulate available file system values, which are not deserialized by MVC
-    AddAvailableFileSystems(viewModel);
+    viewModel.AvailableFileSystemTypes = GetAvailableFileSystems();
     viewModel.AddFileSystemType = viewModel.AvailableFileSystemTypes
       .Where(item => item.ProviderType == viewModel.AddFileSystemType.ProviderType)
       .FirstOrDefault();
@@ -300,7 +301,7 @@ public class SiteWizardController : Controller
   {
     ModelState.Clear();
     return View("_Extensions", await BuildViewModel(viewModel, ReadFlags.Extensions));
-    
+
   }
 
   [HttpPost]
@@ -311,44 +312,60 @@ public class SiteWizardController : Controller
       return BadRequest();
     }
 
+    if (viewModel.SelectedFileSystems?.Any() != true)
+    {
+      ModelState.AddModelError($"{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType)}.{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType.ProviderType)}", "Please select at least one file system provider.");
+    }
+
+    // validate file system providers
+    int fileSystemIndex = 0;
+    foreach (var selectedFileSystem in viewModel.SelectedFileSystems)
+    {
+      if (!selectedFileSystem.IsRemoved)
+      {
+        // we don't need to check the return value, AreFileSystemValuesValid populates ModelState with errors
+        ValidateFileSystemValues(selectedFileSystem, fileSystemIndex);
+      }
+      fileSystemIndex++;
+    }
+
+    {
+      // Validate the site home directory.  
+      Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = viewModel.Site.ValidateHomeDirectory($"{nameof(viewModel.Site)}.{nameof(viewModel.Site.HomeDirectory)}");
+      if (!modelState.IsValid)
+      {
+        ModelState.Merge(modelState);
+        //return BadRequest(modelState);
+      }
+    }
+
     if (!String.IsNullOrEmpty(viewModel.SiteAdminUserName) && viewModel.SiteAdminUserName == viewModel.SystemAdminUserName)
     {
       ModelState.AddModelError(nameof(ViewModels.Setup.SiteWizard.SiteAdminUserName), "Please enter different user names for the system admin and site admin users.");
     }
 
-    if (viewModel.SelectedFileSystems?.Any() != true)
-    {      
-      ModelState.AddModelError($"{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType)}.{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType.ProviderType)}", "Please select at least one file system provider.");
+    if (await this.UserManager.CountSystemAdministrators() == 0)
+    {
+      Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = await this.UserManager.ValidatePasswordComplexity(nameof(viewModel.SystemAdminPassword), viewModel.SystemAdminPassword);
+      if (!modelState.IsValid)
+      {
+        ModelState.Merge(modelState);
+        //return BadRequest(modelState);
+      }
     }
+
+    {
+      Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = await this.UserManager.ValidatePasswordComplexity(nameof(viewModel.SiteAdminPassword), viewModel.SiteAdminPassword);
+      if (!modelState.IsValid)
+      {
+        ModelState.Merge(modelState);
+        //return BadRequest(modelState);
+      }
+    }
+
 
     if (ModelState.IsValid)
     {
-      if (await this.UserManager.CountSystemAdministrators() == 0)
-      {
-        Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = await this.UserManager.ValidatePasswordComplexity(nameof(viewModel.SystemAdminPassword), viewModel.SystemAdminPassword);
-        if (!modelState.IsValid)
-        {
-          return BadRequest(modelState);
-        }
-      }
-
-      {
-        Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = await this.UserManager.ValidatePasswordComplexity(nameof(viewModel.SiteAdminPassword), viewModel.SiteAdminPassword);
-        if (!modelState.IsValid)
-        {
-          return BadRequest(modelState);
-        }
-      }
-
-      {
-        // Validate the site home directory.  
-        Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = viewModel.Site.ValidateHomeDirectory($"{nameof(viewModel.Site)}.{nameof(viewModel.Site.HomeDirectory)}");
-        if (!modelState.IsValid)
-        {
-          return BadRequest(modelState);
-        }
-      }
-
       // Build the site
       await BuildSite(viewModel);
 
@@ -368,6 +385,49 @@ public class SiteWizardController : Controller
     {
       return BadRequest(ModelState);
     }
+  }  
+
+  private Boolean ValidateFileSystemValues(SelectedFileSystem selectedFileSystem, int fileSystemIndex)
+  {
+    Boolean result = true;
+
+    {
+      // repopulate the template values which are not deserialized by MVC
+      FileSystemType fileSystemTemplate = GetAvailableFileSystems().Where(fsType => fsType.ProviderType == selectedFileSystem.FileSystemType.ProviderType).FirstOrDefault();
+      selectedFileSystem.FileSystemType = fileSystemTemplate;
+
+      foreach (FileSystemProperty property in selectedFileSystem.Values)
+      {
+        FileSystemProperty propertyTemplate = fileSystemTemplate.Properties.Where(prop => prop.Key == property.Key).FirstOrDefault();
+        property.FriendlyName = propertyTemplate.FriendlyName;
+        property.IsRequired = propertyTemplate.IsRequired;
+      }
+    }
+
+    if (String.IsNullOrEmpty(selectedFileSystem.Key))
+    {
+      result = false;
+      ModelState.AddModelError($"SelectedFileSystems[{fileSystemIndex}].{nameof(SelectedFileSystem.Key)}", $"{selectedFileSystem.FileSystemType.FriendlyName} {nameof(SelectedFileSystem.Key)} is Required");
+    }
+
+    if (String.IsNullOrEmpty(selectedFileSystem.Name))
+    {
+      result = false;
+      ModelState.AddModelError($"SelectedFileSystems[{fileSystemIndex}].{nameof(SelectedFileSystem.Name)}", $"{selectedFileSystem.FileSystemType.FriendlyName} {nameof(SelectedFileSystem.Name)} is Required");
+    }
+
+    int propertyIndex =0;
+    foreach (FileSystemProperty property in selectedFileSystem.Values)
+    {      
+      if (property.IsRequired && String.IsNullOrEmpty(property.Value))
+      {
+        result = false;
+        ModelState.AddModelError($"SelectedFileSystems[{fileSystemIndex}].Values[{propertyIndex}].Value", $"{selectedFileSystem.Name} {property.FriendlyName} is Required");
+      }
+      propertyIndex++;
+    }
+
+    return result;
   }
 
   private async Task BuildSite(ViewModels.Setup.SiteWizard viewModel)
@@ -528,7 +588,7 @@ public class SiteWizardController : Controller
     }
 
     // we always need the list of available file systems, regardless of the flags setting
-    AddAvailableFileSystems(viewModel);
+    viewModel.AvailableFileSystemTypes = GetAvailableFileSystems();
 
     if (flags.HasFlag(ReadFlags.FileSystems))
     {
@@ -888,13 +948,9 @@ public class SiteWizardController : Controller
   /// to find them.
   /// </summary>
   /// <param name="viewModel"></param>
-  private static void AddAvailableFileSystems(ViewModels.Setup.SiteWizard viewModel)
+  private static List<FileSystemType> GetAvailableFileSystems()
   {
-    viewModel.AvailableFileSystemTypes.Clear();
-
-    viewModel.AvailableFileSystemTypes.Add(LOCAL_FILES);
-    viewModel.AvailableFileSystemTypes.Add(AZURE_STORAGE);
-    viewModel.AvailableFileSystemTypes.Add(AMAZON_S3);
+    return [LOCAL_FILES, AZURE_STORAGE, AMAZON_S3];
   }
 
   private DirectoryInfo TemplatesFolder()
@@ -982,7 +1038,7 @@ public class SiteWizardController : Controller
     {
       database = $"database={viewModel.DatabaseName};";
     }
-        
+
     return $"server={viewModel.DatabaseServer};{database}{identity}{encrypt}";
   }
 

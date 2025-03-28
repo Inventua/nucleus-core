@@ -55,7 +55,11 @@ namespace Nucleus.Core.Managers
 				{
 					try
 					{
-						if (!System.Text.RegularExpressions.Regex.IsMatch(password, rule.Pattern))
+            if (String.IsNullOrEmpty(password))
+            {
+              modelState.AddModelError(key, "Password is required.");
+            }
+						else if (!System.Text.RegularExpressions.Regex.IsMatch(password, rule.Pattern))
 						{
 							modelState.AddModelError(key, rule.Message);
 						}

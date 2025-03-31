@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.Configuration;
 
 namespace Nucleus.Modules.PageLinks.Controllers;
 
@@ -35,12 +34,9 @@ public class PageLinksSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> AddPageLink(ViewModels.Settings viewModel)
   {
-    if (viewModel.PageLinks == null)
-    {
-      viewModel.PageLinks = [];
-    }
-
     viewModel.PageLinks.Add(new Models.PageLink());
+
+    ModelState.Clear();
 
     return View("_PageLinksList", await BuildSettingsViewModel(viewModel));
   }
@@ -74,6 +70,8 @@ public class PageLinksSettingsController : Controller
 
   /// <summary>
   /// Moves the page link <see cref="Models.PageLink.SortOrder"/> by swapping with the immediate previous page link.
+  /// The sorting occurs within the viewModel only - the Save action must be called in order to commit the sort order operation
+  /// to the database.
   /// </summary>
   /// <param name="viewModel"></param>
   /// <param name="id"></param>
@@ -81,25 +79,79 @@ public class PageLinksSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> MoveUp(ViewModels.Settings viewModel, Guid id)
   {
-    await this.PageLinksManager.MoveUp(this.Context.Module, id);
+    ////await this.PageLinksManager.MoveUp(this.Context.Module, id);
+    ////await SortPageLinks(viewModel);
 
+    Models.PageLink previousLink = null;
+
+    foreach (Models.PageLink pageLink in viewModel.PageLinks)
+    {
+      if (pageLink.Id == id)
+      {
+        if (previousLink != null)
+        {
+          int temp = pageLink.SortOrder;
+          pageLink.SortOrder = previousLink.SortOrder;
+          previousLink.SortOrder = temp;
+
+          break;
+        }
+      }
+      else
+      {
+        previousLink = pageLink;
+      }
+    }
+    
+    // re-sort the page links
+    viewModel.PageLinks = viewModel.PageLinks.OrderBy(pageLink => pageLink.SortOrder).ToList();
     ModelState.Clear();
+
     return View("_PageLinksList", await BuildSettingsViewModel(viewModel));
   }
 
   /// <summary>
   /// Moves the page link <see cref="Models.PageLink.SortOrder"/> by swapping with the immediate page link after it.
+  /// The sorting occurs within the viewModel only - the Save action must be called in order to commit the sort order operation
+  /// to the database.
   /// </summary>
   /// <param name="viewModel"></param>
   /// <param name="id"></param>
   /// <returns></returns>
   [HttpPost]
-  public async Task<ActionResult> MoveDown(ViewModels.Settings input, Guid id)
+  public async Task<ActionResult> MoveDown(ViewModels.Settings viewModel, Guid id)
   {
-    await this.PageLinksManager.MoveDown(this.Context.Module, id);
+    ////await this.PageLinksManager.MoveDown(this.Context.Module, id);
+    ////await SortPageLinks(viewModel);
+
+    Models.PageLink previousLink = null;
+
+    viewModel.PageLinks.Reverse();
+
+    foreach (Models.PageLink pageLink in viewModel.PageLinks)
+    {
+      if (pageLink.Id == id)
+      {
+        if (previousLink != null)
+        {
+          int temp = pageLink.SortOrder;
+          pageLink.SortOrder = previousLink.SortOrder;
+          previousLink.SortOrder = temp;
+
+          break;
+        }
+      }
+      else
+      {
+        previousLink = pageLink;
+      }
+    }
+
+    // re-sort the page links
+    viewModel.PageLinks = viewModel.PageLinks.OrderBy(pageLink => pageLink.SortOrder).ToList();
 
     ModelState.Clear();
-    return View("_PageLinksList", await BuildSettingsViewModel(input));
+    return View("_PageLinksList", await BuildSettingsViewModel(viewModel));
   }
 
   /// <summary>
@@ -111,13 +163,13 @@ public class PageLinksSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> SaveSettings(ViewModels.Settings viewModel)
   {
-    // Page links tab
-    await this.PageLinksManager.Save(this.Context.Module, viewModel.PageLinks);
-
     // Settings tab
     viewModel.SetSettings(this.Context.Module);
 
     await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
+
+    // Page links tab
+    await this.PageLinksManager.Save(this.Context.Module, viewModel.PageLinks);
 
     return Ok();
   }
@@ -130,19 +182,6 @@ public class PageLinksSettingsController : Controller
       {
         PageLinks = await this.PageLinksManager.List(this.Context.Module)
       };
-    }
-    else
-    {
-      // copy new sort orders to existing viewModel
-      List<Models.PageLink> sortedLinks = await this.PageLinksManager.List(this.Context.Module);
-      foreach (Models.PageLink sortedPageLink in sortedLinks)
-      {
-        Models.PageLink pageLink = viewModel.PageLinks.Where(link => link.Id == sortedPageLink.Id).FirstOrDefault();
-        if (pageLink != null)
-        {
-          pageLink.SortOrder = sortedPageLink.SortOrder;
-        }
-      }
       viewModel.PageLinks = viewModel.PageLinks.OrderBy(pageLink => pageLink.SortOrder).ToList();
     }
 
@@ -150,5 +189,4 @@ public class PageLinksSettingsController : Controller
 
     return viewModel;
   }
-
 }

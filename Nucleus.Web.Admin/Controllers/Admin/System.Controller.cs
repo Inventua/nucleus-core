@@ -195,24 +195,38 @@ public class SystemController : Controller
         }
         else
         {
-          return Json(new { Title = "Add Logging Setting", Message = $"The category '{viewModel.NewSetting.Category}' is not valid.  Logging categories must be 'Default', or match a namespace or type name.", Icon = "alert" });
+          return Json(new { Title = "Add Logging Setting", Message = $"The category '{viewModel.NewSetting.Category}' is not valid.  Logging categories must be 'Default', 'Startup', or match a namespace or type name.", Icon = "alert" });
         }
       }
     }
 
     foreach (ViewModels.Admin.SystemIndex.LogSetting setting in viewModel.LoggingSettingsConfiguration)
     {
-      JObject loggingSection = appSettings["Logging"]["LogLevel"] as JObject;
+      JObject loggingSection = appSettings["Logging"] as JObject;
 
-      if (loggingSection != null)
+      if (loggingSection == null)
+      {
+        appSettings.Add("Logging", JToken.FromObject(new object()));
+        loggingSection = appSettings["Logging"] as JObject;
+      }
+
+      JObject logLevelsSection = loggingSection["LogLevel"] as JObject;
+
+      if (logLevelsSection == null)
+      {
+        loggingSection.Add("LogLevel", JToken.FromObject(new object()));        
+        logLevelsSection = loggingSection["LogLevel"] as JObject;
+      }
+      
+      if (logLevelsSection != null)
       {
         string settingName = $"['{setting.Category}']";
 
-        JToken settingToken = loggingSection.SelectToken(settingName);
+        JToken settingToken = logLevelsSection.SelectToken(settingName);
 
         if (settingToken == null)
         {
-          loggingSection.Add(setting.Category, JToken.FromObject(setting.Level.ToString()));
+          logLevelsSection.Add(setting.Category, JToken.FromObject(setting.Level.ToString()));
         }
         else
         {
@@ -293,12 +307,16 @@ public class SystemController : Controller
 
     if (appSettings != null)
     {
-      JObject loggingSection = appSettings["Logging"]["LogLevel"] as JObject;
-
+      JToken loggingSection = appSettings["Logging"];
       if (loggingSection != null)
       {
-        JProperty setting = loggingSection.Properties().Where(item => item.Name == category).FirstOrDefault();
-        return setting != null;
+        JObject logLevelsSection = appSettings["Logging"]["LogLevel"] as JObject;
+
+        if (logLevelsSection != null)
+        {
+          JProperty setting = logLevelsSection.Properties().Where(item => item.Name == category).FirstOrDefault();
+          return setting != null;
+        }
       }
     }
 

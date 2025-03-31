@@ -96,17 +96,19 @@ namespace Nucleus.Web.ViewModels.Setup
       public string Key { get; set; }
       public string Value { get; set; }
 
+      public Boolean IsRequired { get; set; } = true;
 
       public FileSystemProperty()
       {
 
       }
 
-      public FileSystemProperty(string friendlyName, string key, string value) 
+      public FileSystemProperty(string friendlyName, string key, string value, Boolean required) 
       {
         this.FriendlyName = friendlyName;
         this.Key = key;
         this.Value = value;
+        this.IsRequired = required;
       }
     }
 

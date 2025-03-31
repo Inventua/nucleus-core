@@ -301,7 +301,7 @@ public class ConfigurationFile
     }
     else
     {
-      settingToken.Replace(value.ToString());
+      settingToken.Replace(JToken.FromObject(value));
     }
   }
 

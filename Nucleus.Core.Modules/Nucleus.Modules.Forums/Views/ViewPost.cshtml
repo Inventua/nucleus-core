@@ -146,10 +146,13 @@
         <div class="attachments">
           @for (var attachmentCount = 0; attachmentCount < Model.Post.Attachments.Count; attachmentCount++)
           {
-            <a href="@Url.FileLink(Model.Post.Attachments[attachmentCount].File)" alt="@Model.Post.Attachments[attachmentCount].File.Name" target="_blank">
-              <span class="icon nucleus-material-icon">&#xe873;</span>
-              <span>@Model.Post.Attachments[attachmentCount].File.Name</span>
-            </a>
+            @if (Model.Post.Attachments[attachmentCount].File != null)
+            {
+              <a href="@Url.FileLink(Model.Post.Attachments[attachmentCount].File)" alt="@Model.Post.Attachments[attachmentCount].File.Name" target="_blank">
+                <span class="icon nucleus-material-icon">&#xe873;</span>
+                <span>@Model.Post.Attachments[attachmentCount].File.Name</span>
+              </a>
+            }
           }
         </div>
       }
@@ -234,10 +237,13 @@
               <div class="attachments">
                 @for (var attachmentCount = 0; attachmentCount < reply.Attachments.Count; attachmentCount++)
                 {
-                  <a href="@Url.FileLink(reply.Attachments[attachmentCount].File)" alt="@reply.Attachments[attachmentCount].File.Name" target="_blank">
-                    <span class="icon nucleus-material-icon">&#xe873;</span>
-                    <span>@reply.Attachments[attachmentCount].File.Name</span>
-                  </a>
+                  @if (reply.Attachments[attachmentCount].File != null)
+                  {
+                    <a href="@Url.FileLink(reply.Attachments[attachmentCount].File)" alt="@reply.Attachments[attachmentCount].File.Name" target="_blank">
+                      <span class="icon nucleus-material-icon">&#xe873;</span>
+                      <span>@reply.Attachments[attachmentCount].File.Name</span>
+                    </a>
+                  }
                 }
               </div>
             }

@@ -342,7 +342,7 @@ public static class AddScriptHtmlHelper
     //Dictionary<string, Nucleus.Abstractions.Models.StaticResources.Script> scripts = (Dictionary<string, Nucleus.Abstractions.Models.StaticResources.Script>)context.Items[SCRIPTS_ITEMS_KEY] ?? new(StringComparer.OrdinalIgnoreCase);
     ClientResources pageResources = (ClientResources)context.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
 
-    if (!pageResources.Scripts.ContainsKey(scriptPath))
+    if (!pageResources.ScriptsLocked && !pageResources.Scripts.ContainsKey(scriptPath))
     {
       string finalScriptPath = scriptPath;
 

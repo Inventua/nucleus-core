@@ -1,0 +1,89 @@
+﻿@model Nucleus.Modules.Maps.ViewModels.Settings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+<h3 class="nucleus-control-panel-heading">Additional Markers</h3>
+<div class="map-markers">
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Address" helptext="Address to lookup the coordinates" >
+      <div class="d-flex gap-1">
+        <div class="d-flex flex-column flex-1 gap-1">
+          @Html.TextBoxFor(model => model.MapMarkerGeocodingLocation.Address, new { @class = "flex-1", @maxlength = "256", @placeholder = "Address" })
+          @if (Model.MapMarkerGeocodingLocation?.Locations?.Any() == true)
+          {
+            <select class="map-marker-location">
+              @if (Model.MapMarkerGeocodingLocation.Locations.Count() > 1)
+              {
+                <option>(select)</option>
+              }
+              @foreach (var location in Model.MapMarkerGeocodingLocation.Locations)
+              {
+                <option data-latitude="@location.Geometry.Latitude" data-longitude="@location.Geometry.Longitude">@location.Address</option>
+              }
+            </select>
+          }
+        </div>
+        @*<button type="submit" class="btn btn-secondary btn-sm mb-auto" formaction="@Url.NucleusAction("LookupMarkerAddress", "MapsSettings", "Maps")">Lookup</button>*@
+        @Html.SubmitButton("", "Lookup", @Url.NucleusAction("LookupMarkerAddress", "MapsSettings", "Maps"), new { @class = "btn btn-secondary btn-sm mb-auto" @* @data_target = "#MapMarkers" *@ })
+
+      </div>
+    </SettingsControl>
+  </div>
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Latitude" helptext="Latitude map coordinate with a precision up to 6 decimal places. Valid range is between -90 to 90." class="flex-grow-1">
+      @Html.TextBoxFor(model => model.MapMarker.Latitude, new { @inputmode = "decimal", @min = "-90", @max = "90" })
+    </SettingsControl>
+    <SettingsControl caption="Longitude" helptext="Longitude map coordinate with a precision up to 6 decimal places. Valid range is between -180 to 180." class="flex-grow-1">
+      @Html.TextBoxFor(model => model.MapMarker.Longitude, new { @inputmode = "decimal", @min = "-180", @max = "180" })
+    </SettingsControl>
+    <SettingsControl caption="Size" helptext="Size of the marker. Use valid values from the set {tiny, mid, small}." class="flex-grow-1">
+      @Html.DropDownListFor(model => model.MapMarker.Size, Html.GetEnumSelectList<Nucleus.Modules.Maps.Models.MapMarker.MarkerSizes>(), new { @class = "marker-sizes"})
+    </SettingsControl>
+    <SettingsControl caption="Color" helptext="24-bit RGB color format." class="flex-grow-1">
+      <span>
+        @Html.TextBoxFor(model => model.MapMarker.Color, new { @maxlength = "7", @placeholder = "default", @type = "color", @data_autopostbackevent = "change" })@Model.MapMarker?.Color
+      </span>
+    </SettingsControl>
+    <SettingsControl caption="Label" helptext="Label of the marker using alphanumeric characters {A-Z, 0-9} only." class="flex-grow-1">
+      @Html.TextBoxFor(model => model.MapMarker.Label, new { @maxlength = "1", @placeholder = "none" })
+    </SettingsControl>
+  </div>
+</div>
+<div class="nucleus-form-tools">
+  @Html.SubmitButton("&#xe147", "Add Marker", @Url.NucleusAction("AddMarker", "MapsSettings", "Maps"), new { })
+  @* <button type="submit" class="btn btn-secondary btn-sm mb-auto" formaction="@Url.NucleusAction("LookupMarkerAddress", "MapsSettings", "Maps")">Lookup</button> *@
+</div>
+
+<div class="nucleus-form-tools">
+  <table class="table table-sm table-striped MapMarkers">
+    <thead>
+      <tr>
+        <th>Latitude</th>
+        <th>Longitude</th>
+        <th>Size</th>
+        <th>Color</th>
+        <th>Label</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (int mapMarkerCount = 0; mapMarkerCount < Model.MapMarkers?.Count; mapMarkerCount++)
+      {
+        <tr>
+          <td>
+            @Html.HiddenFor(model => model.MapMarkers[mapMarkerCount].Id)
+            @Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Latitude)
+          </td>
+          <td>@Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Longitude)</td>
+          <td>@Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Size)</td>
+          <td>@Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Color)</td>
+          <td>@Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Label, new { @maxLength = "1", @placeholder = "none" })</td>
+
+@*           <td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("Edit", "MapsSettings", "Maps")?id=@Model.MapMarkers[mapMarkerCount].Id" value="&#xe3c9;" class="nucleus-material-icon btn btn-primary" title="Edit" /></td> *@          
+          <td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("DeleteMarker", "MapsSettings", "Maps")?id=@Model.MapMarkers[mapMarkerCount].Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete" data-confirm="Delete this marker?" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+

@@ -34,6 +34,8 @@ public class AzureMapSettings : Settings
 
   public string EncryptedAzureApiKey { get; set; }  // Encrypted azure account id
 
+  public List<MapMarker> MapMarkers { get; set; }
+
   public override Boolean IsSubscriptionKeySet => !String.IsNullOrEmpty(this.EncryptedAzureApiKey);
 
   /// <summary>

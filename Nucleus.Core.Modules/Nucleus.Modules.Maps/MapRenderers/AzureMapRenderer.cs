@@ -18,7 +18,7 @@ public class AzureMapRenderer : IMapRenderer
     this.Site = context.Site;
   }
 
-  public async Task<Stream> RenderMap(Settings settings)
+  public async Task<Stream> RenderMap(Settings settings, List<MapMarker> mapMarkers)
   {
     return await RenderAzureMap(GetRenderingClient(settings), settings.Zoom, settings.Longitude, settings.Latitude, settings.Height, settings.Width, settings.ShowMarker);
   }

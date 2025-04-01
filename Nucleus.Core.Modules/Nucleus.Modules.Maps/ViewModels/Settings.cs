@@ -22,6 +22,9 @@ public class Settings
 
   public IEnumerable<GeocodingLocation> Locations { get; set; } = [];
   public Boolean ShowLocationPicker { get; set; }
+  public string Address { get; set; }
+
+  public GeocodingLocationSearch MapView { get; set; }
 
   public string ApiKey { get; set; }
 
@@ -33,7 +36,12 @@ public class Settings
 
   public Models.Settings MapSettings { get; set; }
 
-  public string Address { get; set; }
+  public List<Models.MapMarker> MapMarkers { get; set; } = [];
+
+  public GeocodingLocationSearch MapMarkerGeocodingLocation { get; set; }
+
+  public Models.MapMarker MapMarker { get; set; } = new();
+
 
   public class AvailableMapProvider
   {
@@ -41,4 +49,18 @@ public class Settings
     public string Name { get; set; }
   }
 
+
+
+  /// <summary>
+  /// Class providing the data for lookup controls to provide geocode of latitude/longitude.
+  /// </summary>
+  public class GeocodingLocationSearch
+  {
+    public string Address { get; set; }
+
+    public IEnumerable<GeocodingLocation> Locations { get; set; } = [];
+
+    public Boolean ShowLocationPicker { get; set; }
+
+  }
 }

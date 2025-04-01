@@ -1,87 +1,116 @@
 ﻿@model Nucleus.Modules.Maps.ViewModels.Settings
 @Html.AddStyle("~#settings.css")
 <h1 class="nucleus-modal-caption">Settings</h1>
-@using (Html.BeginNucleusForm("Settings", "MapsSettings", "Maps", FormMethod.Post, new { }))
+@using (Html.BeginNucleusForm("Settings", "MapsSettings", "Maps", FormMethod.Post, new { @class = "MapSettings" }))
 {
-  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
-    <h2 class="nucleus-control-panel-heading">Settings</h2>
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="Maps" helptext="Select maps provider.">
-        @Html.DropDownListFor(model => model.MapProviderTypeName, new SelectList(Model.AvailableMapProviders, "TypeName", "Name"), new { @data_autopostbackevent = "change" })
-      </SettingsControl>
-      <SettingsControl caption="API Key" helptext="Enter your maps service API Key." class="flex-grow-2">
-        @Html.PasswordFor(model => model.ApiKey, new { value = (Model.MapSettings.IsSubscriptionKeySet ? Nucleus.Modules.Maps.ViewModels.Settings.DUMMY_APIKEY : "") })
-      </SettingsControl>
-    </div>
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="Save to" helptext="Folder to download the static map image.">
-        <div class="nucleus-flex-fields nucleus-fileselector">
-          @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FolderSelector), new { model = Model.SelectedFolder })
-          @Html.TextBoxFor(model => model.MapFileName, new { @class = "flex-2", @maxlength = "64", @placeholder = "File Name" })
-        </div>
-      </SettingsControl>
-    </div>
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="Address" helptext="Address to lookup the coordinates" class="">
-        <div class="d-flex gap-1">
-          <div class="d-flex flex-column flex-1 gap-1">
-            @Html.TextBoxFor(model => model.Address, new { @class = "flex-2", @maxlength = "256", @placeholder = "Address" })
-            @if (Model.Locations?.Any() == true)
-            {
-              <select class="map-location">
-                @if (Model.Locations.Count() > 1)
-                {
-                  <option>(select)</option>
-                }
-                @foreach (var location in Model.Locations)
-                {
-                  <option data-latitude="@location.Geometry.Latitude" data-longitude="@location.Geometry.Longitude">@location.Address</option>
-                }
-              </select>
-            }
-          </div>
-        
-          <button type="submit" class="btn btn-secondary btn-sm mb-auto" formaction="@Url.NucleusAction("LookupAddress", "MapsSettings", "Maps")">Lookup</button>
-        </div>
-      </SettingsControl>
-    </div>
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="Latitude" helptext="Latitude map coordinate with a precision up to 6 decimal places. Valid range is between -90 to 90." class="flex-grow-2">
-        @Html.TextBoxFor(model => model.MapSettings.Latitude, new { @min = "-90", @max = "90" })
-      </SettingsControl>
-      <SettingsControl caption="Longitude" helptext="Longitude map coordinate with a precision up to 6 decimal places. Valid range is between -180 to 180." class="flex-grow-2">
-        @Html.TextBoxFor(model => model.MapSettings.Longitude, new { @min = "-180", @max = "180" })
-      </SettingsControl>
-    </div>
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="Zoom level" helptext="Representation of the map in a grid. Valid range is between 0-24. A zoom level of 0 will render a world view. A high zoom level may not have the map tile details and will render a blank image.">
-        @Html.TextBoxFor(model => model.MapSettings.Zoom, new { @type = "number", @inputmode = "integer", @min = "0", @max = "24", @step = "1" })
-      </SettingsControl>
-      <SettingsControl caption="Width" helptext="Width of the map image in pixels." class="flex-grow-2">
-        @Html.TextBoxFor(model => model.MapSettings.Width, new { @type = "number" })
-      </SettingsControl>
-      <SettingsControl caption="Height" helptext="Height of the map image in pixels." class="flex-grow-2">
-        @Html.TextBoxFor(model => model.MapSettings.Height, new { @type = "number" })
-      </SettingsControl>
+  <Tab>
+    <TabItem target="#maps-settings" caption="Settings" active="true"></TabItem>
+    <TabItem target="#maps-marker-list" caption="Marker List"></TabItem>
+  </Tab>
 
-      <SettingsControl caption="Show Marker?" helptext="Specifies whether to include a marker at the specified location.">
-        @Html.CheckBoxFor(model => model.MapSettings.ShowMarker, new { @class = "ToggleSwitch" })
-      </SettingsControl>
-    </div>
-    @{
-      ViewDataDictionary providerSettings = new ViewDataDictionary(ViewData);
-      providerSettings.TemplateInfo.HtmlFieldPrefix = Html.NameFor(model => model.MapSettings);
-    }
-    @if (Model.MapProvider != null)
-    {
-      @await Html.PartialAsync(Model.MapProvider.SettingsView(), Model.MapSettings, providerSettings)
-    }
-  </fieldset>
-	<div class="nucleus-form-buttonrow">
-		@Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "MapsSettings", "Maps"), new { })
-	</div>
+  <TabContent>
+    <TabPanel id="maps-settings" active="true">
+      <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+        <h2 class="nucleus-control-panel-heading">Settings</h2>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Maps" helptext="Select maps provider.">
+            @Html.DropDownListFor(model => model.MapProviderTypeName, new SelectList(Model.AvailableMapProviders, "TypeName", "Name"), new { @data_autopostbackevent = "change" })
+          </SettingsControl>
+          <SettingsControl caption="API Key" helptext="Enter your maps service API Key." class="flex-grow-2">
+            @Html.PasswordFor(model => model.ApiKey, new { value = (Model.MapSettings.IsSubscriptionKeySet ? Nucleus.Modules.Maps.ViewModels.Settings.DUMMY_APIKEY : "") })
+          </SettingsControl>
+        </div>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Save to" helptext="Folder to download the static map image.">
+            <div class="nucleus-flex-fields nucleus-fileselector">
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FolderSelector), new { model = Model.SelectedFolder })
+              @Html.TextBoxFor(model => model.MapFileName, new { @class = "flex-2", @maxlength = "64", @placeholder = "File Name" })
+            </div>
+          </SettingsControl>
+        </div>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Address" helptext="Address to lookup the coordinates" class="">
+            <div class="d-flex gap-1">
+              <div class="d-flex flex-column flex-1 gap-1">
+                @Html.TextBoxFor(model => model.Address, new { @class = "flex-2", @maxlength = "256", @placeholder = "Address" })
+                @if (Model.Locations?.Any() == true)
+                {
+                  <select class="map-location">
+                    @if (Model.Locations.Count() > 1)
+                    {
+                      <option>(select)</option>
+                    }
+                    @foreach (var location in Model.Locations)
+                    {
+                      <option data-latitude="@location.Geometry.Latitude" data-longitude="@location.Geometry.Longitude">@location.Address</option>
+                    }
+                  </select>
+                }
+              </div>
+
+              <button type="submit" class="btn btn-secondary btn-sm mb-auto" formaction="@Url.NucleusAction("LookupAddress", "MapsSettings", "Maps")">Lookup</button>
+            </div>
+          </SettingsControl>
+        </div>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Latitude" helptext="Latitude map coordinate with a precision up to 6 decimal places. Valid range is between -90 to 90." class="flex-grow-2">
+            @Html.TextBoxFor(model => model.MapSettings.Latitude, new { @min = "-90", @max = "90" })
+          </SettingsControl>
+          <SettingsControl caption="Longitude" helptext="Longitude map coordinate with a precision up to 6 decimal places. Valid range is between -180 to 180." class="flex-grow-2">
+            @Html.TextBoxFor(model => model.MapSettings.Longitude, new { @min = "-180", @max = "180" })
+          </SettingsControl>
+        </div>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Zoom level" helptext="Representation of the map in a grid. Valid range is between 0-24. A zoom level of 0 will render a world view. A high zoom level may not have the map tile details and will render a blank image.">
+            @Html.TextBoxFor(model => model.MapSettings.Zoom, new { @type = "number", @inputmode = "integer", @min = "0", @max = "24", @step = "1" })
+          </SettingsControl>
+          <SettingsControl caption="Width" helptext="Width of the map image in pixels." class="flex-grow-2">
+            @Html.TextBoxFor(model => model.MapSettings.Width, new { @type = "number" })
+          </SettingsControl>
+          <SettingsControl caption="Height" helptext="Height of the map image in pixels." class="flex-grow-2">
+            @Html.TextBoxFor(model => model.MapSettings.Height, new { @type = "number" })
+          </SettingsControl>
+
+          <SettingsControl caption="Show Marker?" helptext="Specifies whether to include a marker at the specified location.">
+            @Html.CheckBoxFor(model => model.MapSettings.ShowMarker, new { @class = "ToggleSwitch" })
+          </SettingsControl>
+        </div>
+        @{
+          ViewDataDictionary providerSettings = new ViewDataDictionary(ViewData);
+          providerSettings.TemplateInfo.HtmlFieldPrefix = Html.NameFor(model => model.MapSettings);
+        }
+        @if (Model.MapProvider != null)
+        {
+          @await Html.PartialAsync(Model.MapProvider.SettingsView(), Model.MapSettings, providerSettings)
+        }
+      </fieldset>
+    </TabPanel>
+
+    <TabPanel id="maps-marker-list">
+      @if (Model.MapProvider != null)
+      {
+        @await Html.PartialAsync("_MapMarkers.cshtml", Model)
+      }
+
+    </TabPanel>
+  </TabContent>
+
+  <div class="nucleus-button-panel">
+    @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "MapsSettings", "Maps"), new { })
+  </div>
 }
 <script>
+
+  // Automatically open the location dropdown items.  
+  if (jQuery('.map-location').length > 0 && jQuery('.map-location option').length > 1)
+  {
+    if (jQuery('.map-location')[0].showPicker  && jQuery('.map-location').is(':visible'))
+    {
+      jQuery('.map-location')[0].showPicker();
+    }
+  }
+
+  // Populate the latitude/longitude textboxes when user selects a location from the dropdown. 
   jQuery('.map-location').on('change', function () 
   { 
     var option = jQuery('.map-location option:selected');
@@ -92,8 +121,24 @@
     }
   });
 
-  @if (Model.ShowLocationPicker)
-  { 
-    <text>if (jQuery('.map-location')[0].showPicker) jQuery('.map-location')[0].showPicker();</text>
+  // Automatically open the location dropdown items in the markers tab. 
+  if (jQuery('.map-markers .map-marker-location').length > 0 && jQuery('.map-markers .map-marker-location option').length > 1)
+  {
+    if (jQuery('.map-markers .map-marker-location')[0].showPicker && jQuery('.map-markers .map-marker-location').is(':visible'))
+    {
+      jQuery('.map-markers .map-marker-location')[0].showPicker();  
+    }
   }
+
+  // Populate the latitude/longitude textboxes when user selects a location from the dropdown in the markers tab.  
+  jQuery('.map-markers .map-marker-location').on('change', function ()
+  {
+    var option = jQuery('.map-markers .map-marker-location option:selected');
+    if (option.length !== 0 && option[0].hasAttribute('data-latitude'))
+    {
+      jQuery('#@nameof(Model.MapMarker.Latitude)').val(option.attr('data-latitude'));
+      jQuery('#@nameof(Model.MapMarker.Longitude)').val(option.attr('data-longitude'));
+    }
+  });
+    
 </script>

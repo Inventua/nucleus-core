@@ -20,14 +20,16 @@ namespace Nucleus.Modules.Maps.Controllers
     private IHttpClientFactory HttpClientFactory { get; }
     private IFileSystemManager FileSystemManager { get; }
     private IEnumerable<MapProvider> MapProviders { get; }
+    private MapsManager MapsManager { get; }
 
-    public MapsViewerController(IHttpClientFactory httpClientFactory, Context Context, IEnumerable<MapProvider> mapProviders, IPageModuleManager pageModuleManager, IFileSystemManager fileSystemManager)
+    public MapsViewerController(IHttpClientFactory httpClientFactory, Context Context, IEnumerable<MapProvider> mapProviders, IPageModuleManager pageModuleManager, IFileSystemManager fileSystemManager, MapsManager mapsManager)
     {
       this.Context = Context;
       this.MapProviders = mapProviders;
       this.PageModuleManager = pageModuleManager;
       this.HttpClientFactory = httpClientFactory;
       this.FileSystemManager = fileSystemManager;
+      this.MapsManager = mapsManager;
     }
 
     [HttpGet]
@@ -52,7 +54,9 @@ namespace Nucleus.Modules.Maps.Controllers
         }
       }
 
-      return File(await mapProvider.Renderer.RenderMap(settings), "image/png");
+      List<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
+
+      return File(await mapProvider.Renderer.RenderMap(settings, mapMarkers), "image/png");
     }
 
     internal static MapProvider GetMapProvider(IEnumerable<MapProvider> providers, string providerTypeName)

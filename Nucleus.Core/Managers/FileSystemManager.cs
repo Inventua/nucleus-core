@@ -46,7 +46,9 @@ public class FileSystemManager : IFileSystemManager
 	/// <returns></returns>
 	public async Task<Folder> GetFolder(Site site, string providerName, string path)
 	{
-		Guid id = await this.CacheManager.FolderPathCache().GetAsync(FileSystemCachePath(site, providerName, path), async key =>
+    path = NormalizePath(path);
+
+    Guid id = await this.CacheManager.FolderPathCache().GetAsync(FileSystemCachePath(site, providerName, path), async key =>
 		{
 			using (IFileSystemDataProvider provider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
 			{
@@ -189,12 +191,19 @@ public class FileSystemManager : IFileSystemManager
 		}
 	}
 
+  private string NormalizePath(string path)
+  {
+    return path.Replace('\\', '/');
+  }
+
 	/// <summary>
 	/// Retrieve an existing <see cref="File"/> from the database, or create a new record if none exists.
 	/// </summary>
 	/// <returns></returns>
 	public async Task<File> GetFile(Site site, string providerName, string path)
 	{
+    path = NormalizePath(path);
+
 		Guid id = await this.CacheManager.FilePathCache().GetAsync(FileSystemCachePath(site, providerName, path), async key =>
 		{
 			using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
@@ -954,6 +963,8 @@ public class FileSystemManager : IFileSystemManager
 
 	public async Task<File> SaveFile(Site site, string providerName, string parentPath, string newFileName, System.IO.Stream content, Boolean overwrite)
 	{
+    parentPath = NormalizePath(parentPath);
+
 		FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, providerName);
 
 		if (content != null)

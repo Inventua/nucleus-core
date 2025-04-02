@@ -20,7 +20,7 @@ public class AzureMapRenderer : IMapRenderer
 
   public async Task<Stream> RenderMap(Settings settings, List<MapMarker> mapMarkers)
   {
-    return await RenderAzureMap(GetRenderingClient(settings), settings.Zoom, settings.Longitude, settings.Latitude, settings.Height, settings.Width, settings.ShowMarker);
+    return await RenderAzureMap(GetRenderingClient(settings), settings.Zoom, settings.Longitude, settings.Latitude, settings.Height, settings.Width, settings.ShowMarker, mapMarkers);
   }
 
   /// <summary>
@@ -39,7 +39,7 @@ public class AzureMapRenderer : IMapRenderer
         new(new DefaultAzureCredential(), (settings as AzureMapSettings)?.AzureClientId);
   }
 
-  private static async Task<System.IO.Stream> RenderAzureMap(MapsRenderingClient client, int zoom, double longitude, double latitude, int height, int width, Boolean showMarker)
+  private static async Task<System.IO.Stream> RenderAzureMap(MapsRenderingClient client, int zoom, double longitude, double latitude, int height, int width, Boolean showMarker, List<MapMarker> additionalMarkers)
   {
     //private const int TILE_SIZE = 512; // roadmap
     //MapTileIndex tileIndex = MapsRenderingClient.PositionToTileXY(new Azure.Core.GeoJson.GeoPosition(longitude, latitude), zoom, TILE_SIZE);
@@ -47,6 +47,7 @@ public class AzureMapRenderer : IMapRenderer
     //Azure.Response<System.IO.Stream> mapTile = await client.GetMapTileAsync(mapTileOptions);
 
     List<ImagePushpinStyle> markers = showMarker ? [new([new PushpinPosition(longitude, latitude)])] : [];
+    markers.AddRange(GetAdditionalMapMarkers(additionalMarkers));
     GetMapStaticImageOptions options = new(new Azure.Core.GeoJson.GeoPosition(longitude, latitude), width, height, markers) 
     {
       ZoomLevel = zoom
@@ -54,4 +55,38 @@ public class AzureMapRenderer : IMapRenderer
     
     return await client.GetMapStaticImageAsync(options);
   }
+
+  private static List<ImagePushpinStyle> GetAdditionalMapMarkers(List<MapMarker> additionalMarkers)
+  {
+    List<ImagePushpinStyle> imagePushpinStyles = [];
+
+    foreach (Models.MapMarker mapMarker in additionalMarkers)
+    {
+      imagePushpinStyles.Add(
+        new
+        ( 
+          [ new PushpinPosition(mapMarker.Longitude, mapMarker.Latitude, mapMarker.Label) ] 
+        )
+        {
+          PushpinColor = System.Drawing.ColorTranslator.FromHtml(mapMarker.Color),
+          PushpinScaleRatio = GetSize(mapMarker.Size)
+          
+        }
+      );
+    }
+
+    return imagePushpinStyles;
+  }
+
+  private static double GetSize(Models.MapMarker.MarkerSizes size)
+  {
+    return size switch
+    {
+      MapMarker.MarkerSizes.Tiny => 0.25,
+      MapMarker.MarkerSizes.Small => 0.5,
+      MapMarker.MarkerSizes.Mid => 1,
+      _ => 1,
+    };
+  }
+
 }

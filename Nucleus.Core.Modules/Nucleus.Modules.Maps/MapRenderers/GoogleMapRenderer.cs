@@ -39,17 +39,13 @@ public class GoogleMapRenderer : IMapRenderer
 
     if (showMarker)
     {
-      //parameters.Add("markers", $"color:red|{latitude},{longitude}");
-
-      string markers = $"color:red|{latitude},{longitude}{BuildMarkers(additionalMarkers)}";
-
-      parameters.Add("markers", $"{markers}");
+      // %7C is the url-encoded sign for pipe symbol ('|')
+      parameters.Add("markers", $"color:red%7C{latitude},{longitude}");
     }
-
 
     HttpClient httpClient = this.HttpClientFactory.CreateClient();
 
-    HttpRequestMessage request = new(HttpMethod.Get, new System.Uri($"https://maps.googleapis.com/maps/api/staticmap?{BuildParameters(parameters)}&key={apiKey}"));
+    HttpRequestMessage request = new(HttpMethod.Get, new System.Uri($"https://maps.googleapis.com/maps/api/staticmap?{BuildParameters(parameters)}{BuildMarkers(additionalMarkers)}&key={apiKey}"));
 
     HttpResponseMessage response = await httpClient.SendAsync(request);
 
@@ -60,28 +56,29 @@ public class GoogleMapRenderer : IMapRenderer
 
   private static string BuildMarkers(List<MapMarker> additionalMarkers)
   {
-    //string size;
-    //string color;
-    //string label;
-    string markerParameters = "";
-    List<string> markerStyles = [];
+    List<string> markerParameters = [];
+    List<string> markerStyles;
 
     // refer to https://developers.google.com/maps/documentation/maps-static/start#Markers for the format of the markers
     if (additionalMarkers.Count > 0)
     {
+      // Create a list of marker styles
       foreach (MapMarker mapMarker in additionalMarkers)
       {
-        BuildMarkerParameter(markerStyles, nameof(mapMarker.Size), mapMarker.Size);
+        markerStyles = [];
+
+        //marker styles are in the form: size:tiny/mid/small|color:0xnnnnnn|label:character|latitude,longitude
+        BuildMarkerParameter(markerStyles, nameof(mapMarker.Size), mapMarker.Size.ToString());
         BuildMarkerParameter(markerStyles, nameof(mapMarker.Color), mapMarker.Color?.Replace("#", "0x"));
         BuildMarkerParameter(markerStyles, nameof(mapMarker.Label), mapMarker.Label);
-        
-        // marker styles are in the form: size:tiny/mid/small|color:0xnnnnnn|label:character|latitude,longitude
-        markerParameters += String.Join("%7C", markerStyles, string.Join(",", mapMarker.Latitude, mapMarker.Longitude));
-        //markerParameters += System.Web.HttpUtility.UrlEncode(string.Join("|", size, color, label, mapMarker.Latitude, mapMarker.Longitude);
+        markerStyles.Add(string.Join(",", mapMarker.Latitude.ToString(), mapMarker.Longitude.ToString()));
+
+        //create a list of marker parameters separated by the url encoded pipe character
+        markerParameters.Add($"markers={string.Join("%7C", markerStyles)}");
       }
     }
-
-    return markerParameters;
+        
+    return $"{(markerParameters.Count > 0 ? "&" : "")}{string.Join("&", markerParameters)}";
   }
 
   private static void BuildMarkerParameter(List<string> markerStyles, string propertyName, string value)

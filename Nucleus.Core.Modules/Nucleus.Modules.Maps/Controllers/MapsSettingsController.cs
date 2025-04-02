@@ -99,20 +99,18 @@ public class MapsSettingsController : Controller
       return this.PopupMessage("Map Lookup", "The address was not found.", ControllerExtensions.PopupIcons.Alert);
     }
 
-    viewModel.MapMarkerGeocodingLocation = new();
-
     viewModel.MapMarkerGeocodingLocation.Locations = locations;
 
-    if (locations.First()?.Geometry != null)
-    {
-      //viewModel.MapMarker = new();
-      viewModel.MapMarker.Latitude = locations.First().Geometry.Latitude;
-      viewModel.MapMarker.Longitude = locations.First().Geometry.Longitude;
-    }
+    ////if (locations.First()?.Geometry != null)
+    ////{
+    ////  //viewModel.MapMarker = new();
+    ////  viewModel.MapMarker.Latitude = locations.First().Geometry.Latitude;
+    ////  viewModel.MapMarker.Longitude = locations.First().Geometry.Longitude;
+    ////}
 
-    viewModel.MapMarkerGeocodingLocation.ShowLocationPicker = viewModel.MapMarkerGeocodingLocation.Locations.Count() > 1;
+    //viewModel.MapMarkerGeocodingLocation.ShowLocationPicker = viewModel.MapMarkerGeocodingLocation.Locations.Count() > 1;
 
-    return View("Settings", await BuildSettingsViewModel(viewModel));
+    return View("_LocationPicker", viewModel.MapMarkerGeocodingLocation);
   }
 
 
@@ -130,11 +128,11 @@ public class MapsSettingsController : Controller
 
     //}
 
-    Models.MapMarker mapMarker = new();
+    //Models.MapMarker mapMarker = new();
 
-    mapMarker = viewModel.MapMarker;
+    //mapMarker = viewModel.MapMarker;
 
-    viewModel.MapMarkers.Add(mapMarker);
+    viewModel.MapMarkers.Add(viewModel.MapMarker);
 
     return View("Settings", await BuildSettingsViewModel(viewModel));
   }
@@ -281,7 +279,7 @@ public class MapsSettingsController : Controller
     return viewModel;
   }
 
-  private string GetFriendlyName(System.Type type)
+  private static string GetFriendlyName(System.Type type)
   {
     System.ComponentModel.DisplayNameAttribute displayNameAttribute = type.GetCustomAttributes<System.ComponentModel.DisplayNameAttribute>(false)
       .FirstOrDefault();

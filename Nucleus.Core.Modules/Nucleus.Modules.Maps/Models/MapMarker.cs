@@ -19,17 +19,19 @@ public class MapMarker : ModelBase
 
   public enum MarkerSizes
   {
-    Tiny = 0,
-    Mid = 1,
+    [Display(Name = "Tiny")] Tiny = 1,
     Small = 2,
+    [Display(Name = "Normal")] Mid = 3
   }
 
   public Guid Id { get; set; }
 
   [RegularExpression("^[A-Z0-9]$", ErrorMessage = "Label can only be a single uppercase alphanumeric character.")]
   public string Label { get; set; }  
+  public string Legend { get; set; }
 
-  public string Size { get; set; }
+  public MarkerSizes Size { get; set; }
+  
   public string Color { get; set; } = "#000000";
 
   public double Longitude { get; set; }

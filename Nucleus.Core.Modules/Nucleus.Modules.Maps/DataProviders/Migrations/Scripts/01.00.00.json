@@ -18,20 +18,25 @@
           },
           {
             "name": "Size",
-            "clrType": "string",
-            "maxLength": 128,
+            "clrType": "int",
             "isnullable": true
           },
           {
             "name": "Color",
             "clrType": "string",
-            "maxLength": 128,
+            "maxLength": 9,
             "isnullable": true
           },
           {
             "name": "Label",
             "clrType": "string",
-            "maxLength": 256,
+            "maxLength": 1,
+            "isnullable": true
+          },
+          {
+            "name": "Legend",
+            "clrType": "string",
+            "maxLength": 64,
             "isnullable": true
           },
           {
@@ -47,12 +52,12 @@
           {
             "name": "DateAdded",
             "clrType": "datetime",
-            "isnullable": false
+            "isnullable": true
           },
           {
             "name": "AddedBy",
             "clrType": "guid",
-            "isnullable": false
+            "isnullable": true
           },
           {
             "name": "DateChanged",

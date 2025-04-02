@@ -28,7 +28,11 @@
             </div>
           </SettingsControl>
         </div>
-        <div class="nucleus-flex-fields">
+        <div class="location-picker">
+          @await Html.PartialAsync("_LocationPicker.cshtml", Model.MapViewLocation)
+        </div>
+
+@*         <div class="nucleus-flex-fields">
           <SettingsControl caption="Address" helptext="Address to lookup the coordinates" class="">
             <div class="d-flex gap-1">
               <div class="d-flex flex-column flex-1 gap-1">
@@ -51,7 +55,7 @@
               <button type="submit" class="btn btn-secondary btn-sm mb-auto" formaction="@Url.NucleusAction("LookupAddress", "MapsSettings", "Maps")">Lookup</button>
             </div>
           </SettingsControl>
-        </div>
+        </div> *@
         <div class="nucleus-flex-fields">
           <SettingsControl caption="Latitude" helptext="Latitude map coordinate with a precision up to 6 decimal places. Valid range is between -90 to 90." class="flex-grow-2">
             @Html.TextBoxFor(model => model.MapSettings.Latitude, new { @min = "-90", @max = "90" })
@@ -100,6 +104,11 @@
   </div>
 }
 <script>
+  // Update color label in the map marker list when user chooses a color.
+  jQuery('.marker-color-picker').on('change', function()
+  {
+    jQuery(this).siblings('.marker-color-label').html(jQuery(this).val());
+  });
 
   // Automatically open the location dropdown items.  
   if (jQuery('.map-location').length > 0 && jQuery('.map-location option').length > 1)
@@ -113,7 +122,7 @@
   // Populate the latitude/longitude textboxes when user selects a location from the dropdown. 
   jQuery('.map-location').on('change', function () 
   { 
-    var option = jQuery('.map-location option:selected');
+    let option = jQuery('.map-location option:selected');
     if (option.length !== 0 && option[0].hasAttribute('data-latitude'))
     {
       jQuery('#@nameof(Model.MapSettings)_@nameof(Model.MapSettings.Latitude)').val(option.attr('data-latitude'));
@@ -121,24 +130,40 @@
     }
   });
 
-  // Automatically open the location dropdown items in the markers tab. 
-  if (jQuery('.map-markers .map-marker-location').length > 0 && jQuery('.map-markers .map-marker-location option').length > 1)
+  jQuery('.MapSettings').on('success', function() 
   {
-    if (jQuery('.map-markers .map-marker-location')[0].showPicker && jQuery('.map-markers .map-marker-location').is(':visible'))
+    let locationSelector = '.map-markers .map-marker-location';
+    // Automatically open the location dropdown items in the markers tab. 
+    if (jQuery(locationSelector).length > 0 && jQuery(locationSelector + ' option').length >= 1)
     {
-      jQuery('.map-markers .map-marker-location')[0].showPicker();  
+      if (jQuery(locationSelector)[0].showPicker && jQuery(locationSelector).is(':visible'))
+      {
+        jQuery(locationSelector)[0].showPicker();
+        setLocationGeocodes();
+      }
     }
-  }
 
-  // Populate the latitude/longitude textboxes when user selects a location from the dropdown in the markers tab.  
-  jQuery('.map-markers .map-marker-location').on('change', function ()
-  {
-    var option = jQuery('.map-markers .map-marker-location option:selected');
-    if (option.length !== 0 && option[0].hasAttribute('data-latitude'))
+    // Populate the latitude/longitude textboxes when user selects a location from the dropdown in the markers tab.  
+    jQuery(locationSelector).on('change', function ()
     {
-      jQuery('#@nameof(Model.MapMarker.Latitude)').val(option.attr('data-latitude'));
-      jQuery('#@nameof(Model.MapMarker.Longitude)').val(option.attr('data-longitude'));
+      // let option = jQuery('.map-markers .map-marker-location option:selected');
+      // if (option.length !== 0 && option[0].hasAttribute('data-latitude'))
+      // {
+      //   jQuery('#@Html.IdFor(model => model.MapMarker.Latitude)').val(option.attr('data-latitude'));
+      //   jQuery('#@Html.IdFor(model => model.MapMarker.Longitude)').val(option.attr('data-longitude'));
+      // }
+      setLocationGeocodes();
+    });
+
+    function setLocationGeocodes()
+    {
+      let option = jQuery(locationSelector + ' option:selected');
+      if (option.length !== 0 && option[0].hasAttribute('data-latitude'))
+      {
+        jQuery('#@Html.IdFor(model => model.MapMarker.Latitude)').val(option.attr('data-latitude'));
+        jQuery('#@Html.IdFor(model => model.MapMarker.Longitude)').val(option.attr('data-longitude'));
+      }
     }
-  });
+  }); 
     
 </script>

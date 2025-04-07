@@ -24,7 +24,7 @@
 					@Html.HiddenFor(model => model.ScheduledTask.Id)
 
 					<SettingsControl caption="Name" helptext="Scheduled Task name.  This is used for reference purposes only.">
-						@Html.TextBoxFor(model => model.ScheduledTask.Name, new { @maxlength = 256 })
+            @Html.TextBoxFor(model => model.ScheduledTask.Name, new { @maxlength = 256, @required = "true" })
 					</SettingsControl>
 
 					<SettingsControl caption="Task" helptext="Select the scheduled task to run.">
@@ -36,7 +36,7 @@
 							@Html.CheckBoxFor(model => model.ScheduledTask.Enabled, new { @class = "ToggleSwitch" })
 						</SettingsControl>
 						<SettingsControl caption="Interval" helptext="Interval between each run.">
-							@Html.TextBoxFor(model => model.ScheduledTask.Interval, new { @type = "number" })
+              @Html.TextBoxFor(model => model.ScheduledTask.Interval, new { @type = "number", @required = "true" })
 						</SettingsControl>
 
 						<SettingsControl caption="Interval Type" helptext="Interval Type.">

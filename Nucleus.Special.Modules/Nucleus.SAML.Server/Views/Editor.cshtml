@@ -4,14 +4,14 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 <h2 class="nucleus-control-panel-heading">SAML Client App Settings</h2>
-@Html.AddStyle("~!/../settings.css")
+@Html.AddStyle("~#/settings.css")
 @using (Html.BeginNucleusForm("Settings", "SAMLServerAdmin", FormMethod.Post, new { @enctype = "multipart/form-data" }))
 {
 	<fieldset role="group" aria-label="Settings">
 		@Html.HiddenFor(model => model.ClientApp.Id)
 
 		<SettingsControl caption="Title" helptext="Enter a title for this client app.  This value is displayed in the administration user interface, and is for your reference.">
-			@Html.TextBoxFor(model => model.ClientApp.Title)
+      @Html.TextBoxFor(model => model.ClientApp.Title, new { @required = "true" })
 		</SettingsControl>
 
 		<fieldset role="group" aria-labelledby="heading">
@@ -32,7 +32,7 @@
 			</SettingsControl>
 
 			<SettingsControl caption="Token Lifetime (minutes)" helptext="SAML2 token lifetime in minutes. ">
-				@Html.TextBoxFor(model => model.ClientApp.TokenExpiryMinutes, new { @class="w-25"} )
+				@Html.TextBoxFor(model => model.ClientApp.TokenExpiryMinutes, new { @class="w-25", @type = "number", @required = "true"} )
 			</SettingsControl>
 
 			<SettingsControl caption="Login Page" helptext="Login Page for this client App.  Leave this set to 'Site Default' if you want to use the configured login page for this site, or select a custom login page for the Client App.">
@@ -48,11 +48,11 @@
 				is used to verify that callers are valid.
 			</div>
 			<SettingsControl caption="SP Allowed Issuer" helptext="Enter the allowed SAML (service provider) request issuer name.">
-				@Html.TextBoxFor(model => model.ClientApp.AllowedIssuer)
+        @Html.TextBoxFor(model => model.ClientApp.AllowedIssuer, new { @required = "true" })
 			</SettingsControl>
 
 			<SettingsControl caption="SP Metadata Url" helptext="Enter the metadata Url for the service provider (client).  If you leave this value blank, the service provider (relying party) will not be validated.">
-				@Html.TextBoxFor(model => model.ClientApp.ServiceProviderMetadataUrl)
+        @Html.TextBoxFor(model => model.ClientApp.ServiceProviderMetadataUrl, new { @required = "true" })
 			</SettingsControl>
 
 			<SettingsControl caption="SP Signing Certificate" helptext="Select the certificate that the service provider uses to sign SAML requests.  This is used to validate incoming requests.">

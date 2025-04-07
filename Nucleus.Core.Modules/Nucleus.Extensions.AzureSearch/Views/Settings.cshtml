@@ -6,22 +6,26 @@
 <div class="nucleus-editor-panel">
   <h2 class="nucleus-control-panel-heading">Azure Search Settings</h2>
   @Html.AddStyle("~!/../settings.css")
+  @if (!String.IsNullOrEmpty(Model.WarningMessage))
+  {
+    <div class="alert alert-danger">@Model.WarningMessage</div>
+  }
   @using (Html.BeginNucleusForm("Settings", "AzureSearchSettings", FormMethod.Post, new { @enctype = "multipart/form-data", @data_target = ".nucleus-editor-panel.parent()" }))
   {
     <fieldset role="group" aria-label="Settings" class="flex-1">
       <div class="nucleus-flex-fields">
         <SettingsControl caption="Azure Search Server Endpoint (url)" helptext="Enter the URL for your Azure Search service.">
-          @Html.TextBoxFor(model => model.AzureSearchServiceEndpoint)
+          @Html.TextBoxFor(model => model.AzureSearchServiceEndpoint, new { @required = "true" } )
         </SettingsControl>
         <SettingsControl caption="Api Key" helptext="Enter your Azure search Api Key.  You can find this value in Azure Portal/Azure Search/Settings/Keys.">
-          @Html.PasswordFor(model => model.AzureSearchApiKey, new { @value = Model.AzureSearchApiKey })
+          @Html.PasswordFor(model => model.AzureSearchApiKey, new { @value = Model.AzureSearchApiKey, @required = "true" })
         </SettingsControl>        
       </div>
 
       <div class="nucleus-flex-fields">        
-        <SettingsControl caption="Index Name" helptext="Enter the index name to use for this site. The index will be created automatically.">
+        <SettingsControl caption="Index Name" helptext="Select the index to use for this site.">
           <div class="d-flex gap-1">
-            @Html.DropDownListFor(model => model.IndexName, new SelectList(Model.SearchIndexes), "(none)", new { @class="flex-1", @data_autopostbackevent = "change" })          
+            @Html.DropDownListFor(model => model.IndexName, new SelectList(Model.SearchIndexes), "(none)", new { @class="flex-1", @required = "true", @data_autopostbackevent = "change" })          
             <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#azuresearch-create-index-dialog">Create Index</button>
           </div>
         </SettingsControl>
@@ -62,16 +66,16 @@
         }
 
         <SettingsControl caption="Azure OpenAI Endpoint" helptext="">
-          @Html.TextBoxFor(model => model.OpenAIServiceSettings.AzureOpenAIEndpoint)
+          @Html.TextBoxFor(model => model.OpenAIServiceSettings.AzureOpenAIEndpoint, new { @required = @Model.UseVectorSearch })
         </SettingsControl>
 
         <div class="nucleus-flex-fields">
           <SettingsControl caption="Azure OpenAI API Key" helptext="">
-            @Html.PasswordFor(model => model.AzureOpenAIApiKey, new { @value = Model.AzureOpenAIApiKey })
+            @Html.PasswordFor(model => model.AzureOpenAIApiKey, new { @value = Model.AzureOpenAIApiKey, @required = @Model.UseVectorSearch })
           </SettingsControl>
 
           <SettingsControl caption="Azure OpenAI Deployment Name" helptext="">
-            @Html.TextBoxFor(model => model.OpenAIServiceSettings.AzureOpenAIEmbeddingModelDeploymentName)
+            @Html.TextBoxFor(model => model.OpenAIServiceSettings.AzureOpenAIEmbeddingModelDeploymentName, new { @required = @Model.UseVectorSearch })
           </SettingsControl>
         </div>
 

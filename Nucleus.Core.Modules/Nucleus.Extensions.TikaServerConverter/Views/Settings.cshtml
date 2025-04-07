@@ -12,7 +12,7 @@
 		  <h2 class="nucleus-control-panel-heading">Settings</h2>
 		  <div class="nucleus-flex-fields">
         <SettingsControl caption="Tika Server Endpoint" helptext="Enter the endpoint (URL) for your Tika server, including the port, which is normally 9998. If specified, Tika will be used to extract file contents.">
-          @Html.TextBoxFor(model => model.TikaServerEndpoint)
+          @Html.TextBoxFor(model => model.TikaServerEndpoint, new { @required = "true" })
         </SettingsControl>
 		  </div>
 	  </fieldset>

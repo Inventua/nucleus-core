@@ -17,7 +17,7 @@
 		@Html.HiddenFor(model => model.Link.SortOrder)
 
 		<SettingsControl caption="Title" helptext="Document title">
-			@Html.TextBoxFor(model => model.Link.Title, new { @maxLength = 256 } )
+			@Html.TextBoxFor(model => model.Link.Title, new { @maxLength = 256, @required = "true" } )
 		</SettingsControl>
 
 		<SettingsControl caption="Description" helptext="Description of the document">

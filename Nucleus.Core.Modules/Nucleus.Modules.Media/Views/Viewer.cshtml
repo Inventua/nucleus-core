@@ -17,12 +17,11 @@
 				<span class="Size">@Model.SelectedFile.Size.FormatFileSize()</span>
 			</div>
 
-      <div class="btn btn-outline-secondary" role="button" aria-label="@Model.AlternateText">
-				<label>
-					<span class="nucleus-material-icon">&#xe2c4</span>
-					<a href="@Url.FileLink(Model.SelectedFile, false)">Download</a>
-				</label>
-			</div>
+      <a class="btn btn-outline-dark" href="@Url.FileLink(Model.SelectedFile, false)" aria-label="@Model.AlternateText">
+        <span class="nucleus-material-icon">&#xe2c4</span>
+        <span>Download</span>
+      </a>
+
 			break;
 
 		case Nucleus.Modules.Media.ViewModels.Viewer.MediaTypes.Image:

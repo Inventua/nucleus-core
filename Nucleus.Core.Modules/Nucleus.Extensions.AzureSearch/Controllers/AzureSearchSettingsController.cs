@@ -12,6 +12,7 @@ using Nucleus.Abstractions.Search;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
 using Azure.Search.Documents.Indexes.Models;
+using System;
 
 namespace Nucleus.Extensions.AzureSearch.Controllers;
 
@@ -308,6 +309,8 @@ public class AzureSearchSettingsController : Controller
 
   private async Task<ViewModels.Settings> BuildSettingsViewModel(ViewModels.Settings viewModel)
   {
+    SearchIndex searchIndex = null;
+
     if (viewModel == null)
     {
       viewModel = new(this.Context.Site);
@@ -324,10 +327,21 @@ public class AzureSearchSettingsController : Controller
 
       AzureSearchRequest request = CreateRequest(this.Context.Site, viewModel);
 
-      SearchIndex searchIndex = await request.GetIndex();
-      viewModel.SearchIndexes = (await request.ListIndexes(this.Context.Site))
-        .Select(index => index.Name)
-        .ToList();
+      try
+      {
+        searchIndex = await request.GetIndex();
+        viewModel.SearchIndexes = (await request.ListIndexes(this.Context.Site))
+          .Select(index => index.Name)
+          .ToList();
+      }
+      catch (AggregateException ex)
+      {
+        viewModel.WarningMessage = ex.InnerExceptions.FirstOrDefault()?.Message ?? ex.Message;
+      }
+      catch (Exception ex)
+      {
+        viewModel.WarningMessage = ex.Message;
+      }
 
       if (searchIndex != null)
       {

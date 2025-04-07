@@ -11,22 +11,22 @@
     <fieldset role="group" aria-label="Settings" class="flex-1">
       <div class="nucleus-flex-fields">
         <SettingsControl caption="Typesense Server Url" helptext="Enter the URL for your Typesense service.">
-          @Html.TextBoxFor(model => model.ServerUrl)
+          @Html.TextBoxFor(model => model.ServerUrl, new { @required = "true" })
         </SettingsControl>
         <SettingsControl caption="Api Key" helptext="Enter your Typesense Api Key.">
-          @Html.PasswordFor(model => model.ApiKey, new { @value = Model.ApiKey })
+          @Html.PasswordFor(model => model.ApiKey, new { @value = Model.ApiKey, @required = "true" })
         </SettingsControl>        
       </div>
 
       <div class="nucleus-flex-fields">
         <SettingsControl caption="Index Name" helptext="Enter the index name to use for this site. The index will be created automatically.">
-          @Html.TextBoxFor(model => model.IndexName)
+          @Html.TextBoxFor(model => model.IndexName, new { @required = "true" })
         </SettingsControl>
       </div>
 
       <div class="nucleus-flex-fields">
         <SettingsControl caption="Attachments Size Limit (mb)" helptext="Enter maximum file size to submit to the Typesense server for indexing. A value of zero specifies no limit.">
-          @Html.TextBoxFor(model => model.AttachmentMaxSize, new { @type = "number", @class = "attachments-size-limit" })
+          @Html.TextBoxFor(model => model.AttachmentMaxSize, new { @type = "number", @class = "attachments-size-limit", @required = "true" })
         </SettingsControl>
         <div class="w-75">
           <SettingsControl caption="Indexing Pause (seconds)" helptext="Specifies the pause time (in seconds) between indexing operations.  In some environments (particularly Azure), indexing requests which are sent in rapid succession can exhaust available server resources (In Azure, SNAT ports).  This setting causes the search feed to pause between requests, which gives the server time to release unused resources.  The default value is 1.">

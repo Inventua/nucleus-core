@@ -11,7 +11,7 @@
     @Html.HiddenFor(model => model.MailTemplate.Id)
 
     <SettingsControl caption="Name" helptext="Mail Template name.">
-      @Html.TextBoxFor(model => model.MailTemplate.Name, new { @maxlength = 256 })
+      @Html.TextBoxFor(model => model.MailTemplate.Name, new { @maxlength = 256, @required = "true" })
     </SettingsControl>
 
     <SettingsControl caption="Type" helptext="Select the mail template type.">
@@ -19,7 +19,7 @@
     </SettingsControl>
 
     <SettingsControl caption="Subject" helptext="Mail Template Subject.  This is the e-mail subject.">
-      @Html.TextBoxFor(model => model.MailTemplate.Subject, new { @maxlength = 256 })
+      @Html.TextBoxFor(model => model.MailTemplate.Subject, new { @maxlength = 256, @required = "true" })
     </SettingsControl>
 
     <div class="d-flex flex-1 border-start border-success border-5 textarea-fill">

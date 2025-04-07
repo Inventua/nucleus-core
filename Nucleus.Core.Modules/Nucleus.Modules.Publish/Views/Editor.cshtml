@@ -32,15 +32,15 @@
 				@Html.HiddenFor(Model => Model.Standalone)
 	
 				<SettingsControl caption="Title" helptext="Title of the article.">
-					@Html.TextBoxFor(model => model.Article.Title, new { @maxlength = 256} )
+					@Html.TextBoxFor(model => model.Article.Title, new { @maxlength = 256, @required = "true" } )
 				</SettingsControl>
 
 				<SettingsControl caption="Sub Title" helptext="Sub-title of the article. This value is use when you want a secondary title for your article.">
-					@Html.TextBoxFor(model => model.Article.SubTitle, new { @maxlength = 256} )
+					@Html.TextBoxFor(model => model.Article.SubTitle, new { @maxlength = 256 } )
 				</SettingsControl>
 
 				<SettingsControl caption="Summary" helptext="Summary of the article. A short summary about the the contents of the article.">
-					@Html.TextAreaFor(model => model.Article.Summary, new { @maxlength = 256} )
+					@Html.TextAreaFor(model => model.Article.Summary, new { @maxlength = 256 } )
 				</SettingsControl>
 					
 				<SettingsControl caption="Image" helptext="Image of the article. Displays an image alongside the article content when article is viewed.">
@@ -51,7 +51,7 @@
 				</SettingsControl>
 
 				<SettingsControl caption="Description" helptext="Description of the article. A longer summary on the subject of the article.">
-					@Html.TextAreaFor(model => model.Article.Description, new { @maxlength = 512} )
+					@Html.TextAreaFor(model => model.Article.Description, new { @maxlength = 512 } )
 				</SettingsControl>
 
 
@@ -117,12 +117,13 @@
 						</div>
 					}						
 				</SettingsControl>
-				@Html.SubmitButton("", "Add Attachment", @Url.NucleusAction("AddAttachment", "Admin", "Publish"), new { })
+				@Html.SubmitButton("", "Add Attachment", @Url.NucleusAction("AddAttachment", "Admin", "Publish"), new { @class = "btn btn-secondary ms-auto" })
 
 				@if (Model.Article.Attachments.Any())
 				{
 					<h2 class="mt-4">Attachments</h2>
 					<table class="table table-sm">
+            <tbody>
 						@for (var attachmentCount = 0; attachmentCount < Model.Article.Attachments.Count; attachmentCount++)
 						{
 							<tr>
@@ -141,6 +142,7 @@
 								</td>
 							</tr>
 						}
+            </tbody>
 					</table>
 				}
 

@@ -31,7 +31,7 @@
         @Html.HiddenFor(model => model.IsCurrentSiteEditor)
 
         <SettingsControl caption="Name" helptext="Site name.  This value can be displayed on-screen, depending on the selected layout.">
-          @Html.TextBoxFor(model => model.Site.Name, new { @maxlength = 256 })
+          @Html.TextBoxFor(model => model.Site.Name, new { @maxlength = 256, @required = "true" })
         </SettingsControl>
 
         <div class="nucleus-flex-fields">
@@ -53,19 +53,19 @@
         @if (Model.Site.Id == Guid.Empty)
         {
           <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
-            @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256 })
+            @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256, @required = "true" })
           </SettingsControl>
 
           <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
-            @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @maxlength = 256 })
+            @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @maxlength = 256, @required = "true" })
           </SettingsControl>
 
           <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
-            @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @maxlength = 256 })
+            @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @maxlength = 256, @required = "true" })
           </SettingsControl>
 
           <SettingsControl caption="All Users Role" helptext="All users role.  This role represents all users, whether logged in or not.">
-            @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @maxlength = 256 })
+            @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @maxlength = 256, @required = "true" })
           </SettingsControl>
         }
         else

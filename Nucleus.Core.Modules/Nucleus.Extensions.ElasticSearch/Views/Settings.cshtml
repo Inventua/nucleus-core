@@ -10,11 +10,11 @@
 	<fieldset role="group" aria-label="Settings">
     <div class="nucleus-flex-fields">
 		  <SettingsControl caption="Elastic Search Server Url" helptext="Enter the URL for your Elastic Search server, including the port.">
-			  @Html.TextBoxFor(model => model.ServerUrl)
+			  @Html.TextBoxFor(model => model.ServerUrl, new { @required = "true "})
 		  </SettingsControl>
 		
 		  <SettingsControl caption="Index Name" helptext="Enter the index name to use for this site.">
-			  @Html.TextBoxFor(model => model.IndexName)
+        @Html.TextBoxFor(model => model.IndexName, new { @required = "true " })
 		  </SettingsControl>
     </div>
 

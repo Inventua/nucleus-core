@@ -193,7 +193,7 @@ public class FileSystemManager : IFileSystemManager
 
   private string NormalizePath(string path)
   {
-    return path.Replace('\\', '/');
+    return path?.Replace('\\', '/');
   }
 
 	/// <summary>

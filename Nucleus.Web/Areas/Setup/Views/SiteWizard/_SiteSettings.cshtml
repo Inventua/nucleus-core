@@ -7,12 +7,12 @@
 
   <SettingsControl caption="Site Name" helptext="Enter a name for your site.  This value can be displayed on-screen, depending on the selected layout.">
     @Html.HiddenFor(model => model.Site.Id)
-    @Html.TextBoxFor(model => model.Site.Name)
+    @Html.TextBoxFor(model => model.Site.Name, new { @required = "true" })
   </SettingsControl>
 
   <SettingsControl caption="Default Alias (url)" helptext="Enter the primary url for your new site.  Example: 'mysite.com' or 'mysite.com/site1'.">
     @Html.HiddenFor(model => model.Site.DefaultSiteAlias.Id)
-    @Html.TextBoxFor(model => model.Site.DefaultSiteAlias.Alias)
+    @Html.TextBoxFor(model => model.Site.DefaultSiteAlias.Alias, new { @required = "true" })
   </SettingsControl>
 
   <SettingsControl caption="Home directory" helptext="Enter the home directory for this site's files, relative to the Nucleus files folder root.">
@@ -40,7 +40,7 @@
         @Html.HiddenFor(model => model.Site.AdministratorsRole.RoleGroup.Id)
       }
       @Html.HiddenFor(model => model.Site.AdministratorsRole.Type)
-      @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name)
+      @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @required = "true" })
     </SettingsControl>
 
     <SettingsControl caption="Registered Users Role" helptext="Enter a name for your site's registered users role.  All logged in users are automatically considered to be members of this role.  You can use the registered users role to control access to pages/modules which should apply to logged-on users only.">
@@ -51,7 +51,7 @@
         @Html.HiddenFor(model => model.Site.RegisteredUsersRole.RoleGroup.Id)
       }
       @Html.HiddenFor(model => model.Site.RegisteredUsersRole.Type)
-      @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name)
+      @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @required = "true" })
     </SettingsControl>
   </div>
 
@@ -64,7 +64,7 @@
         @Html.HiddenFor(model => model.Site.AnonymousUsersRole.RoleGroup.Id)
       }
       @Html.HiddenFor(model => model.Site.AnonymousUsersRole.Type)
-      @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name)
+      @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @required = "true" })
     </SettingsControl>
 
     <SettingsControl caption="All Users Role" helptext="Enter a name for your site's all users role.  You can use the all users role to assign permissions to pages and modules which should apply to all users, whether they are logged in or not.">
@@ -75,7 +75,7 @@
         @Html.HiddenFor(model => model.Site.AllUsersRole.RoleGroup.Id)
       }
       @Html.HiddenFor(model => model.Site.AllUsersRole.Type)
-      @Html.TextBoxFor(model => model.Site.AllUsersRole.Name)
+      @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @required = "true" })
     </SettingsControl>
   </div>
 </fieldset>

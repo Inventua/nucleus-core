@@ -317,6 +317,8 @@ public class SiteWizardController : Controller
       ModelState.AddModelError($"{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType)}.{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType.ProviderType)}", "Please select at least one file system provider.");
     }
 
+    RepopulateFileSystemProperties(viewModel);
+
     // validate file system providers
     int fileSystemIndex = 0;
     foreach (var selectedFileSystem in viewModel.SelectedFileSystems)
@@ -385,12 +387,11 @@ public class SiteWizardController : Controller
     {
       return BadRequest(ModelState);
     }
-  }  
+  }
 
-  private Boolean ValidateFileSystemValues(SelectedFileSystem selectedFileSystem, int fileSystemIndex)
+  private void RepopulateFileSystemProperties(ViewModels.Setup.SiteWizard viewModel)
   {
-    Boolean result = true;
-
+    foreach (var selectedFileSystem in viewModel.SelectedFileSystems)
     {
       // repopulate the template values which are not deserialized by MVC
       FileSystemType fileSystemTemplate = GetAvailableFileSystems().Where(fsType => fsType.ProviderType == selectedFileSystem.FileSystemType.ProviderType).FirstOrDefault();
@@ -403,6 +404,12 @@ public class SiteWizardController : Controller
         property.IsRequired = propertyTemplate.IsRequired;
       }
     }
+  }
+
+
+  private Boolean ValidateFileSystemValues(SelectedFileSystem selectedFileSystem, int fileSystemIndex)
+  {
+    Boolean result = true;
 
     if (String.IsNullOrEmpty(selectedFileSystem.Key))
     {
@@ -416,9 +423,9 @@ public class SiteWizardController : Controller
       ModelState.AddModelError($"SelectedFileSystems[{fileSystemIndex}].{nameof(SelectedFileSystem.Name)}", $"{selectedFileSystem.FileSystemType.FriendlyName} {nameof(SelectedFileSystem.Name)} is Required");
     }
 
-    int propertyIndex =0;
+    int propertyIndex = 0;
     foreach (FileSystemProperty property in selectedFileSystem.Values)
-    {      
+    {
       if (property.IsRequired && String.IsNullOrEmpty(property.Value))
       {
         result = false;
@@ -597,6 +604,7 @@ public class SiteWizardController : Controller
       {
         ReadConfiguredFileSystems(viewModel);
       }
+      RepopulateFileSystemProperties(viewModel);
 
       if (flags.HasFlag(ReadFlags.All) && viewModel.SelectedFileSystems?.Any() != true)
       {
@@ -613,6 +621,7 @@ public class SiteWizardController : Controller
             Name = AZURE_STORAGE.DefaultName,
             Values = AZURE_STORAGE.Properties
           });
+          viewModel.FileSystemMessage = $"The {AZURE_STORAGE.FriendlyName} file system provider was added automatically because you are hosting your site on Azure.";
         }
         else
         {

@@ -4,7 +4,7 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 <h3>File Systems</h3>
 <p>
-  Select the file system(s) that you want to install and configure.  You can install additional file system providers later, but it can be difficult
+  Add the file system(s) that you want to install and configure.  You can install additional file system providers later, but it can be difficult
   to remove them once that have been used. You must select at least one file system.
 </p>
 
@@ -13,6 +13,13 @@
   <button type="submit" class="btn btn-sm btn-primary nucleus-show-progress nucleus-show-progress-after" data-target="#site-filesystem" formaction="@Url.AreaAction("AddFileSystem", "SiteWizard", "Setup")">Add</button>
 </div>
 
+@if (!String.IsNullOrEmpty(@Model.FileSystemMessage))
+{
+  <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    @Model.FileSystemMessage
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>  
+}
 <div class="border border-primary p-2 flex-1 overflow-auto">
   @foreach (var fileSystemEnumerator in Model.SelectedFileSystems.Select((FileSystem, Index) => new { Index, FileSystem }))
   {
@@ -26,20 +33,19 @@
     else
     {
       <div class="mb-4 border border-secondary p-2">
-        <h4>@Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.FriendlyName</h4>        
+        <div class="d-flex mt-auto">
+          <h4>@Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.FriendlyName</h4>
+          <button type="submit" class="ms-auto btn btn-sm btn-danger nucleus-show-progress nucleus-show-progress-after" tabindex="1" data-target="#site-filesystem" formaction="@Url.AreaAction("RemoveFileSystem", "SiteWizard", "Setup", new { @key = Model.SelectedFileSystems[fileSystemEnumerator.Index].Key } )">Remove</button>
+        </div>        
         <div class="nucleus-flex-fields">
           <SettingsControl caption="Name" class="flex-grow-0" helptext="Enter a name for your file system.  This value is displayed on-screen in Nucleus file system management controls.">
-            @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Name, new { @class = "property-value", @id = @Model.SelectedFileSystems[fileSystemEnumerator.Index].Key })
+            @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Name, new { @class = "property-value", @id = @Model.SelectedFileSystems[fileSystemEnumerator.Index].Key, @required = "true" })
           </SettingsControl>
 
-          <div class="mt-auto">
-            <button type="submit" class="btn btn-sm btn-danger nucleus-show-progress nucleus-show-progress-after" tabindex="1" data-target="#site-filesystem" formaction="@Url.AreaAction("RemoveFileSystem", "SiteWizard", "Setup", new { @key = Model.SelectedFileSystems[fileSystemEnumerator.Index].Key } )">Remove</button>
-          </div>
+          <SettingsControl caption="Key" class="flex-grow-0" helptext="Enter a key for your file system.  This value is stored in the database's file system entries and should not be changed after you have created your site.">
+            @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Key, new { @class = "property-value property-value-key", @required = "true" })
+          </SettingsControl>
         </div>
-
-        <SettingsControl caption="Key" class="flex-grow-0" helptext="Enter a key for your file system.  This value is stored in the database's file system entries and should not be changed after you have created your site.">
-          @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Key, new { @class = "property-value" })
-        </SettingsControl>
 
         @if (Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.Properties?.Any() == true)
         {
@@ -48,14 +54,14 @@
             @foreach (var propertyEnumerator in Model.SelectedFileSystems[fileSystemEnumerator.Index].Values.Select((PropertyValue, Index) => new { Index, PropertyValue }))
             {
               @Html.HiddenFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Key)
-              <SettingsControl caption="@Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].FriendlyName">
+              <SettingsControl caption="@Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].FriendlyName">                
                 @if (@Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Key == "ConnectionString")
                 {
-                  @Html.TextAreaFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value)
+                  @Html.TextAreaFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @required = @Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].IsRequired })
                 }
                 else
                 {
-                  @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @class = "property-value" })
+                  @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @class = "property-value", @required = @Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].IsRequired })
                 }
               </SettingsControl>
             }

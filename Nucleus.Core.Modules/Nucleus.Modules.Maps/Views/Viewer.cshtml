@@ -1,3 +1,24 @@
 ﻿@model Nucleus.Modules.Maps.ViewModels.Viewer
 @Html.AddStyle("~#/viewer.css")
-<img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { @provider = Model.MapProviderTypeName })" width="@Model.Width" height="@Model.Height" />
+<div class="d-flex gap-3 MapViewer">
+  <img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { @provider = Model.MapProviderTypeName })" width="@Model.Width" height="@Model.Height" />
+
+  @if (Model.Markers?.Count > 0)
+  {
+    <div>
+      <h4>Point of Interests</h4>
+      <ul>
+        @foreach (var marker in Model.Markers)
+        {
+          <li style="color:@marker.Color">
+            <span>@marker.Label</span>
+            @if (!string.IsNullOrEmpty(marker.Legend))
+            {
+              <span> - @marker.Legend</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

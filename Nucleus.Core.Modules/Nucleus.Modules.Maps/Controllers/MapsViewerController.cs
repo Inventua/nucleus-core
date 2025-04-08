@@ -29,9 +29,9 @@ namespace Nucleus.Modules.Maps.Controllers
     }
 
     [HttpGet]
-    public ActionResult Index()
+    public async Task<ActionResult> Index()
     {
-      return View("Viewer", BuildViewModel());
+      return View("Viewer", await BuildViewModel());
     }
 
     [HttpGet]
@@ -60,7 +60,7 @@ namespace Nucleus.Modules.Maps.Controllers
       return providers.Where(provider => provider.GetType().FullName.Equals(providerTypeName)).FirstOrDefault();
     }
 
-    private ViewModels.Viewer BuildViewModel()
+    private async Task<ViewModels.Viewer> BuildViewModel()
     {
       
       MapProvider mapProvider = GetMapProvider(this.MapProviders, Models.Settings.GetMapProviderTypeName(this.Context.Module));
@@ -70,7 +70,8 @@ namespace Nucleus.Modules.Maps.Controllers
       {
         MapProviderTypeName = Models.Settings.GetMapProviderTypeName(this.Context.Module),
         Width = settings.Width,
-        Height = settings.Height
+        Height = settings.Height,
+        Markers = await this.MapsManager.ListMarkers(this.Context.Module)
       };
 
       return viewModel;

@@ -69,8 +69,8 @@ public class AzureMapRenderer : IMapRenderer
         )
         {
           PushpinColor = System.Drawing.ColorTranslator.FromHtml(mapMarker.Color),
-          PushpinScaleRatio = GetSize(mapMarker.Size)
-          
+          PushpinScaleRatio = GetSize(mapMarker.Size),
+          LabelScaleRatio = 9
         }
       );
     }
@@ -82,8 +82,8 @@ public class AzureMapRenderer : IMapRenderer
   {
     return size switch
     {
-      MapMarker.MarkerSizes.Tiny => 0.25,
-      MapMarker.MarkerSizes.Small => 0.5,
+      MapMarker.MarkerSizes.Tiny => 0.6,
+      MapMarker.MarkerSizes.Small => 0.8,
       MapMarker.MarkerSizes.Mid => 1,
       _ => 1,
     };

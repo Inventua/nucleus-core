@@ -235,7 +235,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary me-auto" data-target=".System.parent()" formaction="@Url.AreaAction("ClearAllCaches", "System", "Admin")">Clear All Caches</button>
-      }      
+      }
     </TabPanel>
 
     <TabPanel id="system-internals">
@@ -259,23 +259,49 @@
                       {
                         <tr>
                           <td class="py-2">
-                            @assembly.FullName
-                            @if (!@assembly.IsDynamic && @assembly.Location.StartsWith(Model.ContentRootPath))
-                            {
-                              <div class="text-muted">@assembly.Location[Model.ContentRootPath.Length..]</div>
-                            }
-                            <div suppress-empty="true" class="text-muted text-decoration-underline">
+                            <RemoveWhitespace>
+                              @if (!String.IsNullOrEmpty(@assembly.Title()))
+                              {
+                                <span class="fw-bold assembly-title">@assembly.Title()</span>
+                              }
                               @if (!String.IsNullOrEmpty(@assembly.Product()) && @assembly.Product() != assembly.GetName().Name)
                               {
-                                @assembly.Product()
+                                <span class="fw-bold assembly-product"> [@assembly.Product()]</span>
+                              }
+                              <div>
+                                <span class="assembly-fullname">@assembly.FullName</span>
+                                @if (!@assembly.IsDynamic && @assembly.Location.StartsWith(Model.ContentRootPath))
+                                {
+                                  <span class="text-muted assembly-location">[@assembly.Location.Substring(Model.ContentRootPath.Length + 1)]</span>
+                                }
+                              </div>                              
 
-                                <text>, </text>
-                              }
-                              @if (!String.IsNullOrEmpty(@assembly.Copyright()))
+                              @if (!String.IsNullOrEmpty(@assembly.Description()))
                               {
-                                @assembly.Copyright()
+                                <div class="text-muted py-2 assembly-description">@assembly.Description()</div>
                               }
-                            </div>
+
+                              <div>
+                                @if (!String.IsNullOrEmpty(@assembly.Company()) && @assembly.Company() != assembly.Title())
+                                {
+                                  <span class="fw-semibold assembly-company">@assembly.Company()</span>
+
+                                  @if (!String.IsNullOrEmpty(@assembly.Copyright()) && @assembly.Copyright() != @assembly.Company())
+                                  {
+                                    <text> - </text>
+                                  }
+                                }                                
+                                @if (!String.IsNullOrEmpty(@assembly.Copyright()) && @assembly.Copyright() != @assembly.Company())
+                                {
+                                  <span class="assembly-copyright">@assembly.Copyright()</span>
+                                }
+                              </div>
+                              @if (!String.IsNullOrEmpty(@assembly.Repository()))
+                              {
+                                <a class="assembly-repo" href="@assembly.Repository()" target="_blank">@assembly.Repository()</a>
+                              }
+                            </RemoveWhitespace>
+
                           </td>
                         </tr>
                       }
@@ -321,13 +347,13 @@
 
   // open the logs dropdown when the logs tab is selected, if it does not have a value selected already
   jQuery('.System .nav-tabs button[data-bs-target="#system-logs"]').on('click', function (event)
-  { 
+  {
     var selectElement = jQuery('.System .LogFile');
     if (selectElement.length > 0 && selectElement.val() === '' && selectElement[0].showPicker)
     {
-      selectElement[0].showPicker();       
+      selectElement[0].showPicker();
     }
   });
-  
+
 
 </script>

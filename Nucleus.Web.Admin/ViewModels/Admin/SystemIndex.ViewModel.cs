@@ -37,15 +37,19 @@ public class SystemIndex
   public IEnumerable<Nucleus.Abstractions.Models.TaskScheduler.RunningTask> RunningTasks { get; set; }
 
   public AssemblyLoadContext[] ExtensionLoadContexts { get; set; }
+
   public string ContentRootPath { get; set; }
+
   public List<CacheReport> CacheReport { get; set; }
 
   public IEnumerable<DatabaseConnection> DatabaseConnections { get; set; }
+
   public long UsersOnline { get; set; }
 
-  public Dictionary<string, string> WebServerInformation { get; set; } = new();
+  public Dictionary<string, string> WebServerInformation { get; set; } = [];
 
-  public List<LogSetting> LoggingSettingsConfiguration { get; set; } = new();
+  public List<LogSetting> LoggingSettingsConfiguration { get; set; } = [];
+
   public LogSetting NewSetting { get; set; } = new() { Level = LogLevel.None };
 
   public SystemIndex()
@@ -76,13 +80,13 @@ public class SystemIndex
     public Boolean LogIncludeCritical { get; set; } = true;
 
 
-    public List<KeyValuePair<Boolean, string>> LogSortOrders { get; } = new() { new(true, "Sort Descending"), new(false, "Sort Ascending") };
+    public List<KeyValuePair<Boolean, string>> LogSortOrders { get; } = [new(true, "Sort Descending"), new(false, "Sort Ascending")];
 
     public List<Shared.LogFileInfo> LogFiles { get; set; }
 
     public string LogFile { get; set; }
 
-    public Nucleus.Abstractions.Models.Paging.PagedResult<LogEntry> LogContent { get; set; } = new() { PageSize = 100, PageSizes = new List<int>() { 100, 250, 500 } };
+    public Nucleus.Abstractions.Models.Paging.PagedResult<LogEntry> LogContent { get; set; } = new() { PageSize = 100, PageSizes = [100, 250, 500] };
 
     public string LogMessage { get; set; }
   }
@@ -230,7 +234,7 @@ public class SystemIndex
 
     public string ConnectionString { get; set; }
 
-    public Dictionary<string, string> DatabaseInformation { get; set; } = new();
+    public Dictionary<string, string> DatabaseInformation { get; set; } = [];
   }
 
   // https://github.com/projectkudu/kudu/wiki/Perf-Counters-exposed-as-environment-variables

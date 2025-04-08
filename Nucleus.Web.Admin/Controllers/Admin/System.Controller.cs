@@ -104,7 +104,7 @@ public class SystemController : Controller
   }
 
 
-  private string FormatUptime(TimeSpan value)
+  private static string FormatUptime(TimeSpan value)
   {
     string result = "";
 
@@ -134,8 +134,10 @@ public class SystemController : Controller
       .Where(log => log.IsValid && log.IsMatch(viewModel))
       .ToList();
 
-    viewModel.LogContent = new(settings);
-    viewModel.LogContent.TotalCount = results.Count;
+    viewModel.LogContent = new(settings)
+    {
+      TotalCount = results.Count
+    };
 
     if (viewModel.LogSortDescending)
     {
@@ -151,7 +153,7 @@ public class SystemController : Controller
 
   private List<ViewModels.Admin.SystemIndex.LogEntry> ReadLogFile(string filename)
   {
-    List<ViewModels.Admin.SystemIndex.LogEntry> results = new();
+    List<ViewModels.Admin.SystemIndex.LogEntry> results = [];
 
     if (!String.IsNullOrEmpty(filename))
     {
@@ -331,7 +333,7 @@ public class SystemController : Controller
   /// <remarks>
   /// Checks whether the value is a valid namespace or class name or a reserved special value that is valid in the Logging.LogLevel section.
   /// </remarks>
-  private Boolean IsValidNamespaceOrClassName(string value)
+  private static Boolean IsValidNamespaceOrClassName(string value)
   {
     if (value == "Default") return true;
     if (value == "Startup") return true;
@@ -383,7 +385,7 @@ public class SystemController : Controller
 
   private static string SanitizeToken(System.Text.RegularExpressions.Match match)
   {
-    string[] securityTokens = { "password", "pwd", "user", "userid", "user id", "uid", "username", "user name", "connectionstring" };
+    string[] securityTokens = ["password", "pwd", "user", "userid", "user id", "uid", "username", "user name", "connectionstring"];
 
     if (match.Groups["Key"].Success)
     {
@@ -459,9 +461,9 @@ public class SystemController : Controller
         if (System.IO.File.Exists(LINUX_OS_INFO_FILE))
         {
           string osInfo = System.IO.File.ReadAllText(LINUX_OS_INFO_FILE);
-          foreach (string osFileLine in osInfo.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+          foreach (string osFileLine in osInfo.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
           {
-            string[] parts = osFileLine.Split(new char[] { '=' });
+            string[] parts = osFileLine.Split(['=']);
             if (parts.Length == 2)
             {
               if (parts.First().Equals("PRETTY_NAME", StringComparison.OrdinalIgnoreCase))
@@ -562,10 +564,10 @@ public class SystemController : Controller
     viewModelOutput.RunningTasks = this.RunningTaskQueue.ToList();
 
     viewModelOutput.ExtensionLoadContexts = Nucleus.Core.Plugins.AssemblyLoader.ListExtensionLoadContexts().OrderBy(loadContext => loadContext.Name).ToArray();
-    viewModelOutput.ContentRootPath = this.HostingEnvironment.ContentRootPath;
+    viewModelOutput.ContentRootPath = this.HostingEnvironment.ContentRootPath.Replace('\\', '/');
     viewModelOutput.CacheReport = this.CacheManager.Report().OrderBy(cacheReport => cacheReport.Name).ToList();
 
-    List<ViewModels.Admin.SystemIndex.DatabaseConnection> connections = new();
+    List<ViewModels.Admin.SystemIndex.DatabaseConnection> connections = [];
 
     foreach (DatabaseSchema schema in this.DatabaseOptions.Value.Schemas)
     {
@@ -623,7 +625,7 @@ public class SystemController : Controller
     return viewModelOutput;
   }
 
-  private string ReadLicense()
+  private static string ReadLicense()
   {
     try
     {

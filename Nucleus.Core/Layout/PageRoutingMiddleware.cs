@@ -8,6 +8,7 @@ using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Nucleus.Abstractions.Models.Configuration;
 
 namespace Nucleus.Core.Layout
 {
@@ -184,11 +185,13 @@ namespace Nucleus.Core.Layout
       //
       // The calls to SkipSiteDetection and SkipPageDetection check that the request path isn't a known non-page path
       // like favicon.ico, or the setup wizard itself, to prevent redirection for those cases.
+      // The check for Path.StartsWithSegments("/" + FolderOptions.RESOURCES_FOLDER) is to prevent redirection of static file requests.
       if (
         context.Response.StatusCode == (int)System.Net.HttpStatusCode.NotFound &&
         nucleusContext.Site == null &&
         !SkipSiteDetection(context) &&
         !SkipPageDetection(context) &&
+        !(context.Request.Path.StartsWithSegments("/" + FolderOptions.RESOURCES_FOLDER, StringComparison.OrdinalIgnoreCase)) && 
         (!nucleusApplication.IsInstalled || await this.SiteManager.Count() == 0) &&
         await this.UserManager.CountSystemAdministrators() == 0
       )

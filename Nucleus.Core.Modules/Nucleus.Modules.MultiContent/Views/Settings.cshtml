@@ -16,12 +16,10 @@
 	<TabContent>
 		<TabPanel id="contents-list" active="true">
 			<div class="nucleus-form-tools">
-				<div class="btn btn-secondary">
-					<label>
-						<span class="nucleus-material-icon">&#xe147</span> Add Content
-						<input type="submit" class="collapse" formaction="@Url.NucleusAction("Create", "MultiContent", "MultiContent")" data-target="#ContentEditor">
-					</label>
-				</div>
+        <button type="submit" class="btn btn-secondary" formaction="@Url.NucleusAction("Create", "MultiContent", "MultiContent")" data-target="#ContentEditor">
+					<span class="nucleus-material-icon">&#xe147</span>
+          <span>Add Content</span>					
+				</button>
 			</div>
 
 			<div id="multi-content-contentlist">

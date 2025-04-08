@@ -14,18 +14,19 @@
 	<TabContent>
 		<TabPanel id="article-list" active="true">
 			<div class="nucleus-form-tools">
-				<div class="btn btn-secondary">
-					<label>
-						<span class="nucleus-material-icon">&#xe147</span> Add Article
-						<input type="submit" class="collapse" formaction="@Url.NucleusAction("Create", "Admin", "Publish")" data-target="#ArticleEditor">
-					</label>
-				</div>
+        <button type="submit" class="btn btn-secondary" formaction="@Url.NucleusAction("Create", "Admin", "Publish")" data-target="#ArticleEditor">
+					<span class="nucleus-material-icon">&#xe147</span>
+          <span>Add Article</span>					
+				</button>
 			</div>
 
 			<table class="Articles">
+        <thead>
 				<tr>
 					<th>Title</th>
 				</tr>
+        </thead>
+        <tbody>
 				@for (int articleCount = 0; articleCount < Model.Articles.Count; articleCount++)
 				{
 					<tr>
@@ -38,6 +39,7 @@
 						<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("DeleteArticle", "Admin", "Publish")?id=@Model.Articles[articleCount].Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete" data-confirm="Delete this article?" /></td>
 					</tr>
 				}
+        </tbody>
 			</table>
 		</TabPanel>
 		<TabPanel id="publish-settings">
@@ -90,7 +92,7 @@
 					</div>
 				</div>
 
-				<div class="nucleus-form-tools">
+				<div class="nucleus-button-panel">
 					@Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "Admin", "Publish"), new { })
 				</div>
 			</fieldset>

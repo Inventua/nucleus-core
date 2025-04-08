@@ -36,6 +36,7 @@ namespace Nucleus.Web.ViewModels.Setup
     // file system
     public List<FileSystemType> AvailableFileSystemTypes { get; set; } = [];
     public List<SelectedFileSystem> SelectedFileSystems { get; set; } = [];
+    public string FileSystemMessage { get; set; }
 
     public FileSystemType AddFileSystemType { get; set; }
     public string ScrollTo { get; set; }

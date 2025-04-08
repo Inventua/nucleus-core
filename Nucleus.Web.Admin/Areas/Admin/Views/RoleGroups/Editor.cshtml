@@ -10,7 +10,7 @@
 		@Html.HiddenFor(model => model.RoleGroup.Id)
 
 		<SettingsControl caption="Name" helptext="Role Group name.  This value is displayed in on-screen controls which refer to role groups.">
-			@Html.TextBoxFor(model => model.RoleGroup.Name, new { @maxlength = 256 })
+      @Html.TextBoxFor(model => model.RoleGroup.Name, new { @maxlength = 256, @required = "true" })
 		</SettingsControl>
 
 		<SettingsControl caption="Description" helptext="The role group description is for your reference in the control panel pages.">

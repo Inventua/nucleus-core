@@ -13,7 +13,7 @@
 	@Html.HiddenFor(model => model.IsCurrentSiteEditor)
 
 	<SettingsControl caption="Alias" helptext="A site alias is the DNS domain for the site (not including the schema - http:// or https://), but including any non-default port and virtual directory path.  It is used to identify the site being accessed.">
-		@Html.TextBoxFor(model => model.Alias.Alias, new { @maxlength = 256 })
+      @Html.TextBoxFor(model => model.Alias.Alias, new { @maxlength = 256, @required = "true" })
 	</SettingsControl>
 </fieldset>		
 

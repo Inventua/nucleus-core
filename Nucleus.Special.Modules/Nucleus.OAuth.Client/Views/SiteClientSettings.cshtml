@@ -4,7 +4,7 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 <h2 class="nucleus-control-panel-heading">OAuth Client Settings</h2>
-@Html.AddStyle("~!/../settings.css")
+@Html.AddStyle("~#/settings.css")
 <div class="nucleus-editor-panel">
 	@using (Html.BeginNucleusForm("SaveSiteSettings", "OAuthClientAdmin", "OAuthClient", FormMethod.Post, new { @enctype = "multipart/form-data" }))
 	{

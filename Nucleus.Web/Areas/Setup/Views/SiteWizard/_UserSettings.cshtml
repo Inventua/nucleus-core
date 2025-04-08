@@ -7,29 +7,29 @@
 
   @if (Model.CreateSystemAdministratorUser)
   {
-    <SettingsControl caption="System Administrator User Name" helptext="Enter a user name for your system administrator user.  This user can manage all sites.">
-      @Html.TextBoxFor(model => model.SystemAdminUserName)
+    <SettingsControl caption="System Administrator User Name" helptext="Enter a user name for your system administrator user. This user can manage all sites.">
+      @Html.TextBoxFor(model => model.SystemAdminUserName, new { @required = "true" })
     </SettingsControl>
 
     <div class="nucleus-flex-fields">
       <SettingsControl caption="System Administrator User Password" helptext="Enter a password for the system administrator.">
-        @Html.PasswordFor(model => model.SystemAdminPassword)
+        @Html.PasswordFor(model => model.SystemAdminPassword, new { @required = "true" })
       </SettingsControl>
       <SettingsControl caption="Confirm Password" helptext="Confirm the password for the system administrator.">
-        @Html.PasswordFor(model => model.SystemAdminConfirmPassword)
+        @Html.PasswordFor(model => model.SystemAdminConfirmPassword, new { @required = "true" })
       </SettingsControl>
     </div>
   }
-  <SettingsControl caption="Site Administrator User Name" helptext="Enter a user name for your site's administrator user.  This user will be able to manage the site which is being created by the installation wizard.">
-    @Html.TextBoxFor(model => model.SiteAdminUserName)
+  <SettingsControl caption="Site Administrator User Name" helptext="Enter a user name for your site's administrator user. This user will be able to manage the site which is being created by the installation wizard.">
+    @Html.TextBoxFor(model => model.SiteAdminUserName, new { @required = "true" })
   </SettingsControl>
 
   <div class="nucleus-flex-fields">
     <SettingsControl caption="Site Administrator User Password" helptext="Enter a password for the site administrator user.">
-      @Html.PasswordFor(model => model.SiteAdminPassword)
+      @Html.PasswordFor(model => model.SiteAdminPassword, new { @required = "true" })
     </SettingsControl>
     <SettingsControl caption="Confirm Password" helptext="Confirm the password for the site administrator user.">
-      @Html.PasswordFor(model => model.SiteAdminConfirmPassword)
+      @Html.PasswordFor(model => model.SiteAdminConfirmPassword, new { @required = "true" })
     </SettingsControl>
   </div>
 

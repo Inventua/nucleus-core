@@ -77,7 +77,7 @@
   <PropertyGroup Label="Nucleus">
     <ExtensionFolder>Maps</ExtensionFolder>
     <Version>3.0.0</Version>
-    <Copyright>(c) Inventua Pty Ptd</Copyright>
+    <Copyright>© Inventua Pty Ptd</Copyright>
     <Product>Nucleus</Product>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
     <CopyToDefaultSetup>false</CopyToDefaultSetup>

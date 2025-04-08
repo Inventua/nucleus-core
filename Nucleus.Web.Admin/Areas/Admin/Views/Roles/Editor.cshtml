@@ -21,7 +21,7 @@
 				@Html.HiddenFor(model => model.Role.Id)
 
 				<SettingsControl caption="Name" helptext="Role name.  This value is displayed in on-screen controls which refer to roles.">
-					@Html.TextBoxFor(model => model.Role.Name, (Model.Role.Type.HasFlag(Role.RoleType.System) ? new { @disabled = "", @maxlength = 256 } : new { @maxlength = 256 }))
+          @Html.TextBoxFor(model => model.Role.Name, (Model.Role.Type.HasFlag(Role.RoleType.System) ? new { @disabled = "", @maxlength = 256 } : new { @maxlength = 256, @required = "true" }))
 				</SettingsControl>
 
 				<SettingsControl caption="Description" helptext="The role description is for your reference in the control panel pages.">

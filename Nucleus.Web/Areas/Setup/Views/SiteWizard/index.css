@@ -78,6 +78,11 @@
   width: 28rem;
 }
 
+#site-wizard .property-value.property-value-key
+{
+  width: 14rem;
+}
+
 #site-wizard .default-template-icon
 {
   color: #ec811b;

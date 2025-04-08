@@ -772,6 +772,11 @@ input:disabled, select:disabled
 }
 
 /* buttons */
+.btn span
+{
+	vertical-align: middle;
+}
+
 .btn label span
 {
 	vertical-align: text-top;

@@ -25,6 +25,8 @@ public class Settings : AzureSearchSettings
     }
   }
 
+  public string WarningMessage { get; set; }
+
   public string NewIndexName { get; set; }
 
   public string NewSemanticRankingConfigurationName { get; set; }

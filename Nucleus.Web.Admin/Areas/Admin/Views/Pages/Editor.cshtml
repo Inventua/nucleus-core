@@ -46,7 +46,7 @@
 
           <div class="nucleus-flex-fields">
             <SettingsControl caption="Page Name" helptext="Name of the page.  The page name is displayed in menus.">
-              @Html.TextBoxFor(model => model.Page.Name, new { @class = "PageName", @maxlength = 256 })
+              @Html.TextBoxFor(model => model.Page.Name, new { @class = "PageName", @maxlength = 256, @required = "true" })
             </SettingsControl>
 
             <SettingsControl caption="Page Title" helptext="Title of the page.  The page title is displayed in some browser page/tab captions, is displayed as the heading for search results, and is important for search engine optimisation.">
@@ -151,7 +151,7 @@
               <tr>
                 <td>
                   @Html.HiddenFor(model => model.Page.Routes[urlCount].Id)
-                  @Html.TextBoxFor(model => model.Page.Routes[urlCount].Path, (@String.IsNullOrEmpty(Model.Page.Routes[urlCount].Path) ? new { @class = "DefaultPagePath", @maxlength = 256 } : null))
+                  @Html.TextBoxFor(model => model.Page.Routes[urlCount].Path, (@String.IsNullOrEmpty(Model.Page.Routes[urlCount].Path) ? new { @class = "DefaultPagePath", @maxlength = 256, @required = "true" } : null))
                 </td>
 
                 <td class="ps-1">@Html.DropDownListFor(model => model.Page.Routes[urlCount].Type, Html.GetEnumSelectList<PageRoute.PageRouteTypes>())</td>

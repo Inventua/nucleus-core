@@ -1,25 +1,25 @@
 ﻿var _progressHandle = -1;
 jQuery(function ()
-{  
-	jQuery('form').on('keydown', function (event)
-	{
-		if (event.key === 'Enter')
-		{
-			event.preventDefault();
+{
+  jQuery('form').on('keydown', function (event)
+  {
+    if (event.key === 'Enter')
+    {
+      event.preventDefault();
 
-			if (jQuery('#wizard-button-finish').is(':visible'))
-			{
-				jQuery('#wizard-button-finish').trigger('click');
-			}
+      if (jQuery('#wizard-button-finish').is(':visible'))
+      {
+        jQuery('#wizard-button-finish').trigger('click');
+      }
 
-			return false;
-		}
-	});
+      return false;
+    }
+  });
 
   jQuery(Page).on("progress", function ()
   {
     jQuery('.wizard-show-progress').addClass('show');
-	});
+  });
 
   jQuery(Page).on("ready", function ()
   {
@@ -39,7 +39,7 @@ jQuery(function ()
     jQuery('.site-template-list-group-item').removeClass('active');
     jQuery('.site-template-list-group-item[data-select="' + jQuery(this).val() + '"]').addClass('active');
   });
-    
+
   jQuery('button[data-bs-toggle="tab"][data-bs-target="#site-install"]').on('shown.bs.tab', function (event)
   {
     // refresh the extensions display if the user navigates from the file systems tab to the extensions tab
@@ -48,7 +48,7 @@ jQuery(function ()
       jQuery('#refresh-extensions').trigger('click');
     }
   });
-    jQuery('button[data-bs-toggle="tab"][data-bs-target="#user-settings"]').on('shown.bs.tab', function (event)
+  jQuery('button[data-bs-toggle="tab"][data-bs-target="#user-settings"]').on('shown.bs.tab', function (event)
   {
     jQuery('#wizard-button-next').removeClass('show');
     jQuery('#wizard-button-finish').addClass('show');
@@ -90,10 +90,13 @@ jQuery(function ()
 
   jQuery('#wizard-button-finish').on('click', function ()
   {
-    _progressHandle = window.setTimeout(function ()
+    if (form[0].checkValidity())
     {
-      jQuery('.wizard-progress').addClass('show');
-    }, 2000);
+      _progressHandle = window.setTimeout(function ()
+      {
+        jQuery('.wizard-progress').addClass('show');
+      }, 2000);
+    }
   });
   Page.EnableEnhancedToolTips(true);
 });

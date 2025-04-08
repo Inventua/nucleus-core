@@ -10,7 +10,7 @@
 		@Html.HiddenFor(model => model.SiteGroup.Id)
 			
 		<SettingsControl caption="Name" helptext="Site Group name.  This is the display name for the site group.">
-			@Html.TextBoxFor(model => model.SiteGroup.Name, new { @maxlength = 256 })
+      @Html.TextBoxFor(model => model.SiteGroup.Name, new { @maxlength = 256, @required = "true" })
 		</SettingsControl>
 
 		<SettingsControl caption="Description" helptext="Site group description.  This is used for reference purposes only.">

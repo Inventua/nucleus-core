@@ -23,22 +23,19 @@ Nucleus.[version].Install-win_x64.zip file.
    you do not already have Powershell, download it [here](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.4).
 
    3. At the prompt, navigate to your installation directory using the `CD` command:
-      ```
-      cd c:\Nucleus  
-      ```
+
+          cd c:\Nucleus
 
    4. Run the Powershell script:
-      ```
-      .\nucleus-install.ps1  
-      ```
+      
+          .\nucleus-install.ps1
+      
       Follow the prompts to install Nucleus. Once the script is complete, open a web browser and enter the IP address of your server, or its host name.  When you use Internet 
       Information Services (IIS) in Windows, the default port is 80, so you don't need to specify a port in your web browser.
 
-      ```
-      http://host-name
+          http://host-name
 
-      http://ip-address
-      ```
+          http://ip-address
       
       The [Setup Wizard](/getting-started/#setup-wizard) will run.  
 
@@ -48,22 +45,21 @@ Nucleus.[version].Install-win_x64.zip file.
       > You can optionally specify command-line options for the PowerShell script. For a new installation you will not generally need to specify any command-line options. You can 
       view command-line options with the "Get-Help" command:
  
-      ```
-      Get-Help .\nucleus-install.ps1  
-      ```
-
+          Get-Help .\nucleus-install.ps1  
+      
       {.table-25-75}
+
       |                                  |                                                                                       |
       |----------------------------------|---------------------------------------------------------------------------------------|
-      | -Site                            | Specify the name of the IIS Web Site to create or update.  Default: Default Web Site  |
-      | -Name                            | Specifies the name of the IIS application to create or update. Default: Nucleus       |
-      | -Port                            | Specify the port to use when creating an IIS Web Site. Default: 80                    |
+      | -Site                            | Specify the name of the IIS Web Site to create or update.  Default: Default Web Site.  |
+      | -Name                            | Specifies the name of the IIS application to create or update. Default: Nucleus.       |
+      | -Port                            | Specify the port to use when creating an IIS Web Site. Default: 80.                    |
       | -ApplicationPool                 | Specifies the name of the IIS Application Pool to create or update. Default: Application name (-Name) plus "AppPool".  |
       | -Path                            | Specifies the folder where Nucleus is installed. Default: The folder which contains this script.  |
       | -DataPath                        | Specifies the folder where Nucleus stores data. Default: C:\ProgramData\Nucleus.  |
       | -NetCoreVersion                  | Specifies the version of ASP.NET Core to check for and install if required.  |
       | -Environment                     | Specifies the environment name to configure for your installation. Default: Production.  |
-      | -ZipFile                         | Specifies an install or upgrade package to unzip.  If there is no zip file present in the installation folder and this parameter is not specified, the script assumes that a package has been manually un-zipped, so no package file needs to be unzipped. Default: detect  |
+      | -ZipFile                         | Specifies an install or upgrade package to unzip.  If there is no zip file present in the installation folder and this parameter is not specified, the script assumes that a package has been manually un-zipped, so no package file needs to be unzipped. Default: detect.  |
       | -OverwriteExisting               | If set, specifies that the script can update path, application pool and other settings on existing IIS objects, if they already exist.  If this option is not used, existing objects are not updated, and may have the wrong values. Default: false.  |
       | -AutoInstall                     | If set, the script will execute without user input. Default: false,  |
 
@@ -97,11 +93,9 @@ If you are setting up a development environment, replace `Production` with `Deve
    7.  Open a web browser and enter the IP address of your server, or its host name.  When you use Internet 
       Information Services (IIS) in Windows, the default port is 80, so you don't need to specify a port in your web browser.
 
-      ```
-      http://host-name
+            http://host-name
 
-      http://ip-address
-      ```
+            http://ip-address
       
       The [Setup Wizard](/getting-started/#setup-wizard) will run.  
 

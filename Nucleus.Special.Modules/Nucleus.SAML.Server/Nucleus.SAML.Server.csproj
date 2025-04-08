@@ -63,7 +63,7 @@
     <ExtensionFolder>SAML Server</ExtensionFolder>
     <Version>3.0.0</Version>
     <Product>Nucleus</Product>
-    <Copyright>(c) Inventua Pty Ptd</Copyright>
+    <Copyright>© Inventua Pty Ptd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
   </PropertyGroup>
 

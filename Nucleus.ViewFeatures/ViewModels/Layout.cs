@@ -37,7 +37,7 @@ namespace Nucleus.ViewFeatures.ViewModels
     public string ControlPanelUri { get; set; } 
 
     /// <summary>
-    /// Css class used to control control panel docking location.
+    /// Css class used to control the control panel docking location.
     /// </summary>
     public string ControlPanelDockingCssClass { get; set; }
 

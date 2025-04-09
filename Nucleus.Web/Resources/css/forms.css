@@ -1,8 +1,13 @@
-﻿/*! forms.css | Styles for form controls in Nucleus CMS.  (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! forms.css | Styles for form controls in Nucleus CMS. (c) Inventua Pty Ptd.  www.nucleus-cms.com */
 :root
 {
   --forms-input-border: solid 1px black;
   --forms-input-invalid-border: solid 0.25rem orange;
+}
+
+[data-bs-theme=dark]
+{
+  --forms-input-border: solid 1px var(--bs-border-color);
 }
 
 .nucleus-flex-fields
@@ -159,17 +164,31 @@ input[type=text]:invalid, input[type=email]:invalid, input[type=tel]:invalid, in
   border-right: var(--forms-input-invalid-border);
 }
 
+  /* 
+    the repeated (background styles) in the next block ([data-bs-theme=dark]) are required for edge cases like the text editor 'insert image' popup, because 
+    tinymce has background:0 0 which reverts background-repeat and background-color to defaults 
+    The use of !important is also to handle css from text editors
+  */
+    
   select:not(.no-appearance-override)
-  {
+  {    
     appearance: none !important;
     -webkit-appearance: none;
-    background: url(data:image/svg+xml;base64,PHN2ZyAKICAgICB2ZXJzaW9uPSIxLjEiIAogICAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgCiAgICAgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIAogICAgIHdpZHRoPSIxMHB4IiBoZWlnaHQ9IjZweCIgCiAgICAgdmlld0JveD0iMCAwIDEwIDYiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPiAKICAgPGc+IAo8aW1hZ2Ugd2lkdGg9IjEwIiBoZWlnaHQ9IjYiIHhsaW5rOmhyZWY9ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCwgCmlWQk9SdzBLR2dvQUFBQU5TVWhFVWdBQUFBb0FBQUFHQ0FZQUFBRDY4QS9HQUFBQUdYUkZXSFJUYjJaMGQyRnlaUUJCWkc5aVpTQkoKYldGblpWSmxZV1I1Y2NsbFBBQUFBRjVKUkVGVWVOcGN6TEVOd0RBSUJFREdTT2xSR0NPanBHUVR4c2dvS1JrakpmRWoyZnBRSUwyZQpBOGxNTWJNcklnNWtIblR1ZmlJWEVwRjNqUEV3UmxiVkd6dmdLb0Jta1FzelFsY2YxelhobkNnWmJkaHhSei9JdUNQTUo4QUFDZVdGCkp4dEtjTWNBQUFBQVNVVk9SSzVDWUlJPQoiLz4gCiAgIDwvZz4gCjwvc3ZnPgkK) no-repeat !important;
-    padding-right: 1.4rem !important;
-    background-position: right 6px center !important;
+    background-image: url('data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="black"><path d="M480-333 240-573l51-51 189 189 189-189 51 51-240 240Z"/></svg>')!important;
+    background-repeat: no-repeat!important;
+    padding-right: 1.6rem !important;
+    background-position: right 1px center!important;
     outline: black !important;
-    color: black !important;
   }
-
+    
+  [data-bs-theme=dark] select:not(.no-appearance-override)
+  {
+    background-image: url('data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="white"><path d="M480-333 240-573l51-51 189 189 189-189 51 51-240 240Z"/></svg>')!important;
+    background-position: right 1px center !important;
+    background-repeat: no-repeat!important;
+    background-color: var(--bs-body-bg)!important;  
+  } 
+  
   /* This is just for webkit/iOS, prevents Apple devices from applying Apple styles to input controls so that display is consistent across platforms */
   input[type=text]:not(.no-appearance-override),
   input[type=button]:not(.no-appearance-override),

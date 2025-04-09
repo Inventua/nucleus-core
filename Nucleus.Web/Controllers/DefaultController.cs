@@ -186,8 +186,8 @@ public class DefaultController : Controller
       logger?.LogError(ex, "Error reading site css file path.");
     }
 
-    viewModel.ControlPanelDockingCssClass = viewModel.CanEdit && IsTopDockSelected(httpContext) ? "control-panel-dock-top" : "";   
-
+    viewModel.ControlPanelDockingCssClass = viewModel.CanEdit && httpContext.IsTopDockSelected() ? "control-panel-dock-top" : "";
+    
     if (viewModel.IsEditing)
     {
       // refresh editing cookie expiry
@@ -222,15 +222,5 @@ public class DefaultController : Controller
     }
 
     return false;
-  }
-
-  private static Boolean IsTopDockSelected(Microsoft.AspNetCore.Http.HttpContext context)
-  {
-    if (Boolean.TryParse(context.Request.Cookies[PermissionExtensions.CONTROL_PANEL_DOCKING_COOKIE_NAME], out Boolean isSelected))
-    {
-      return isSelected;
-    }
-
-    return false;
-  }
+  }  
 }

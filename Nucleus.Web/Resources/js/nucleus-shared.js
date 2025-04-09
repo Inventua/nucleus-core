@@ -1736,12 +1736,10 @@ function _Page()
   // Add _Layout.cshtml event handlers, which are used to communicate/execute events from the admin iframe to the main window.
 
   // ExpandAdminFrame:  Show or hide the admin iframe
-  function _addEventHandlers(toggleEditCookieName, controlPanelDockingCookieName)
+  function _addEventHandlers(toggleEditCookieName, controlPanelDockingCookieName, controlPanelThemeCookieName)
   {
     window.document.addEventListener('ExpandAdminFrame', function (args)
     {
-      //var adminFrame = jQuery('#nucleus-admin-frame');
-      //args.detail !== null && args.detail.expand ? adminFrame.addClass('nucleus-admin-frame-expanded') : adminFrame.removeClass('nucleus-admin-frame-expanded');
       var bodyElement = jQuery('body');
       args.detail !== null && args.detail.expand ? bodyElement.addClass('nucleus-admin-frame-expanded') : bodyElement.removeClass('nucleus-admin-frame-expanded');
     }, false);
@@ -1754,6 +1752,13 @@ function _Page()
       document.cookie = controlPanelDockingCookieName + '=' + cookieValue + '; Path=/; max-age=' + cookieAge;
     }, false);
 
+    window.document.addEventListener('SetControlPanelTheme', function (args)
+    {
+      var cookieValue = args.detail.theme;
+      var cookieAge = '3600';
+      document.cookie = controlPanelThemeCookieName + '=' + cookieValue + '; Path=/; max-age=' + cookieAge;
+    }, false);
+        
     // Refresh event. Set or clear the edit-mode cookie, fade out the display and reload the current Url
     window.document.addEventListener('Refresh', function (args)
     {
@@ -1788,6 +1793,11 @@ function _Page()
         {
           // handle modal title and help link.  Similar code is in _postRender - _postRender handles modals which don't contain an
           // IFRAME, this code handles modals which contain an IFRAME.
+          var theme = Page.GetCookie('nucleus_control_panel_theme');
+          if (typeof theme !== 'undefined')
+          {
+            jQuery('#nucleus-popupdialog').attr('data-bs-theme', theme);
+          }
 
           // find the modal which contains the args.detail.element DOM element (the iframe)
           var element = jQuery(args.detail.element);

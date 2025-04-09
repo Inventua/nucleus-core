@@ -1,0 +1,98 @@
+{
+	"schemaName": "Nucleus.Modules.Maps",
+	"version": "01.00.00",
+	"operations": [
+		{
+			"createTable": {
+				"name": "MapMarkers",
+        "columns": [
+          {
+            "name": "Id",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "ModuleId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "Size",
+            "clrType": "int",
+            "isnullable": true
+          },
+          {
+            "name": "Color",
+            "clrType": "string",
+            "maxLength": 9,
+            "isnullable": true
+          },
+          {
+            "name": "Label",
+            "clrType": "string",
+            "maxLength": 1,
+            "isnullable": true
+          },
+          {
+            "name": "Legend",
+            "clrType": "string",
+            "maxLength": 64,
+            "isnullable": true
+          },
+          {
+            "name": "Latitude",
+            "clrType": "double",
+            "isnullable": false
+          },
+          {
+            "name": "Longitude",
+            "clrType": "double",
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+				"primaryKey": {
+					"name": "PK_MapMarkers",
+					"isclustered": true,
+					"columns": [ "Id" ]
+				},
+				"foreignKeys": [
+					{
+						"name": "FK_MapMarkers_ModuleId",
+						"Columns": [ "ModuleId" ],
+						"PrincipalTable": "PageModules",
+						"PrincipalColumns": [ "Id" ],
+						"OnDelete": "Cascade"
+					}
+				]
+			}
+		},
+		{
+      "createIndex": {
+        "name": "IX_MapMarkers_ModuleId",
+        "table": "MapMarkers",
+        "isunique": false,
+        "columns": [ "ModuleId" ]
+      }
+		}
+	]
+}

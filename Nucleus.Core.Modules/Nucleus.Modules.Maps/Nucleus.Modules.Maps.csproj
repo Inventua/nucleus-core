@@ -42,6 +42,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.00.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.13.2" />
     <PackageReference Include="Azure.Maps.Rendering" Version="2.0.0-beta.1" />
     <PackageReference Include="Azure.Maps.Search" Version="2.0.0-beta.4" />

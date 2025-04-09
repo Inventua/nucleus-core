@@ -20,12 +20,14 @@ The accuracy of the coordinates is dependent on the address entered.
 |                        |                                                                                      |
 |------------------------|--------------------------------------------------------------------------------------|
 | API Key                | Your service API key. Get the API Key from the Azure Portal or Google Console. |
-| Zoom Level             | Zoom level of the map. 
 | Save to                | Location of folder/file name of the image to download and save.  |
 | Latitude               | Latitude coordinate value of the map. Based on the distance from the prime meridian (Greenwich Meridian). |
 | Longitude              | Longitude coordinate value of the map. Based on the distance from the prime meridian (Greenwich Meridian). |
+| Zoom Level             | Zoom level of the map. 
 | Width                  | Horizontal dimension size of the map image. |
 | Height                 | Vertical dimension size of the map image. |
+| Show Marker            | Marker displayed on the center of the map image. |
+
 
 ### Azure maps
 The `Azure Maps` settings provides an alternative authentication method to render a map image. The client id will only be used
@@ -45,3 +47,24 @@ The `Google Maps` settings has additional settings for rendering a map image.
 | Map Type          | (Optional) Type of rendered image. Selected values are roadmap (default), satellite, terrain and hybrid. |
 | Scale             | (Optional) Resolution of the rendered image. Can be set to either 1 (default) or 2 (higher resolution). |
 
+![Marker List](maps-marker-list.png)
+
+## Marker list
+Additional markers on the map can be added to highlight points of interests on the image for users.
+
+Users can use the geocoding feature to pin markers on the map image. Markers can be customized by the size, color and a label. 
+** Markers may not be visible if the location is out of range on the map image.
+
+The limit for the number of markers are determined by the map providers. Refer to the API links of the map provider for more information on the limits and conditions
+for displaying markers.
+
+
+{.table-25-75}
+|                   |                                                                                      |
+|-------------------|--------------------------------------------------------------------------------------|
+| Latitude          | Latitude coordinate value of the marker. Based on the distance from the prime meridian (Greenwich Meridian). |
+| Longitude         | Longitude coordinate value of the marker. Based on the distance from the prime meridian (Greenwich Meridian). |
+| Size              | (Optional) Size of the marker with values ranging from tiny, small and normal. |
+| Color             | (Optional) Color of the marker represented as a hexidecimal value. |
+| Label             | (Optional) Denoted as a single upper alphanumeric character ([A-Z0-9]) on the marker. |
+| Legend            | (Optional) Color coded for point of interest markers. |

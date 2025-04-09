@@ -1,0 +1,31 @@
+﻿@model Nucleus.Modules.Maps.ViewModels.Settings.GeocodingLocationSearch
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+@{
+  ViewContext.ViewData.TemplateInfo.HtmlFieldPrefix = Model.HtmlFieldPrefix;
+}
+<div class="nucleus-flex-fields">
+  <SettingsControl caption="Address" helptext="Address to lookup the coordinates">
+    <div class="d-flex gap-1">
+      <div class="d-flex flex-column flex-1 gap-1">
+        @Html.TextBoxFor(model => model.Address, new { @class = "flex-1", @maxlength = "256", @placeholder = "Address" })
+        @if (Model.Locations?.Any() == true)
+        {
+          <select class="map-marker-location">
+            @if (Model.Locations.Count() > 1)
+            {
+              <option>(select)</option>
+            }
+            @foreach (var location in Model.Locations)
+            {
+              <option data-latitude="@location.Geometry.Latitude" data-longitude="@location.Geometry.Longitude">@location.Address</option>
+            }
+          </select>
+        }
+      </div>
+      @Html.SubmitButton("", "Lookup", @Url.NucleusAction("LookupMarkerAddress", "MapsSettings", "Maps"), new { @class = "btn btn-secondary btn-sm mb-auto" , @data_target = ".map-markers .location-picker"  })
+    </div>
+  </SettingsControl>
+</div>

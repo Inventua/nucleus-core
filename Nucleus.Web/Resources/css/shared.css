@@ -1,8 +1,8 @@
 ﻿/*! shared.css | Styles for all pages in Nucleus CMS.  (c) Inventua Pty Ptd.  www.nucleus-cms.com */
 :root
 {
-  --control-panel-size: 100px;
-  --control-panel-background-color: #444;
+  --control-panel-sidebar-size: 100px;
+  --control-panel-sidebar-background-color: #444;
 
   --nucleus-default-gap-horizontal: 0.75rem;
   --nucleus-default-gap-vertical: 0.75rem;
@@ -11,7 +11,7 @@
   --font-size-small: 0.9rem;
   --font-size-smallest: 0.8rem;
   
-  --nucleus-default-border-color: #dee2e6;
+  --nucleus-default-border-color: var(--bs-border-color);
   --nucleus-default-hover-color: #dddddd;
 
   --nucleus-menu-item-padding: 0.5rem;
@@ -86,32 +86,32 @@ body.control-panel-dock-top.nucleus-admin-frame-expanded
 .nucleus-admin-frame
 {
 	position: fixed;
-	background-color: var(--control-panel-background-color);
+	background-color: var(--control-panel-sidebar-background-color);
 	top: 0;
 	left: 0;
 	border: 0;
 	z-index: 1040;  
 	transition: none;  /* prevent transition on close */
-  width: var(--control-panel-size);
+  width: var(--control-panel-sidebar-size);
 	height: 100%;
 }
 
 .nucleus-admin-frame-placeholder
 {
-  width: var(--control-panel-size);
+  width: var(--control-panel-sidebar-size);
 	height: 100%;
 	float: left;
 }
 
 .control-panel-dock-top .nucleus-admin-frame, .control-panel-dock-top .nucleus-admin-frame-placeholder
 {
-  height: var(--control-panel-size);
+  height: var(--control-panel-sidebar-size);
   width: 100%;
 }
 
 .control-panel-dock-top .nucleus-admin-frame
 {
-  position: absolute; /*sticky;*/
+  position: absolute; 
 }
 
 .control-panel-dock-top .nucleus-admin-frame-placeholder
@@ -383,7 +383,6 @@ table.table-sticky-headers thead th
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	background-color: white;
 }
 
 /*  Extend bootstrap width classes to provide a "width 1", which is generally used for table cells to specify that the cell should be as small as */
@@ -809,6 +808,11 @@ button.btn.disabled
   pointer-events: unset;
 }
 
+[data-bs-theme=dark] .btn.btn-outline-dark
+{
+  color: var(--bs-body-color);
+}
+
 /*  Toggle switch plugin  */
 input[type=range].ToggleSwitch
 {
@@ -898,7 +902,6 @@ input[type=range].ToggleSwitch.checked:after
 .trumbowyg-editor, .trumbowyg-textarea, .tox.tox-tinymce, .nucleus-htmleditordefaults
 {
 	height: auto!important;	
-	background-color: white;
 	padding: 4px;
 	min-height: 30vh;
 	flex-grow: 1;

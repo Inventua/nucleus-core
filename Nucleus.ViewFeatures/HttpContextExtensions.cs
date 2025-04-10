@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+using Nucleus.Extensions.Authorization;
 
 namespace Nucleus.ViewFeatures;
 
@@ -27,4 +28,28 @@ public static class HttpContextExtensions
     return new StatusCodeResult((int)System.Net.HttpStatusCode.Found);
   }
 
+  /// <summary>
+  /// Return the user's selected control panel sidebar docking setting.
+  /// </summary>
+  /// <param name="context"></param>
+  /// <returns></returns>
+  public static Boolean IsTopDockSelected(this HttpContext context)
+  {
+    if (Boolean.TryParse(context.Request.Cookies[PermissionExtensions.CONTROL_PANEL_DOCKING_COOKIE_NAME], out Boolean isSelected))
+    {
+      return isSelected;
+    }
+
+    return false;
+  }
+
+  /// <summary>
+  /// Return the user's selected control panel theme setting.
+  /// </summary>
+  /// <param name="context"></param>
+  /// <returns></returns>
+  public static string GetTheme(this HttpContext context)
+  {
+    return context.Request.Cookies[PermissionExtensions.CONTROL_PANEL_THEME_COOKIE_NAME] ?? "";
+  }
 }

@@ -68,13 +68,13 @@ namespace Nucleus.ViewFeatures.HtmlHelpers
       NUCLEUS_CONTAINER_STYLES=80
     }
 
-    private const string WELLKNOWN_BOOTSTRAP = "~/Resources/Libraries/Bootstrap/5.3.2/css/bootstrap.css";
+    private const string WELLKNOWN_BOOTSTRAP = $"~/Resources/Libraries/Bootstrap/{AddScriptHtmlHelper.BOOTSTRAP_VERSION}/css/bootstrap.css";
     private const string WELLKNOWN_NUCLEUS_SHARED = "~/Resources/css/shared.css";
     private const string WELLKNOWN_NUCLEUS_ADMIN = "~/Resources/css/admin.css";
     private const string WELLKNOWN_NUCLEUS_FORMS = "~/Resources/css/forms.css";
     private const string WELLKNOWN_NUCLEUS_EDITMODE = "~/Resources/css/editmode.css";
     private const string WELLKNOWN_NUCLEUS_PAGINGCONTROL = "~/Shared/Controls/Views/PagingControl.css";
-    private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR = "~/Resources/Libraries/Monaco/0.50.0/min/vs/editor/editor.main.css";
+    private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR = $"~/Resources/Libraries/Monaco/{AddScriptHtmlHelper.MONACO_VERSION}/min/vs/editor/editor.main.css";
     private const string WELLKNOWN_NUCLEUS_CONTAINER_STYLES = "~/Shared/Containers/container-styles.css";
 
     private static readonly string[] WELL_KNOWN_PATHS = 

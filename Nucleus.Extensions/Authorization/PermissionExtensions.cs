@@ -17,12 +17,17 @@ public static class PermissionExtensions
   /// <summary>
   /// Name of the cookie used to track whether the user is in "edit mode".
   /// </summary>
-  public static string EDIT_COOKIE_NAME = "nucleus_editmode";
+  public const string EDIT_COOKIE_NAME = "nucleus_editmode";
 
   /// <summary>
-  /// Name of the cookie used to store the user control panel docking location.
+  /// Name of the cookie used to store the user's selected control panel docking location.
   /// </summary>
-  public static string CONTROL_PANEL_DOCKING_COOKIE_NAME = "nucleus_control_panel_docking";
+  public const string CONTROL_PANEL_DOCKING_COOKIE_NAME = "nucleus_control_panel_docking";
+
+  /// <summary>
+  /// Name of the cookie used to store the user's selected control panel theme.
+  /// </summary>
+  public const string CONTROL_PANEL_THEME_COOKIE_NAME = "nucleus_control_panel_theme";
 
   /// <summary>
   /// Returns a true/false value indicating whether the user is allowed to access the resource represented by the specified permission.

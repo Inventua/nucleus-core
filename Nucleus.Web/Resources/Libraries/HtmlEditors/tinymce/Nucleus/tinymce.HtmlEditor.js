@@ -63,12 +63,16 @@
         tinymce.EditorManager.remove();
       }
 
+      var theme = Page.GetCookie('nucleus_control_panel_theme');
+      
       var htmlEditor = tinymce.init({
         target: value,
         document_base_url: document.baseURI,
         convert_urls: false,
         height: '100%',
-        skin: 'tinymce-5',
+        skinxx: 'tinymce-5',
+        skin: theme === 'dark' ? "tinymce-5-dark" : "tinymce-5",
+        content_css: theme === 'dark' ? "dark" : "default",
         plugins: plugins,
         menubar: false,
         toolbar: toolbar,

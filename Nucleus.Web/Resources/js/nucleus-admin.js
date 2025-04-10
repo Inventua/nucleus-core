@@ -5,6 +5,12 @@ var navstack = [];
 
 function _handleContentLoaded(e, args)
 {
+  var theme = Page.GetCookie('nucleus_control_panel_theme');
+  if (typeof theme !== 'undefined')
+  {
+    jQuery('html').attr('data-bs-theme', theme);
+  }
+
   if (args.target === null || typeof (args.target) === 'undefined')
   {
     args.target = jQuery(document);
@@ -17,7 +23,7 @@ function _handleContentLoaded(e, args)
     jQuery('.nucleus-control-panel-content').removeClass('show');
   }
 
-  // Attach module editor forms and form-submit controls _PostPartialContent
+  // Attach module editor forms and form-submit controls to _PostPartialContent
   jQuery(document).off('submit.admin');
   jQuery(document).on('submit.admin', '.ModuleEditor form, .ModuleEditor form input[type="submit"], .ModuleEditor form button[type="submit"]', args.page.PostPartialContent);
 
@@ -82,11 +88,20 @@ function _handleContentLoaded(e, args)
   jQuery('#nucleus-edit-content-btn').off('click.toggleMode');
   jQuery('#nucleus-edit-content-btn').on('click.toggleMode', ToggleEditMode);
 
+  // sidebar align top/left controls
   jQuery('.nucleus-control-panel-sidebar .dock-top-btn, .nucleus-control-panel-sidebar .dock-left-btn').off('click.toggleDocking');
   jQuery('.nucleus-control-panel-sidebar .dock-top-btn, .nucleus-control-panel-sidebar .dock-left-btn').on('click.toggleDocking', function (event)
   {
     jQuery('body').toggleClass('control-panel-dock-top');
     window.parent.document.dispatchEvent(new CustomEvent('ToggleControlPanelDocking'));
+  });
+
+  // sidebar theme (light mode/dark mode) controls
+  jQuery('.nucleus-control-panel-sidebar .theme-light-btn, .nucleus-control-panel-sidebar .theme-dark-btn').off('click.setTheme');
+  jQuery('.nucleus-control-panel-sidebar .theme-light-btn, .nucleus-control-panel-sidebar .theme-dark-btn').on('click.setTheme', function (event)
+  {
+    jQuery('html').attr('data-bs-theme', jQuery(this).attr('data-theme'));
+    window.parent.document.dispatchEvent(new CustomEvent('SetControlPanelTheme', { detail: { theme: jQuery(this).attr('data-theme') } }));    
   });
 
   function AdminMenuItem_Click(event)

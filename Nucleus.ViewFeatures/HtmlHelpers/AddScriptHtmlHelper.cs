@@ -107,8 +107,13 @@ public static class AddScriptHtmlHelper
     public const int LATE = 1000;
   }
 
-  private const string WELLKNOWN_BOOTSTRAP = "~/Resources/Libraries/Bootstrap/5.3.2/js/bootstrap.bundle.js";
-  private const string WELLKNOWN_JQUERY = "~/Resources/Libraries/jQuery/3.7.1/jquery.js";
+  internal const string BOOTSTRAP_VERSION = "5.3.5";
+  internal const string JQUERY_VERSION = "3.7.1";
+  internal const string MONACO_VERSION = "0.50.0";
+
+
+  private const string WELLKNOWN_BOOTSTRAP = $"~/Resources/Libraries/Bootstrap/{BOOTSTRAP_VERSION}/js/bootstrap.bundle.js";
+  private const string WELLKNOWN_JQUERY = $"~/Resources/Libraries/jQuery/{JQUERY_VERSION}/jquery.js";
   private const string WELLKNOWN_NUCLEUS_SHARED = "~/Resources/js/nucleus-shared.js";
   private const string WELLKNOWN_NUCLEUS_PAGELIST = "~/Resources/js/jquery-pagelist.js";
   private const string WELLKNOWN_NUCLEUS_ADMIN = "~/Resources/js/nucleus-admin.js";
@@ -119,9 +124,9 @@ public static class AddScriptHtmlHelper
   // - Resources\Libraries\Monaco\Nucleus\monaco-editor.js 
   // - AddStyleHtmlHelper.cs [WELLKNOWN_NUCLEUS_MONACO_EDITOR]
   private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR = "~/Resources/Libraries/Monaco/Nucleus/monaco-editor.js";
-  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER = "~/Resources/Libraries/Monaco/0.50.0/min/vs/loader.js";
-  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS = "~/Resources/Libraries/Monaco/0.50.0/min/vs/editor/editor.main.nls.js";
-  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_MAIN = "~/Resources/Libraries/Monaco/0.50.0/min/vs/editor/editor.main.js";
+  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/loader.js";
+  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/editor/editor.main.nls.js";
+  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_MAIN = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/editor/editor.main.js";
 
   private const string WELLKNOWN_BLAZOR_SERVER = "~/_framework/blazor.server.js";
   private const string WELLKNOWN_BLAZOR_WEB = "~/_framework/blazor.web.js";

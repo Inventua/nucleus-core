@@ -1115,7 +1115,7 @@ ul.nucleus-control-panel-items button
   padding: 0.5rem;
 }
 
-[data-bs-theme=dark], .nucleus-adminpage .ExtensionInstaller .InstalledExtensions > div
+[data-bs-theme=dark] .nucleus-adminpage .ExtensionInstaller .InstalledExtensions > div
 {
   background-color: black;
 }

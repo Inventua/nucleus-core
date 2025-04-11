@@ -6,12 +6,9 @@
 	<div>@Model.SelectedFile.Name</div>
 	@if (Model.ShowSelectAnother)
 	{
-		<span>
-      <label class="btn btn-sm btn-secondary">
-			  Select Another File
-			<input type="submit" class="collapse btn btn-primary" formaction="@Url.NucleusAction(@Model.SelectAnotherActionName, Model.ControllerName, Model.AreaName, Model.ExtensionName)">
-		</label>
-	</span>
+    <button type="submit" class="btn btn-sm btn-secondary" formaction="@Url.NucleusAction(@Model.SelectAnotherActionName, Model.ControllerName, Model.AreaName, Model.ExtensionName)">
+      Select Another File
+    </button>
 	}
 	<span class="file-link collapse">@Url.FileLink(Model.SelectedFile)</span>
 	@Html.Hidden(@Model.PropertyName + $".{nameof(File.Id)}", Model.SelectedFile.Id)

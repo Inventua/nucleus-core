@@ -183,6 +183,11 @@ body.control-panel-dock-top.nucleus-admin-frame-expanded
 	margin-right: 0.5rem;
 }
 
+#nucleus-dialog
+{
+  z-index: 2000;
+}
+
 /*  Indeterminate progress bar, for use with bootstrap progress class */
 @keyframes indeterminate 
 {

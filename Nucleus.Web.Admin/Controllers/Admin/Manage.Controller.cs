@@ -34,7 +34,6 @@ public class ManageController : Controller
       Extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
         .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
         .OrderBy(extension => extension.FriendlyName)
-        .ToList()
     };
 
     return View("Index", viewModel);
@@ -51,7 +50,6 @@ public class ManageController : Controller
       Extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
         .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
         .OrderBy(extension => extension.FriendlyName)
-        .ToList()
     };
 
     viewModel.ControlPanelExtension = viewModel.Extensions.Where(ext => ext.Id == id).FirstOrDefault();

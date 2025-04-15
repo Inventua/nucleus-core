@@ -16,6 +16,16 @@ namespace Nucleus.Abstractions.Models.Cache;
 public interface ICacheCollection
 {
   /// <summary>
+  /// Event raised to the caller (CacheManager) to signal a cache cleared event.
+  /// </summary>
+  public event EventHandler<CacheClearedEventArgs> CacheCleared;
+
+  /// <summary>
+  /// Event raised to the caller (CacheManager) to signal a cache item removed event.
+  /// </summary>
+  public event EventHandler<CacheItemRemovedEventArgs> CacheItemRemoved;
+
+  /// <summary>
   /// Remove expired items from the cache.
   /// </summary>
   public void Collect();
@@ -42,18 +52,50 @@ public interface ICacheCollection
 }
 
 /// <summary>
+/// Low-level cache functions for use by load balancing support.
+/// </summary>
+public interface ILowLevelCacheCollection
+{
+
+  /// <summary>
+  /// Remove all items from the cache.
+  /// </summary>
+  /// <remarks>
+  /// This method is for use by load balancing support. It does not raise an OnCacheCleared event so that does not cause a recursive loop.
+  /// </remarks>
+  public void Truncate();
+
+
+  /// <summary>
+  /// Remove an item from the cache.
+  /// </summary>
+  /// <param name="key"></param>
+  /// <remarks>
+  /// This method is for use by load balancing support and should not be used by other components. It does not raise an OnItemRemoved 
+  /// event so that does not cause a recursive loop.
+  /// </remarks>
+  public void RemoveItem(string key);
+}
+
+/// <summary>
 /// Stores a collection of cached entities keys and values.  Provides operations to populate and retrieve, remove and clear items the cache.
 /// </summary>
-/// <typeparam name="TKey">Key type</typeparam>
+/// <typeparam name="TKey">Key type. The type must have an implementation of the .ToString() function which uniquely identifies the value of the item being cached.</typeparam>
 /// <typeparam name="TModel">Item type</typeparam>
 /// <remarks>
-/// Items are wrapped in a CacheItem object in order to apply a cache item expiry date.  This class has no Add method, instead the Get
-/// method has a Func parameter which contains an delegate which is invoked to get an instance of the item, if it is not already present 
+/// Items are wrapped in a CacheItem object in order to apply a cache item expiry date.  The Add method is private. Callers should use the Get
+/// method which has a Func parameter which contains an delegate which is invoked to get an instance of the item, if it is not already present 
 /// in the cache.
 /// </remarks>
-public class CacheCollection<TKey, TModel> : ICacheCollection
+public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCollection
 {
   private ConcurrentDictionary<TKey, CacheItem<TModel>> Cache { get; } = new();
+
+  /// <inheritDoc />
+  public event EventHandler<CacheClearedEventArgs> CacheCleared;
+
+  /// <inheritDoc />
+  public event EventHandler<CacheItemRemovedEventArgs> CacheItemRemoved;
 
   /// <summary>
   /// Cache name.
@@ -135,7 +177,7 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
         else
         {          
           this.Logger?.LogDebug("Removed expired '{type}' with key '{key}' from cache '{name}'.", typeof(TModel).Name, key, this.Name);
-          Remove(key);
+          this.Cache.TryRemove(key, out _); 
         }
       }
     }
@@ -143,7 +185,7 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
     return default;
   }
 
-  private Boolean IsNullOrEmpty(TModel value)
+  private static Boolean IsNullOrEmpty(TModel value)
   {
     if (value == null) return true;
 
@@ -171,12 +213,10 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
   /// </remarks>		
   private TModel Add(TKey key, TModel item)
   {
-    Collect();
-
     if (IsNullOrEmpty(item))
     {
       // this mostly happens when .Get/.GetAsync invokes itemReader and it returns a null result because the database record does not exist.
-      this.Remove(key);
+      this.Cache.TryRemove(key, out _);
     }
     else
     {
@@ -184,6 +224,7 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
       {
         // replace item
         value.Replace(item, DateTime.UtcNow.Add(this.Options.ExpiryTime));
+        OnItemRemoved(key);
       }
       else
       {
@@ -194,10 +235,12 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
         {
           // Remove oldest
           KeyValuePair<TKey, CacheItem<TModel>> oldestItem = this.Cache.OrderBy(item => item.Value.Expires).FirstOrDefault();
-          this.Cache.TryRemove(oldestItem);
+          this.Cache.TryRemove(oldestItem);          
         }
       }
     }
+
+    Collect();
 
     return item;
   }
@@ -221,15 +264,23 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
   /// <param name="key"></param>
   public void Remove(TKey key)
   {
-    this.Cache.TryRemove(key, out _);
+    if (this.Cache.TryRemove(key, out CacheItem<TModel> removedItem))
+    {
+      if (removedItem != null)
+      {
+        OnItemRemoved(key);
+      }
+    }
   }
 
+  
   /// <summary>
   /// Remove all items from the cache.
   /// </summary>
   public void Clear()
   {
     this.Cache.Clear();
+    OnCacheCleared();
   }
 
   /// <summary>
@@ -244,7 +295,53 @@ public class CacheCollection<TKey, TModel> : ICacheCollection
       foreach (KeyValuePair<TKey, CacheItem<TModel>> item in items)
       {
         this.Cache.TryRemove(item);
+        // we do not need to raise a CacheItemRemoved here, a Collect() event does not indicate a data update.
       }
     }
+  }
+
+  /// <summary>
+  /// Send a notification to subscribers to the "OnRemoved" event (load balancing management)
+  /// </summary>
+  /// <param name="key"></param>
+  private void OnItemRemoved(TKey key)
+  {
+    this.CacheItemRemoved?.Invoke(this, new CacheItemRemovedEventArgs(this, key));
+  }
+
+  private void OnCacheCleared()
+  {
+    this.CacheCleared?.Invoke(this, new CacheClearedEventArgs(this));
+  }
+
+
+  /// <summary>
+  /// Remove an item from the cache, specified by key.
+  /// </summary>
+  /// <param name="key"></param>
+  /// <remarks>
+  /// This method is for use by load balancing support and should not be used by other components. It does not raise an OnItemRemoved 
+  /// event so that does not cause a recursive loop.
+  /// </remarks>
+  public void RemoveItem(string key)
+  {
+    TKey itemKey = this.Cache.Where(item => item.Key.ToString() == key).Select(item => item.Key).FirstOrDefault();
+
+    if (!this.Cache.TryRemove(itemKey, out _))
+    {
+      // no warning, items in cache for one server won't necessarily be in other servers caches
+    }
+  }
+
+  /// <summary>
+  /// Remove all items from the cache.
+  /// </summary>
+  /// <remarks>
+  /// This method is for use by load balancing support and should not be used by other components. It does not raise an OnCacheCleared 
+  /// event so that does not cause a recursive loop.
+  /// </remarks>
+  public void Truncate()
+  {
+    this.Cache.Clear();
   }
 }

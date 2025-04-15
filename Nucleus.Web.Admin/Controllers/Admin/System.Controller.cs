@@ -10,6 +10,7 @@ using Newtonsoft.Json.Linq;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Cache;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.TaskScheduler;
 using Nucleus.Extensions;
@@ -87,7 +88,7 @@ public class SystemController : Controller
   {
     if (!String.IsNullOrEmpty(cache))
     {
-      this.CacheManager.Clear(cache);
+      (this.CacheManager.GetByName(cache) as ILowLevelCacheCollection).Truncate();
     }
     return View("Index", await BuildViewModel(viewModel));
   }

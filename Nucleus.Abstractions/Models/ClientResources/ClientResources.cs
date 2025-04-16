@@ -16,14 +16,35 @@ public class ClientResources
   /// </summary>
   public const string ITEMS_KEY = "PAGE_RESOURCES";
 
-
+  /// <summary>
+  /// Flag which is set by <see cref="LockScripts"/> to signal that no more scripts should be added.
+  /// </summary>
   public Boolean ScriptsLocked { get; private set; }
+
+  /// <summary>
+  /// Sets a flag to prevent any more scripts from being added to the <see cref="Scripts"/> list.
+  /// </summary>
+  /// <remarks>
+  /// This method is used in special-case scenarios for applications which need to take full control over the scripts which are 
+  /// included in the response.
+  /// </remarks>
   public void LockScripts() 
   { 
     this.ScriptsLocked = true;
   }
 
+  /// <summary>
+  /// Flag which is set by <see cref="LockStyles"/> to signal that no more scripts should be added.
+  /// </summary>
   public Boolean StylesLocked { get; private set; }
+
+  /// <summary>
+  /// Sets a flag to prevent any more stylesheets from being added to the <see cref="StyleSheets"/> list.
+  /// </summary>
+  /// <remarks>
+  /// This method is used in special-case scenarios for applications which need to take full control over the stylesheets which are 
+  /// included in the response.
+  /// </remarks>
   public void LockStyles()
   {
     this.StylesLocked = true;

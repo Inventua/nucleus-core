@@ -23,8 +23,6 @@ public class ContactUsController : Controller
 
 	private ILogger<ContactUsController> Logger { get; }
 
-	private IPageModuleManager PageModuleManager { get; }
-
 	private IListManager ListManager { get; }
 
 	private IMailTemplateManager MailTemplateManager { get; }
@@ -33,14 +31,13 @@ public class ContactUsController : Controller
 
 	private IHttpClientFactory HttpClientFactory { get; }
 
-	private const string GOOGLE_RECAPTCHA_VERIFY_SITE = "https://www.google.com/recaptcha/api/siteverify";
+	////private const string GOOGLE_RECAPTCHA_VERIFY_SITE = "https://www.google.com/recaptcha/api/siteverify";
 
-	public ContactUsController(Context context, IHttpClientFactory httpClientFactory, IListManager listManager, IPageModuleManager pageModuleManager, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, ILogger<ContactUsController> logger)
+	public ContactUsController(Context context, IHttpClientFactory httpClientFactory, IListManager listManager, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, ILogger<ContactUsController> logger)
 	{
 		this.Context = context;
 		this.HttpClientFactory = httpClientFactory;
 		this.ListManager = listManager;
-		this.PageModuleManager = pageModuleManager;
 		this.MailTemplateManager = mailTemplateManager;
 		this.MailClientFactory = mailClientFactory;
 		this.Logger = logger;
@@ -68,7 +65,7 @@ public class ContactUsController : Controller
 		}
 	}
 
-	private string MessagePropertyName(string propertyName)
+	private static string MessagePropertyName(string propertyName)
 	{
 		return $"{nameof(ViewModels.Viewer.Message)}.{propertyName}";
 	}
@@ -210,7 +207,7 @@ public class ContactUsController : Controller
 	/// </summary>
 	/// <param name="user"></param>
 	/// <returns></returns>
-	public Models.Settings GetCensored(Models.Settings settings)
+	private static Models.Settings GetCensored(Models.Settings settings)
 	{
 		return new Models.Settings()
 		{

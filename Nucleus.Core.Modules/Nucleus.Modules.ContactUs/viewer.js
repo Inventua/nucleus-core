@@ -31,7 +31,11 @@
             {
               verificationTokenElement.val(token);
               form.on('submit', Page.PostPartialContent);
-              form.trigger('submit');
+              //form.trigger('submit');
+              let submitEvent = new jQuery.Event("submit");
+              submitEvent.originalEvent = event;
+
+              form.trigger(submitEvent);
             });
         });
       });

@@ -21,17 +21,23 @@
         let verificationAction = jQuery(this).attr('data-verification-action');
         let form = jQuery(this).parents('form').first();
         let verificationTokenElement = jQuery(jQuery(this).attr('data-verification-token-element-selector'));
+        let control = jQuery(this);
 
         event.preventDefault();
 
         grecaptcha.ready(function ()
         {
+          control.prop('disabled', true);
+
           grecaptcha.execute(clientId, { action: verificationAction })
             .then(function (token)
             {
               verificationTokenElement.val(token);
               form.on('submit', Page.PostPartialContent);
-              form.trigger('submit');
+              let submitEvent = new jQuery.Event("submit");
+              submitEvent.originalEvent = event;
+
+              form.trigger(submitEvent);
             });
         });
       });

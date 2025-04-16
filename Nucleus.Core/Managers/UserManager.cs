@@ -589,7 +589,14 @@ namespace Nucleus.Core.Managers
 		/// <param name="user"></param>
 		public async Task SaveSystemAdministrator(User user)
 		{
-			using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+      User existing = await this.GetSystemAdministrator(user.UserName);
+
+      if (existing != null && existing.Id != user.Id)
+      {
+        throw new InvalidOperationException($"The name that you entered '{user.UserName}' is already used by an existing system administrator. Please enter a unique name.");
+      }
+
+      using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
 			{
 				await provider .SaveSystemAdministrator(user);
 				this.CacheManager.UserCache().Remove(user.Id);

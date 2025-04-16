@@ -68,8 +68,8 @@ public class CacheManager : ICacheManager
           CacheCollection<TKey, TModel> newCache = new(cacheName, this.Logger, options);
           this.Caches.Add(cacheKey, newCache);
 
-          newCache.CacheCleared += HandleCacheCleared;
-          newCache.CacheItemRemoved += HandleCacheItemRemoved;
+          newCache.CacheClear += HandleCacheClear;
+          newCache.CacheItemRemove += HandleCacheItemRemove;
 
           return newCache;
         }
@@ -147,9 +147,9 @@ public class CacheManager : ICacheManager
   /// <remarks>
   /// The Load balancing cache management component uses the system event to propagate cache changes to other servers.
   /// </remarks>
-  private void HandleCacheCleared(object sender, CacheClearedEventArgs e)
+  private void HandleCacheClear(object sender, CacheClearEventArgs e)
   {
-    this.EventManager.RaiseEvent<CacheClearedEventArgs, Nucleus.Abstractions.Models.Cache.CacheEventTypes.CacheCleared>(e);
+    this.EventManager.RaiseEvent<CacheClearEventArgs, Nucleus.Abstractions.Models.Cache.CacheEventTypes.CacheClear>(e);
   }
 
   /// <summary>
@@ -161,8 +161,8 @@ public class CacheManager : ICacheManager
   /// Manager classes (which use caching) remove items from the cache when the user updates their content.
   /// The Load balancing cache management component uses the system event to propagate cache changes to other servers.
   /// </remarks>
-  private void HandleCacheItemRemoved(object sender, CacheItemRemovedEventArgs e)
+  private void HandleCacheItemRemove(object sender, CacheItemRemoveEventArgs e)
   {
-    this.EventManager.RaiseEvent<CacheItemRemovedEventArgs, Nucleus.Abstractions.Models.Cache.CacheEventTypes.CacheItemRemoved>(e);
+    this.EventManager.RaiseEvent<CacheItemRemoveEventArgs, Nucleus.Abstractions.Models.Cache.CacheEventTypes.CacheItemRemove>(e);
   }
 }

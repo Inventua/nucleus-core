@@ -36,6 +36,7 @@ public class CacheUpdateBroadcaster
   
   private const string CACHE_CLEARED_NOTIFICATION_ACTION = nameof(Controllers.CacheController.ClearCache);
   private const string CACHE_ITEM_REMOVED_NOTIFICATION_ACTION = nameof(Controllers.CacheController.RemoveCacheItem);
+  private const string VERIFY_ACTION = nameof(Controllers.CacheController.Verify);
 
   private readonly TimeSpan INIT_TIMEOUT = TimeSpan.FromSeconds(30);
   private readonly TimeSpan REQUEST_TIMEOUT = TimeSpan.FromSeconds(20);
@@ -54,6 +55,21 @@ public class CacheUpdateBroadcaster
     this.ApiClient = apiClient;
     this.LoadBalancingManager = loadBalancingManager;
     this.Logger = logger;
+  }
+
+  public async Task<HttpResponseMessage> Verify(Models.Server server)
+  {
+    HttpResponseMessage response = await this.ApiClient.GetResponse
+    (
+      server.Name,
+      CACHE_MANAGER_ENDPOINT,
+      System.Net.Http.HttpMethod.Post,
+      VERIFY_ACTION,
+      request => request.Sign(server.ApiKey.Id, server.ApiKey.Secret),
+      new CacheClearMessage(this.LoadBalancingManager.Identity, "")
+    );
+
+    return response;
   }
 
   public async Task Send(CacheClearEventArgs item)
@@ -104,12 +120,12 @@ public class CacheUpdateBroadcaster
             }
             else if (!response.IsSuccessStatusCode)
             {
-              this.Logger.LogError("An error response ({status}) was received when broadcasting '{action}' server '{serverName}'.", response.StatusCode, action, server.Name);
+              this.Logger.LogError("An error response ({status}) was received when broadcasting an '{action}' action to server '{serverName}' [{item}].", response.StatusCode, action, server.Name, item);
             }
           }
           catch (Exception ex)
           {
-            this.Logger.LogError(ex, "Error broadcasting '{action}' to server '{serverName}'.", action, server.Name);
+            this.Logger.LogError(ex, "Error broadcasting an '{action}' action to server '{serverName}' [{item}].", action, server.Name, item);
           }
         }, cancellationTokenSource.Token)
       );

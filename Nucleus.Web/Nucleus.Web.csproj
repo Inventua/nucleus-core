@@ -217,8 +217,10 @@
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</None>
 		<Content Remove="Resources\Libraries\Monaco\0.50.0\package.json" />
+		<Content Remove="Resources\Libraries\Monaco\0.52.2\package.json" />
 		<Content Remove="Resources\Libraries\Monaco\Nucleus\readme.txt" />
     <None Include="Resources\Libraries\Monaco\0.50.0\package.json" />
+    <None Include="Resources\Libraries\Monaco\0.52.2\package.json" />
     <None Include="Resources\Libraries\Monaco\Nucleus\readme.txt" />
 		<None Include="Setup\install-log.config">
 		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>

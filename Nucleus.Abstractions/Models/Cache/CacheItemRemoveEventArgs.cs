@@ -47,6 +47,6 @@ public class CacheItemRemoveEventArgs : EventArgs
   /// <inheritDoc />
   public override string ToString()
   {
-    return $"CacheClear: {this.CacheName},{this.Key}";
+    return $"CacheItemRemove: {this.CacheName},{this.Key}";
   }
 }

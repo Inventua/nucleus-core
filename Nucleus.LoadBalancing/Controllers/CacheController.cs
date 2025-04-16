@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
@@ -41,41 +43,45 @@ public class CacheController : ControllerBase
     return Ok();
   }
 
-  /////// <summary>
-  /////// Return this server's identity (guid). The identity is used during initialization to determine which server endpoints match "this"
-  /////// server, so that we don't send cache update commands to "ourself".
-  /////// </summary>
-  /////// <returns></returns>
-  /////// <remarks>
-  /////// Endpoint: https://server/api/loadbalancing/cache/identify
-  /////// </remarks>
-  ////[HttpGet]
-  ////[ProducesResponseType(StatusCodes.Status200OK)]
-  ////[Route(nameof(Identify))]
-  ////public async Task<ActionResult<Guid>> Identify()
-  ////{
-  ////  if (Request.IsSigned(out Guid accessKey))
-  ////  {
-  ////    ApiKey key = await this.ApiKeyManager.Get(accessKey);
-  ////    if (key != null)
-  ////    {
-  ////      if (Request.IsValid(key.Secret, out string reason))
-  ////      {
-  ////        return Identity;
-  ////      }
-  ////      else
-  ////      {
-  ////        this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
-  ////      }
-  ////    }
-  ////    else
-  ////    {
-  ////      this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('Invalid access key: {key}')", accessKey);
-  ////    }
-  ////  }
+  [HttpPost]
+  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+  [Route(nameof(Verify))]
+  public async Task<ActionResult> Verify(CacheClearMessage item)
+  {
+    if (Request.IsSigned(out Guid accessKey))
+    {
+      ApiKey key = await this.ApiKeyManager.Get(accessKey);
+      if (key != null)
+      {
+        if (Request.IsValid(key.Secret, out string reason))
+        {
+          if (item.Identity == this.LoadBalancingManager.Identity)
+          {
+            // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
+            // storing a list of servers that are "me", and not sending them any more requests.
+            return UnprocessableEntity();
+          }
+          else
+          {
+            return Ok();
+          }
+        }
+        else
+        {
+          this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
+        }
+      }
+      else
+      {
+        this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('Invalid access key: {key}')", accessKey);
+      }
+    }
 
-  ////  return Forbid();
-  ////}
+    return Forbid();
+  }
+
 
   [HttpPost]
   [ProducesResponseType(StatusCodes.Status200OK)]

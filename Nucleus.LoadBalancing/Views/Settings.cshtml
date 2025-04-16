@@ -15,6 +15,7 @@
           <th>Description</th>
           <th>API Key</th>
           <th>Enabled?</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -22,7 +23,8 @@
         {
           <tr>
             <td>
-              @Html.TextBoxFor(model => model.Servers[server.Index].Name)
+              @Html.HiddenFor(model => model.Servers[server.Index].Id)
+              @Html.TextBoxFor(model => model.Servers[server.Index].Name, new  { @class = "server-name" })
             </td>
             <td>
               @Html.TextBoxFor(model => model.Servers[server.Index].Description)
@@ -30,8 +32,14 @@
             <td>
               @Html.DropDownListFor(model => model.Servers[server.Index].ApiKey.Id, new SelectList(Model.ApiKeys, nameof(Nucleus.Abstractions.Models.ApiKey.Id), nameof(Nucleus.Abstractions.Models.ApiKey.Name)), "(create)", new { @class = "api-key" })
             </td>
-            <td>
+            <td class="small-cell me-2">
               @Html.CheckBoxFor(model => model.Servers[server.Index].Enabled)
+            </td>
+            <td class="small-cell">
+              @if (server.Value.Id != Guid.Empty)
+              {
+                <button type="submit" class="btn btn-secondary" data-target=".nucleus-adminpage" formaction="@Url.NucleusAction("TestServer", "Settings", "LoadBalancing", new { @mid = Guid.Empty, @id = server.Value.Id })">Verify</button>
+              }
             </td>
           </tr>
         }
@@ -41,5 +49,5 @@
 
   <div class="nucleus-form-buttonrow">
     @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "Settings", "LoadBalancing"), new { })
-  </div>
+  </div>  
 }

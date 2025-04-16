@@ -33,7 +33,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     }
     else
     {
-      return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJson(content));
+      return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content));
     }
   }
 
@@ -65,14 +65,22 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
   }
 
+  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content)
+  {
+    if (httpMethod == HttpMethod.Get)
+    {
+      apiMethod = BuildQueryString(apiMethod, content);
+      return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, null);
+    }
+    else
+    {
+      return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content));
+    }
+  }
+
   public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content)
   {
     return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
-  }
-
-  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content)
-  {
-    return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content);
   }
 
   public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content)
@@ -80,13 +88,8 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     HttpRequestMessage request = CreateRequest(baseUrl, relativePath, httpMethod, apiMethod, content);
 
     request = callback?.Invoke(request) ?? request;
-
+    
     HttpResponseMessage response = await this.HttpClient.SendAsync(request);
-
-    if (!response.IsSuccessStatusCode)
-    {
-      throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
-    }
 
     return response;
   }
@@ -105,7 +108,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     }
     else
     {
-      return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJson(content));
+      return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content));
     }
   }
 
@@ -146,7 +149,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     }
     else
     {
-      return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, BuildJson(content));
+      return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, BuildJsonContent(content));
     }
   }
 
@@ -208,7 +211,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return apiMethod;
   }
 
-  private static HttpContent BuildJson(object content)
+  private static HttpContent BuildJsonContent(object content)
   {
     return content == null ? null : JsonContent.Create(content);
   }

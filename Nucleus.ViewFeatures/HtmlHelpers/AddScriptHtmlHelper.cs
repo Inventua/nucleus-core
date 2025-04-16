@@ -109,7 +109,7 @@ public static class AddScriptHtmlHelper
 
   internal const string BOOTSTRAP_VERSION = "5.3.5";
   internal const string JQUERY_VERSION = "3.7.1";
-  internal const string MONACO_VERSION = "0.50.0";
+  internal const string MONACO_VERSION = "0.52.2";
 
 
   private const string WELLKNOWN_BOOTSTRAP = $"~/Resources/Libraries/Bootstrap/{BOOTSTRAP_VERSION}/js/bootstrap.bundle.js";
@@ -125,7 +125,9 @@ public static class AddScriptHtmlHelper
   // - AddStyleHtmlHelper.cs [WELLKNOWN_NUCLEUS_MONACO_EDITOR]
   private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR = "~/Resources/Libraries/Monaco/Nucleus/monaco-editor.js";
   private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/loader.js";
-  private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/editor/editor.main.nls.js";
+
+  // No longer required: https://github.com/microsoft/monaco-editor/pull/4652
+  //private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/editor/editor.main.nls.js";
   private const string WELLKNOWN_NUCLEUS_MONACO_EDITOR_MAIN = $"~/Resources/Libraries/Monaco/{MONACO_VERSION}/min/vs/editor/editor.main.js";
 
   private const string WELLKNOWN_BLAZOR_SERVER = "~/_framework/blazor.server.js";
@@ -166,7 +168,8 @@ public static class AddScriptHtmlHelper
       case WellKnownScripts.NUCLEUS_MONACO_EDITOR:
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR, false);
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER, false);
-        AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS, true);
+        // No longer required: https://github.com/microsoft/monaco-editor/pull/4652 
+        // AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS, true);
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR_MAIN, false);
         break;
       case WellKnownScripts.BLAZOR_SERVER:

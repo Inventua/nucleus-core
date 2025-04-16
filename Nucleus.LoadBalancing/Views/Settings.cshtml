@@ -1,0 +1,45 @@
+﻿@model Nucleus.LoadBalancing.ViewModels.Settings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+@Html.AddStyle("~#/settings.css")
+<h1 class="nucleus-control-panel-heading">Load Balancing Settings</h1>
+@using (Html.BeginNucleusForm("SaveSettings", "Settings", "LoadBalancing", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+{
+  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+    <table class="table table-sm table-sticky-headers">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>API Key</th>
+          <th>Enabled?</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var server in Model.Servers.Select((Value, Index) => new { Index, Value }))
+        {
+          <tr>
+            <td>
+              @Html.TextBoxFor(model => model.Servers[server.Index].Name)
+            </td>
+            <td>
+              @Html.TextBoxFor(model => model.Servers[server.Index].Description)
+            </td>
+            <td>
+              @Html.DropDownListFor(model => model.Servers[server.Index].ApiKey.Id, new SelectList(Model.ApiKeys, nameof(Nucleus.Abstractions.Models.ApiKey.Id), nameof(Nucleus.Abstractions.Models.ApiKey.Name)), "(create)", new { @class = "api-key" })
+            </td>
+            <td>
+              @Html.CheckBoxFor(model => model.Servers[server.Index].Enabled)
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </fieldset>
+
+  <div class="nucleus-form-buttonrow">
+    @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "Settings", "LoadBalancing"), new { })
+  </div>
+}

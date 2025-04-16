@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package id="3f13ffe3-31c6-445e-8d17-47cc60863ba0" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
+  <name>LoadBalancing</name>
+  <version>1.0.0.0</version>
+  <publisher name="Inventua" url="https://www.inventua.com/nucleus" email="support@inventua.com" />
+  <description>
+		Load balancing support for Nucleus.
+	</description>
+  <compatibility minVersion="3.0.0.4" maxVersion="3.*" />
+  <components>
+    <component folderName="LoadBalancing" optional="false">
+      <controlPanelExtensionDefinition id="0156b27d-a09d-4f61-82f1-bd1857523b6a">
+        <friendlyName>Load Balancing</friendlyName>
+        <helpUrl>
+        </helpUrl>
+        <description>Load Balancing Settings</description>
+        <controllerName>SettingsController</controllerName>
+        <extensionName>LoadBalancing</extensionName>
+        <scope>Global</scope>
+        <editAction>Settings</editAction>
+      </controlPanelExtensionDefinition>
+      <file name="readme.txt" />
+      <!-- 
+        when the project property GenerateEmbeddedFilesManifest=true and your static resources Build Action=Embedded resource, static resource
+        files do not need to be included in package.xml (this file) 
+      -->
+      <!--<file name="viewer.css" />
+			<file name="settings.css" />-->
+      <folder name="bin">
+        <file name="Nucleus.LoadBalancing.dll" />
+      </folder>
+      <!-- 
+        when the project property RazorCompileOnBuild=true view (.cshtml) files do not need to be included in package.xml (this file) 
+      -->
+      <!--<folder name="Views">
+				<file name="_ViewImports.cshtml" />
+				<file name="Viewer.cshtml" />
+				<file name="Settings.cshtml" />
+			</folder>-->
+    </component>
+  </components>
+</package>

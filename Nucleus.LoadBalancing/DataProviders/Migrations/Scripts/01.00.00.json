@@ -1,0 +1,82 @@
+{
+	"schemaName": "Nucleus.LoadBalancing",
+	"version": "01.00.00",
+	"operations": [
+		{
+      "createTable": {
+        "name": "Servers",
+        "columns": [
+          {
+            "name": "Id",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "ApiKeyId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "Name",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "Description",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": true
+          },
+          {
+            "name": "Enabled",
+            "clrType": "boolean",
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_Servers",
+          "isclustered": true,
+          "columns": [ "Id" ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_Servers_ApiKeyId",
+            "Columns": [ "ApiKeyId" ],
+            "PrincipalTable": "ApiKeys",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "SetNull"
+          }
+        ]
+      }
+		},
+		{
+      "createIndex": {
+        "name": "IX_Servers_ApiKeyId",
+        "table": "Servers",
+        "isunique": true,
+        "columns": [ "ApiKeyId" ]
+      }
+		}		
+	]
+}

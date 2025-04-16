@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text.Json.Serialization;
 
 namespace Nucleus.Abstractions.Models.Cache;
 
@@ -7,7 +6,7 @@ namespace Nucleus.Abstractions.Models.Cache;
 /// Class used to represent a cache item removed event. This class is used by event handlers, and is also seralized and deserialized to JSON 
 /// for transmission to the load blancing cache controller.
 /// </summary>
-public class CacheItemRemovedEventArgs : EventArgs
+public class CacheItemRemoveEventArgs : EventArgs
 {
   /// <summary>
   /// Name of the cache.
@@ -20,25 +19,34 @@ public class CacheItemRemovedEventArgs : EventArgs
   public string Key { get; }
 
   /// <summary>
+  /// Item type (class name) of the cache item that was removed, used for logging and troubleshooting.
+  /// </summary>
+  public string ItemType { get; }
+
+  /// <summary>
   /// Constructor used when creating an instance to prepresent an event.
   /// </summary>
   /// <param name="cache"></param>
   /// <param name="key"></param>
-  public CacheItemRemovedEventArgs(ICacheCollection cache, object key)
-  {
-    this.CacheName = cache.Name;
-    this.Key = key.ToString();
-  }
+  /// <param name="itemType"></param>
+  public CacheItemRemoveEventArgs(ICacheCollection cache, object key, string itemType) : this (cache.Name, key.ToString(), itemType) { }
 
   /// <summary>
-  /// Constructor used by Json deserialization
+  /// Alternative constructor.
   /// </summary>
   /// <param name="cacheName"></param>
   /// <param name="key"></param>
-  [JsonConstructorAttribute]
-  public CacheItemRemovedEventArgs(string cacheName, string key)
+  /// <param name="itemType"></param>
+  public CacheItemRemoveEventArgs(string cacheName, string key, string itemType)
   {
     this.CacheName = cacheName;
     this.Key = key;
+    this.ItemType = itemType;
+  }
+
+  /// <inheritDoc />
+  public override string ToString()
+  {
+    return $"CacheClear: {this.CacheName},{this.Key}";
   }
 }

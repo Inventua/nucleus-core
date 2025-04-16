@@ -18,12 +18,12 @@ public interface ICacheCollection
   /// <summary>
   /// Event raised to the caller (CacheManager) to signal a cache cleared event.
   /// </summary>
-  public event EventHandler<CacheClearedEventArgs> CacheCleared;
+  public event EventHandler<CacheClearEventArgs> CacheClear;
 
   /// <summary>
   /// Event raised to the caller (CacheManager) to signal a cache item removed event.
   /// </summary>
-  public event EventHandler<CacheItemRemovedEventArgs> CacheItemRemoved;
+  public event EventHandler<CacheItemRemoveEventArgs> CacheItemRemove;
 
   /// <summary>
   /// Remove expired items from the cache.
@@ -92,10 +92,10 @@ public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCol
   private ConcurrentDictionary<TKey, CacheItem<TModel>> Cache { get; } = new();
 
   /// <inheritDoc />
-  public event EventHandler<CacheClearedEventArgs> CacheCleared;
+  public event EventHandler<CacheClearEventArgs> CacheClear;
 
   /// <inheritDoc />
-  public event EventHandler<CacheItemRemovedEventArgs> CacheItemRemoved;
+  public event EventHandler<CacheItemRemoveEventArgs> CacheItemRemove;
 
   /// <summary>
   /// Cache name.
@@ -224,7 +224,6 @@ public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCol
       {
         // replace item
         value.Replace(item, DateTime.UtcNow.Add(this.Options.ExpiryTime));
-        OnItemRemoved(key);
       }
       else
       {
@@ -264,15 +263,11 @@ public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCol
   /// <param name="key"></param>
   public void Remove(TKey key)
   {
-    if (this.Cache.TryRemove(key, out CacheItem<TModel> removedItem))
-    {
-      if (removedItem != null)
-      {
-        OnItemRemoved(key);
-      }
-    }
+    this.Cache.TryRemove(key, out CacheItem<TModel> removedItem);
+    
+    // raise item removed event even if the item specified by key was not in the cache (because it could be in another server's cache).
+    OnItemRemoved(key);
   }
-
   
   /// <summary>
   /// Remove all items from the cache.
@@ -288,7 +283,8 @@ public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCol
   /// </summary>
   public void Collect()
   {
-    IEnumerable<KeyValuePair<TKey, CacheItem<TModel>>> items = this.Cache.Where(KeyValue => KeyValue.Value.Expires < DateTime.UtcNow);
+    IEnumerable<KeyValuePair<TKey, CacheItem<TModel>>> items = this.Cache
+      .Where(KeyValue => KeyValue.Value.Expires < DateTime.UtcNow);
 
     if (items.Any())
     {
@@ -306,14 +302,13 @@ public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCol
   /// <param name="key"></param>
   private void OnItemRemoved(TKey key)
   {
-    this.CacheItemRemoved?.Invoke(this, new CacheItemRemovedEventArgs(this, key));
+    this.CacheItemRemove?.Invoke(this, new CacheItemRemoveEventArgs(this, key, typeof(TModel).Name));
   }
 
   private void OnCacheCleared()
   {
-    this.CacheCleared?.Invoke(this, new CacheClearedEventArgs(this));
+    this.CacheClear?.Invoke(this, new CacheClearEventArgs(this));
   }
-
 
   /// <summary>
   /// Remove an item from the cache, specified by key.
@@ -327,9 +322,12 @@ public class CacheCollection<TKey, TModel> : ICacheCollection, ILowLevelCacheCol
   {
     TKey itemKey = this.Cache.Where(item => item.Key.ToString() == key).Select(item => item.Key).FirstOrDefault();
 
-    if (!this.Cache.TryRemove(itemKey, out _))
+    if (itemKey != null)
     {
-      // no warning, items in cache for one server won't necessarily be in other servers caches
+      if (!this.Cache.TryRemove(itemKey, out _))
+      {
+        // no warning, items in cache for one server won't necessarily be in other servers caches
+      }
     }
   }
 

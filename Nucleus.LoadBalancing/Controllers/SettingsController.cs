@@ -107,8 +107,10 @@ public class SettingsController : Controller
       viewModel = new();
     }
 
-    viewModel.Servers = await this.LoadBalancingManager.ListServers();
     viewModel.ApiKeys = await this.ApiKeyManager.List();
+
+    viewModel.Servers = [];
+    viewModel.Servers.AddRange(await this.LoadBalancingManager.ListServers());
 
     // add extra empty servers so that the user can add new entries
     viewModel.Servers.AddRange([new() { Id = Guid.NewGuid() }, new() { Id = Guid.NewGuid() }, new() { Id = Guid.NewGuid() }]);

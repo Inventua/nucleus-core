@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -52,22 +53,32 @@ public class CacheController : ControllerBase
       ApiKey key = await this.ApiKeyManager.Get(accessKey);
       if (key != null)
       {
-        if (Request.IsValid(key.Secret, out string reason))
+        if (!key.Scope.Split([';']).Contains("load-balancing"))
         {
-          if (item.Identity == this.LoadBalancingManager.Identity)
-          {
-            // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
-            // storing a list of servers that are "me", and not sending them any more requests.
-            return UnprocessableEntity();
-          }
-          else
-          {
-            return Ok();
-          }
+          this.Logger.LogCritical("Load balancing cache controller was called with an invalid access key - scope does not contain 'load-balancing' ('Invalid access key: {key}')", accessKey);
+          // This is a special response for the Verify() function, so that we can show the validation cause. Other actions which validate the request signature
+          // should just log and return Forbid().
+          return Conflict();
         }
         else
         {
-          this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
+          if (Request.IsValid(key.Secret, out string reason))
+          {
+            if (item.Identity == this.LoadBalancingManager.Identity)
+            {
+              // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
+              // storing a list of servers that are "me", and not sending them any more requests.
+              return UnprocessableEntity();
+            }
+            else
+            {
+              return Ok();
+            }
+          }
+          else
+          {
+            this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
+          }
         }
       }
       else
@@ -92,24 +103,31 @@ public class CacheController : ControllerBase
       ApiKey key = await this.ApiKeyManager.Get(accessKey);
       if (key != null)
       {
-        if (Request.IsValid(key.Secret, out string reason))
+        if (!key.Scope.Split([';']).Contains("load-balancing"))
         {
-          if (item.Identity == this.LoadBalancingManager.Identity)
-          {
-            // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
-            // storing a list of servers that are "me", and not sending them any more requests.
-            return UnprocessableEntity();
-          }
-          else
-          {
-            (this.CacheManager.GetByName(item.CacheName) as ILowLevelCacheCollection)
-              ?.Truncate();
-            return Ok();
-          }
+          this.Logger.LogCritical("Load balancing cache controller was called with an invalid access key - scope does not contain 'load-balancing' ('Invalid access key: {key}')", accessKey);
         }
         else
         {
-          this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
+          if (Request.IsValid(key.Secret, out string reason))
+          {
+            if (item.Identity == this.LoadBalancingManager.Identity)
+            {
+              // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
+              // storing a list of servers that are "me", and not sending them any more requests.
+              return UnprocessableEntity();
+            }
+            else
+            {
+              (this.CacheManager.GetByName(item.CacheName) as ILowLevelCacheCollection)
+                ?.Truncate();
+              return Ok();
+            }
+          }
+          else
+          {
+            this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
+          }
         }
       }
       else
@@ -133,25 +151,32 @@ public class CacheController : ControllerBase
       ApiKey key = await this.ApiKeyManager.Get(accessKey);
       if (key != null)
       {
-        if (Request.IsValid(key.Secret, out string reason))
+        if (!key.Scope.Split([';']).Contains("load-balancing"))
         {
-          if (item.Identity == this.LoadBalancingManager.Identity)
-          {
-            // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
-            // storing a list of servers that are "me", and not sending them any more requests.
-            return UnprocessableEntity();
-          }
-          else
-          {
-            (this.CacheManager.GetByName(item.CacheName) as ILowLevelCacheCollection)
-              ?.RemoveItem(item.Key);
-            return Ok();
-          }
+          this.Logger.LogCritical("Load balancing cache controller was called with an invalid access key - scope does not contain 'load-balancing' ('Invalid access key: {key}')", accessKey);
         }
         else
         {
-          this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
-          return Forbid();
+          if (Request.IsValid(key.Secret, out string reason))
+          {
+            if (item.Identity == this.LoadBalancingManager.Identity)
+            {
+              // return HTTP 422 to signal that the server has sent a request to itself. The CacheUpdateBroadcaster handles this response by 
+              // storing a list of servers that are "me", and not sending them any more requests.
+              return UnprocessableEntity();
+            }
+            else
+            {
+              (this.CacheManager.GetByName(item.CacheName) as ILowLevelCacheCollection)
+                ?.RemoveItem(item.Key);
+              return Ok();
+            }
+          }
+          else
+          {
+            this.Logger.LogCritical("Load balancing cache controller was called with an invalid signature ('{reason}')", reason);
+            return Forbid();
+          }
         }
       }
       else

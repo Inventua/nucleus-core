@@ -84,6 +84,10 @@ public class SettingsController : Controller
         {
           return this.PopupMessage("Success", "Test successful.", ControllerExtensions.PopupIcons.Info);
         }
+        else if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+          return this.PopupMessage("Error", "Invalid access key - scope does not contain 'load-balancing'.", ControllerExtensions.PopupIcons.Error);
+        }
         else if (response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
         {
           return this.PopupMessage("Success", "Test successful (this web server).", ControllerExtensions.PopupIcons.Info);

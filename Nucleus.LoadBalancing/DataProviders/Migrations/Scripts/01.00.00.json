@@ -14,7 +14,7 @@
           {
             "name": "ApiKeyId",
             "clrType": "guid",
-            "isnullable": false
+            "isnullable": true
           },
           {
             "name": "Name",

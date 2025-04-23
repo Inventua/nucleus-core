@@ -3,13 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Extensions;
 using Nucleus.Modules.Maps.MapGeocoders;
 using Nucleus.Modules.Maps.MapProviders;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -25,8 +23,6 @@ public class MapsSettingsController : Controller
   private IFileSystemManager FileSystemManager { get; }
   private IEnumerable<MapProvider> MapProviders { get; }
   private MapsManager MapsManager { get; }
-
-  //private const string VIEWER_DIRECTORY = "Extensions/Maps/Views/MapViews/";
 
   public MapsSettingsController(Context Context, IEnumerable<MapProvider> mapProviders, IPageModuleManager pageModuleManager, IFileSystemManager fileSystemManager, MapsManager mapsManager)
   {
@@ -86,8 +82,6 @@ public class MapsSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> LookupMarkerAddress(ViewModels.Settings viewModel)
   {
-    //ModelState.Clear();
-
     MapProvider mapProvider = MapsViewerController.GetMapProvider(this.MapProviders, viewModel.MapProviderTypeName);
 
     Models.Settings settings = mapProvider.GetSettings(this.Context.Module);
@@ -101,15 +95,6 @@ public class MapsSettingsController : Controller
 
     viewModel.MapMarkerGeocodingLocation.Locations = locations;
 
-    ////if (locations.First()?.Geometry != null)
-    ////{
-    ////  //viewModel.MapMarker = new();
-    ////  viewModel.MapMarker.Latitude = locations.First().Geometry.Latitude;
-    ////  viewModel.MapMarker.Longitude = locations.First().Geometry.Longitude;
-    ////}
-
-    //viewModel.MapMarkerGeocodingLocation.ShowLocationPicker = viewModel.MapMarkerGeocodingLocation.Locations.Count() > 1;
-
     return View("_LocationPicker", viewModel.MapMarkerGeocodingLocation);
   }
 
@@ -117,21 +102,6 @@ public class MapsSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> AddMarker(ViewModels.Settings viewModel)
   {
-    //ModelState.Clear();
-
-    //if (viewModel.MapMarkers == null)
-    //{
-    //  viewModel.MapMarkers = [];
-    //}
-    //else
-    //{
-
-    //}
-
-    //Models.MapMarker mapMarker = new();
-
-    //mapMarker = viewModel.MapMarker;
-
     viewModel.MapMarkers.Add(viewModel.MapMarker);
 
     return View("Settings", await BuildSettingsViewModel(viewModel));
@@ -234,19 +204,19 @@ public class MapsSettingsController : Controller
       viewModel ??= new()
       {
         //MapMarkerGeocodingLocation = new(),
-        MapMarkers = await this.MapsManager.ListMarkers(this.Context.Module)
+        MapSettings = new(),
+        MapMarkers = (await this.MapsManager.ListMarkers(this.Context.Module)).ToList()
       };
     }
-    //else
-    //{
-
 
     // Get the provider settings 
     if (viewModel.MapSettings == null || viewModel?.MapSettings.GetType() == typeof(Models.Settings))
     {
-      viewModel.MapProviderTypeName = String.IsNullOrEmpty(viewModel.MapProviderTypeName) ? Models.Settings.GetMapProviderTypeName(this.Context.Module) : viewModel.MapProviderTypeName;
+      if (String.IsNullOrEmpty(viewModel.MapProviderTypeName))
+      {
+        viewModel.MapProviderTypeName = Models.Settings.GetMapProviderTypeName(this.Context.Module);
+      }
       viewModel.MapProvider = MapsViewerController.GetMapProvider(this.MapProviders, viewModel.MapProviderTypeName);
-
       viewModel.MapSettings = viewModel.MapProvider?.GetSettings(this.Context.Module);
     }
     else
@@ -302,7 +272,7 @@ public class MapsSettingsController : Controller
 
     viewModel.SelectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Id);
 
-    List<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
+    IEnumerable<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
 
     using (System.IO.Stream mapFileStream = await mapProvider.Renderer.RenderMap(settings, mapMarkers))
     {

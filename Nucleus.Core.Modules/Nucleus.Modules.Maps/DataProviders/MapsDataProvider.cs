@@ -40,15 +40,12 @@ namespace Nucleus.Modules.Maps.DataProviders
 		//		.FirstOrDefaultAsync();
 		//}
 
-		public async Task<List<MapMarker>> ListMarkers(PageModule pageModule)
+		public async Task<IEnumerable<MapMarker>> ListMarkers(PageModule pageModule)
 		{
 			return await this.Context.MapMarkers
 				.Where(document => EF.Property<Guid>(document, "ModuleId") == pageModule.Id)
-				//.Include(document => document.Category)
-				//.Include(document => document.File)
 				.AsNoTracking()
 				.AsSingleQuery()
-				//.OrderBy(document => document.SortOrder)
 				.ToListAsync();
 		}
 

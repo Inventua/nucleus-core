@@ -11,9 +11,9 @@ namespace Nucleus.Modules.Maps
 {
 	public static	class CacheExtensions
 	{		
-    public static CacheCollection<Guid, List<MapMarker>> ModuleMapMarkersCache(this ICacheManager cacheManager)
+    public static CacheCollection<Guid, IEnumerable<MapMarker>> ModuleMapMarkersCache(this ICacheManager cacheManager)
     {
-      return cacheManager.Get<Guid, List<MapMarker>>();
+      return cacheManager.Get<Guid, IEnumerable<MapMarker>>();
     }
   }
 }

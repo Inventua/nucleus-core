@@ -20,12 +20,12 @@ public class GoogleMapRenderer : IMapRenderer
     this.HttpClientFactory = httpClientFactory;
   }
 
-  public async Task<Stream> RenderMap(Settings settings, List<MapMarker> additionalMarkers)
+  public async Task<Stream> RenderMap(Settings settings, IEnumerable<MapMarker> additionalMarkers)
   {
     return await RenderGoogleMap(settings.GetApiKey(this.Site), settings.Zoom, settings.Longitude, settings.Latitude, settings.Height, settings.Width, (settings as GoogleMapSettings)?.MapType ?? GoogleMapSettings.MapTypes.Roadmap, (settings as GoogleMapSettings).Scale, (settings as GoogleMapSettings).ShowMarker, additionalMarkers);
   }
 
-  private async Task<System.IO.Stream> RenderGoogleMap(string apiKey, int zoom, double longitude, double latitude, int height, int width, Models.GoogleMapSettings.MapTypes mapType, int scale, Boolean showMarker, List<MapMarker> additionalMarkers)
+  private async Task<System.IO.Stream> RenderGoogleMap(string apiKey, int zoom, double longitude, double latitude, int height, int width, Models.GoogleMapSettings.MapTypes mapType, int scale, Boolean showMarker, IEnumerable<MapMarker> additionalMarkers)
   {    
     // https://developers.google.com/maps/documentation/maps-static/start
     Dictionary<string, object> parameters = new()
@@ -54,13 +54,13 @@ public class GoogleMapRenderer : IMapRenderer
     return await response.Content.ReadAsStreamAsync();
   }
 
-  private static string BuildMarkers(List<MapMarker> additionalMarkers)
+  private static string BuildMarkers(IEnumerable<MapMarker> additionalMarkers)
   {
     List<string> markerParameters = [];
     List<string> markerStyles;
 
     // refer to https://developers.google.com/maps/documentation/maps-static/start#Markers for the format of the markers
-    if (additionalMarkers.Count > 0)
+    if (additionalMarkers.Count() > 0)
     {
       // Create a list of marker styles
       foreach (MapMarker mapMarker in additionalMarkers)

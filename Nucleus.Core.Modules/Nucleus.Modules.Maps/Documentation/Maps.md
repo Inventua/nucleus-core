@@ -3,7 +3,7 @@ The maps modules displays a static map determined by the latitude and longitude.
 
 Some settings are provider-specific.
 
-For Azure, visit [Azure Maps Render client library](https://learn.microsoft.com/en-us/dotnet/api/overview/azure/maps.rendering-readme) for more information
+For Azure, visit [Azure Maps Render client library](https://learn.microsoft.com/en-us/dotnet/api/overview/azure/maps.rendering-readme) for more information.
 
 For Google, visit [Google Maps Static API](https://developers.google.com/maps/documentation/maps-static/start) for more information on the settings.
 
@@ -23,23 +23,38 @@ The accuracy of the coordinates is dependent on the address entered.
 | Save to                | Location of folder/file name of the image to download and save.  |
 | Latitude               | Latitude coordinate value of the map. Based on the distance from the prime meridian (Greenwich Meridian). |
 | Longitude              | Longitude coordinate value of the map. Based on the distance from the prime meridian (Greenwich Meridian). |
-| Zoom Level             | Zoom level of the map. 
+| Zoom Level             | Zoom level of the map. |
 | Width                  | Horizontal dimension size of the map image. |
 | Height                 | Vertical dimension size of the map image. |
 | Show Marker            | Marker displayed on the center of the map image. |
 
 
-### Azure maps
-The `Azure Maps` settings provides an alternative authentication method to render a map image. The client id will only be used
-if the API Key is not set.
+### Azure 
+
+#### API Key (Azure Portal)
+Create an Azure Maps Account in [Azure Portal](https://portal.azure.com/). Once it has been provisioned, view the service details in 
+Azure Portal and click `Settings` \ `Authentication` to view your keys.
+
+
+#### Settings
+The `Azure Maps` settings provides an alternative authentication method. The client id will only be used if the API Key is not set.
 
 {.table-25-75}
 |                   |                                                                                      |
 |-------------------|--------------------------------------------------------------------------------------|
-| Client ID         | (Optional) Unique identifier used by the Azure Active Directory (AAD) authentication.   |
+| Client ID         | (Optional) Unique identifier from Azure Portal.   |
 
-### Google maps
-The `Google Maps` settings has additional settings for rendering a map image.
+
+### Google 
+
+#### API Key (Google Cloud)
+You will need to create credentials in the form of an API key to access the Maps Static API service. The API key can be created by using the 
+[Google Cloud console](https://console.cloud.google.com/apis/credentials). Maps Static API service requires billing information to be set up
+before use.
+
+
+#### Settings
+The `Google Maps` service has additional settings.
 
 {.table-25-75}
 |                   |                                                                                      |
@@ -49,15 +64,16 @@ The `Google Maps` settings has additional settings for rendering a map image.
 
 ![Marker List](maps-marker-list.png)
 
-## Marker list
-Additional markers on the map can be added to highlight points of interests on the image for users.
 
-Users can use the geocoding feature to pin markers on the map image. Markers can be customized by the size, color and a label. 
-** Markers may not be visible if the location is out of range on the map image.
+### Marker list
+Additional markers can be placed on the map to highlight points of interest.
+
+Users can use the geocoding feature to pin markers on the map. Markers can be customized by the size, color and a label.
+
+> Markers might not appear if the location is outside the map visible's range.
 
 The limit for the number of markers are determined by the map providers. Refer to the API links of the map provider for more information on the limits and conditions
 for displaying markers.
-
 
 {.table-25-75}
 |                   |                                                                                      |
@@ -68,3 +84,4 @@ for displaying markers.
 | Color             | (Optional) Color of the marker represented as a hexidecimal value. |
 | Label             | (Optional) Denoted as a single upper alphanumeric character ([A-Z0-9]) on the marker. |
 | Legend            | (Optional) Color coded for point of interest markers. |
+| Legend Heading    | (Optional) Header text of the legend. |

@@ -11,5 +11,5 @@ namespace Nucleus.Modules.Maps.MapRenderers;
 
 public interface IMapRenderer
 {
-  public Task<System.IO.Stream> RenderMap(Settings settings, List<MapMarker> mapMarkers);
+  public Task<System.IO.Stream> RenderMap(Settings settings, IEnumerable<MapMarker> mapMarkers);
 }

@@ -26,13 +26,15 @@ namespace Nucleus.Extensions
 		/// <param name="request"></param>
 		/// <param name="accessKey"></param>
 		/// <param name="secret"></param>
-		public static void Sign(this System.Net.Http.HttpRequestMessage request, Guid accessKey, string secret)
+		public static System.Net.Http.HttpRequestMessage Sign(this System.Net.Http.HttpRequestMessage request, Guid accessKey, string secret)
 		{
 			if (!request.Headers.Date.HasValue)
 			{
 				request.Headers.Date = DateTimeOffset.UtcNow;
 			}
 			request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(AUTHORIZATION_SCHEME, $"{accessKey}:{GenerateSignature(request, secret)}");
+      
+      return request;
 		}
 
 		/// <summary>
@@ -335,18 +337,18 @@ namespace Nucleus.Extensions
 
 		private static string ConcatenateHeaderValues(IEnumerable<string> values)
 		{
-			string strResult = "";
-			foreach (string strValue in values)
+			string result = "";
+			foreach (string value in values)
 			{
-				if (!string.IsNullOrEmpty(strResult))
+				if (!string.IsNullOrEmpty(result))
 				{
-					strResult += " ";
+					result += " ";
 				}
 
-				strResult += strValue;
+				result += value;
 			}
 
-			return strResult;
+			return result;
 		}
 
 		/// <summary>
@@ -375,13 +377,12 @@ namespace Nucleus.Extensions
 
 		private static string SHA256Hash(string Value, string Secret)
 		{
-			var objData = Encoding.UTF8.GetBytes(Value);
+      byte[] data = Encoding.UTF8.GetBytes(Value);
+			
+			using (System.Security.Cryptography.HashAlgorithm provider = new System.Security.Cryptography.HMACSHA256(Encoding.ASCII.GetBytes(Secret)))
 			{
-				using (System.Security.Cryptography.HashAlgorithm provider = new System.Security.Cryptography.HMACSHA256(Encoding.ASCII.GetBytes(Secret)))
-				{
-					return Convert.ToBase64String(provider.ComputeHash(objData, 0, objData.Length));
-				}				
-			}
+				return Convert.ToBase64String(provider.ComputeHash(data, 0, data.Length));
+			}							
 		}
 	}
 }

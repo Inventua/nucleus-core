@@ -259,8 +259,11 @@ function _Page()
         uploadprogressWrapper.siblings().css('opacity', '1');
       });
 
-      form.attr('action', jQuery(this).attr('formaction'));
-      form.trigger('submit');
+      var triggerEvent = new jQuery.Event('submit');
+      triggerEvent.originalEvent = event;
+      triggerEvent.originalEvent.submitter = this;
+
+      form.trigger(triggerEvent);
     });
 
     // Close popups when a user clicks outside a popup.  Click events will be propagated up to BODY if they are not handled elsewhere and 

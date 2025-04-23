@@ -39,11 +39,10 @@ namespace Nucleus.ViewFeatures.Controls
 		/// <param name="propertyName"></param>
 		/// <param name="showSelectAnother"></param>
 		/// <param name="selectAnotherActionName"></param>
-		/// <param name="applicationAbsoluteUrl"></param>
 		/// <param name="noFilesMessage"></param>
 		/// <param name="showImagePreview"></param>
 		/// <returns></returns>
-		public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string selectAnotherActionName, Boolean showSelectAnother = true, Boolean applicationAbsoluteUrl = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
+		public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
 		{
 			ViewModels.FileSelector viewModel = new() 
 			{
@@ -56,7 +55,7 @@ namespace Nucleus.ViewFeatures.Controls
 				ShowSelectAnother = showSelectAnother,
 				SelectAnotherActionName = selectAnotherActionName ?? "SelectAnother",
 				NoFilesMessage = noFilesMessage ?? "(no files)",
-				ShowImagePreview = showImagePreview
+				ShowImagePreview = showImagePreview,        
 			};
 
 			if (viewModel.SelectedFile == null)
@@ -121,11 +120,6 @@ namespace Nucleus.ViewFeatures.Controls
 
 			// Add the currently selected folder to the folders list (at the top)
 			viewModel.SelectedFolder.Folders.Insert(0, viewModel.SelectedFolder);
-			//viewModel.SelectedFolder.Folders.Insert(0, new Folder()
-			//{
-			//	Id = viewModel.SelectedFolder.Id,
-			//	Name = $"[{viewModel.SelectedFolder.Name}]"
-			//});
 
 			// add a separator after the currently selected folder, only if there are any child folders
 			if (viewModel.SelectedFolder.Folders.Count > 1)

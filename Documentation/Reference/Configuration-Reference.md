@@ -9,15 +9,14 @@ are suitable for most users, so you don't need modify configuration files unless
 > The default `appSettings.json` file contains a full set of available configuration settings (some are commented out), which 
 you should use as a reference for the file format.
 
-> When Nucleus configuration settings are read from .json files, they are part of a hierachy that begins with a `"Nucleus"` 
+> When Nucleus-specific configuration settings are read from .json files, they are part of a hierachy that begins with a `"Nucleus"` 
 element.  In this document, configuration sections and items are specified using the `:` character to represent the hierachy 
 of configuration elements.  The configuration section in the example below would be represented as `Nucleus:ResourceFileOptions` and 
-the `UseMinifiedJs` property would be represented as `Nucleus:ResourceFileOptions:UseMinifiedJs`.  This is also how the .Net core
-configuration system 
+the `UseMinifiedJs` property would be represented as `Nucleus:ResourceFileOptions:UseMinifiedJs`.  
 ```
 "Nucleus": { 
     "ResourceFileOptions": {
-      "UseMinifiedJs": true    // We would refer to this as Nucleus:ResourceFileOptions:UseMinifiedJs
+      "UseMinifiedJs": true    // We refer to this as Nucleus:ResourceFileOptions:UseMinifiedJs
     }
   }
 ```
@@ -29,20 +28,23 @@ configuration files.  ASP.NET Core and third party components have their own con
 present in your configuration files, but are not documented here.
 
 ### Nucleus
-General top-level settings.
 
 {.table-25-75}
-|                                  |                                                                                      |
-|----------------------------------|--------------------------------------------------------------------------------------|
-| EnableResponseCompression        | (Boolean)  Default is true. | 
-| EnableForwardedHeaders           | (Boolean)  Default is true. | 
-| MaxRequestSize                   | (long) Specifies the maximum [MultipartBodyLengthLimit](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.features.formoptions.multipartbodylengthlimit) and [MaxRequestBodySize](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.core.kestrelserverlimits.maxrequestbodysize) in bytes.  This value must be set high enough for the largest file upload that you want to allow.  If not specified, the .net core defaults are used. | 
+|                                   |                                                                                      |
+|-----------------------------------|--------------------------------------------------------------------------------------|
+| EnableResponseCompression:Enabled | (Boolean)  Default is true. | 
+| EnableForwardedHeaders:Enabled    | (Boolean)  Default is true. | 
+| MaxRequestSize                    | (long) Specifies the maximum [MultipartBodyLengthLimit](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.features.formoptions.multipartbodylengthlimit) and [MaxRequestBodySize](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.core.kestrelserverlimits.maxrequestbodysize) in bytes.  This value must be set high enough for the largest file upload that you want to allow.  If not specified, the .net core defaults are used. | 
 
 ```
 "Nucleus": 
 {
-  "EnableResponseCompression": true,
-  "EnableForwardedHeaders": true,
+  "EnableResponseCompression": { 
+    "Enabled" : true 
+  },
+  "EnableForwardedHeaders": { 
+    "Enabled" : true 
+  },
   "MaxRequestSize": 67108864
   ...
 }
@@ -69,10 +71,10 @@ General top-level settings.
 > The DataFolder setting can contain environment variables like `%ProgramData%`, which are resolved at run time.
 
 > Whenever you set a configuration file setting to a file system path, it is a good idea to use `/` instead of `\`, because:
-> 1. `/` is a reserved character in json.  
+> 1. `\` is a reserved character in json.  
 > 2. Windows and Linux both understand `/` as a path delimiter, but Linux does not understand `\`.
 
-> File-based database providers (Sqlite) store database files in a `/Data` subfolder of the folder specified by `Nucleus:FolderOptions:DataFolder`.
+> File-based database providers (Sqlite) store database files in a `Data` sub-folder of the folder specified by `Nucleus:FolderOptions:DataFolder`.
 
 ### Nucleus:TextFileLoggerOptions
 
@@ -224,7 +226,7 @@ Specifies authentication and password settings.
 | FailedPasswordMaxAttempts        | (Integer) Specifies the number of failed password attempts before account lockout.  Default value is 3. | 
 | FailedPasswordLockoutReset       | (Timespan). Specifies the time span after which an account lockout is automatically reset.  Default value is 0:10:00 (10 minutes). | 
 | PasswordResetTokenExpiry         | (Timespan). Specifies the time span after which a password reset token expires.  Password reset tokens are sent to the user when they request a password reset.  Default value is 02:00:00 (2 hours). | 
-| PasswordComplexityRules          | (array). Array of password complexity rules. | 
+| PasswordComplexityRules          | (array). Array of password complexity rules. All rules must succeed for a password to be valid. | 
 
 ```
 "Nucleus": 
@@ -289,7 +291,7 @@ The `Nucleus:ClaimTypeOptions` element contains a "Types" element, which is an a
         "IsSiteDefault": true
       }
     ]
-    }
+  }
 }
 ```
 
@@ -299,9 +301,11 @@ displace the oldest cache entry.  Cache entries are automatically removed once t
 expressed as a time span (hh:mm:ss).
 
 Nucleus core cache keys are PageCache, PageRouteCache, PageMenuCache, MailTemplateCache, PageModuleCache, RoleCache, RoleGroupCache, 
-ScheduledTaskCache, SiteCache, SiteDetectCache, UserCache, FolderCache, ListCache, ContentCache, SessionCache.  Extensions may cache 
-values, refer to each extension's documentation for the cache key name.  If configuration values are omitted, the default capacity is 
-1000, and expiry time is 5 minutes. You can view a list of caches and their configured values in the System control panel / cache tab.
+ScheduledTaskCache, SiteCache, SiteDetectCache, UserCache, FolderCache, ListCache, ContentCache, SessionCache.  If configuration values are omitted, the default capacity is 
+1000, and expiry time is 5 minutes. 
+
+Extensions may cache values: refer to each extension's documentation for the cache key name, or use the System control panel / Cache tab to 
+view a list of caches and their configured values.
 
 {.table-25-75}
 |                                  |                                                                                      |

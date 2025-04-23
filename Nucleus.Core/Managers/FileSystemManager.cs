@@ -1100,7 +1100,7 @@ public class FileSystemManager : IFileSystemManager
 		}
 		else
 		{
-			if (path.StartsWith(site.HomeDirectory, StringComparison.OrdinalIgnoreCase))
+			if (path.Equals(site.HomeDirectory, StringComparison.OrdinalIgnoreCase) || path.StartsWith(site.HomeDirectory + System.IO.Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
 			{
 				return path.Substring(site.HomeDirectory.Length).Trim(DirectorySeparators);
 			}

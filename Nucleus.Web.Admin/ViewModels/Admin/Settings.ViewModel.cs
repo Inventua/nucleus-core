@@ -1,14 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
+﻿using Nucleus.Abstractions.Models;
 
-namespace Nucleus.Web.ViewModels.Admin
+namespace Nucleus.Web.ViewModels.Admin;
+
+public class Settings
 {
-	public class Settings
-	{
-		public IEnumerable<ControlPanelExtensionDefinition> Extensions { get; set; }
-		public Boolean IsDevelopment { get; set; }
-	}
+  public IEnumerable<ControlPanelExtensionDefinition> Extensions { get; set; }
+  public ControlPanelExtensionDefinition ControlPanelExtension { get; set; }
+  public Boolean IsDevelopment { get; set; }
 }

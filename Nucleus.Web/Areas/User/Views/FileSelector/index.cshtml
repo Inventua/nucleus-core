@@ -3,4 +3,18 @@
 @using Nucleus.Abstractions
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
-@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.File, propertyName = "File", pattern = Model.Pattern, showSelectAnother = Model.ShowSelectAnother, noFilesMessage = Model.NoFilesMessage, showImagePreview = Model.ShowImagePreview })
+<div class="nucleus-flex-fields">
+  @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.File, propertyName = "File", pattern = Model.Pattern, showSelectAnother = Model.ShowSelectAnother, noFilesMessage = Model.NoFilesMessage, showImagePreview = Model.ShowImagePreview })
+</div>
+@if (Model.ShowUpload)
+{
+  <div class="d-flex flex-column">
+    @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.File?.Parent, CssClass = "btn btn-secondary btn-sm ms-auto upload-button", Filter = Model.UploadFilter })
+  </div>
+}
+@Html.HiddenFor(model => model.Pattern)
+@Html.HiddenFor(model => model.ShowUpload)
+@Html.HiddenFor(model => model.UploadFilter)
+@Html.HiddenFor(model => model.ShowSelectAnother)
+@Html.HiddenFor(model => model.NoFilesMessage)
+@Html.HiddenFor(model => model.ShowImagePreview)

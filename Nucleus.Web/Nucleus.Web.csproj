@@ -60,10 +60,12 @@
 		<Compile Remove="Extensions\**" />
 		<Compile Remove="logs\**" />
 		<Compile Remove="publish\**" />
+		<Compile Remove="Resources\Libraries\Monaco\0.50.0\**" />
 		<Content Remove="Extensions\**" />
 		<Content Remove="logs\**" />
 		<Content Remove="publish\**" />
 		<Content Remove="appSettings.*.json" />
+		<Content Remove="Resources\Libraries\Monaco\0.50.0\**" />
 		<Content Remove="bundleconfig.json" />
 		<Content Remove="databaseSettings.*.json" />
 		<Content Remove="hosting.*.json" />
@@ -72,11 +74,13 @@
 		<EmbeddedResource Remove="Extensions\**" />
 		<EmbeddedResource Remove="logs\**" />
 		<EmbeddedResource Remove="publish\**" />
+		<EmbeddedResource Remove="Resources\Libraries\Monaco\0.50.0\**" />
 		<None Remove="**\*.vspscc" />
 		<None Remove="**\*.scc" />
 		<None Remove="Extensions\**" />
 		<None Remove="logs\**" />
 		<None Remove="publish\**" />
+		<None Remove="Resources\Libraries\Monaco\0.50.0\**" />
 		<None Remove="Setup\Extensions\**" />
 	</ItemGroup>
 
@@ -216,9 +220,9 @@
 		<None Include="hosting.*.json">
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</None>
-		<Content Remove="Resources\Libraries\Monaco\0.50.0\package.json" />
+		<Content Remove="Resources\Libraries\Monaco\0.52.2\package.json" />
 		<Content Remove="Resources\Libraries\Monaco\Nucleus\readme.txt" />
-    <None Include="Resources\Libraries\Monaco\0.50.0\package.json" />
+    <None Include="Resources\Libraries\Monaco\0.52.2\package.json" />
     <None Include="Resources\Libraries\Monaco\Nucleus\readme.txt" />
 		<None Include="Setup\install-log.config">
 		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>

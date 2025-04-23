@@ -560,19 +560,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     this.Context.Entry(pageClone).State = (existingPage == null) ? EntityState.Added : EntityState.Modified;
 
     // New pages can't save a default page route, because routes can't be created until the page exists.  So we have to 
-    // store the default page route value, save the page, then save the routes, then update the page with the selected default
-    // page route (to avoid a database foreign key violation error)
-    //if (existingPage == null)
-    //{
-    this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue = null;
+    // save the routes, then update the page with the selected default page route (to avoid a database foreign key violation error)
+    if (existingPage == null)
+    {
+      this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue = null;
+    }
+
     await this.Context.SaveChangesAsync<Page>();
     page.Id = pageClone.Id;
-    //}
-    //else
-    //{
-    //  await this.Context.SaveChangesAsync<Page>();
-    //}
-
+    
     // add/update/remove related records
     this.Context.ChangeTracker.Clear();
     await SavePageRoutes(site, page, existingPage?.Routes);
@@ -581,12 +577,14 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     if (this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue == null)
     {
-      // No default route was selected, choose the first one.
-      this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue = page.Routes.FirstOrDefault()?.Id;
-    }
+      this.Context.ChangeTracker.Clear();
 
-    this.Context.Update(pageClone);
-    await this.Context.SaveChangesAsync<Page>();
+      // Use the selected default page route id, or choose the first one.
+      this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue = page.DefaultPageRouteId ??  page.Routes.FirstOrDefault()?.Id;
+
+      this.Context.Update(pageClone);
+      await this.Context.SaveChangesAsync<Page>();
+    }
 
     if (existingPage == null)
     {

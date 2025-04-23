@@ -522,27 +522,12 @@ public class PagesController : Controller
 
     await this.PageManager.Save(this.Context.Site, viewModel.Page);
 
-    //if (isNew)
-    //{
-      // New routes have an empty id until they are saved so we have to assign the default route here, after ids have been assigned.
-      //Guid? defaultRouteId = viewModel.Page.DefaultPageRouteId;
-      //if (!viewModel.Page.DefaultPageRouteId.HasValue || viewModel.Page.DefaultPageRouteId == Guid.Empty)
-      //{
-      //  Page page = await this.PageManager.Get(viewModel.Page.Id);
-
-      //  page.DefaultPageRouteId = defaultRouteId;
-      //  await this.PageManager.Save(this.Context.Site, page);
-      //}
-    //}
-
     if (viewModel.PageEditorMode != ViewModels.Admin.PageEditor.PageEditorModes.Default)
     {
       if (viewModel.Page.DefaultPageRoute() != null)
       {
         string location = Url.GetAbsoluteUri(viewModel.Page.DefaultPageRoute().Path).ToString();
-        //ControllerContext.HttpContext.Response.Headers.Add("X-Location", location);
         ControllerContext.HttpContext.Response.Headers.Append("X-Location-Target", "_top");
-        //return StatusCode((int)System.Net.HttpStatusCode.Found);
         return ControllerContext.HttpContext.NucleusRedirect(location);
       }
       else

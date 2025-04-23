@@ -2,7 +2,7 @@
 {
 	var buildInsertImageModal = function (targetSelector)
 	{
-		var url = document.baseURI + 'User/FileSelector/Index?pattern=(.gif)|(.png)|(.jpg)|(.jpeg)|(.bmp)|(.webp)|(.svg)&showSelectAnother=false&applicationAbsoluteUrl=false&noFilesMessage=(no image files)&showImagePreview=true';
+    var url = document.baseURI + 'User/FileSelector/Index?pattern=(.gif)|(.png)|(.jpg)|(.jpeg)|(.bmp)|(.webp)|(.svg)&showSelectAnother=true&applicationAbsoluteUrl=false&noFilesMessage=(no image files)&showImagePreview=true&showUpload=true&uploadFilter=image/*';
 		jQuery.ajax({
       url: url,
       async: true,
@@ -15,7 +15,8 @@
 
 		var form = jQuery('.nucleus-fileselectorform');
 		form.attr('data-target', targetSelector);
-		form.attr('action', url);
+    form.attr('action', url);
+    form.attr('enctype', 'multipart/form-data');
 		form.attr('method', 'POST');
 	};
 

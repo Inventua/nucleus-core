@@ -7,7 +7,7 @@ public class Viewer
   public Models.Settings MapSettings { get; set; }
 
   /// <summary>
-  /// 
+  /// Property used to retrieve common and provider-specific settings based on selected value.
   /// </summary>
   public string MapProviderTypeName { get; set; }
   ////public int Height { get; set; }

@@ -89,7 +89,7 @@
 		<ExtensionFolder>Forums</ExtensionFolder>
     <Version>3.0.2</Version>
     <Product>Nucleus</Product>
-    <Copyright>© Inventua Pty Ptd</Copyright>    
+    <Copyright>© Inventua Pty Ltd</Copyright>    
 		<NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
 	</PropertyGroup>
 

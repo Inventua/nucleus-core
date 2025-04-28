@@ -63,7 +63,7 @@
 	<PropertyGroup Label="Nucleus">
 		<ExtensionFolder>TypeSense</ExtensionFolder>
 		<Version>3.0.0</Version>
-    <Copyright>© Inventua Pty Ptd</Copyright>
+    <Copyright>© Inventua Pty Ltd</Copyright>
     <Product>Nucleus</Product>
 		<NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
     <CopyToDefaultSetup>false</CopyToDefaultSetup>

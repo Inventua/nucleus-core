@@ -1,4 +1,4 @@
-﻿/*! nucleus-shared | Nucleus shared client-side handlers and behaviours | (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! nucleus-shared | Nucleus shared client-side handlers and behaviours | (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 var Page = new _Page();
 function _Page()
 {

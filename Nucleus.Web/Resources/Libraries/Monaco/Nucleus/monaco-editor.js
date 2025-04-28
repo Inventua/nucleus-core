@@ -1,4 +1,4 @@
-﻿/*! monaco-editor | Provides a jQuery plugin wrapper for the Monaco editor for use in admin pages in Nucleus CMS.  (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! monaco-editor | Provides a jQuery plugin wrapper for the Monaco editor for use in admin pages in Nucleus CMS.  (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 var require = { paths: { vs: window.location.origin + '/Resources/Libraries/Monaco/0.52.2/min/vs' } };
 (function ($)
 {

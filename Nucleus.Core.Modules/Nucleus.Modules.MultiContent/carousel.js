@@ -1,4 +1,4 @@
-﻿/*! .  (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! .  (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 (function ($)
 {
   jQuery.fn.NormalizeItemHeights = function (conf)

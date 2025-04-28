@@ -34,7 +34,7 @@
             {
               verificationTokenElement.val(token);
               form.on('submit', Page.PostPartialContent);
-              let submitEvent = new jQuery.Event("submit");
+              let submitEvent = new jQuery.Event('submit');
               submitEvent.originalEvent = event;
 
               form.trigger(submitEvent);

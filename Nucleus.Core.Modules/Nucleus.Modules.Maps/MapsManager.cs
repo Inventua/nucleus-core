@@ -44,7 +44,7 @@ namespace Nucleus.Modules.Maps
     /// </summary>
     /// <param name="module"></param>		
     /// <returns></returns>
-    public async Task<List<MapMarker>> ListMarkers(PageModule module)
+    public async Task<IEnumerable<MapMarker>> ListMarkers(PageModule module)
     {
       return await this.CacheManager.ModuleMapMarkersCache().GetAsync(module.Id, async id =>
       {
@@ -53,7 +53,6 @@ namespace Nucleus.Modules.Maps
           return await provider.ListMarkers(module);
         }
       });
-
     }
 
     /// <summary>
@@ -63,7 +62,7 @@ namespace Nucleus.Modules.Maps
     /// <param name="mapMarker"></param>
     public async Task SaveMarkers(PageModule module, List<MapMarker> mapMarkers)
     {
-      List<MapMarker> originalList = await this.ListMarkers(module);
+      IEnumerable<MapMarker> originalList = await this.ListMarkers(module);
 
       foreach (MapMarker deletedMarker in originalList.ExceptBy(mapMarkers.Select(mapMarker => mapMarker.Id), mapMarker => mapMarker.Id))
       {

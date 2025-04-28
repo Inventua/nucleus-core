@@ -21,21 +21,15 @@ public class Settings
     public const string SETTING_MAPS_WIDTH = "maps:width";
     public const string SETTING_MAPS_MAP_FILE_ID = "maps:map-file:id";
 
-
     public const string SETTING_SHOW_MARKER = "maps:show-marker";
+
+    public const string SETTING_SHOW_LEGEND = "maps:show-legend";
+    public const string SETTING_LEGEND_HEADING = "maps:legend-heading";
   }
 
   public static readonly string DEFAULT_MAPPROVIDER = typeof(MapProviders.AzureMapProvider).FullName;
 
-  public static string GetMapProviderTypeName(PageModule module)
-  {
-    return module.ModuleSettings.Get(SettingsKeys.SETTING_MAPPROVIDER_TYPENAME, DEFAULT_MAPPROVIDER);
-  }
-
-  public static void SetMapProviderTypeName(PageModule module, string value)
-  {
-    module.ModuleSettings.Set(SettingsKeys.SETTING_MAPPROVIDER_TYPENAME, value);
-  }
+  //public string MapProviderTypeName { get; set; } = DEFAULT_MAPPROVIDER;
 
   // Azure zoom/tile grid info https://learn.microsoft.com/en-au/azure/azure-maps/zoom-levels-and-tile-grid
   // Google Maps https://developers.google.com/maps/documentation/maps-static/start#Zoomlevels
@@ -47,6 +41,24 @@ public class Settings
   public Guid MapFileId { get; set; }
 
   public Boolean ShowMarker { get; set; } = true;
+  public Boolean ShowLegend { get; set; } = true;
+  public string LegendHeading { get; set; }
+
+  /// <summary>
+  /// This property is used to retrieve the base/common and provider-specific settings.
+  /// </summary>
+  /// <param name="module"></param>
+  /// <returns></returns>
+  /// <remarks>This is distinct from other property declarations as it determines which settings to retrieve.</remarks>
+  public static string GetMapProviderTypeName(PageModule module)
+  {
+    return module.ModuleSettings.Get(SettingsKeys.SETTING_MAPPROVIDER_TYPENAME, DEFAULT_MAPPROVIDER);
+  }
+
+  public static void SetMapProviderTypeName(PageModule module, string value)
+  {
+    module.ModuleSettings.Set(SettingsKeys.SETTING_MAPPROVIDER_TYPENAME, value);
+  }
 
   public virtual void GetSettings(PageModule module)
   {
@@ -58,8 +70,10 @@ public class Settings
     this.MapFileId = module.ModuleSettings.Get(SettingsKeys.SETTING_MAPS_MAP_FILE_ID, this.MapFileId);
 
     this.ShowMarker = module.ModuleSettings.Get(SettingsKeys.SETTING_SHOW_MARKER, this.ShowMarker);
-  }
 
+    this.ShowLegend = module.ModuleSettings.Get(SettingsKeys.SETTING_SHOW_LEGEND, this.ShowLegend);
+    this.LegendHeading = module.ModuleSettings.Get(SettingsKeys.SETTING_LEGEND_HEADING, this.LegendHeading);
+  }
 
   public virtual void SetSettings(Site site, PageModule module, string apiKey)
   {
@@ -71,6 +85,9 @@ public class Settings
     module.ModuleSettings.Set(SettingsKeys.SETTING_MAPS_MAP_FILE_ID, this.MapFileId);
 
     module.ModuleSettings.Set(SettingsKeys.SETTING_SHOW_MARKER, this.ShowMarker);
+
+    module.ModuleSettings.Set(SettingsKeys.SETTING_SHOW_LEGEND, this.ShowLegend);
+    module.ModuleSettings.Set(SettingsKeys.SETTING_LEGEND_HEADING, this.LegendHeading);
   }
 
   public void SetMapFileId(PageModule module, Guid fileId)
@@ -88,7 +105,6 @@ public class Settings
   {
     throw new NotImplementedException();
   }
-
 
   public virtual Boolean IsSubscriptionKeySet { get; }
 

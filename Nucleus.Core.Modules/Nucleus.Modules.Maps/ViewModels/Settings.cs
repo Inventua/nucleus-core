@@ -11,11 +11,13 @@ public class Settings
 {
   public const string DUMMY_APIKEY = "!@#NOT_CHANGED^&*";
 
+  /// <summary>
+  /// Property to determine which settings to retrieve.
+  /// </summary>
   public string MapProviderTypeName { get; set; }
 
-  //public string MapProviderSettingsView { get; set; }
+  public Models.Settings MapSettings { get; set; }
 
-  //public string MapProviderGeocodingView { get; set; }
   public MapProvider MapProvider {  get; set; }
 
   public IEnumerable<AvailableMapProvider> AvailableMapProviders { get; set; }
@@ -34,8 +36,6 @@ public class Settings
 
   public string MapFileName { get; set; }
 
-  public Models.Settings MapSettings { get; set; }
-
   public List<Models.MapMarker> MapMarkers { get; set; } = [];
 
   public GeocodingLocationSearch MapMarkerGeocodingLocation { get; set; } = new() { HtmlFieldPrefix = nameof(MapMarkerGeocodingLocation) };
@@ -50,7 +50,6 @@ public class Settings
   }
 
 
-
   /// <summary>
   /// Class providing the data for lookup controls to provide geocode of latitude/longitude.
   /// </summary>
@@ -61,8 +60,5 @@ public class Settings
     public string Address { get; set; }
 
     public IEnumerable<GeocodingLocation> Locations { get; set; } = [];
-
-    //public Boolean ShowLocationPicker { get; set; }
-
   }
 }

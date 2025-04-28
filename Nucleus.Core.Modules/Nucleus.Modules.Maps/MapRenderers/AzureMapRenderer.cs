@@ -18,7 +18,7 @@ public class AzureMapRenderer : IMapRenderer
     this.Site = context.Site;
   }
 
-  public async Task<Stream> RenderMap(Settings settings, List<MapMarker> mapMarkers)
+  public async Task<Stream> RenderMap(Settings settings, IEnumerable<MapMarker> mapMarkers)
   {
     return await RenderAzureMap(GetRenderingClient(settings), settings.Zoom, settings.Longitude, settings.Latitude, settings.Height, settings.Width, settings.ShowMarker, mapMarkers);
   }
@@ -39,7 +39,7 @@ public class AzureMapRenderer : IMapRenderer
         new(new DefaultAzureCredential(), (settings as AzureMapSettings)?.AzureClientId);
   }
 
-  private static async Task<System.IO.Stream> RenderAzureMap(MapsRenderingClient client, int zoom, double longitude, double latitude, int height, int width, Boolean showMarker, List<MapMarker> additionalMarkers)
+  private static async Task<System.IO.Stream> RenderAzureMap(MapsRenderingClient client, int zoom, double longitude, double latitude, int height, int width, Boolean showMarker, IEnumerable<MapMarker> additionalMarkers)
   {
     //private const int TILE_SIZE = 512; // roadmap
     //MapTileIndex tileIndex = MapsRenderingClient.PositionToTileXY(new Azure.Core.GeoJson.GeoPosition(longitude, latitude), zoom, TILE_SIZE);
@@ -56,7 +56,7 @@ public class AzureMapRenderer : IMapRenderer
     return await client.GetMapStaticImageAsync(options);
   }
 
-  private static List<ImagePushpinStyle> GetAdditionalMapMarkers(List<MapMarker> additionalMarkers)
+  private static List<ImagePushpinStyle> GetAdditionalMapMarkers(IEnumerable<MapMarker> additionalMarkers)
   {
     List<ImagePushpinStyle> imagePushpinStyles = [];
 
@@ -70,7 +70,7 @@ public class AzureMapRenderer : IMapRenderer
         {
           PushpinColor = System.Drawing.ColorTranslator.FromHtml(mapMarker.Color),
           PushpinScaleRatio = GetSize(mapMarker.Size),
-          LabelScaleRatio = 9
+          LabelScaleRatio = 9          
         }
       );
     }

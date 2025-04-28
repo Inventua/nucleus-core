@@ -1,24 +1,37 @@
 ﻿@model Nucleus.Modules.Maps.ViewModels.Viewer
 @Html.AddStyle("~#/viewer.css")
 <div class="d-flex gap-3 MapViewer">
-  <img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { @provider = Model.MapProviderTypeName })" width="@Model.Width" height="@Model.Height" />
+  <img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { @provider = Model.MapProviderTypeName })" width="@Model.MapSettings.Width" height="@Model.MapSettings.Height" />
 
-  @if (Model.Markers?.Count > 0)
+  @if (Model.MapSettings.ShowLegend && Model.Markers?.Count() > 0)
   {
-    <div>
-      <h4>Point of Interests</h4>
-      <ul>
+    <div class="markers-legend">
+      @if (!string.IsNullOrEmpty(Model.MapSettings.LegendHeading))
+      {
+        <h4>@Model.MapSettings.LegendHeading</h4>
+      }
+      <div class="map-markers-grid">
         @foreach (var marker in Model.Markers)
         {
-          <li style="color:@marker.Color">
-            <span>@marker.Label</span>
-            @if (!string.IsNullOrEmpty(marker.Legend))
-            {
-              <span> - @marker.Legend</span>
-            }
+          <div class="map-marker-item">
+            <span style="--marker-color:@marker.Color;" class="map-marker-glyph"></span>
+            <span class="map-marker-label">@marker.Label</span>
+            @if (!string.IsNullOrEmpty(marker.Legend)){<span class="map-marker-legend">@marker.Legend</span>}
+          </div>
+        }
+      </div>
+@*       <ul>
+        @foreach (var marker in Model.Markers)
+        {
+          <li style="--marker-color:@marker.Color;">
+            <RemoveWhitespace>
+              <span class="map-marker-glyph"></span>
+              <span class="map-marker-label">@marker.Label</span>
+            @if (!string.IsNullOrEmpty(marker.Legend)) {<span class="map-marker-legend">@marker.Legend</span>}
+            </RemoveWhitespace>
           </li>
         }
-      </ul>
+      </ul> *@
     </div>
   }
 </div>

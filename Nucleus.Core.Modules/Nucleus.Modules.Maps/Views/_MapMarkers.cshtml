@@ -4,6 +4,16 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 <div class="map-markers">
+
+  <div class="nucleus-flex-fields gap-2">
+    <SettingsControl caption="Show Legend?" helptext="Specifies whether to display a legend." class="flex-0">
+      @Html.CheckBoxFor(model => model.MapSettings.ShowLegend, new { @class = "ToggleSwitch" })
+    </SettingsControl>
+    <SettingsControl caption="Legend Heading" helptext="Heading text.">
+      @Html.TextBoxFor(model => model.MapSettings.LegendHeading, new { @maxlength = "128" })
+    </SettingsControl>
+  </div>
+
   <div class="location-picker">
     @await Html.PartialAsync("_LocationPicker.cshtml", Model.MapMarkerGeocodingLocation)
   </div>
@@ -18,8 +28,8 @@
       @Html.SubmitButton("&#xe147", "Add Marker", @Url.NucleusAction("AddMarker", "MapsSettings", "Maps"), new {  })
     </div>
   </div>
-  <h2 class="mt-2">Additional Markers</h2>
-  <table class="table table-sm">
+  
+  <table class="table table-sm mt-2">
     <thead>
       <tr>
         <th>Latitude</th>

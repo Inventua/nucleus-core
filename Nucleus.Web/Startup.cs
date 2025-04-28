@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -159,7 +160,10 @@ public class Startup
       services.AddHttpContextAccessor();  // required by many elements of the system
       services.AddHttpClient();
 
-      IMvcBuilder builder = services.AddControllersWithViews();
+      IMvcBuilder builder = services.AddControllersWithViews(options =>
+      {
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+      });
 
       builder.AddRazorRuntimeCompilation();
 

@@ -28,6 +28,10 @@ problems with locked files when upgrading Nucleus or extensions.
 
 > **Recommended**: Use a [Azure Blob Storage](/other-extensions/azure-blob-storage/) or [Amazon S3](/other-extensions/amazon-s3/) file system.
 
+#### ASP.NET Core Data Protection
+In a load-balanced environment, data protection keys must be shared between nodes. When installed, the load balancing extension stores data protection 
+keys in a database table. This is automatic and no configuration is required.
+
 #### Web Servers
 Each node in the cluster (web server) must have a unique DNS name which can be used by the load balancing extension to send HTTP requests directly.
 Each node can run in (any combination of) Windows, Azure App Service or Linux.

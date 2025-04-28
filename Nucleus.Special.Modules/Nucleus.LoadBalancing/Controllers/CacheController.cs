@@ -18,6 +18,7 @@ namespace Nucleus.LoadBalancing.Controllers;
 /// </summary>
 [ApiController]
 [Route("/api/[extension]/[controller]")]
+[IgnoreAntiforgeryToken]
 [Extension("LoadBalancing")]
 public class CacheController : ControllerBase
 {
@@ -35,15 +36,32 @@ public class CacheController : ControllerBase
     this.Logger = logger;
   }
 
+  /// <summary>
+  /// Return an OK response with no data.
+  /// </summary>
+  /// <returns></returns>
+  /// <remarks>
+  /// This action can be used as a basic test that the service is accessible.
+  /// </remarks>
   [HttpGet]
   public ActionResult Index()
   {
     return Ok();
   }
 
+  /// <summary>
+  /// Validate the supplied request signature.
+  /// </summary>
+  /// <param name="item"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// This action is used by the <see cref="SettingsController.TestServer(ViewModels.Settings, Guid)"/> action to test a connection to a node. 
+  /// </remarks>
   [HttpPost]
   [ProducesResponseType(StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(StatusCodes.Status409Conflict)]
   [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
   [Route(nameof(Verify))]
   public async Task<ActionResult> Verify(CacheClearMessage item)
@@ -90,10 +108,15 @@ public class CacheController : ControllerBase
     return Forbid();
   }
 
-
+  /// <summary>
+  /// Clear the specified cache.
+  /// </summary>
+  /// <param name="item"></param>
+  /// <returns></returns>
   [HttpPost]
   [ProducesResponseType(StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
   [Route(nameof(ClearCache))]
   public async Task<ActionResult> ClearCache(CacheClearMessage item)
@@ -139,9 +162,15 @@ public class CacheController : ControllerBase
     return Forbid();
   }
 
+  /// <summary>
+  /// Remove the specified item from the specified cache.
+  /// </summary>
+  /// <param name="item"></param>
+  /// <returns></returns>
   [HttpPost]
   [ProducesResponseType(StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
   [Route(nameof(RemoveCacheItem))]
   public async Task<ActionResult> RemoveCacheItem(CacheItemRemoveMessage item)

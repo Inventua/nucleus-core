@@ -9,10 +9,13 @@ using Nucleus.LoadBalancing.Models;
 namespace Nucleus.LoadBalancing.DataProviders
 {
 	public class LoadBalancingDbContext : Nucleus.Data.EntityFramework.DbContext
-	{
+  {
 		public DbSet<Server> Servers { get; set; }
 
-		public LoadBalancingDbContext(DbContextConfigurator<LoadBalancingDataProvider> dbConfigurator, IHttpContextAccessor httpContextAccessor, ILoggerFactory loggerFactory) : base(dbConfigurator, httpContextAccessor, loggerFactory)
+    /// <inheritDoc />
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } 
+
+    public LoadBalancingDbContext(DbContextConfigurator<LoadBalancingDataProvider> dbConfigurator, IHttpContextAccessor httpContextAccessor, ILoggerFactory loggerFactory) : base(dbConfigurator, httpContextAccessor, loggerFactory)
 		{
 
 		}

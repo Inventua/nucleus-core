@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Nucleus.LoadBalancing.Models;
 using Nucleus.Abstractions.Models;
+using System.Xml.Linq;
 
 namespace Nucleus.LoadBalancing.DataProviders
 {
@@ -14,5 +15,7 @@ namespace Nucleus.LoadBalancing.DataProviders
 		public Task SaveServer(Server server);
 		public Task DeleteServer(Server server);
 
-	}
+    public List<DataProtectionKey> ListDataKeys();
+    public void SaveDataKey(DataProtectionKey key);
+  }
 }

@@ -590,22 +590,6 @@ public class PagesController : Controller
 
   [HttpPost]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
-  public async Task<ActionResult> MoveModuleTo(Guid? beforeModuleId, string pane)
-  {
-    PageModule beforeModule = null;
-
-    if (beforeModuleId.HasValue && beforeModuleId.Value != Guid.Empty)
-    {
-      beforeModule = await this.PageModuleManager.Get(beforeModuleId.Value);
-    }
-
-    await this.PageModuleManager.MoveTo(this.Context.Page, this.Context.Module, pane, beforeModule);
-    return Ok();
-  }
-
-
-  [HttpPost]
-  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
   public async Task<ActionResult> UpdateModuleTitle(string value)
   {
     this.Context.Module.Title = value;
@@ -897,6 +881,21 @@ public class PagesController : Controller
     viewModel = await BuildPageEditorViewModel(viewModel.Page, null, true);
 
     return View("_PageModules", viewModel);
+  }
+
+  [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
+  public async Task<ActionResult> MoveModuleTo(Guid? beforeModuleId, string pane)
+  {
+    PageModule beforeModule = null;
+
+    if (beforeModuleId.HasValue && beforeModuleId.Value != Guid.Empty)
+    {
+      beforeModule = await this.PageModuleManager.Get(beforeModuleId.Value);
+    }
+
+    await this.PageModuleManager.MoveTo(this.Context.Page, this.Context.Module, pane, beforeModule);
+    return Ok();
   }
 
   [HttpPost]

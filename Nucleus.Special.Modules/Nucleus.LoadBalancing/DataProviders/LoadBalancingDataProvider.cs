@@ -10,6 +10,7 @@ using Nucleus.Abstractions.EventHandlers.SystemEventTypes;
 using Nucleus.LoadBalancing.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace Nucleus.LoadBalancing.DataProviders;
 
@@ -28,6 +29,31 @@ public class LoadBalancingDataProvider : Nucleus.Data.EntityFramework.DataProvid
   {
     this.EventManager = eventManager;
     this.Context = context;
+  }
+
+  public List<DataProtectionKey> ListDataKeys()
+  {
+    return this.Context.DataProtectionKeys
+      .AsNoTracking()
+      .ToList();
+  }
+
+  public void SaveDataKey(DataProtectionKey key)
+  {
+    Boolean isNew = !this.Context.DataProtectionKeys.Where(existing => existing.Id == key.Id).Any();
+
+    this.Context.Attach(key);
+
+    if (isNew)
+    {
+      this.Context.Entry(key).State = EntityState.Added;
+    }
+    else
+    {
+      this.Context.Entry(key).State = EntityState.Modified;
+    }
+
+    this.Context.SaveChanges<DataProtectionKey>();
   }
 
   public async Task<List<Server>> ListServers()

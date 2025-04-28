@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.Loader;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
@@ -311,10 +312,12 @@ public class ModuleContentRenderer : IModuleContentRenderer
   private static TagBuilder BuildModuleEditControls(ViewContext viewContext, PageModule moduleInfo, Boolean hasPageEditPermission)
   {
     IUrlHelper urlHelper = viewContext.HttpContext.RequestServices.GetService<IUrlHelperFactory>().GetUrlHelper(viewContext);
+    IAntiforgery antiforgery = viewContext.HttpContext.RequestServices.GetService<IAntiforgery>();
 
     // Render edit controls
     TagBuilder formBuilder = new("form");
     formBuilder.Attributes.Add("class", "nucleus-inline-edit-controls");
+
 
     // #refresh is a dummy value - we want nucleus-shared.js#_postPartialContent to process the clicks for the inline
     // editing functions, so we need a non-blank data-target attribute so that the click event is bound to _postPartialContent.  
@@ -337,6 +340,14 @@ public class ModuleContentRenderer : IModuleContentRenderer
     {
       formBuilder.InnerHtml.AppendHtml(moduleInfo.BuildDeleteButton("&#xe14c;", "Delete Module", urlHelper.Content("~/Admin/Pages/DeletePageModuleInline"), null));
     }
+
+    AntiforgeryTokenSet tokenSet = antiforgery.GetAndStoreTokens(viewContext.HttpContext);
+    TagBuilder requestVerificationTokenField = new("input");
+    requestVerificationTokenField.Attributes.Add("type", "hidden");
+    requestVerificationTokenField.Attributes.Add("name", tokenSet.FormFieldName);
+    requestVerificationTokenField.Attributes.Add("value", tokenSet.RequestToken);
+
+    formBuilder.InnerHtml.AppendHtml(requestVerificationTokenField);
 
     return formBuilder;
   }

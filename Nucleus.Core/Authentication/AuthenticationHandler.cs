@@ -150,8 +150,9 @@ namespace Nucleus.Core.Authentication
       }
       else
       {
-        // user session was not found in the database (or cache)
-        Logger.LogWarning("Invalid session Id {sessionId} sent from {remoteIpAddress}.", sessionId, this.Context.Connection.RemoteIpAddress);
+        // user session was not found in the database (or cache). This is normal, it happens when a logged-on user returns to the site
+        // after their login session has expired.
+        Logger.LogInformation("Invalid or expired session Id {sessionId} sent from {remoteIpAddress}.", sessionId, this.Context.Connection.RemoteIpAddress);
       }
 
       if (userSession == null)

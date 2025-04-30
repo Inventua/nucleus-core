@@ -14,7 +14,8 @@ using Nucleus.LoadBalancing.Models;
 namespace Nucleus.LoadBalancing.Controllers;
 
 /// <summary>
-/// Web service (API) which provides cache 
+/// Web service (API) which receives cache update notifications fromn other servers and invalidates the affected cache entries to trigger reload
+/// of data from the database.
 /// </summary>
 [ApiController]
 [Route("/api/[extension]/[controller]")]

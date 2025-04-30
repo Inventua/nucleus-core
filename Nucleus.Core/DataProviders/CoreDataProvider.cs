@@ -1637,7 +1637,17 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task DeletePermission(Permission permission)
   {
     this.Context.Remove(permission);
-    await this.Context.SaveChangesAsync<Permission>();
+    try
+    {
+      await this.Context.SaveChangesAsync<Permission>();
+    }
+    catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+    {
+      // suppress DbUpdateConcurrencyException for permission deletes.
+      // When users add and then remove a permission (without saving in between), or when users create a new page by copying an existing one 
+      // and remove permissions before saving, the UI "deletes" permissions that are not already in the database, which throws DbUpdateConcurrencyException.
+      // We don't want to have to read permissions before deleting them so we just catch and ignore the exception.
+    }
   }
 
   public async Task SavePermission(Permission permission)

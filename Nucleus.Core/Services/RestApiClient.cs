@@ -69,7 +69,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
   {
     if (httpMethod == HttpMethod.Get)
     {
-      apiMethod = BuildQueryString(apiMethod, content);
+      apiMethod += BuildQueryString(apiMethod, content);
       return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, null);
     }
     else
@@ -181,7 +181,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
   {
     HttpRequestMessage request;
 
-    if (!relativePath.EndsWith('/'))
+    if (!String.IsNullOrEmpty(relativePath) && !relativePath.EndsWith('/'))
     {
       relativePath += "/";
     }
@@ -213,7 +213,12 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
 
   private static HttpContent BuildJsonContent(object content)
   {
-    return content == null ? null : JsonContent.Create(content);
+    // JsonContent.Create does not set the content-length header
+    // return content == null ? null : JsonContent.Create(content);
+
+    if (content == null) return null;
+
+    return new StringContent(System.Text.Json.JsonSerializer.Serialize(content),new System.Net.Http.Headers.MediaTypeHeaderValue("application/json", "utf-8"));
   }
 }
 

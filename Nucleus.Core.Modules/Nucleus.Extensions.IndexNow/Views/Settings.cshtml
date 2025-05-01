@@ -1,0 +1,25 @@
+﻿@model Nucleus.Extensions.IndexNow.ViewModels.Settings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+@Html.AddStyle("~#/settings.css")
+<h1 class="nucleus-modal-caption">Settings</h1>
+@using (Html.BeginNucleusForm("SaveSettings", "Settings", "IndexNow", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+{
+  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+    <SettingsControl caption="Service Url" helptext="Enter the Url for a IndexNow service. A list is available at https://www.indexnow.org/faq.">
+      @Html.TextBoxFor(model => model.ServiceUrl, new { @required = "true" })
+    </SettingsControl>
+    <SettingsControl caption="API Key" helptext="Enter your API key. Use https://www.bing.com/indexnow/getstarted#implementation to generate a key.">
+      @Html.TextBoxFor(model => model.ApiKey, new { @required = "true" })
+    </SettingsControl>
+    <SettingsControl caption="Use SSL?" helptext="Specifies whether to use SSL for Urls that you submit to IndexNow.  If your web server supports it, you should use SSL." rendermode="LabelLast" class="inner-inline">
+      @Html.CheckBoxFor(model => model.UseSsl, new { @class = "ToggleSwitch" })
+    </SettingsControl>
+  </fieldset>
+
+  <div class="nucleus-form-buttonrow">
+    @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "Settings", "IndexNow"), new { })
+  </div>
+}

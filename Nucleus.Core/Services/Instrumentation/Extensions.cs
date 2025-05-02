@@ -57,7 +57,7 @@ public static class Extensions
           (
             serviceName: instrumentationOptions.ServiceName ?? "Nucleus",
             serviceVersion: typeof(Extensions).Assembly.GetName().Version?.ToString() ?? null,
-            serviceInstanceId: Environment.MachineName
+            serviceInstanceId: config.GetValue<string>($"{MachineOptions.Section}:{nameof(MachineOptions.MachineName)}") ?? Environment.MachineName
           );
         })
         
@@ -143,7 +143,7 @@ public static class Extensions
   //        .AddService(
   //          serviceName: "Nucleus",
   //          serviceVersion: typeof(Extensions).Assembly.GetName().Version?.ToString() ?? "unknown",
-  //          serviceInstanceId: Environment.MachineName));
+  //          serviceInstanceId: this.MachineOptions.Value.MachineName));
 
   //    options.IncludeScopes = true;
   //    options.IncludeFormattedMessage = true;

@@ -90,22 +90,22 @@ Nucleus generates log files which include the server's local machine name. In Wi
 system commands/tools, but in Azure App Service, the machine name is automatically generated.
 
 > By default, log files are written to the `Logs` folder in the path specified in the appSettings.[environment].json Nucleus:FolderOptions:DataFolder 
-setting, so by default, logs will be stored in different locations for each server. If you want to be able to view logs for all nodes from any server, you 
-can configure Nucleus to store logs in a shared location. Override the folder location used for logs by adding or updating the 
+setting, which refers to a local machine folder - so you can only view log files which belong to the current server (node). If you want to be able to view logs 
+for all nodes from any server, you can configure Nucleus to store logs in a shared location. Override the folder location used for logs by adding or updating the 
 Nucleus:TextFileLoggerOptions:Path setting. 
 
-    "FolderOptions": {
-      "DataFolder": "%ProgramData%/Nucleus"
-    },
     "TextFileLoggerOptions": {
-      "Path": "\\my-san\nucleus\logs",
+      "Path": "smb://my-san/nucleus/logs",
       "LogFileRetention": "14.00:00:00"
     }
 
+> If you specify a Windows-style UNC path like `\\my-san\nucleus\logs`, remember to double up the `\` characters - like `\\\\my-san\\nucleus\\logs` - because `\` 
+is a reserved character in JSON.
+
 See Also: [Configuration Reference](/configuration-reference#nucleustextfileloggeroptions)
 
-> A future version of Nucleus will provide a way to override the machine name when it is used to generate log file names so that you can use a consistent 
-name in Azure App Service.
+> In Nucleus version 3.0.0.5 and later, you can override the name used to identify the server in logging filenames, for scheduled task history and in 
+observability/instrumentation. Refer to the MachineName setting in the [Configuration Reference](/configuration-reference#nucleus).
 
 #### Scheduled Tasks
 Scheduled tasks can be configured to run 'Per Server' or 'Per Instance'. 

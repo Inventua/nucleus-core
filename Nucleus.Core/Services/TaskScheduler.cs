@@ -3,8 +3,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.TaskScheduler;
 using Nucleus.Extensions.Logging;
 
@@ -20,18 +22,22 @@ namespace Nucleus.Core.Services
     private Timer Timer { get; set; }
     private ILogger<TaskScheduler> Logger { get; }
     private IScheduledTaskManager ScheduledTaskManager { get; }
+    
+    private IOptions<MachineOptions> MachineOptions { get; }
+
     private IServiceProvider Services { get; }
     public RunningTaskQueue Queue { get; }
     public CancellationTokenSource CancellationTokenSource { get; } = new();
 
     private DateTime SchedulerStartTime = DateTime.UtcNow;
 
-    public TaskScheduler(IServiceProvider services, ILogger<TaskScheduler> logger, IScheduledTaskManager scheduledTaskManager, RunningTaskQueue queue)
+    public TaskScheduler(IServiceProvider services, IScheduledTaskManager scheduledTaskManager, RunningTaskQueue queue, IOptions<MachineOptions> machineOptions, ILogger<TaskScheduler> logger)
     {
       this.Services = services;
-      this.Logger = logger;
       this.ScheduledTaskManager = scheduledTaskManager;
       this.Queue = queue;
+      this.MachineOptions = machineOptions;
+      this.Logger = logger;
     }
 
     /// <summary>
@@ -105,7 +111,7 @@ namespace Nucleus.Core.Services
     {
       if (IsTaskEnabled(task) || ignoreSchedule)
       {
-        ScheduledTaskHistory history = await this.ScheduledTaskManager.GetMostRecentHistory(task, Environment.MachineName);
+        ScheduledTaskHistory history = await this.ScheduledTaskManager.GetMostRecentHistory(task, this.MachineOptions.Value.MachineName);
 
         // if "run now", or the task has not run before
         if (ignoreSchedule || history == null || !history.NextScheduledRun.HasValue)
@@ -238,7 +244,7 @@ namespace Nucleus.Core.Services
       {
         ScheduledTaskHistory history = new();
         history.ScheduledTaskId = task.Id;
-        history.Server = Environment.MachineName;
+        history.Server = this.MachineOptions.Value.MachineName;
         history.StartDate = DateTime.UtcNow;
         history.Status = ScheduledTaskProgress.State.None;
 

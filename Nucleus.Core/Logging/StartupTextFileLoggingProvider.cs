@@ -12,9 +12,6 @@ namespace Nucleus.Core.Logging;
 /// </remarks>
 internal class StartupTextFileLoggingProvider : TextFileLoggingProvider
 {
-  public StartupTextFileLoggingProvider(IOptions<TextFileLoggerOptions> TextFileLoggerOptions, IExternalScopeProvider scopeProvider)
-    : base(null, TextFileLoggerOptions, scopeProvider)
-  {
-
-  }
+  public StartupTextFileLoggingProvider(IOptions<MachineOptions> machineOptions, IOptions<TextFileLoggerOptions> textFileLoggerOptions, IExternalScopeProvider scopeProvider)
+    : base(null, machineOptions, textFileLoggerOptions, scopeProvider) { }
 }

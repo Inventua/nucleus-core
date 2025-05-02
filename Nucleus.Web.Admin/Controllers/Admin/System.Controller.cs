@@ -28,6 +28,7 @@ public class SystemController : Controller
   private IConfiguration Configuration { get; }
   private ILogger<SystemController> Logger { get; }
   private IOptions<DatabaseOptions> DatabaseOptions { get; }
+  private IOptions<MachineOptions> MachineOptions { get; }
   private ISessionManager SessionManager { get; }
   private Context Context { get; }
   private ICacheManager CacheManager { get; }
@@ -38,7 +39,7 @@ public class SystemController : Controller
   private const string LINUX_OS_INFO_FILE = "/etc/os-release";
 
 
-  public SystemController(IHostApplicationLifetime hostApplicationLifetime, IWebHostEnvironment hostingEnvironment, Context context, RunningTaskQueue runningTaskQueue, ICacheManager cacheManager, ILogger<SystemController> logger, IOptions<DatabaseOptions> databaseOptions, IOptions<TextFileLoggerOptions> options, IConfiguration configuration, ISessionManager sessionManager, IResourceMonitor monitor = null)
+  public SystemController(IHostApplicationLifetime hostApplicationLifetime, IWebHostEnvironment hostingEnvironment, Context context, RunningTaskQueue runningTaskQueue, ICacheManager cacheManager, IOptions<MachineOptions> machineOptions, IOptions<DatabaseOptions> databaseOptions, IOptions<TextFileLoggerOptions> options, IConfiguration configuration, ISessionManager sessionManager, ILogger<SystemController> logger, IResourceMonitor monitor = null)
   {
     this.HostApplicationLifetime = hostApplicationLifetime;
     this.HostingEnvironment = hostingEnvironment;
@@ -48,6 +49,7 @@ public class SystemController : Controller
     this.CacheManager = cacheManager;
     this.Logger = logger;
     this.DatabaseOptions = databaseOptions;
+    this.MachineOptions = machineOptions;
     this.Configuration = configuration;
     this.SessionManager = sessionManager;
 
@@ -154,16 +156,41 @@ public class SystemController : Controller
 
   private List<ViewModels.Admin.SystemIndex.LogEntry> ReadLogFile(string filename)
   {
+    const int MAX_RETRIES = 10;
+
     List<ViewModels.Admin.SystemIndex.LogEntry> results = [];
+    string[] logContent = null;
 
     if (!String.IsNullOrEmpty(filename))
     {
       string logFilePath = System.IO.Path.Combine(this.LogFolderPath, filename);
       if (System.IO.File.Exists(logFilePath))
       {
-        foreach (string line in System.IO.File.ReadAllLines(logFilePath))
+        int retry = 0; 
+        do
         {
-          results.Add(new ViewModels.Admin.SystemIndex.LogEntry(line));
+          try
+          {
+            logContent = System.IO.File.ReadAllLines(logFilePath);        
+          }
+          catch (Exception)
+          {
+            // suppress and retry            
+            retry++;
+            if (retry >= MAX_RETRIES) throw;
+          }
+        } while (logContent == null && retry < MAX_RETRIES);
+
+        if (logContent != null)
+        {
+          foreach (string line in logContent)
+          {
+            results.Add(new ViewModels.Admin.SystemIndex.LogEntry(line));
+          }
+        }
+        else
+        {
+          throw new InvalidOperationException($"Unable to read log file '{filename}'");
         }
       }
     }
@@ -436,7 +463,7 @@ public class SystemController : Controller
 
     ViewModels.Admin.SystemIndex viewModelOutput = new()
     {
-      Server = Environment.MachineName,
+      Server = this.MachineOptions.Value.MachineName,
       Product = this.GetType().Assembly.Product(),
       Company = this.GetType().Assembly.Company(),
       Copyright = this.GetType().Assembly.Copyright(),
@@ -495,9 +522,9 @@ public class SystemController : Controller
     // put the "system" (not editable) settings from appSettings.json at the top
     viewModelOutput.LoggingSettingsConfiguration = 
       viewModelOutput.LoggingSettingsConfiguration
-      .OrderBy(item => item.IsEditable)
-      .ThenBy(item => item.Category)
-      .ToList();
+        .OrderBy(item => item.IsEditable)
+        .ThenBy(item => item.Category)
+        .ToList();
 
     viewModelOutput.LogSettings.LogFile = viewModelInput.LogSettings.LogFile;
     viewModelOutput.LogSettings.LogMessage = "";
@@ -543,7 +570,9 @@ public class SystemController : Controller
         }
       }
 
-      viewModelOutput.LogSettings.LogFiles = logs.OrderByDescending(log => log.LogDate).ToList();
+      viewModelOutput.LogSettings.LogFiles = logs
+        .OrderByDescending(static log => log.LogDate)
+        .ToList();
 
       ReadLogFile(viewModelInput.LogSettings.LogContent, viewModelOutput.LogSettings);
     }
@@ -562,9 +591,13 @@ public class SystemController : Controller
 
     // Removed.  Config data can contain unsafe data.
     //viewModelOutput.Configuration = Sanitize((this.Configuration as IConfigurationRoot).GetDebugView());
+
     viewModelOutput.RunningTasks = this.RunningTaskQueue.ToList();
 
-    viewModelOutput.ExtensionLoadContexts = Nucleus.Core.Plugins.AssemblyLoader.ListExtensionLoadContexts().OrderBy(loadContext => loadContext.Name).ToArray();
+    viewModelOutput.ExtensionLoadContexts = Nucleus.Core.Plugins.AssemblyLoader.ListExtensionLoadContexts()
+      .OrderBy(loadContext => loadContext.Name)
+      .ToArray();
+
     viewModelOutput.ContentRootPath = this.HostingEnvironment.ContentRootPath.Replace('\\', '/');
     viewModelOutput.CacheReport = this.CacheManager.Report().OrderBy(cacheReport => cacheReport.Name).ToList();
 

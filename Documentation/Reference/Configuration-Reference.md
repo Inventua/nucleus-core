@@ -32,6 +32,7 @@ present in your configuration files, but are not documented here.
 {.table-25-75}
 |                                   |                                                                                      |
 |-----------------------------------|--------------------------------------------------------------------------------------|
+| MachineName                       | (string)  Specifies the name used to identify the server in logging filenames, for scheduled task history and in observability/instrumentation. If not set, the value is set to the result of Environment.MachineName, which is the NETBIOS name of the computer in Windows, or the value of the HOSTNAME environment variable in Linux. | 
 | EnableResponseCompression:Enabled | (Boolean)  Default is true. | 
 | EnableForwardedHeaders:Enabled    | (Boolean)  Default is true. | 
 | MaxRequestSize                    | (long) Specifies the maximum [MultipartBodyLengthLimit](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.features.formoptions.multipartbodylengthlimit) and [MaxRequestBodySize](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.core.kestrelserverlimits.maxrequestbodysize) in bytes.  This value must be set high enough for the largest file upload that you want to allow.  If not specified, the .net core defaults are used. | 
@@ -39,6 +40,7 @@ present in your configuration files, but are not documented here.
 ```
 "Nucleus": 
 {
+  "MachineName": "WEB-MEL-001",
   "EnableResponseCompression": { 
     "Enabled" : true 
   },
@@ -70,8 +72,8 @@ present in your configuration files, but are not documented here.
 
 > The DataFolder setting can contain environment variables like `%ProgramData%`, which are resolved at run time.
 
-> Whenever you set a configuration file setting to a file system path, it is a good idea to use `/` instead of `\`, because:
-> 1. `\` is a reserved character in json.  
+> Whenever you set a configuration file setting to a file system path, it is a good idea to use `/` instead of `\` as a path delimiter, because:
+> 1. `\` is a reserved character in JSON.  
 > 2. Windows and Linux both understand `/` as a path delimiter, but Linux does not understand `\`.
 
 > File-based database providers (Sqlite) store database files in a `Data` sub-folder of the folder specified by `Nucleus:FolderOptions:DataFolder`.
@@ -95,7 +97,7 @@ present in your configuration files, but are not documented here.
 ```
 
 ### Nucleus:ResourceFileOptions
-Specifies use of minified javascript and css stylesheets.  Developers may want to set these values to false in order to more easily debug client-side javascript and css. 
+Specifies use of minified javascript and css stylesheets, when they are available. Developers may want to set these values to false in order to more easily debug client-side javascript and css. 
 
 {.table-25-75}
 |                                  |                                                                                      |
@@ -163,7 +165,7 @@ file types.
 |----------------------------------|--------------------------------------------------------------------------------------|
 | FileExtensions                   | (array of string) Array of file extensions represented by this entry, including the leading `.` character.  Not case-sensitive.  | 
 | Signatures                       | (array of string) Array of file signatures which match the file extensions specified for this entry. | 
-| Restricted                       | (Boolean). Specifies whether uploads of the file type are restricted to site administrators.| 
+| Restricted                       | (Boolean). Specifies whether uploads of the file type are restricted to site administrators. | 
 
 ```
 "Nucleus": 

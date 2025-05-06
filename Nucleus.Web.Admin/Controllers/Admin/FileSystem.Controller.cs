@@ -1,5 +1,4 @@
 ﻿using System.IO.Compression;
-using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -246,6 +245,9 @@ public class FileSystemController : Controller
       await this.FileSystemManager.CreatePermissions(this.Context.Site, viewModel.Folder, await this.RoleManager.Get(viewModel.SelectedFolderRoleId));
     }
 
+    // once a role has been added in the UI, the copy permissions function won't work properly until the folder is saved, so disable it
+    viewModel.DisableCopyFolderPermissions = true;
+
     return View("FolderSettings", await BuildViewModel(viewModel, false));
   }
 
@@ -263,6 +265,9 @@ public class FileSystemController : Controller
     }
 
     viewModel.FolderPermissions = viewModel.Folder.Permissions.ToPermissionsList(this.Context.Site);
+
+    // once a role has been added in the UI, the copy permissions function won't work properly until the folder is saved, so disable it
+    viewModel.DisableCopyFolderPermissions = true;
 
     return View("FolderSettings", await BuildViewModel(viewModel, false));
   }
@@ -775,7 +780,6 @@ public class FileSystemController : Controller
       if (getPermissions)
       {
         viewModel.Folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.Folder.Id);
-        ////viewModel.Folder.Permissions = await this.FileSystemManager.ListPermissions(viewModel.Folder);
       }
     }
 
@@ -783,6 +787,9 @@ public class FileSystemController : Controller
 
     viewModel.FolderPermissionTypes = await this.FileSystemManager.ListFolderPermissionTypes();
     viewModel.FolderPermissions = viewModel.Folder.Permissions.ToPermissionsList(this.Context.Site);
+
+    Folder parentFolder = await this.FileSystemManager.ListFolder(this.Context.Site, viewModel.Folder.Id, "");
+    viewModel.DisableCopyFolderPermissions = viewModel.DisableCopyFolderPermissions || parentFolder.Folders?.Count == 0;
 
     return viewModel;
   }

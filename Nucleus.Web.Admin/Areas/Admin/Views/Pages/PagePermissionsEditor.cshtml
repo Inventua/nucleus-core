@@ -59,33 +59,32 @@
         </tbody>
       </table>
     </div>
-
-    @Html.HiddenFor(model => model.DisableCopy)
-    <div class="btn-group align-self-start align-items-center" role="group">
-      <button type="button" class="page-permissions-copy-dropdown btn btn-success btn-sm dropdown-toggle@(Model.DisableCopy ? " disabled" : "")" data-bs-toggle="dropdown" aria-expanded="false">
-        Copy Permissions to Descendants
-      </button>
-      <ul class="dropdown-menu">
-        <li>
-          <label class="dropdown-item">
-            Replace all Permissions ...
-            <button type="submit" class="collapse" formaction="@Url.AreaAction("CopyPermissionsReplaceAll", "Pages", "Admin")" data-confirm="This operation will overwrite all permissions of all descendant pages with permissions from this page. Are you sure that you want to continue?" />
-          </label>
-        </li>
-        <li>
-          <label class="dropdown-item">
-            Merge Permissions ...
-            <button type="submit" class="collapse" formaction="@Url.AreaAction("CopyPermissionsMerge", "Pages", "Admin")" data-confirm="This operation will add permissions from this page to all descendant pages. Are you sure that you want to continue?" />
-          </label>
-        </li>
-      </ul>
-    </div>
   }
+  @Html.HiddenFor(model => model.DisableCopyPagePermissions)
+  <div class="btn-group align-self-start align-items-center mt-auto" role="group">
+    <button type="button" class="page-permissions-copy-dropdown btn btn-success btn-sm dropdown-toggle@(Model.DisableCopyPagePermissions ? " disabled" : "")" data-bs-toggle="dropdown" aria-expanded="false">
+      Copy Permissions to Descendants
+    </button>
+    <ul class="dropdown-menu">
+      <li>
+        <label class="dropdown-item">
+          Replace all Permissions ...
+          <button type="submit" class="collapse" formaction="@Url.AreaAction("CopyPermissionsReplaceAll", "Pages", "Admin")" data-confirm="This operation will overwrite all permissions of all descendant pages with permissions from this page. Are you sure that you want to continue?" />
+        </label>
+      </li>
+      <li>
+        <label class="dropdown-item">
+          Merge Permissions ...
+          <button type="submit" class="collapse" formaction="@Url.AreaAction("CopyPermissionsMerge", "Pages", "Admin")" data-confirm="This operation will add permissions from this page to all descendant pages. Are you sure that you want to continue?" />
+        </label>
+      </li>
+    </ul>
+  </div>
 </fieldset>
 <script>
   jQuery(document).ready(function ()
   {
-    jQuery(Page).on('ready', function (page, target, data, url, event, status, request)
+    jQuery(Page).on('ready', function (event, data)
     {
       jQuery('.page-permissions-copy-dropdown')
         .siblings('.nucleus-progress-spinner')

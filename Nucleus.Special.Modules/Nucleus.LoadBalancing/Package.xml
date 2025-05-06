@@ -11,11 +11,12 @@
       <controlPanelExtensionDefinition id="0156b27d-a09d-4f61-82f1-bd1857523b6a">
         <friendlyName>Load Balancing</friendlyName>
         <helpUrl>https://www.nucleus-cms.com/other-extensions/load-balancing/</helpUrl>
-        <description>Load Balancing Settings</description>
+        <description>Load Balancing Settings.</description>
         <controllerName>SettingsController</controllerName>
         <extensionName>LoadBalancing</extensionName>
         <scope>Global</scope>
         <editAction>Settings</editAction>
+        <icon>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; xmlns:xlink=&quot;http://www.w3.org/1999/xlink&quot; viewBox=&quot;0 0 105 105&quot; fill=&quot;#fff&quot; fill-rule=&quot;evenodd&quot; stroke=&quot;#000&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;use xlink:href=&quot;#A&quot; x=&quot;2.5&quot; y=&quot;2.5&quot;/&gt;&lt;symbol id=&quot;A&quot; overflow=&quot;visible&quot;&gt;&lt;g stroke=&quot;none&quot;&gt;&lt;path d=&quot;M0 38.422C0 17.136 17.84 0 40 0s40 17.136 40 38.422-17.84 38.422-40 38.422S0 59.707 0 38.422z&quot; fill=&quot;#FFFFFF&quot;/&gt;&lt;path d=&quot;M6.375 27.21H20.9v22.424H6.375zM52.79 11.894h12.961v12.449H52.79zm0 20.303h12.961v12.45H52.79zm0 20.316h12.961v12.45H52.79z&quot; fill=&quot;#000000&quot;/&gt;&lt;path d=&quot;M49.215 40.064l2.156-1.023 1.42-.669-1.42-.682-1.919-.909-5.784-2.74v2.74H26.303l19.731-12.134 1.564 2.323 3.273-5.303.96-1.566.959-1.54-1.84.215-2.09.227-6.178.695 1.485 2.197-24.2 14.886-2.668 1.642 3.181 1.944L44.167 54.95l-1.485 2.197 6.178.694 2.09.227 1.84.215-.959-1.54-.96-1.566-3.273-5.303-1.564 2.323-19.731-12.134h17.364v2.639l5.547-2.639z&quot; fill=&quot;#000000&quot; /&gt;&lt;/g&gt;&lt;/symbol&gt;&lt;/svg&gt;</icon>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />
       <!-- 

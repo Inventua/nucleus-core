@@ -94,21 +94,20 @@
 <script>
   jQuery(document).ready(function ()
   {
-  @if (!String.IsNullOrEmpty(Model.AutomaticAuthenticationUrl))
-  {
-    <text>Page.LoadPartialContent(null, '@Model.AutomaticAuthenticationUrl', "#null"); </text>
-  }
-
-      jQuery(Page).on('ready', function (page, target, data, url, event, status, request)
-      {
-        jQuery('#@(nameof(Nucleus.Modules.Account.ViewModels.Login.Username))')
-          .siblings('.nucleus-progress-spinner')
-          .remove();
-      });
+    @if (!String.IsNullOrEmpty(Model.AutomaticAuthenticationUrl))
+    {
+      <text>Page.LoadPartialContent(null, '@Model.AutomaticAuthenticationUrl', "#null"); </text>
+    }
+    jQuery(Page).on('ready', function (event, data)
+    {
+      jQuery('#@Html.IdFor(model => model.Username)')
+        .siblings('.nucleus-progress-spinner')
+        .remove();
+    });
 
     jQuery('.nucleus-login').on('click', function ()
     {
-      var usernameControl = jQuery('#@(nameof(Nucleus.Modules.Account.ViewModels.Login.Username))');
+      var usernameControl = jQuery('#@Html.IdFor(model => model.Username)');
 
       if (usernameControl.siblings('.nucleus-progress-spinner').length === 0)
       {

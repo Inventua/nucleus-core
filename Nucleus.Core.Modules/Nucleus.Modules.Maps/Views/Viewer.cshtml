@@ -1,7 +1,7 @@
 ﻿@model Nucleus.Modules.Maps.ViewModels.Viewer
 @Html.AddStyle("~#/viewer.css")
 <div class="d-flex gap-3 MapViewer">
-  <img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { @provider = Model.MapProviderTypeName })" width="@Model.MapSettings.Width" height="@Model.MapSettings.Height" />
+  <img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { })" width="@Model.MapSettings.Width" height="@Model.MapSettings.Height" />
 
   @if (Model.MapSettings.ShowLegend && Model.Markers?.Count() > 0)
   {
@@ -20,18 +20,6 @@
           </div>
         }
       </div>
-@*       <ul>
-        @foreach (var marker in Model.Markers)
-        {
-          <li style="--marker-color:@marker.Color;">
-            <RemoveWhitespace>
-              <span class="map-marker-glyph"></span>
-              <span class="map-marker-label">@marker.Label</span>
-            @if (!string.IsNullOrEmpty(marker.Legend)) {<span class="map-marker-legend">@marker.Legend</span>}
-            </RemoveWhitespace>
-          </li>
-        }
-      </ul> *@
     </div>
   }
 </div>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Internal;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -61,20 +62,10 @@ namespace Nucleus.Modules.Maps.Controllers
 
       DateTime lastModifiedDate = mapFile.DateModified;
 
-      DateTimeOffset? ifModifiedSince = ControllerContext.HttpContext.Request.GetTypedHeaders().IfModifiedSince;
-      if (ifModifiedSince.HasValue && ifModifiedSince.Value >= lastModifiedDate)
+      if (!SetCacheProperties(lastModifiedDate))
       {
         return StatusCode((int)System.Net.HttpStatusCode.NotModified);
       }
-
-      Microsoft.AspNetCore.Http.Headers.ResponseHeaders headers = Response.GetTypedHeaders();
-
-      headers.LastModified = lastModifiedDate;
-      headers.CacheControl = new Microsoft.Net.Http.Headers.CacheControlHeaderValue
-      {
-        Public = true,
-        MaxAge = TimeSpan.FromDays(30)
-      };
 
       return File(await this.FileSystemManager.GetFileContents(this.Context.Site, mapFile), "image/png");
     }
@@ -83,11 +74,28 @@ namespace Nucleus.Modules.Maps.Controllers
     {
       DateTime? lastModifiedDate = this.Context.Module.DateAdded ?? this.Context.Module.DateChanged;
 
-      DateTimeOffset? ifModifiedSince = ControllerContext.HttpContext.Request.GetTypedHeaders().IfModifiedSince;
-      
-      if (ifModifiedSince.HasValue && ifModifiedSince.Value >= lastModifiedDate)
+      if (!SetCacheProperties(lastModifiedDate))
       {
         return StatusCode((int)System.Net.HttpStatusCode.NotModified);
+      }
+
+      IEnumerable<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
+
+      return File(await mapProvider.Renderer.RenderMap(settings, mapMarkers), "image/png");
+    }
+
+    internal static MapProvider GetMapProvider(IEnumerable<MapProvider> providers, string providerTypeName)
+    {
+      return providers.Where(provider => provider.GetType().FullName.Equals(providerTypeName)).FirstOrDefault();
+    }
+
+    private Boolean SetCacheProperties(DateTime? lastModifiedDate)
+    {
+      DateTimeOffset? ifModifiedSince = ControllerContext.HttpContext.Request.GetTypedHeaders().IfModifiedSince;
+
+      if (ifModifiedSince.HasValue && lastModifiedDate >= ifModifiedSince.Value)
+      {
+        return false;
       }
 
       Microsoft.AspNetCore.Http.Headers.ResponseHeaders headers = Response.GetTypedHeaders();
@@ -96,16 +104,11 @@ namespace Nucleus.Modules.Maps.Controllers
       headers.CacheControl = new Microsoft.Net.Http.Headers.CacheControlHeaderValue
       {
         Public = true,
+        NoCache = true,
         MaxAge = TimeSpan.FromDays(30)
       };
 
-      IEnumerable<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
-      return File(await mapProvider.Renderer.RenderMap(settings, mapMarkers), "image/png");
-    }
-
-    internal static MapProvider GetMapProvider(IEnumerable<MapProvider> providers, string providerTypeName)
-    {
-      return providers.Where(provider => provider.GetType().FullName.Equals(providerTypeName)).FirstOrDefault();
+      return true;
     }
 
     private async Task<ViewModels.Viewer> BuildViewModel()

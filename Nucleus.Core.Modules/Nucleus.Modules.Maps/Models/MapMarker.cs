@@ -30,7 +30,7 @@ public class MapMarker : ModelBase
   public string Label { get; set; }  
   public string Legend { get; set; }
 
-  public MarkerSizes Size { get; set; }
+  public MarkerSizes Size { get; set; } = MarkerSizes.Mid;
   
   public string Color { get; set; } = "#000000";
 

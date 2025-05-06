@@ -158,18 +158,15 @@ public class MapsSettingsController : Controller
 
     await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
 
-    //Render map here and save the image in the selected folder
+    // save markers
+    await this.MapsManager.SaveMarkers(this.Context.Module, viewModel.MapMarkers);
+    
+    // render map here and save the image in the selected folder
     if (viewModel.SelectedFolder != null && !string.IsNullOrEmpty(viewModel.MapFileName))
     {
       viewModel.MapSettings.SetMapFileId(this.Context.Module, (await SaveRenderedMap(viewModel)).Id);
 
       await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
-    }
-
-    //save markers
-    if (viewModel.MapMarkers.Count > 0)
-    {
-      await this.MapsManager.SaveMarkers(this.Context.Module, viewModel.MapMarkers);
     }
 
     return Ok();
@@ -287,13 +284,10 @@ public class MapsSettingsController : Controller
 
     viewModel.SelectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Id);
 
-    IEnumerable<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
-
-    using (System.IO.Stream mapFileStream = await mapProvider.Renderer.RenderMap(settings, mapMarkers))
+    using (System.IO.Stream mapFileStream = await mapProvider.Renderer.RenderMap(settings, viewModel.MapMarkers))
     {
       mapFileStream.Position = 0;
       return await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedFolder.Provider, viewModel.SelectedFolder.Path, viewModel.MapFileName, mapFileStream, true);
     }
   }
-
 }

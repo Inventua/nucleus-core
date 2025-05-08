@@ -16,10 +16,10 @@
           To begin installation, click 'Select File' and select your extension file package.
         </div>
 
-        <div class="nucleus-form-tools">          
+        <div class="nucleus-form-tools mb-2">          
           <label class="btn btn-primary d-flex">
-            <span class="nucleus-material-icon me-1">&#xe2c6</span> Select File
-            <input type="file" name="extensionFile" class="collapse" accept=".zip">
+            <span class="nucleus-material-icon me-1">&#xe2c6</span> Select Files
+            <input type="file" name="extensionFiles" class="collapse" accept=".zip" multiple>
           </label>          
 
           <div class="Restart">
@@ -27,7 +27,7 @@
           </div>
         </div>
 
-        <ProgressBar caption="Uploading file ..." class="upload-progress"></ProgressBar>
+        <ProgressBar caption="Uploading ..." class="upload-progress"></ProgressBar>
 
         <h2>Installed Extensions</h2>
         <div class="InstalledExtensions">
@@ -36,7 +36,7 @@
             <div>
               <div>
                 <div>
-                  <span><h3>@extension.name</h3></span>
+                  <h3>@extension.name</h3>
                   <span>@extension?.version</span>
                 </div>
                 <div class="nucleus-small-cell"><input type="submit" formaction="@Url.AreaAction("Uninstall", "Extensions", "Admin", new { Id = extension.id })" value="&#xe14c;" data-confirm="This will uninstall the '@extension.name' package, and remove all module instances, scheduled tasks, layouts and containers which are provided by this extension.<br/><br/>Do you want to continue?" class="nucleus-material-icon btn btn-danger" title="Uninstall" data-target=".nucleus-adminpage" /></div>

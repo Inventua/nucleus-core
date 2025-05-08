@@ -249,8 +249,9 @@ body
 
 .nucleus-control-panel-sidebar
 {
-  max-width: var(--control-panel-sidebar-size);
-  /*flex: 1;*/
+  /* we use min-width and max-width instead of just width because flex can override width, but respects min/max width */
+  min-width: var(--control-panel-sidebar-size);
+  max-width: var(--control-panel-sidebar-size);  
   margin: 0;
   color: white;
   display: flex;
@@ -998,11 +999,6 @@ ul.nucleus-control-panel-items button
   overflow: auto;
 }
 
-.nucleus-adminpage .ExtensionInstaller
-{
-  padding: 0.6rem;
-}
-
 #extensions-store .nucleus-extensions-store-selected-store
 {
   margin: 0 0.25rem;
@@ -1139,18 +1135,11 @@ ul.nucleus-control-panel-items button
   .nucleus-adminpage .ExtensionInstaller .InstalledExtensions > div > div:first-child > div:first-child
   {
     flex: 1;
-  }
+  }  
 
-.nucleus-adminpage .ExtensionInstaller .nucleus-package-readme,
-.nucleus-adminpage .ExtensionInstaller .nucleus-package-license
-{
-  padding-top: 1rem;
-}
-
-  .nucleus-adminpage .ExtensionInstaller .nucleus-package-readme div,
-  .nucleus-adminpage .ExtensionInstaller .nucleus-package-license div
+  .nucleus-adminpage .ExtensionInstaller .nucleus-package-readme div.content,
+  .nucleus-adminpage .ExtensionInstaller .nucleus-package-license div.content
   {
-    max-height: 14.9em;
     border: solid 1px #444;
     padding: 0.5rem;
     overflow: auto;
@@ -1258,7 +1247,7 @@ ul.nucleus-control-panel-items button
   padding: .25rem 0.5rem;
 }
 
-#system-logs .nucleus-copy-button, #task-logs .nucleus-copy-button
+.modal-content .nucleus-copy-button
 {
   position: absolute;
   right: 1rem;
@@ -1267,23 +1256,23 @@ ul.nucleus-control-panel-items button
   padding: .25rem 0.5rem;
 }
 
-#log-entry-dialog .nucleus-copy-button
+.modal-content .nucleus-copy-button
 {
   top: 5rem;
 }
 
-#system-logs .nucleus-copy-button:hover, #task-logs .nucleus-copy-button:hover
+.modal-content .nucleus-copy-button:hover
 {
   background-color: #eee;
   color: black;
 }
 
-[data-bs-theme=dark] #system-logs .nucleus-copy-button:hover, [data-bs-theme=dark] #task-logs .nucleus-copy-button:hover
+[data-bs-theme=dark] .modal-content .nucleus-copy-button:hover
 {
   color: black;
 }
 
-#system-logs .nucleus-copy-button:active, #task-logs .nucleus-copy-button:active
+.modal-content .nucleus-copy-button:active
 {
   color: #bbb;
 }

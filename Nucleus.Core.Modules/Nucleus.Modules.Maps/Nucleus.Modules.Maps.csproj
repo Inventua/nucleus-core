@@ -32,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
   </ItemGroup>

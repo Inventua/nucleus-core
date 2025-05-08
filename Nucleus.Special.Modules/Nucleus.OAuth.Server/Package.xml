@@ -19,7 +19,7 @@
         <editAction>Settings</editAction>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />
-      <file name="license.txt" />
+      <file name="license.md" />
       <file name="settings.css" />
       <folder name="bin">
         <file name="Nucleus.OAuth.Server.dll" />

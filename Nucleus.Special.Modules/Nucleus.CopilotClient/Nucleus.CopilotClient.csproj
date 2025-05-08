@@ -27,10 +27,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="license.txt" />
     <None Remove="Views\viewer.js" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
   </ItemGroup>

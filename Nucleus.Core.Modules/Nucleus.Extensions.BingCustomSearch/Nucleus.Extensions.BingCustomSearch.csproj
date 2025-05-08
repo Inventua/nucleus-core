@@ -40,8 +40,13 @@
     <EmbeddedResource Include="**\*.js" />
     <Content Include="**\*.cshtml" />
   </ItemGroup>
+  
+  <ItemGroup>
+    <None Remove="license.txt" />
+  </ItemGroup>
 
   <ItemGroup>
+    <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
   </ItemGroup>

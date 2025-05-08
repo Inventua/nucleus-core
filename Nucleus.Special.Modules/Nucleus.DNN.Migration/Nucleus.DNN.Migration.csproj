@@ -40,6 +40,7 @@
 
   <ItemGroup>
     <Content Include="index.js" />
+    <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
     <Content Include="index.css" />

@@ -23,6 +23,7 @@
       <!--<file name="viewer.css" />
 			<file name="settings.css" />
       <file name="viewer.min.css" />-->
+      <file name="license.txt" />
       <folder name="bin">
         <file name="Nucleus.Modules.Maps.dll" />
         <file name="Microsoft.Identity.Client.dll" />

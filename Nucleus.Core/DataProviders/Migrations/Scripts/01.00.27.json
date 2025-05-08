@@ -1,0 +1,94 @@
+{
+	"schemaName": "Nucleus.Core",
+  "version": "01.00.27",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "IsRequired",
+        "clrType": "Boolean",
+        "isnullable": false,
+        "defaultvaluesql": 0
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "IsVisible",
+        "clrType": "Boolean",
+        "isnullable": false,
+        "defaultvaluesql": 1
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "DataType",
+        "clrType": "int",
+        "isnullable": false,
+        "defaultvaluesql": 10
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "MaxLength",
+        "clrType": "int",
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "InputType",
+        "clrType": "string",
+        "maxLength": 32,
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "DefaultValue",
+        "clrType": "string",
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "ValuesListId",
+        "clrType": "guid",
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "Category",
+        "clrType": "string",
+        "maxLength": 64,
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserProfileProperties",
+        "name": "ValidationExpression",
+        "clrType": "string",
+        "maxLength": 256,
+        "isnullable": true
+      }
+    },
+    {
+      "addForeignKey": {
+        "name": "FK_UserProfileProperty_ValuesListId",
+        "table": "UserProfileProperties",
+        "Columns": [ "ValuesListId" ],
+        "PrincipalTable": "Lists",
+        "PrincipalColumns": [ "Id" ],
+        "OnDelete": "Restrict"
+      }
+    }
+  ]
+}

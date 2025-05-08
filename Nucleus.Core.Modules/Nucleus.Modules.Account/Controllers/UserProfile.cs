@@ -17,6 +17,8 @@ using System.Security.Claims;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Collections;
 
 namespace Nucleus.Modules.Account.Controllers;
 
@@ -29,8 +31,10 @@ public class UserProfileController : Controller
   private ISessionManager SessionManager { get; }
   private IPageManager PageManager { get; }
   private ClaimTypeOptions ClaimTypeOptions { get; }
+  private IListManager ListManager { get; }
+  private ISiteManager SiteManager { get; }
 
-  public UserProfileController(Context context, ILogger<LoginController> Logger, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IOptions<ClaimTypeOptions> claimTypeOptions)
+  public UserProfileController(Context context, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, IOptions<ClaimTypeOptions> claimTypeOptions, ILogger<LoginController> Logger)
   {
     this.Context = context;
     this.Logger = Logger;
@@ -38,17 +42,14 @@ public class UserProfileController : Controller
     this.SessionManager = sessionManager;
     this.PageManager = pageManager;
     this.ClaimTypeOptions = claimTypeOptions.Value;
+    this.ListManager = listManager;
+    this.SiteManager = siteManager;
   }
 
   [HttpGet]
   public async Task<ActionResult> Index(string returnUrl)
-  {
-    return View("UserProfile", new ViewModels.UserProfile()
-    {
-      User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
-      ClaimTypeOptions = this.ClaimTypeOptions,
-      ReturnUrl = returnUrl
-    });
+  { 
+    return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
   }
 
   [HttpGet]
@@ -60,7 +61,18 @@ public class UserProfileController : Controller
   [HttpPost]
   public async Task<ActionResult> SaveAccountSettings(ViewModels.UserProfile viewModel)
   {
-    this.ControllerContext.ModelState.Remove("User.UserName");
+    this.ControllerContext.ModelState.Remove($"{nameof(ViewModels.UserProfile.User)}.{nameof(ViewModels.UserProfile.User.UserName)}");
+    this.ControllerContext.ModelState.RemovePrefix($"{nameof(ViewModels.UserProfile.User)}.{nameof(ViewModels.UserProfile.User.Profile)}");
+
+    ModelState.Clear();
+
+    // repopulate user profile properties from the database.
+    foreach (UserProfileValue profileValue in viewModel.User.Profile)
+    {
+      profileValue.UserProfileProperty = await this.SiteManager.GetUserProfileProperty(profileValue.UserProfileProperty.Id);
+    }
+
+    Validate(viewModel);
 
     if (!ControllerContext.ModelState.IsValid)
     {
@@ -73,7 +85,7 @@ public class UserProfileController : Controller
     }
 
     User existing = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
-    existing.Profile = viewModel.User.Profile;    
+    existing.Profile = viewModel.User.Profile;
 
     if (existing.IsSystemAdministrator)
     {
@@ -87,8 +99,6 @@ public class UserProfileController : Controller
 
     if (!Url.IsLocalUrl(viewModel.ReturnUrl)) viewModel.ReturnUrl = "";
     string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/") : viewModel.ReturnUrl;
-    //ControllerContext.HttpContext.Response.Headers.Add("X-Location", location);
-    //return StatusCode((int)System.Net.HttpStatusCode.Found);
     return ControllerContext.HttpContext.NucleusRedirect(location);
   }
 
@@ -97,8 +107,7 @@ public class UserProfileController : Controller
   {
     ModelState.Clear();
 
-    //return View("UserProfile", BuildUserProfileViewModel(viewModel));
-    return View("_VerifyOtp", await BuildVerifyOtpViewModel(viewModel)); 
+    return View("_VerifyOtp", await BuildVerifyOtpViewModel(viewModel));
   }
 
   [HttpPost]
@@ -129,18 +138,108 @@ public class UserProfileController : Controller
     }
   }
 
-  private ViewModels.UserProfile BuildUserProfileViewModel(ViewModels.UserProfile viewModel)
+  private void Validate(ViewModels.UserProfile viewModel)
   {
-    if (viewModel == null)
+    foreach (var item in viewModel.User.Profile.Select((value, index) => new { Property = value, Index = index }))
     {
-      viewModel ??= new();
-      //viewModel = new ViewModels.UserProfile();
+      if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
+      {
+        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} is required.");
+      }
+      else
+      {
+        switch (item.Property.UserProfileProperty.DataType)
+        {
+          case UserProfileProperty.DataTypes.Text:
+          case UserProfileProperty.DataTypes.Multiline:
+            break;
+
+          case UserProfileProperty.DataTypes.Date:
+            // Invalid date/datetime inputs should be filtered by the browser and should not hit these errors at all.
+            // https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)
+            if (!string.IsNullOrEmpty(item.Property.Value) && !DateOnly.TryParse(item.Property.Value, out _))
+            {
+              ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a date.");
+            }
+            break;
+
+          case UserProfileProperty.DataTypes.Datetime:
+            if (!string.IsNullOrEmpty(item.Property.Value) && !DateTime.TryParse(item.Property.Value, out _))
+            {
+              ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a datetime.");
+            }
+            break;
+
+          case UserProfileProperty.DataTypes.List:
+            break;
+
+          case UserProfileProperty.DataTypes.Checkbox:
+            break;
+
+          case UserProfileProperty.DataTypes.Integer:
+            if (!int.TryParse(item.Property.Value, out _))
+            {
+              ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be an integer.");
+            }
+            break;
+        }
+
+        if (!string.IsNullOrEmpty(item.Property.Value))
+        {
+          if (item.Property.UserProfileProperty.MaxLength > 0 && item.Property.Value.Length > item.Property.UserProfileProperty.MaxLength)
+          {
+            ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} no more than {item.Property.UserProfileProperty.MaxLength} characters.");
+          }
+
+          if (!string.IsNullOrEmpty(item.Property.UserProfileProperty.ValidationExpression))
+          {
+            try
+            {
+              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, item.Property.UserProfileProperty.ValidationExpression))
+              {
+                ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"The format of {item.Property.UserProfileProperty.Name} is not valid.");
+              }
+            }
+            catch (Exception ex)
+            {
+              Logger.LogError(ex, "The validation regular expression for '{property}' is invalid.", item.Property.UserProfileProperty.Name);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(string returnUrl)
+  {
+    ViewModels.UserProfile viewModel = new()
+    {
+      User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
+      ClaimTypeOptions = this.ClaimTypeOptions,
+      ReturnUrl = returnUrl
+    };
+
+    if (viewModel.User.Profile.Where(propertyValue => propertyValue.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List).Any())
+    {
+      // Populate all lists.
+      foreach (var item in viewModel.User.Profile.Where(value => value.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List))
+      {
+        if (item.UserProfileProperty.ValuesListId != null)
+        {
+          var list = await this.ListManager.Get(item.UserProfileProperty.ValuesListId.Value);
+          if (list != null)
+          {
+            viewModel.ValuesList.TryAdd(item.UserProfileProperty.Id, list);
+          }
+        }
+      }
     }
 
     return viewModel;
   }
 
-  private async Task<ViewModels.VerifyOtp> BuildVerifyOtpViewModel(ViewModels.UserProfile inputViewModel) 
+
+  private async Task<ViewModels.VerifyOtp> BuildVerifyOtpViewModel(ViewModels.UserProfile inputViewModel)
   {
     ViewModels.VerifyOtp viewModel = new();
     //ViewModels.VerifyOtp viewModel = new();

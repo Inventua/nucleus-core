@@ -1,0 +1,4 @@
+﻿#user-profile input[type=datetime-local], #user-profile input[type=date], #user-profile input[type=number]
+{
+  width: 16rem;
+}

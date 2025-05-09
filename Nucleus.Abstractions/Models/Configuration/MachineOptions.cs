@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Nucleus.Abstractions.Models.Configuration;
 
@@ -24,4 +20,24 @@ public class MachineOptions
   /// and the task scheduler in appSettings so that a consistent value is used.
   /// </remarks>
   public string MachineName { get; private set; } = Environment.MachineName;
+
+  /// <summary>
+  /// Sets the machine name to the specified value.
+  /// </summary>
+  /// <param name="value">Machine name</param>
+  /// <remarks>
+  /// This function is intended for use in a workaround to facilitate startup logging, and should not be called by anything 
+  /// except LoggingBuilderExtensions.ConfigureTextFileLogger.
+  /// </remarks>
+  /// <internal>
+  /// This function is intended for use in a workaround to facilitate startup logging, and should not be called by anything 
+  /// except LoggingBuilderExtensions.ConfigureTextFileLogger.
+  /// </internal>
+  public void SetMachineName(string value)
+  {
+    if (!string.IsNullOrEmpty(value))
+    {
+      this.MachineName = value;
+    }
+  }
 }

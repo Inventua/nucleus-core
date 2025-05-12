@@ -10,36 +10,74 @@
 
   <TabContent>
     <TabPanel id="extensions-index" active="true">
+      <div class="mb-2">
+        To begin installation, click 'Select Files' and select your extension file package(s).
+      </div>
       @using (Html.BeginAreaForm("Upload", "Extensions", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage", @enctype = "multipart/form-data" }))
       {
-        <div class="mb-2">
-          To begin installation, click 'Select File' and select your extension file package.
-        </div>
-
-        <div class="nucleus-form-tools mb-2">          
+        <div class="nucleus-form-tools mb-2 d-flex">
           <label class="btn btn-primary d-flex">
             <span class="nucleus-material-icon me-1">&#xe2c6</span> Select Files
             <input type="file" name="extensionFiles" class="collapse" accept=".zip" multiple>
-          </label>          
+          </label>
 
-          <div class="Restart">
-            <a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary" data-target=".nucleus-adminpage">Install another Extension</a>
-          </div>
+          <button type="submit" formaction="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary Restart" data-target=".nucleus-adminpage">Install another Extension</button>
+
+          <button type="submit" class="ms-auto btn btn-success install-queued collapse" formaction="@Url.AreaAction("InstallSelectedPackages", "Extensions", "Admin")">Install Queued</button>
         </div>
 
         <ProgressBar caption="Uploading ..." class="upload-progress"></ProgressBar>
 
         <h2>Installed Extensions</h2>
         <div class="InstalledExtensions">
+          @{
+            var availableUpgradeIndex = 0;
+          }
           @foreach (var extension in Model.InstalledExtensions)
           {
-            <div>
-              <div>
-                <div>
-                  <h3>@extension.name</h3>
-                  <span>@extension?.version</span>
+            <div class="extension-item">
+              <div class="d-flex gap-2">
+                <div class="d-flex gap-2 align-items-center flex-1">
+                  <strong>@extension.name</strong> <span>@extension?.version</span>
+                  @{
+                    var upgrade = Model.AvailableUpgrades
+                      .Where(availableUpgrade => availableUpgrade.ManifestPackageId == Guid.Parse(extension.id))  
+                      .FirstOrDefault();
+                    if (upgrade != null)
+                    {
+                      @Html.HiddenFor(model => model.AvailableUpgrades[availableUpgradeIndex].Id)
+                      @Html.CheckBoxFor(model => model.AvailableUpgrades[availableUpgradeIndex].Selected, new { @class = "collapse selected-upgrade" })
+                      availableUpgradeIndex++;
+
+                      switch (String.Compare(upgrade.Version, extension.version, StringComparison.OrdinalIgnoreCase))
+                      {
+                        case 0: // equal
+                          <span class="up-to-date nucleus-material-icon" title="Up to date">&#xef76;</span>
+                          break;
+                        case 1: // new upgrade available
+                          <div class="ms-auto btn-group update-extension" role="group">
+                            <button type="button" class="btn btn-success btn-sm dropdown-toggle" title="An upgrade to version @upgrade.Version is available" data-bs-toggle="dropdown" aria-expanded="false">
+                              Upgrade
+                            </button>
+                            <ul class="dropdown-menu">
+                              <li>
+                                <button type="submit" class="btn btn-success dropdown-item" formaction="@Url.AreaAction("InstallPackage", "Extensions", "Admin", new { id = upgrade.Id })">Upgrade Now</button>
+                              </li>
+                              <li>
+                                <button type="button" class="btn btn-success dropdown-item select-upgrade">Add to Queue</button>
+                              </li>
+                            </ul>
+                          </div>
+
+                          <span class="ms-auto collapse nucleus-material-icon show-selected-upgrade">&#xe86c;</span>
+
+                          break;
+                      }
+                    }
+                  }
                 </div>
-                <div class="nucleus-small-cell"><input type="submit" formaction="@Url.AreaAction("Uninstall", "Extensions", "Admin", new { Id = extension.id })" value="&#xe14c;" data-confirm="This will uninstall the '@extension.name' package, and remove all module instances, scheduled tasks, layouts and containers which are provided by this extension.<br/><br/>Do you want to continue?" class="nucleus-material-icon btn btn-danger" title="Uninstall" data-target=".nucleus-adminpage" /></div>
+
+                <div class="nucleus-small-cell ms-auto"><input type="submit" formaction="@Url.AreaAction("Uninstall", "Extensions", "Admin", new { Id = extension.id })" value="&#xe14c;" data-confirm="This will uninstall the '@extension.name' package, and remove all module instances, scheduled tasks, layouts and containers which are provided by this extension.<br/><br/>Do you want to continue?" class="nucleus-material-icon btn btn-danger" title="Uninstall" data-target=".nucleus-adminpage" /></div>
               </div>
               <div><a href="@extension.publisher?.url" target="_blank">@extension.publisher?.name</a> <a href="mailto:@extension.publisher?.email" class="nucleus-material-icon EmailIcon">&#xe0be;</a></div>
               <div>@extension?.description</div>
@@ -109,7 +147,7 @@
       {
         @if (Model.StoreOptions.Stores.Count > 1)
         {
-          @Html.DropDownListFor(model => model.SelectedStoreUrl, new SelectList(Model.StoreOptions.Stores, "BaseUrl", "Name"), new { @class="nucleus-extensions-store-selected-store", @data_autopostbackevent = "change" })
+          @Html.DropDownListFor(model => model.SelectedStoreUrl, new SelectList(Model.StoreOptions.Stores, "BaseUrl", "Name"), new { @class = "nucleus-extensions-store-selected-store", @data_autopostbackevent = "change" })
         }
         else
         {
@@ -131,9 +169,9 @@
             </p>
             <div>
               <div class="nucleus-form-buttonrow">
-                @Html.TextBoxFor(model => model.SubscriptionName, new { @class = "flex-grow-1", @placeholder = "subscription name (optional)"})
-                @Html.TextBoxFor(model => model.Username, new { @placeholder = "Nucleus login name (optional)"})
-                @Html.PasswordFor(model => model.Password, new { @placeholder = "password (optional)"})
+                @Html.TextBoxFor(model => model.SubscriptionName, new { @class = "flex-grow-1", @placeholder = "subscription name (optional)" })
+                @Html.TextBoxFor(model => model.Username, new { @placeholder = "Nucleus login name (optional)" })
+                @Html.PasswordFor(model => model.Password, new { @placeholder = "password (optional)" })
                 <button type="submit" class="btn btn-primary" formaction="@Url.AreaAction("Register", "Extensions", "Admin")">Register</button>
                 <a class="btn btn-secondary" target="_blank" href="@(Model.SelectedStoreUrl)@Model.SelectedStore.RegisterPath">Create Login</a>
               </div>
@@ -151,9 +189,9 @@
               information and you can manage your licenses on the Nucleus web site.  <strong>You can choose not to create or assign a Nucleus web site login to your subscription if you don't want to.</strong>
             </p>
             <div class="d-flex gap-1">
-              @Html.TextBoxFor(model => model.SubscriptionName, new { @class = "flex-grow-1", @placeholder = "subscription name (optional)"})
+              @Html.TextBoxFor(model => model.SubscriptionName, new { @class = "flex-grow-1", @placeholder = "subscription name (optional)" })
               @Html.TextBoxFor(model => model.Username, new { @placeholder = "www.nucleus-cms.com login name", @size = "30" })
-              @Html.PasswordFor(model => model.Password, new { @placeholder = "password"})
+              @Html.PasswordFor(model => model.Password, new { @placeholder = "password" })
               <button type="submit" class="btn btn-primary" formaction="@Url.AreaAction("Register", "Extensions", "Admin")">Update Registration</button>
               <a class="btn btn-secondary" target="_blank" href="@(Model.StoreSettings.StoreUri)@Model.SelectedStore.RegisterPath">Create Login</a>
             </div>
@@ -189,6 +227,29 @@
     jQuery('.ExtensionInstaller .ShowUploadProgress').hide();
   });
 
+  jQuery('.ExtensionInstaller .select-upgrade').on('click', function()
+  {
+    jQuery(this)
+      .parents('.extension-item')
+      .find('.selected-upgrade')
+      .prop('checked', true);
+
+    jQuery(this)
+      .parents('.extension-item')
+      .find('.show-selected-upgrade')
+      .addClass('show');
+
+    jQuery(this)
+      .parents('.extension-item')
+      .find('.update-extension')
+      .hide();
+
+    jQuery('.install-queued')
+      .addClass('show')
+      .text('Install Queued (' + jQuery('.selected-upgrade:checked').length + ')');
+  });
+
   ExtensionsStore.SetUrls('@Url.AreaAction("QueryPackageInstalled", "Extensions", "Admin")', '@Url.AreaAction("InstallPackage", "Extensions", "Admin")', '@Url.AreaAction("QueryStoreSettings", "Extensions", "Admin")',);
+
 
 </script>

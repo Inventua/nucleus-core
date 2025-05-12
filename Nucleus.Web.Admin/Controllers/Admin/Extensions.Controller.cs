@@ -1,10 +1,8 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
@@ -27,8 +25,9 @@ public class ExtensionsController : Controller
   private IExtensionsStoreManager StoreManager { get; }
   private IRestApiClient RestApiClient { get; }
   private IPageManager PageManager { get; }
+  private ILogger Logger { get; }
 
-  public ExtensionsController(IHostApplicationLifetime hostApplicationLifetime, Context context, IRestApiClient restApiClient, IExtensionsStoreManager storeManager, IExtensionManager extensionManager, IPageManager pageManager, IOptions<Nucleus.Abstractions.Models.Configuration.StoreOptions> storeOptions, IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> folderOptions)
+  public ExtensionsController(IHostApplicationLifetime hostApplicationLifetime, Context context, IRestApiClient restApiClient, IExtensionsStoreManager storeManager, IExtensionManager extensionManager, IPageManager pageManager, IOptions<Nucleus.Abstractions.Models.Configuration.StoreOptions> storeOptions, IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> folderOptions, ILogger<ExtensionsController> logger)
   {
     this.HostApplicationLifetime = hostApplicationLifetime;
     this.Context = context;
@@ -38,6 +37,7 @@ public class ExtensionsController : Controller
     this.PageManager = pageManager;
     this.StoreOptions = storeOptions;
     this.FolderOptions = folderOptions;
+    this.Logger = logger;
   }
 
   /// <summary>
@@ -64,8 +64,8 @@ public class ExtensionsController : Controller
   [HttpGet]
   public ActionResult QueryPackageInstalled(Guid id)
   {
-    List<Abstractions.Models.Extensions.Package> installedPackages = ListInstalledExtensions();
-    Abstractions.Models.Extensions.Package installedPackage = installedPackages.Where(package => Guid.Parse(package.id) == id).FirstOrDefault();
+    IEnumerable<Package> installedPackages = ListInstalledExtensions();
+    Package installedPackage = installedPackages.Where(package => Guid.Parse(package.id) == id).FirstOrDefault();
 
     if (installedPackage == null)
     {
@@ -195,12 +195,13 @@ public class ExtensionsController : Controller
 
         if (result.IsValid)
         {
-          viewModel.InstallSets.Add(new() 
+          viewModel.SelectedPackages.Add(new() 
           {
             FileId = result.FileId,
             Package = result.Package,
             Readme = result.Readme,
             License = result.License,
+            HelpLinks = GetHelpLinks(result.Package)
           });
           
         }
@@ -217,6 +218,56 @@ public class ExtensionsController : Controller
     {
       return BadRequest(ex.Message);
     }
+  }
+
+  /// <summary>
+  /// Install selected upgrade packages
+  /// </summary>
+  [HttpPost]
+  public async Task<ActionResult> InstallSelectedPackages(ViewModels.Admin.Extensions viewModel)
+  {
+    GetSelectedStore(viewModel);
+
+    if (viewModel.SelectedStore == null)
+    {
+      return BadRequest();
+    }
+
+    foreach (Guid id in viewModel.AvailableUpgrades?.Where(selection => selection.Selected).Select(selection => selection.Id))
+    {
+      try
+      {
+        using (Stream package = await this.RestApiClient.GetResponseAsStream(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, $"get-package", new { id }))
+        {
+          Abstractions.Models.Extensions.PackageResult result = await this.ExtensionManager.ValidatePackage(package);
+
+          if (result.IsValid)
+          {
+            viewModel.SelectedPackages.Add(new()
+            {
+              FileId = result.FileId,
+              Package = result.Package,
+              Readme = result.Readme,
+              License = result.License,
+              HelpLinks = GetHelpLinks(result.Package)
+            });
+
+          }
+          else
+          {
+            SetMessages(viewModel, result.Messages);
+            return View("Complete", viewModel);
+          }
+        }
+
+      }
+      catch (HttpRequestException ex)
+      {
+        return BadRequest(ex.Message);
+      }
+    }
+    
+    return View("Wizard", viewModel);
   }
 
   [HttpPost]
@@ -245,7 +296,7 @@ public class ExtensionsController : Controller
 
                 if (result.IsValid)
                 {
-                  viewModel.InstallSets.Add(new()
+                  viewModel.SelectedPackages.Add(new()
                   {
                     FileId = result.FileId,
                     Package = result.Package,
@@ -314,7 +365,7 @@ public class ExtensionsController : Controller
   [HttpPost]
   public async Task<ActionResult> Install(ViewModels.Admin.Extensions viewModel)
   {
-    foreach (InstallSet installSet in viewModel.InstallSets)
+    foreach (InstallSet installSet in viewModel.SelectedPackages)
     {
       if (String.IsNullOrEmpty(installSet.FileId))
       {
@@ -423,6 +474,15 @@ public class ExtensionsController : Controller
 
     viewModel.InstalledExtensions = ListInstalledExtensions();
 
+    try
+    {
+      viewModel.AvailableUpgrades = await GetAvailableUpgrades(viewModel);      
+    }
+    catch (Exception ex)
+    {
+      this.Logger.LogError(ex, "Retrieving available upgrades from the store.");
+    }
+        
     foreach (Abstractions.Models.Extensions.Package extension in viewModel.InstalledExtensions)
     {
       Guid extensionId = new(extension.id);
@@ -478,6 +538,37 @@ public class ExtensionsController : Controller
     viewModel.StoreUrl = new Uri(uri, $"?version={typeof(ExtensionsController).Assembly.GetName().Version}&track={viewModel.StoreSettings?.Track}").ToString();
 
     return viewModel;
+  }
+
+  private async Task<List<ViewModels.Admin.Extensions.AvailableUpgrade>> GetAvailableUpgrades(ViewModels.Admin.Extensions viewModel)
+  {
+    ExtensionsStoreSettings settings;
+    GetSelectedStore(viewModel);
+    if (viewModel.SelectedStore == null)
+    {
+      return [];
+    }
+
+    settings = await this.StoreManager.Get(viewModel.SelectedStore.BaseUrl);
+        
+    List<AvailableUpgrade> response;
+        
+    // call the store to retrieve available updates
+    response = await this.RestApiClient.GetResponse<List<AvailableUpgrade>>
+    (
+      viewModel.SelectedStore.BaseUrl,
+      viewModel.SelectedStore.APIPath,
+      HttpMethod.Post,
+      "get-updates",
+      new
+      {
+        SubscriberId = settings.StoreId,
+        Extensions = viewModel.InstalledExtensions.Select(extension => extension.id),
+        Version = typeof(ExtensionsController).Assembly.GetName().Version,
+        Track = settings.Track
+      });
+
+    return response;
   }
 
   private async Task<ViewModels.Admin.ExtensionsUsage> BuildUsageViewModel(Guid extensionId, Guid itemId)
@@ -552,7 +643,7 @@ public class ExtensionsController : Controller
     return value;
   }
 
-  private List<Abstractions.Models.Extensions.Package> ListInstalledExtensions()
+  private IEnumerable<Abstractions.Models.Extensions.Package> ListInstalledExtensions()
   {
     List<Abstractions.Models.Extensions.Package> results = [];
     foreach (string extensionFolder in System.IO.Directory.GetDirectories(this.FolderOptions.Value.GetExtensionsFolder()))
@@ -572,7 +663,7 @@ public class ExtensionsController : Controller
       }
     }
 
-    return results.OrderBy(package => package.name).ToList();
+    return results.OrderBy(package => package.name);
   }
 
   private class SubscriberResponse
@@ -581,4 +672,6 @@ public class ExtensionsController : Controller
     public string Name { get; set; }
     public Boolean IsOwnerAssigned { get; set; }
   }
+
+  
 }

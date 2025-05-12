@@ -4,12 +4,15 @@ namespace Nucleus.Web.ViewModels.Admin;
 
 public class Extensions
 {
-  public List<InstallSet> InstallSets { get; set; } = [];
+  public List<InstallSet> SelectedPackages { get; set; } = [];
 
   public string Title { get; set; } = "Installation Complete.";
 
   public List<string> Messages { get; } = [];
-  public List<Abstractions.Models.Extensions.Package> InstalledExtensions { get; set; }
+
+  public IEnumerable<Abstractions.Models.Extensions.Package> InstalledExtensions { get; set; }
+
+  public List<AvailableUpgrade> AvailableUpgrades { get; set; } = [];
 
   public Dictionary<Guid, ExtensionComponents> ExtensionsUsage { get; set; } = [];
 
@@ -20,6 +23,7 @@ public class Extensions
   public string SelectedStoreUrl { get; set; }
 
   public ExtensionsStoreSettings StoreSettings { get; set; }
+
   public Boolean IsOwnerAssigned { get; set; }
 
   public string SubscriptionName { get; set; }
@@ -27,6 +31,22 @@ public class Extensions
   public string Password { get; set; }
 
   public string StoreUrl { get; set; }
+
+  public class AvailableUpgrade
+  {
+    public Guid Id { get; set; }
+    public String Name { get; set; }
+    public Guid ProductId { get; set; }
+    public Guid ManifestPackageId { get; set; }
+
+    public String Version { get; set; }
+    public string CompatibilityMinVersion { get; set; }
+    public string CompatibilityMaxVersion { get; set; }
+
+    public Boolean Enabled { get; set; }
+
+    public Boolean Selected { get; set; }
+  }
 
   public class InstallSet
   {

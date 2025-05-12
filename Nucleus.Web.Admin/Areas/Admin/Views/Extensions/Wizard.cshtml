@@ -6,23 +6,23 @@
   @using (Html.BeginAreaForm("Install", "Extensions", "Admin", FormMethod.Post, new { @class = "d-flex flex-column flex-1 overflow-auto install-sets", @data_target = ".nucleus-adminpage" }))
   {
     <div class="nucleus-form-buttonrow m-2 d-flex gap-2 justify-content-end">
-      @if (Model.InstallSets.Count > 1)
+      @if (Model.SelectedPackages.Count > 1)
       {
-        <h2 class="flex-1">Extension Sets (@Model.InstallSets.Count)</h2>
+        <h2 class="flex-1">Extension Sets (@Model.SelectedPackages.Count)</h2>
       }
-      <button type="submit" class="btn btn-primary">Install Extension@(Model.InstallSets.Count > 1 ? "s" : "")</button>
+      <button type="submit" class="btn btn-primary">Install Extension@(Model.SelectedPackages.Count > 1 ? "s" : "")</button>
       <a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary" data-target=".nucleus-adminpage">Cancel</a>
     </div>
 
     <div class="d-flex flex-1 overflow-auto">
-      @if (Model.InstallSets.Count > 1)
+      @if (Model.SelectedPackages.Count > 1)
       {
         <nav class="overflow-auto pe-2 me-2">
           <ul class="nav nav-pills flex-column nav-fill nav-justified" role="tablist">
-            @foreach (var installSet in Model.InstallSets.Select((value, index) => new { Index = index, Value = value }))
+            @foreach (var installSet in Model.SelectedPackages.Select((value, index) => new { Index = index, Value = value }))
             {
               <li class="nav-link nav-item p-1" role="presentation">
-                <button id="tab-@installSet.Index" class="text-start nav-link@(installSet.Value == Model.InstallSets.First() ? " active" : "")" aria-selected="@(installSet.Value == Model.InstallSets.First() ? "true" : "false")" aria-current="page" data-bs-toggle="tab" data-bs-target="#tabpanel-@installSet.Index" role="tab" type="button" aria-controls="tabpanel-@installSet.Index">
+                <button id="tab-@installSet.Index" class="text-start nav-link@(installSet.Value == Model.SelectedPackages.First() ? " active" : "")" aria-selected="@(installSet.Value == Model.SelectedPackages.First() ? "true" : "false")" aria-current="page" data-bs-toggle="tab" data-bs-target="#tabpanel-@installSet.Index" role="tab" type="button" aria-controls="tabpanel-@installSet.Index">
                   @installSet.Value.Package.name
                 </button>
               </li>
@@ -31,10 +31,10 @@
         </nav>
       }
       <div class="pills-content d-flex flex-1">
-        @foreach (var installSet in Model.InstallSets.Select((value, index) => new { Index = index, Value = value }))
+        @foreach (var installSet in Model.SelectedPackages.Select((value, index) => new { Index = index, Value = value }))
         {
-          <div id="tabpanel-@installSet.Index" role="tabpanel" aria-labelledby="tab-@installSet.Index" class="flex-1 tab-pane collapse @(installSet.Value == Model.InstallSets.First() ? " show active" : "")">
-            @Html.HiddenFor(model => model.InstallSets[installSet.Index].FileId)
+          <div id="tabpanel-@installSet.Index" role="tabpanel" aria-labelledby="tab-@installSet.Index" class="flex-1 tab-pane collapse @(installSet.Value == Model.SelectedPackages.First() ? " show active" : "")">
+            @Html.HiddenFor(model => model.SelectedPackages[installSet.Index].FileId)
 
             <table class="table table-borderless table-sm headers-column">
               <tr>

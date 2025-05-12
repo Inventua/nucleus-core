@@ -308,6 +308,7 @@ body
   font-family: 'Material Icons';
   font-size: 42px;
   line-height: normal;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 44;
 }
 
 .control-panel-dock-top .nucleus-control-panel-sidebar li
@@ -470,6 +471,7 @@ ul.nucleus-control-panel-items button
   width: 2.75rem;
   overflow: hidden;
   flex-shrink: 0;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 44;
 }
 
 .nucleus-control-panel-items img.nucleus-index-icon
@@ -1012,6 +1014,13 @@ ul.nucleus-control-panel-items button
 .nucleus-adminpage .ExtensionInstaller h3
 {
   font-size: 0.95rem;
+  margin: 0;
+}
+
+.nucleus-adminpage .ExtensionInstaller .up-to-date 
+{
+  cursor: default;
+  color: green;
 }
 
 .nucleus-adminpage .ExtensionInstaller .InstalledExtensions
@@ -1140,7 +1149,7 @@ ul.nucleus-control-panel-items button
   .nucleus-adminpage .ExtensionInstaller .nucleus-package-readme div.content,
   .nucleus-adminpage .ExtensionInstaller .nucleus-package-license div.content
   {
-    border: solid 1px #444;
+    border: solid 1px #bbb;
     padding: 0.5rem;
     overflow: auto;
   }
@@ -1247,6 +1256,8 @@ ul.nucleus-control-panel-items button
   padding: .25rem 0.5rem;
 }
 
+#system-logs .nucleus-copy-button, 
+#task-logs .nucleus-copy-button,
 .modal-content .nucleus-copy-button
 {
   position: absolute;
@@ -1261,18 +1272,18 @@ ul.nucleus-control-panel-items button
   top: 5rem;
 }
 
-.modal-content .nucleus-copy-button:hover
+.nucleus-adminpage .nucleus-copy-button:hover
 {
   background-color: #eee;
   color: black;
 }
 
-[data-bs-theme=dark] .modal-content .nucleus-copy-button:hover
+[data-bs-theme=dark] .nucleus-adminpage .nucleus-copy-button:hover
 {
   color: black;
 }
 
-.modal-content .nucleus-copy-button:active
+.nucleus-adminpage .nucleus-copy-button:active
 {
   color: #bbb;
 }

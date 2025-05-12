@@ -23,6 +23,7 @@
       -->
       <!--<file name="viewer.css" />
 			<file name="settings.css" />-->
+      <file name="license.txt" />
       <folder name="bin">
         <file name="Nucleus.Modules.AzureAIChat.dll" />
         <file name="OpenAI.dll" />

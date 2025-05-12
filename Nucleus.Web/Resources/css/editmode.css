@@ -18,14 +18,12 @@
 
 .nucleus-module-editing .nucleus-inline-edit-controls:not(.nucleus-inline-edit-controls-visible) *
 {
-  /*visibility: hidden;  */
   opacity: 0.25;
 }
 
 .nucleus-module-editing:hover .nucleus-inline-edit-controls *
 {
   opacity: 1;
-  /*visibility: visible;*/
 }
 
 .nucleus-module-editing .nucleus-inline-edit-controls .btn-danger, .nucleus-module-editing .nucleus-move-dragsource

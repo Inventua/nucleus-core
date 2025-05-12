@@ -17,12 +17,12 @@
       }
       @if (Model.PageEditorMode == Nucleus.Web.ViewModels.Admin.PageEditor.PageEditorModes.Default && Model.Page.Id != Guid.Empty)
       {
-        <button disabled="@Model.Page.IsFirst" type="submit" accesskey="U" class="btn btn-secondary nucleus-material-icon@(Model.Page.IsFirst ? " disabled" : "")" data-target=".nucleus-adminpage" title="Move Page Up" formaction="@Url.AreaAction("MovePageUp", "Pages", "Admin", new { id = Model.Page.Id })">&#xe5d8;</button>
+        <button disabled="@Model.Page.IsFirst" type="submit" accesskey="U" class="btn btn-secondary nucleus-material-icon fill@(Model.Page.IsFirst ? " disabled" : "")" data-target=".nucleus-adminpage" title="Move Page Up" formaction="@Url.AreaAction("MovePageUp", "Pages", "Admin", new { id = Model.Page.Id })">&#xe5d8;</button>
       }
 
       @if (Model.PageEditorMode == Nucleus.Web.ViewModels.Admin.PageEditor.PageEditorModes.Default && Model.Page.Id != Guid.Empty)
       {
-        <button disabled="@Model.Page.IsLast" type="submit" accesskey="D" class="btn btn-secondary nucleus-material-icon@(Model.Page.IsLast ? " disabled" : "")" data-target=".nucleus-adminpage" title="Move Page Down" formaction="@Url.AreaAction("MovePageDown", "Pages" , "Admin" , new { id=Model.Page.Id })">&#xe5db;</button>
+        <button disabled="@Model.Page.IsLast" type="submit" accesskey="D" class="btn btn-secondary nucleus-material-icon fill@(Model.Page.IsLast ? " disabled" : "")" data-target=".nucleus-adminpage" title="Move Page Down" formaction="@Url.AreaAction("MovePageDown", "Pages" , "Admin" , new { id=Model.Page.Id })">&#xe5db;</button>
       }
     </div>
 

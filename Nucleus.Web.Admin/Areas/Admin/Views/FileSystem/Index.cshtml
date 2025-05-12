@@ -22,11 +22,11 @@
               @if (ancestor != Model.Ancestors.First())
               {
                 <text>&nbsp;/&nbsp;</text>
-                @Html.AreaActionLink(ancestor.Name, "Index", "FileSystem", "Admin", new { folderId = ancestor.Id }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage" })
+                @Html.AreaActionLink(ancestor.Name, "Index", "FileSystem", "Admin", new { folderId = ancestor.Id }, new { @class = "nucleus-show-progress nucleus-show-progress-after NavigateLink", @data_target = ".nucleus-adminpage" })
               }
               else
               {
-                <a title="Top level" href="@Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = ancestor.Id })" class="btn btn-sm btn-outline-primary NavigateLink nucleus-show-progress nucleus-show-progress-after nucleus-material-icon" data-target=".nucleus-adminpage">&#xe2c7;</a>
+                <a title="Top level" href="@Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = ancestor.Id })" class="btn btn-outline-primary btn-sm nucleus-show-progress nucleus-show-progress-after nucleus-material-icon fill NavigateLink" data-target=".nucleus-adminpage">&#xe2c7;</a>
               }
             }
           </span>
@@ -43,20 +43,19 @@
     <div class="nucleus-form-toolbar">
       @if (!String.IsNullOrEmpty(Model.Folder.Path) && Model.Folder.Parent != null)
       {
-        <a href="@Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = Model.Folder.Parent.Id })" data-target=".nucleus-adminpage" class="btn btn-secondary btn-sm nucleus-show-progress nucleus-show-progress-inside">
+        <a href="@Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = Model.Folder.Parent.Id })" data-target=".nucleus-adminpage" class="btn btn-secondary nucleus-show-progress nucleus-show-progress-inside">
           <span class="nucleus-material-icon">&#xe5c4;</span>
           <span>Back</span>
         </a>
-        @* @Html.LinkButton("&#xe5c4;", "Back", @Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = Model.Folder.Parent.Id }), new { @data_target = ".nucleus-adminpage", @class = "btn btn-secondary btn-sm nucleus-show-progress nucleus-show-progress-inside" }) *@
       }
       @if (Model.Folder.Capabilities.CanHaveFolders)
       {
-        @Html.AreaActionLink("Create Folder", "ShowCreateFolderDialog", "FileSystem", "Admin", new { folderId = Model.Folder.Id }, new { @class = "btn btn-secondary btn-sm", @data_target = "#nucleus-popupdialog .modal-body" })
+        @Html.AreaActionLink("Create Folder", "ShowCreateFolderDialog", "FileSystem", "Admin", new { folderId = Model.Folder.Id }, new { @class = "btn btn-secondary", @data_target = "#nucleus-popupdialog .modal-body" })
       }
       @if (Model.Folder.Capabilities.CanStoreFiles)
       {
         <div class="btn-group" role="group">
-          <button type="button" class="btn btn-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
             <span class="nucleus-material-icon">&#xe2c6;</span> Upload
           </button>
           <ul class="dropdown-menu">
@@ -77,22 +76,22 @@
       }
       else
       {
-        <button type="button" class="btn btn-secondary btn-sm" aria-disabled="true" disabled>Upload File</button>
+        <button type="button" class="btn btn-secondary" aria-disabled="true" disabled>Upload File</button>
       }
 
       @if (Model.Folders.Any() || Model.Files.Any())
       {
-        @Html.SubmitButton("", "Download", @Url.AreaAction("Download", "FileSystem", "Admin"), new { @class = "btn btn-primary btn-sm", @data_target = "window" })
+        @Html.SubmitButton("", "Download", @Url.AreaAction("Download", "FileSystem", "Admin"), new { @class = "btn btn-primary", @data_target = "window" })
       }
       @if (Model.EnableDelete)
       {
-        @Html.SubmitButton("", "Delete", @Url.AreaAction("ShowDeleteDialog", "FileSystem", "Admin"), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-danger btn-sm" })
+        @Html.SubmitButton("", "Delete", @Url.AreaAction("ShowDeleteDialog", "FileSystem", "Admin"), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-danger" })
       }
       @if (Model.EnableRename)
       {
-        @Html.SubmitButton("", "Rename", @Url.AreaAction("ShowRenameDialog", "FileSystem", "Admin"), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary btn-sm" })
+        @Html.SubmitButton("", "Rename", @Url.AreaAction("ShowRenameDialog", "FileSystem", "Admin"), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary" })
       }
-      @Html.SubmitButton("&#xe897;", "Folder Settings", @Url.AreaAction("EditFolderSettings", "FileSystem", "Admin", new { folderId = Model.Folder.Id }), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary btn-sm" })
+      @Html.SubmitButton("&#xe897;", "Folder Settings", @Url.AreaAction("EditFolderSettings", "FileSystem", "Admin", new { folderId = Model.Folder.Id }), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary" })
 
       @if (Model.Folder.Capabilities.CanStoreFiles)
       {
@@ -172,7 +171,7 @@
                   }
                 </td>
                 <td class="w-min-fit-content">
-                  <div class="d-flex align-items-center">
+                  <div class="d-flex align-items-center gap-2">
                     <div class="file-url d-none">@Url.GetAbsoluteUri(Url.FileLink(Model.Files[fileCount]))</div>
                     <a class="float-end nucleus-material-icon btn btn-none ms-1" title="View" href="@Url.AreaAction("ViewFile", "FileSystem", "Admin", new { @id = Model.Files[fileCount].Id })" data-target="#filesystem-file-viewer">&#xe5d0;</a>
                   </div>

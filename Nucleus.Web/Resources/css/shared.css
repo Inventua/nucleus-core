@@ -65,13 +65,18 @@ body.control-panel-dock-top.nucleus-admin-frame-expanded
 	font-family: 'Material Icons';
 	font-style: normal;
 	font-weight: 400;
-	src: url(../material-icons.woff2) format('woff2');
+	src: url(../MaterialSymbolsRounded[FILL,GRAD,opsz,wght].woff2) format('woff2');
 	font-display: auto;
 }
 
 .nucleus-material-icon
 {
-	font-family: 'Material Icons'!important; 
+	font-family: 'Material Icons'!important;   
+}
+
+.nucleus-material-icon.fill
+{
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 48;
 }
 
 .nucleus-material-icon.icon-large

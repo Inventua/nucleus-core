@@ -1267,7 +1267,8 @@ ul.nucleus-control-panel-items button
   padding: .25rem 0.5rem;
 }
 
-.modal-content .nucleus-copy-button
+#system-logs .modal-content .nucleus-copy-button,
+#task-logs .modal-content .nucleus-copy-button
 {
   top: 5rem;
 }

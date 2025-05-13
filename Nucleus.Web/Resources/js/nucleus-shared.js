@@ -1533,14 +1533,10 @@ function _Page()
     // Create copy buttons for selected elements
     jQuery(selector).each(function (index, element) 
     {
-      var copyButton;
+      var copyButton = jQuery('<button class="nucleus-copy-button nucleus-material-icon outline btn btn-none ms-1 fs-small" type="button" title="' + title + '">&#xe14d;</button>');
       if (isBlockElement)
       {
-        copyButton = jQuery('<button class="nucleus-copy-button nucleus-material-icon btn btn-none d-block ms-auto mb-1 fs-small" type="button" title="' + title + '">&#xe14d;</button>');
-      }
-      else
-      {
-        copyButton = jQuery('<button class="nucleus-copy-button nucleus-material-icon btn btn-none ms-1 fs-small" type="button" title="' + title + '">&#xe14d;</button>');
+        copyButton.addClass('d-block');
       }
 
       if (typeof childselector !== 'undefined' && childselector !== null)

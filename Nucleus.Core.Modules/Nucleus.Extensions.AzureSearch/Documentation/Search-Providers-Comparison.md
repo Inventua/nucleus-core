@@ -6,14 +6,13 @@
 | Elastic Search            | Yes [2]          | Yes             | No [1]                   | No [2]                 | Yes                     |
 | Azure Search              | No               | Yes             | Yes [4]                  | Yes [4]                | Yes                     |
 | Typesense                 | Yes [6]          | Yes             | Yes                      | No                     | Yes [5]                 |
-| Bing Custom Search        | No [3]           | No              | No                       | No                     | No                      |
 | Google Custom Search      | No [3]           | No              | No                       | No                     | No                      |
 
 [1] The open source version of Elastic Search has a vector search feature, but does not have a feature to generate vector values during indexing. The 
 cloud and paid editions support vector generation and semantic search, but this feature is not implemented in the Nucleus search provider.  
 [2] Elastic Search has a open-source edition, as well as paid options. Not all features are available in the open source edition.  Elastic Search has a
 semantic re-ranking feature in 'techical preview' in version 8.15. Semantic re-ranking requires Vector/Semantic Search, which is not available in the open-source edition, and is not implemented in the Nucleus search provider.  
-[3] Bing and Google custom search search provide a limited number of free transactions, but are paid services.  
+[3] Google custom search search provides a limited number of free transactions, but is a paid service.  
 [4] This feature is implemented in the Azure Search provider, but there are additional costs (Azure) and it can be disabled.  
 [5] Requires a Tika server, but document content extraction using a Tika server is integrated into the Nucleus search index manager for Typesense.  
 [6] Typesense has a paid cloud-based service, but the open source edition supports all of the features of the cloud version.  
@@ -40,11 +39,14 @@ generally not noticable. When you are populating your index for the first time, 
 > Our test/development Typesense server is an old Mac Mini i5 (2 core) running Unbuntu, which works, but is not adequate for production use. A faster server and GPU would 
 reduce or eliminate the vector-generation performance issue.
 
-### Bing and Google
-The [Nucleus search provider for Bing](/other-extensions/bing-custom-search/) and [Nucleus search provider for Google](/other-extensions/google-custom-search/) 
-use the indexes which are created and managed by each service, so the Nucleus providers do not have an index manager component. The other search providers 
-for Nucleus can store meta-data in the search index (like published date, resource type and size, keywords and categories), but the Bing and Google services 
-do not have this capability.
+### Google
+The [Nucleus search provider for Google](/other-extensions/google-custom-search/) uses the Google search index which is created and managed by Google, so 
+the Nucleus provider does not have an index manager component. The other search providers for Nucleus can store meta-data in the search index (like 
+published date, resource type and size, keywords and categories), but the Google service does not have this capability.
+
+### Bing [deprecated]
+There was a Nucleus search provider for Bing Custom Search, but Microsoft has announced that the Bing Search API will be retired in August 2025, so we have 
+retired the Bing search provider.
 
 ## Retrieval Augmented Generation
 The Azure OpenAI chat completions service can integrate with your Azure Search index to implement 

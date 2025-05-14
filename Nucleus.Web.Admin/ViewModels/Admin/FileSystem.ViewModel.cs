@@ -9,6 +9,8 @@ namespace Nucleus.Web.ViewModels.Admin;
 
 public class FileSystem
 {
+  public string ErrorMessage { get; set; }
+
   public string SelectedProviderKey { get; set; }
 
   public string NewFolder { get; set; }
@@ -18,13 +20,13 @@ public class FileSystem
 
   public PagingSettings PagingSettings { get; set; }
 
-  public List<Folder> Folders { get; set; } = new();
+  public List<Folder> Folders { get; set; } = [];
 
-  public List<Nucleus.Abstractions.Models.FileSystem.File> Files { get; set; } = new();
+  public List<Nucleus.Abstractions.Models.FileSystem.File> Files { get; set; } = [];
 
   public Guid SelectedFileId { get; set; }
 
-  public List<Folder> Ancestors { get; set; } = new();
+  public List<Folder> Ancestors { get; set; } = [];
 
   public FileSystemItem SelectedItem { get; set; }
 
@@ -34,7 +36,7 @@ public class FileSystem
 
   public List<PermissionType> FolderPermissionTypes { get; set; }
 
-  public PermissionsList FolderPermissions { get; set; } = new();
+  public PermissionsList FolderPermissions { get; set; } = [];
 
   public Boolean EnableDelete { get; set; }
 

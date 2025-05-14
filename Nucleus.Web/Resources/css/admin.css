@@ -1168,6 +1168,11 @@ ul.nucleus-control-panel-items button
     column-gap: 0.5rem;
   }
 
+  .nucleus-file-system-manager .dropdown-toggle::after
+  {
+    vertical-align: middle;
+  }
+
   .nucleus-adminpage .nucleus-file-system-manager .files-droptarget.dragging
   {
     background-color: #0d6efd!important;

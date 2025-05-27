@@ -371,7 +371,6 @@ public class SiteWizardController : Controller
       // Build the site
       await BuildSite(viewModel);
 
-      // write a file to record installation information
       this.Application.SetInstalled();
 
       // Wait 3 seconds after returning and restart

@@ -3,63 +3,134 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
 <div class="ExtensionInstaller">
-	@using (Html.BeginAreaForm("Install", "Extensions", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage" }))
-	{
-		<div class="nucleus-form-buttonrow d-flex justify-content-end">
-			<input type="submit" value="Install Extension" class="btn btn-primary" />
-			<a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary" data-target=".nucleus-adminpage">Cancel</a>
-		</div>
+  @using (Html.BeginAreaForm("Install", "Extensions", "Admin", FormMethod.Post, new { @class = "d-flex flex-column flex-1 overflow-auto install-sets", @data_target = ".nucleus-adminpage" }))
+  {
+    <div class="nucleus-form-buttonrow m-2 d-flex gap-2 justify-content-end">
+      @if (Model.SelectedPackages.Count > 1)
+      {
+        <h2 class="flex-1">Extension Sets (@Model.SelectedPackages.Count)</h2>
+      }
+      <button type="submit" class="btn btn-primary">Install Extension@(Model.SelectedPackages.Count > 1 ? "s" : "")</button>
+      <a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary" data-target=".nucleus-adminpage">Cancel</a>
+    </div>
 
-		<h2>Extension Details</h2>
-	
-		@Html.HiddenFor((model) => model.FileId)
+    <div class="d-flex flex-1 overflow-auto">
+      @if (Model.SelectedPackages.Count > 1)
+      {
+        <nav class="overflow-auto pe-2 me-2">
+          <ul class="nav nav-pills flex-column nav-fill nav-justified" role="tablist">
+            @foreach (var installSet in Model.SelectedPackages.Select((value, index) => new { Index = index, Value = value }))
+            {
+              <li class="nav-link nav-item p-1" role="presentation">
+                <button id="tab-@installSet.Index" class="text-start nav-link@(installSet.Value == Model.SelectedPackages.First() ? " active" : "")" aria-selected="@(installSet.Value == Model.SelectedPackages.First() ? "true" : "false")" aria-current="page" data-bs-toggle="tab" data-bs-target="#tabpanel-@installSet.Index" role="tab" type="button" aria-controls="tabpanel-@installSet.Index">
+                  @installSet.Value.Package.name
+                </button>
+              </li>
+            }
+          </ul>      
+        </nav>
+      }
+      <div class="pills-content d-flex flex-1">
+        @foreach (var installSet in Model.SelectedPackages.Select((value, index) => new { Index = index, Value = value }))
+        {
+          <div id="tabpanel-@installSet.Index" role="tabpanel" aria-labelledby="tab-@installSet.Index" class="flex-1 tab-pane collapse @(installSet.Value == Model.SelectedPackages.First() ? " show active" : "")">
+            @Html.HiddenFor(model => model.SelectedPackages[installSet.Index].FileId)
 
-		<table class="table table-borderless table-sm headers-column">
-			<tr>
-				<th>Name</th>
-				<td>@Model.Package.name</td>
-			</tr>
-			<tr>
-				<th>Version</th>
-				<td>@Model.Package.version</td>
-			</tr>
-			<tr>
-				<th>Description</th>
-				<td>@Model.Package.description</td>
-			</tr>
-			<tr>
-				<th>Publisher</th>
-				<td>@Model.Package.publisher.name</td>
-			</tr>
-			<tr>
-				<th>Product Page</th>
-				<td><a href="@Model.Package.publisher.url" target="_blank">@Model.Package.publisher.url</a></td>
-			</tr>
-			<tr>
-				<th>Support Email</th>
-				<td><a href="mailto:@Model.Package.publisher.email">@Model.Package.publisher.email</a></td>
-			</tr>
-
-			@if (!String.IsNullOrEmpty(Model.Readme))
-			{
-				<tr>
-					<td colspan="2" class="nucleus-package-readme">
-						<h3>Readme</h3>
-						<div>@(new Microsoft.AspNetCore.Html.HtmlString(Model.Readme))</div>
-					</td>
-				</tr>
-			}
-			@if (!String.IsNullOrEmpty(Model.License))
-			{
-				<tr>
-					<td colspan="2" class="nucleus-package-license">
-						<h3>License</h3>
-						<div>@(new Microsoft.AspNetCore.Html.HtmlString(Model.License))</div>
-					</td>
-				</tr>
-			}
-
-		</table>
-	}
-
+            <table class="table table-borderless table-sm headers-column">
+              <tr>
+                <th>Name</th>
+                <td>
+                  @installSet.Value.Package.name
+                  @if (installSet.Value.HelpLinks.Any())
+                  {
+                    <a class="nucleus-material-icon text-decoration-none align-bottom help-url" target="_blank" href="@installSet.Value.HelpLinks.First().Url">&#xe887;</a>
+                  }
+                </td>
+              </tr>
+              <tr>
+                <th>Version</th>
+                <td>@installSet.Value.Package.version</td>
+              </tr>
+              <tr>
+                <th>Description</th>
+                <td>@installSet.Value.Package.description</td>
+              </tr>
+              <tr>
+                <th>Publisher</th>
+                <td>
+                  @installSet.Value.Package.publisher.name
+                  @if (!String.IsNullOrEmpty(@installSet.Value.Package.publisher.url))
+                  {
+                    <text>,</text>
+                    <a href="@installSet.Value.Package.publisher.url" target="_blank">@installSet.Value.Package.publisher.url</a>
+                  }
+                </td>
+              </tr>              
+              <tr>
+                <th>Support Email</th>
+                <td><a href="mailto:@installSet.Value.Package.publisher.email">@installSet.Value.Package.publisher.email</a></td>
+              </tr>
+            </table>
+            <div class="d-flex flex-1 gap-1 overflow-auto">
+              @if (!String.IsNullOrEmpty(installSet.Value.Readme))
+              {
+                <div class="d-flex flex-1 flex-column overflow-auto nucleus-package-readme">
+                  <div class="d-flex gap-2 headingrow">
+                    <h3 class="flex-1">Readme</h3>
+                    <button type="button" class="btn btn-sm btn-none nucleus-material-icon view-readme" title="View Full Screen">&#xe5d0;</button>
+                    <button class="nucleus-copy-button nucleus-material-icon btn btn-none ms-1 fs-small" type="button" title="Copy to Clipboard"></button>
+                  </div>
+                  <div class="flex-1 content">@(new Microsoft.AspNetCore.Html.HtmlString(installSet.Value.Readme))</div>
+                </div>                
+              }
+              @if (!String.IsNullOrEmpty(installSet.Value.License))
+              {
+                <div class="d-flex flex-1 flex-column overflow-auto nucleus-package-license">
+                  <div class="d-flex gap-2 headingrow">
+                    <h3 class="flex-1">License</h3>
+                    <button type="button" class="btn btn-sm btn-none nucleus-material-icon view-license" title="View Full Screen">&#xe5d0;</button>
+                    <button class="nucleus-copy-button nucleus-material-icon btn btn-none ms-1 fs-small" type="button" title="Copy to Clipboard"></button>
+                  </div>  
+                  <div class="flex-1 content">@(new Microsoft.AspNetCore.Html.HtmlString(installSet.Value.License))</div>
+                </div>
+              }
+            </div>
+          </div>          
+        }
+      </div>    
+    </div>  
+  }
+  <Modal id="full-screen-dialog" title="View License"></Modal>
 </div>
+<script>
+  jQuery(document).ready(function ()
+  {
+    jQuery('.nucleus-copy-button').on('click', function() 
+    {
+      Page.CopyToClipboard(jQuery(this).parents('div.headingrow').siblings('.content').first());
+      return false;      
+    });
+
+    jQuery('.view-readme, .view-license').on('click', function ()
+    { 
+      var heading = 'View';
+
+      if (jQuery(this).hasClass('view-readme')) heading = "View Readme";
+      if (jQuery(this).hasClass('view-license')) heading = "View License";
+
+      var entryContent = jQuery('<div>' + jQuery(this).parents('div.headingrow').siblings('.content').first().html() + '</div>');
+      
+      jQuery('#full-screen-dialog').find('.modal-title').html(heading);
+      jQuery('#full-screen-dialog').find('.modal-body').html(entryContent.html());
+
+      Page.AttachCopyButton('#full-screen-dialog .modal-body');
+
+      var modalInstance = bootstrap.Modal.getInstance(document.getElementById('full-screen-dialog'));
+      if (modalInstance === null)
+      {
+        modalInstance = new bootstrap.Modal('#full-screen-dialog');
+      }
+      modalInstance.show();
+    });
+  });
+</script>

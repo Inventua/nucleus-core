@@ -1,0 +1,38 @@
+{
+	"schemaName": "Nucleus.LoadBalancing",
+	"version": "01.00.01",
+	"operations": [
+    {
+      "createTable": {
+        "name": "DataProtectionKeys",
+        "columns": [
+          {
+            "name": "Id",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "FriendlyName",
+            "clrType": "string",
+            "isnullable": false
+          },
+          {
+            "name": "Xml",
+            "clrType": "string",
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_DataProtectionKeys",
+          "isclustered": true,
+          "columns": [ "Id" ]
+        }
+      }
+    }
+	]
+}

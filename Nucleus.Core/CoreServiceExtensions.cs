@@ -120,6 +120,8 @@ public static class CoreServiceExtensions
   {
     services.AddNucleusLayout();
 
+    services.AddOption<MachineOptions>(configuration, MachineOptions.Section);
+
     // General-use services 
     services.AddSingleton<Nucleus.Abstractions.Models.Application>();
 

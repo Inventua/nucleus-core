@@ -1,5 +1,5 @@
 <package id="2818e5f6-9868-4d65-ac7c-4a57179dbc99" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
-  <name>AzureSearch</name>
+  <name>Azure Search</name>
   <version>3.0.0</version>
   <publisher name="Inventua" url="https://www.inventua.com" email="support@inventua,.com" />
   <description>
@@ -25,6 +25,7 @@
       -->
       <!--<file name="viewer.css" />
 			<file name="settings.css" />-->
+      <file name="license.txt" />
       <folder name="bin">
         <file name="Nucleus.Extensions.AzureSearch.dll" />
         <file name="Azure.Core.dll" />

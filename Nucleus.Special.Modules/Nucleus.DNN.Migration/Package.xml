@@ -1,5 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<package id="3bf0c0c2-010e-4c7b-be10-bdaeeab2bd8d" xmlns="urn:nucleus/schemas/package/1.0">
+﻿<package id="3bf0c0c2-010e-4c7b-be10-bdaeeab2bd8d" xmlns="urn:nucleus/schemas/package/1.0">
   <name>DNN Migration</name>
   <version>3.0.0</version>
   <publisher name="Inventua" url="https://www.inventua.com/nucleus/" email="support@inventua.com" />
@@ -20,6 +19,7 @@
       <file name="readme.txt" />
       <file name="index.css" />
       <file name="index.js" />
+      <file name="license.txt" />
       <folder name="bin">
         <file name="Nucleus.DNN.Migration.dll" />
       </folder>

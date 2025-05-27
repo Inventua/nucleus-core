@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.EventHandlers;
 using Nucleus.Abstractions.EventHandlers.SystemEventTypes;
@@ -105,7 +106,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task DeleteSite(Site site)
   {
-    Site current = await this.Context.Sites
+    Site existing = await this.Context.Sites
       .Where(current => current.Id == site.Id)
       .Include(site => site.Aliases)
       .Include(site => site.SiteSettings)
@@ -122,13 +123,13 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Include(list => list.Items)
       .ToListAsync();
 
-    if (current != null)
+    if (existing != null)
     {
-      current.AdministratorsRole = null;
-      current.AllUsersRole = null;
-      current.AnonymousUsersRole = null;
-      current.RegisteredUsersRole = null;
-      current.DefaultSiteAlias = null;
+      existing.AdministratorsRole = null;
+      existing.AllUsersRole = null;
+      existing.AnonymousUsersRole = null;
+      existing.RegisteredUsersRole = null;
+      existing.DefaultSiteAlias = null;
       await this.Context.SaveChangesAsync<Site>();
 
       this.Context.RemoveRange(aliases);
@@ -137,9 +138,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       this.Context.RemoveRange(mailTemplates);
       this.Context.RemoveRange(lists);
 
-      this.Context.Remove(current);
+      this.Context.Remove(existing);
       await this.Context.SaveChangesAsync();
-      this.EventManager.RaiseEvent<Site, Delete>(site);
+
+      this.EventManager.RaiseEvent<Site, Delete>(existing);
     }
   }
 
@@ -319,8 +321,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .ThenInclude(permission => permission.Role)
         .ThenInclude(role => role.RoleGroup)
     .AsSplitQuery()
-      .AsNoTracking()
-      .FirstOrDefaultAsync();
+    .AsNoTracking()
+    .FirstOrDefaultAsync();
 
     if (result != null)
     {
@@ -586,14 +588,17 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       await this.Context.SaveChangesAsync<Page>();
     }
 
-    if (existingPage == null)
+    // this is so that event listeners receive a page object with routes
+    pageClone.Routes.AddRange(page.Routes);
+
+    if (existingPage == null)    
     {
-      //new record
-      this.EventManager.RaiseEvent<Page, Create>(page);
+      // new record
+      this.EventManager.RaiseEvent<Page, Create>(pageClone);
     }
     else
     {
-      this.EventManager.RaiseEvent<Page, Update>(page);
+      this.EventManager.RaiseEvent<Page, Update>(pageClone);
     }
   }
 
@@ -674,29 +679,31 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   /// <param name="page"></param>
   public async Task DeletePage(Page page)
   {
-    Page result = await this.Context.Pages.Where(existing => existing.Id == page.Id)
+    Page existing = await this.Context.Pages.Where(existing => existing.Id == page.Id)
       .Include(page => page.Modules)
         .ThenInclude(pageModule => pageModule.ModuleSettings)
       .Include(page => page.Routes)
       .AsSplitQuery()
       .FirstOrDefaultAsync();
 
-    if (result != null)
+    if (existing != null)
     {
-      if (result.Routes != null)
+      if (existing.Routes != null)
       {
         // we must set DefaultPageRouteId to null so that we don't trigger FK_Pages_DefaultPageRouteId when we delete PageRoutes
-        result.DefaultPageRouteId = null;
+        existing.DefaultPageRouteId = null;
         await this.Context.SaveChangesAsync<Page>();
 
-        foreach (PageRoute pageRoute in result.Routes)
+        foreach (PageRoute pageRoute in existing.Routes)
         {
           this.Context.Remove(pageRoute);
         }
       }
 
-      this.Context.Remove(result);
+      this.Context.Remove(existing);
       await this.Context.SaveChangesAsync();
+
+      this.EventManager.RaiseEvent<Page, Delete>(existing);
     }
   }
   #endregion
@@ -794,9 +801,9 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       this.Context.Remove(existing);
       await this.Context.SaveChangesAsync<PageModule>();
-    }
 
-    this.EventManager.RaiseEvent<PageModule, Delete>(module);
+      this.EventManager.RaiseEvent<PageModule, Delete>(existing);
+    }
   }
 
   /// <summary>
@@ -956,6 +963,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       this.Context.ModuleDefinitions.Remove(existing);
       await this.Context.SaveChangesAsync<ModuleDefinition>();
+
+      this.EventManager.RaiseEvent<ModuleDefinition, Delete>(existing);
     }
   }
 
@@ -1346,6 +1355,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     this.Context.Users.Remove(user);
     await this.Context.SaveChangesAsync();
+
+    this.EventManager.RaiseEvent<User, Delete>(user);
   }
 
   public async Task SaveUserSecrets(User user)
@@ -1540,20 +1551,27 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task DeleteRole(Role role)
   {
-    var strategy = this.Context.Database.CreateExecutionStrategy();
+    IExecutionStrategy strategy = this.Context.Database.CreateExecutionStrategy();
     await strategy.ExecuteAsync(async () =>
     {
       using Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction = await this.Context.Database.BeginTransactionAsync();
 
       try
       {
-        await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM UserRoles WHERE RoleId={role.Id}");
-        await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Permissions WHERE RoleId={role.Id}");
+        // UserRoles is a shadow table
+        await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM UserRoles WHERE RoleId={role.Id}");        
+        
+        //await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Permissions WHERE RoleId={role.Id}");
+        await this.Context.Permissions
+          .Where(permission => permission.Role.Id == role.Id)
+          .ExecuteDeleteAsync();
 
         this.Context.Remove(role);
         await this.Context.SaveChangesAsync();
 
         transaction.Commit();
+
+        this.EventManager.RaiseEvent<Role, Delete>(role);
       }
       catch (Exception)
       {
@@ -1637,7 +1655,17 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task DeletePermission(Permission permission)
   {
     this.Context.Remove(permission);
-    await this.Context.SaveChangesAsync<Permission>();
+    try
+    {
+      await this.Context.SaveChangesAsync<Permission>();
+    }
+    catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+    {
+      // suppress DbUpdateConcurrencyException for permission deletes.
+      // When users add and then remove a permission (without saving in between), or when users create a new page by copying an existing one 
+      // and remove permissions before saving, the UI "deletes" permissions that are not already in the database, which throws DbUpdateConcurrencyException.
+      // We don't want to have to read permissions before deleting them so we just catch and ignore the exception.
+    }
   }
 
   public async Task SavePermission(Permission permission)
@@ -1902,6 +1930,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       this.Context.LayoutDefinitions.Remove(existing);
       await this.Context.SaveChangesAsync();
+
+      this.EventManager.RaiseEvent<LayoutDefinition, Delete>(existing);
     }
   }
 
@@ -1952,6 +1982,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       this.Context.ContainerDefinitions.Remove(existing);
       await this.Context.SaveChangesAsync();
+
+      this.EventManager.RaiseEvent<ContainerDefinition, Delete>(existing);
     }
   }
 
@@ -2005,6 +2037,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       this.Context.ControlPanelExtensionDefinitions.Remove(existing);
       await this.Context.SaveChangesAsync();
+
+      this.EventManager.RaiseEvent<ControlPanelExtensionDefinition, Delete>(existing);
     }
 
   }
@@ -2104,6 +2138,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     this.Context.ScheduledTasks.Remove(scheduledTask);
     await this.Context.SaveChangesAsync();
+
+    this.EventManager.RaiseEvent<ScheduledTask, Delete>(scheduledTask);
   }
 
   public async Task<List<ScheduledTaskHistory>> ListScheduledTaskHistory(Guid scheduledTaskId)
@@ -2234,6 +2270,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     this.Context.Folders.Remove(folder);
     await this.Context.SaveChangesAsync<Folder>();
+
+    this.EventManager.RaiseEvent<Folder, Delete>(folder);
   }
 
 
@@ -2291,6 +2329,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     this.Context.Files.Remove(file);
     await this.Context.SaveChangesAsync<File>();
+
+    this.EventManager.RaiseEvent<File, Delete>(file);
   }
 
   public async Task<List<File>> SearchFiles(Site site, string searchTerm)
@@ -2368,6 +2408,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     this.Context.Remove(siteGroup);
     await this.Context.SaveChangesAsync<SiteGroup>();
+
+    this.EventManager.RaiseEvent<SiteGroup, Delete>(siteGroup);
   }
 
 
@@ -2496,6 +2538,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     this.Context.Remove(list);
     await this.Context.SaveChangesAsync<List>();
+
+    this.EventManager.RaiseEvent<List, Delete>(list);
   }
 
   public async Task<ListItem> GetListItem(Guid listItemId)
@@ -2548,6 +2592,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     this.Context.Attach(content);
     this.Context.Entry(content).State = isNew ? EntityState.Added : EntityState.Modified;
     await this.Context.SaveChangesAsync();
+
+    if (isNew)
+    {
+      this.EventManager.RaiseEvent<Content, Update>(content);
+    }
+    else
+    {
+      this.EventManager.RaiseEvent<Content, Create>(content);
+    }
   }
 
   private async Task<int> GetLastContentSortOrder(Guid moduleId)
@@ -2628,6 +2681,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     this.Context.ApiKeys.Remove(apiKey);
     await this.Context.SaveChangesAsync();
+
+    this.EventManager.RaiseEvent<ApiKey, Delete>(apiKey);
   }
 
   #endregion

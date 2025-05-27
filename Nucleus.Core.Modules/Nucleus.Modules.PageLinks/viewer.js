@@ -1,4 +1,4 @@
-﻿/*! Plug-in that creates a list of page links based on page content.  Part of the Nucleus CMS PageLinks module.  (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! Plug-in that creates a list of page links based on page content.  Part of the Nucleus CMS PageLinks module.  (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 (function ($)
 {
   jQuery.fn.PageLinkViewer = function (conf)

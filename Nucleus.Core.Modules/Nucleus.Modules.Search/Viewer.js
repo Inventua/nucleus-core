@@ -1,4 +1,4 @@
-﻿/*! Plug-in that creates a list of suggestions and search results based on query.  Part of the Nucleus CMS Search module.  (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! Plug-in that creates a list of suggestions and search results based on query.  Part of the Nucleus CMS Search module.  (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 (function ($)
 {
   jQuery.fn.SearchResults = function (conf)

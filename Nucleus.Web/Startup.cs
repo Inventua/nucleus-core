@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -159,7 +160,10 @@ public class Startup
       services.AddHttpContextAccessor();  // required by many elements of the system
       services.AddHttpClient();
 
-      IMvcBuilder builder = services.AddControllersWithViews();
+      IMvcBuilder builder = services.AddControllersWithViews(options =>
+      {
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+      });
 
       builder.AddRazorRuntimeCompilation();
 
@@ -229,9 +233,9 @@ public class Startup
 
       // in .NET8 this worked in Linux, but in .NET9, the IISServerOptions class can't be loaded in Linux (System.TypeLoadException), so
       // we have to wrap this in a check for Windows.
-      // By moving the implementation to a separate function, we stop .NET from trying to load the IISServerOptions type, because the JIT
-      // compiler does not load types until it needs to compile a method before it is called the first time, and AddIISServerOptions won't
-      // be called if RuntimeInformation.IsOSPlatform(OSPlatform.Windows) is false.
+      // By moving the implementation to a separate function (AddIISServerOptions), we stop .NET from trying to load the IISServerOptions type,
+      // because the JIT compiler does not load types until it needs to compile a method before it is called the first time, and
+      // AddIISServerOptions won't be called if RuntimeInformation.IsOSPlatform(OSPlatform.Windows) is false.
       if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
       {
         services.AddIISServerOptions(Configuration);

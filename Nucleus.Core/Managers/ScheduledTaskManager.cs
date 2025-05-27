@@ -10,6 +10,8 @@ using Nucleus.Data.Common;
 using Nucleus.Core.DataProviders;
 using Nucleus.Abstractions.Managers;
 using System.Threading;
+using Microsoft.Extensions.Options;
+using Nucleus.Abstractions.Models.Configuration;
 
 namespace Nucleus.Core.Managers
 {
@@ -20,12 +22,15 @@ namespace Nucleus.Core.Managers
   {
     private ICacheManager CacheManager { get; }
     private IDataProviderFactory DataProviderFactory { get; }
+    private IOptions<MachineOptions> MachineOptions { get; }
+
     private static readonly SemaphoreSlim historySemaphore = new(1, 1);
 
-    public ScheduledTaskManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager)
+    public ScheduledTaskManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IOptions<MachineOptions> machineOptions)
     {
       this.CacheManager = cacheManager;
       this.DataProviderFactory = dataProviderFactory;
+      this.MachineOptions = machineOptions;
     }
 
     /// <summary>
@@ -177,7 +182,7 @@ namespace Nucleus.Core.Managers
         history = new()
         {
           ScheduledTaskId = scheduledTask.Id,
-          Server = Environment.MachineName,
+          Server = this.MachineOptions.Value.MachineName,
           StartDate = DateTime.UtcNow,
           Status = ScheduledTaskProgress.State.None
         };

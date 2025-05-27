@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -52,13 +53,19 @@ public class MapsSettingsController : Controller
   {
     ModelState.Clear();
 
+    if (string.IsNullOrEmpty(viewModel.MapMainGeocodingLocation.Address))
+    {
+      ModelState.AddModelError <ViewModels.Settings>(viewModel => viewModel.MapMainGeocodingLocation.Address,"Please enter an address.");
+      return BadRequest(ModelState);
+    }
+
     MapProvider mapProvider = MapsViewerController.GetMapProvider(this.MapProviders, viewModel.MapProviderTypeName);
 
     Models.Settings settings = mapProvider.GetSettings(this.Context.Module);
 
     settings.SetApiKey(this.Context.Site, GetApiKey(viewModel, settings));
 
-    IEnumerable<GeocodingLocation> locations = await mapProvider.Geocoder.LookupAddress(settings, viewModel.Address);
+    IEnumerable<GeocodingLocation> locations = await mapProvider.Geocoder.LookupAddress(settings, viewModel.MapMainGeocodingLocation.Address);
 
     if (!(locations?.Any() == true))
     {
@@ -66,7 +73,7 @@ public class MapsSettingsController : Controller
     }
 
     viewModel.MapSettings = settings;
-    viewModel.Locations = locations;
+    viewModel.MapMainGeocodingLocation.Locations = locations;
 
     if (locations.First()?.Geometry != null)
     {
@@ -74,15 +81,19 @@ public class MapsSettingsController : Controller
       viewModel.MapSettings.Longitude = locations.First().Geometry.Longitude;
     }
 
-    viewModel.ShowLocationPicker = viewModel.Locations.Count() > 1;
-
-    return View("Settings", await BuildSettingsViewModel(viewModel));
+    return View("_LocationPicker", viewModel.MapMainGeocodingLocation);
   }
 
   [HttpPost]
   public async Task<ActionResult> LookupMarkerAddress(ViewModels.Settings viewModel)
   {
     MapProvider mapProvider = MapsViewerController.GetMapProvider(this.MapProviders, viewModel.MapProviderTypeName);
+
+    if (string.IsNullOrEmpty(viewModel.MapMarkerGeocodingLocation.Address))
+    {
+      ModelState.AddModelError<ViewModels.Settings>(viewModel => viewModel.MapMarkerGeocodingLocation.Address, "Please enter an address.");
+      return BadRequest(ModelState);
+    }
 
     Models.Settings settings = mapProvider.GetSettings(this.Context.Module);
 
@@ -102,9 +113,13 @@ public class MapsSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> AddMarker(ViewModels.Settings viewModel)
   {
+    if (!String.IsNullOrEmpty(viewModel.MapMarkerGeocodingLocation.Address ))    
+    {
+      viewModel.MapMarker.Legend = viewModel.MapMarkerGeocodingLocation.Address;
+    }
     viewModel.MapMarkers.Add(viewModel.MapMarker);
 
-    return View("Settings", await BuildSettingsViewModel(viewModel));
+    return View("_MapMarkers", await BuildSettingsViewModel(viewModel));
   }
 
   [HttpPost]
@@ -143,18 +158,15 @@ public class MapsSettingsController : Controller
 
     await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
 
-    //Render map here and save the image in the selected folder
+    // save markers
+    await this.MapsManager.SaveMarkers(this.Context.Module, viewModel.MapMarkers);
+    
+    // render map here and save the image in the selected folder
     if (viewModel.SelectedFolder != null && !string.IsNullOrEmpty(viewModel.MapFileName))
     {
       viewModel.MapSettings.SetMapFileId(this.Context.Module, (await SaveRenderedMap(viewModel)).Id);
 
       await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
-    }
-
-    //save markers
-    if (viewModel.MapMarkers.Count > 0)
-    {
-      await this.MapsManager.SaveMarkers(this.Context.Module, viewModel.MapMarkers);
     }
 
     return Ok();
@@ -272,13 +284,10 @@ public class MapsSettingsController : Controller
 
     viewModel.SelectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Id);
 
-    IEnumerable<Models.MapMarker> mapMarkers = await this.MapsManager.ListMarkers(this.Context.Module);
-
-    using (System.IO.Stream mapFileStream = await mapProvider.Renderer.RenderMap(settings, mapMarkers))
+    using (System.IO.Stream mapFileStream = await mapProvider.Renderer.RenderMap(settings, viewModel.MapMarkers))
     {
       mapFileStream.Position = 0;
       return await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedFolder.Provider, viewModel.SelectedFolder.Path, viewModel.MapFileName, mapFileStream, true);
     }
   }
-
 }

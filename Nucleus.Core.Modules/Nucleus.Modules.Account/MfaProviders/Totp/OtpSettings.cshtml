@@ -34,7 +34,7 @@
 <script>
   jQuery(function ()
   {
-    jQuery(Page).on('ready', function (page, target, data, url, event, status, request)
+    jQuery(Page).on('ready', function (event, data)
     {
       jQuery('#@(nameof(Nucleus.Modules.Account.ViewModels.VerifyOtp.OneTimePassword))')
         .siblings('.nucleus-progress-spinner')

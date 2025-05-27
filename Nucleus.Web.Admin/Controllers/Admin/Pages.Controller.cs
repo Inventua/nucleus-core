@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -464,9 +465,13 @@ public class PagesController : Controller
     }
 
     viewModel.PagePermissions = viewModel.Page.Permissions.ToPermissionsList(this.Context.Site);
-    viewModel.DisableCopy = true;
 
-    return View("Editor", await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false));
+    viewModel = await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false);
+    
+    // once a role has been removed in the UI, the copy permissions function won't work properly until the page is saved, so disable it
+    viewModel.DisableCopyPagePermissions = true;
+
+    return View("Editor", viewModel);
   }
 
   [HttpGet]
@@ -587,22 +592,6 @@ public class PagesController : Controller
 
     return View("Index", await BuildIndexViewModel(id, true));
   }
-
-  [HttpPost]
-  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
-  public async Task<ActionResult> MoveModuleTo(Guid? beforeModuleId, string pane)
-  {
-    PageModule beforeModule = null;
-
-    if (beforeModuleId.HasValue && beforeModuleId.Value != Guid.Empty)
-    {
-      beforeModule = await this.PageModuleManager.Get(beforeModuleId.Value);
-    }
-
-    await this.PageModuleManager.MoveTo(this.Context.Page, this.Context.Module, pane, beforeModule);
-    return Ok();
-  }
-
 
   [HttpPost]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
@@ -900,6 +889,21 @@ public class PagesController : Controller
   }
 
   [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
+  public async Task<ActionResult> MoveModuleTo(Guid? beforeModuleId, string pane)
+  {
+    PageModule beforeModule = null;
+
+    if (beforeModuleId.HasValue && beforeModuleId.Value != Guid.Empty)
+    {
+      beforeModule = await this.PageModuleManager.Get(beforeModuleId.Value);
+    }
+
+    await this.PageModuleManager.MoveTo(this.Context.Page, this.Context.Module, pane, beforeModule);
+    return Ok();
+  }
+
+  [HttpPost]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.PAGE_EDIT_POLICY)]
   public async Task<ActionResult> AddPagePermissionRole(ViewModels.Admin.PageEditor viewModel)
   {
@@ -912,9 +916,13 @@ public class PagesController : Controller
     }
 
     viewModel.PagePermissions = viewModel.Page.Permissions.ToPermissionsList(this.Context.Site);
-    viewModel.DisableCopy = true;
 
-    return View("Editor", await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false));
+    viewModel = await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false);
+
+    // once a role has been added in the UI, the copy permissions function won't work properly until the page is saved, so disable it
+    viewModel.DisableCopyPagePermissions = true;
+
+    return View("Editor", viewModel);
   }
 
   [HttpGet]
@@ -1200,6 +1208,16 @@ public class PagesController : Controller
       // re-populate missing data from existing viewModel permissions
       await RebuildPermissions(viewModel.PagePermissions);
     }
+
+    Boolean hasChildPages = (await this.PageManager.GetAdminMenu
+    (
+        this.Context.Site,
+        await this.PageManager.Get(viewModel.Page.Id),
+        ControllerContext.HttpContext.User,
+        1
+      )).HasChildren;
+
+    viewModel.DisableCopyPagePermissions = viewModel.DisableCopyPagePermissions || !hasChildPages;
 
     viewModel.CanDeletePage = User.HasEditPermission(this.Context.Site, viewModel.Page);
 

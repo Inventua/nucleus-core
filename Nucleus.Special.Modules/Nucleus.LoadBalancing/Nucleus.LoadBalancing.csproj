@@ -7,6 +7,7 @@
 		<EnableDefaultContentItems>false</EnableDefaultContentItems>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <AssemblyName>Nucleus.LoadBalancing</AssemblyName>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     
     <!-- 
       Set RazorCompileOnBuild to true if you want your views to be compiled into your assembly (improves first-time view performance). .cshtml files 
@@ -43,6 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
   </ItemGroup>
@@ -53,6 +55,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.01.json" />
     <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.00.json" />
   </ItemGroup>
 

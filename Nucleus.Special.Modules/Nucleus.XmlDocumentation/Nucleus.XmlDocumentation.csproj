@@ -25,7 +25,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="license.txt" />
     <None Remove="viewer.css" />
     <None Remove="package.xml" />
     <None Remove="readme.txt" />
@@ -40,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="license.txt" />
+    <Content Include="license.md" />
     <EmbeddedResource Include="viewer.css" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
@@ -65,7 +64,7 @@
     <ExtensionFolder>XmlDocumentation</ExtensionFolder>
     <Version>3.0.0</Version>
     <Product>Nucleus</Product>
-    <Copyright>© Inventua Pty Ptd</Copyright>
+    <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
   </PropertyGroup>
 

@@ -13,7 +13,7 @@
         @Html.TextBoxFor(model => model.Address, new { @class = "flex-1", @maxlength = "256", @placeholder = "Address" })
         @if (Model.Locations?.Any() == true)
         {
-          <select class="map-marker-location">
+          <select class="map-location-dropdown">
             @if (Model.Locations.Count() > 1)
             {
               <option>(select)</option>
@@ -25,7 +25,7 @@
           </select>
         }
       </div>
-      @Html.SubmitButton("", "Lookup", @Url.NucleusAction("LookupMarkerAddress", "MapsSettings", "Maps"), new { @class = "btn btn-secondary btn-sm mb-auto" , @data_target = ".map-markers .location-picker"  })
+      @Html.SubmitButton("", "Lookup", @Url.NucleusAction(Model.Action, "MapsSettings", "Maps"), new { @class = "btn btn-secondary btn-sm mb-auto" , @data_target = Model.Target  })
     </div>
   </SettingsControl>
 </div>

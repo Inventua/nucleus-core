@@ -1,6 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<package id="3f13ffe3-31c6-445e-8d17-47cc60863ba0" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
-  <name>LoadBalancing</name>
+﻿<package id="3f13ffe3-31c6-445e-8d17-47cc60863ba0" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
+  <name>Load Balancing</name>
   <version>1.0.0.0</version>
   <publisher name="Inventua" url="https://www.inventua.com/nucleus" email="support@inventua.com" />
   <description>
@@ -11,13 +10,13 @@
     <component folderName="LoadBalancing" optional="false">
       <controlPanelExtensionDefinition id="0156b27d-a09d-4f61-82f1-bd1857523b6a">
         <friendlyName>Load Balancing</friendlyName>
-        <helpUrl>
-        </helpUrl>
-        <description>Load Balancing Settings</description>
+        <helpUrl>https://www.nucleus-cms.com/other-extensions/load-balancing/</helpUrl>
+        <description>Load Balancing Settings.</description>
         <controllerName>SettingsController</controllerName>
         <extensionName>LoadBalancing</extensionName>
         <scope>Global</scope>
         <editAction>Settings</editAction>
+        <icon>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 105 105" fill="#fff" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round"&gt;&lt;use xlink:href="#A" x="2.5" y="2.5"/&gt;&lt;symbol id="A" overflow="visible"&gt;&lt;g stroke="none"&gt;&lt;path d="M0 38.422C0 17.136 17.84 0 40 0s40 17.136 40 38.422-17.84 38.422-40 38.422S0 59.707 0 38.422z" fill="#FFFFFF"/&gt;&lt;path d="M6.375 27.21H20.9v22.424H6.375zM52.79 11.894h12.961v12.449H52.79zm0 20.303h12.961v12.45H52.79zm0 20.316h12.961v12.45H52.79z" fill="#000000"/&gt;&lt;path d="M49.215 40.064l2.156-1.023 1.42-.669-1.42-.682-1.919-.909-5.784-2.74v2.74H26.303l19.731-12.134 1.564 2.323 3.273-5.303.96-1.566.959-1.54-1.84.215-2.09.227-6.178.695 1.485 2.197-24.2 14.886-2.668 1.642 3.181 1.944L44.167 54.95l-1.485 2.197 6.178.694 2.09.227 1.84.215-.959-1.54-.96-1.566-3.273-5.303-1.564 2.323-19.731-12.134h17.364v2.639l5.547-2.639z" fill="#000000" /&gt;&lt;/g&gt;&lt;/symbol&gt;&lt;/svg&gt;</icon>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />
       <!-- 
@@ -26,17 +25,13 @@
       -->
       <!--<file name="viewer.css" />
 			<file name="settings.css" />-->
+      <file name="license.txt" />
       <folder name="bin">
         <file name="Nucleus.LoadBalancing.dll" />
       </folder>
       <!-- 
         when the project property RazorCompileOnBuild=true view (.cshtml) files do not need to be included in package.xml (this file) 
       -->
-      <!--<folder name="Views">
-				<file name="_ViewImports.cshtml" />
-				<file name="Viewer.cshtml" />
-				<file name="Settings.cshtml" />
-			</folder>-->
     </component>
   </components>
 </package>

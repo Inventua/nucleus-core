@@ -27,10 +27,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="license.txt" />
     <None Remove="Views\viewer.js" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
   </ItemGroup>
@@ -57,7 +59,7 @@
     <ExtensionFolder>CopilotClient</ExtensionFolder>
     <Version>3.0.0</Version>
     <Product>Nucleus</Product>
-    <Copyright>© Inventua Pty Ptd</Copyright>
+    <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
     <CopyToDefaultSetup>false</CopyToDefaultSetup>
   </PropertyGroup>

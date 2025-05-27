@@ -1,5 +1,4 @@
 ﻿using System.IO.Compression;
-using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -52,6 +51,7 @@ public class FileSystemController : Controller
   /// This action checks for a "current folder cookie".
   /// </remarks>
   [HttpGet]
+  [HttpPost]
   public async Task<ActionResult> Index(Guid folderId)
   {
     if (folderId == Guid.Empty)
@@ -173,7 +173,7 @@ public class FileSystemController : Controller
     }
 
     // we have to keep re-populating the page sizes, because they aren't the default, and available page sizes aren't sent back in the response
-    viewModel.PagingSettings.PageSizes = new() { 250, 500 };
+    viewModel.PagingSettings.PageSizes = [ 250, 500 ];
 
     viewModel.Results = await searchProvider.Search(await BuildSearchQuery(viewModel.SearchTerm, viewModel.PagingSettings));
 
@@ -218,7 +218,7 @@ public class FileSystemController : Controller
   /// <param name="viewModel"></param>
   /// <param name="path"></param>
   /// <returns></returns>
-  [HttpGet]
+  [HttpPost]
   public async Task<ActionResult> ShowCreateFolderDialog(Guid folderId)
   {
     return View("CreateFolder", await BuildCreateFolderViewModel(new Folder() { Id = folderId }));
@@ -246,6 +246,9 @@ public class FileSystemController : Controller
       await this.FileSystemManager.CreatePermissions(this.Context.Site, viewModel.Folder, await this.RoleManager.Get(viewModel.SelectedFolderRoleId));
     }
 
+    // once a role has been added in the UI, the copy permissions function won't work properly until the folder is saved, so disable it
+    viewModel.DisableCopyFolderPermissions = true;
+
     return View("FolderSettings", await BuildViewModel(viewModel, false));
   }
 
@@ -263,6 +266,9 @@ public class FileSystemController : Controller
     }
 
     viewModel.FolderPermissions = viewModel.Folder.Permissions.ToPermissionsList(this.Context.Site);
+
+    // once a role has been added in the UI, the copy permissions function won't work properly until the folder is saved, so disable it
+    viewModel.DisableCopyFolderPermissions = true;
 
     return View("FolderSettings", await BuildViewModel(viewModel, false));
   }
@@ -313,17 +319,17 @@ public class FileSystemController : Controller
       });
     }
 
-    List<string> nonEmptyFolders = new();
+    List<string> nonEmptyFolders = [];
     foreach (Folder selectedFolder in selectedFolders)
     {
       Folder folderDetails = await this.FileSystemManager.ListFolder(this.Context.Site, selectedFolder.Id, HttpContext.User, "");
-      if (folderDetails != null && (folderDetails.Files.Any() || folderDetails.Folders.Any()))
+      if (folderDetails != null && (folderDetails.Files.Count != 0 || folderDetails.Folders.Count != 0))
       {
         nonEmptyFolders.Add($"'{folderDetails.Name}'");
       }
     }
 
-    if (nonEmptyFolders.Any())
+    if (nonEmptyFolders.Count != 0)
     {
       if (nonEmptyFolders.Count > 1)
       {
@@ -544,12 +550,13 @@ public class FileSystemController : Controller
   [HttpPost]
   public async Task<ActionResult> UploadArchive(ViewModels.Admin.FileSystem viewModel, [FromForm] IFormFile archiveFile)
   {
+    List<string> errors = [];
     viewModel.Folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.Folder.Id);
     if (archiveFile != null)
     {
       using (System.IO.Stream fileStream = archiveFile.OpenReadStream())
       {
-        ZipArchive archive = new ZipArchive(fileStream);
+        ZipArchive archive = new(fileStream);
 
         foreach (ZipArchiveEntry entry in archive.Entries)
         {
@@ -559,7 +566,8 @@ public class FileSystemController : Controller
           {
             if (fileType.Restricted && !this.User.IsSiteAdmin(this.Context.Site))
             {
-              Logger.LogWarning("Zip File upload [filename: {filename}] blocked: File type Permission Denied.", entry.Name);
+              errors.Add($"'{entry.FullName}' permission denied for file type '{System.IO.Path.GetExtension(entry.Name)}'.");
+              Logger.LogWarning("Zip File upload [filename: '{filename}'] blocked: File type Permission Denied.", entry.FullName);
             }
 
             using (System.IO.Stream stream = entry.Open())
@@ -567,7 +575,8 @@ public class FileSystemController : Controller
               isValid = fileType.IsValid(stream);
               if (!isValid)
               {
-                Logger.LogError("ALERT: File content of file '{filename}' uploaded by {userid} : signature [{sample}] does not match any of the file signatures for file type {filetype}.", entry.Name, this.User.GetUserId(), BitConverter.ToString(Nucleus.Extensions.AllowedFileTypeExtensions.GetSample(stream)).Replace("-", ""), System.IO.Path.GetExtension(entry.Name));
+                errors.Add($"'{entry.FullName}': file content does not match any of the file signatures for file type '{System.IO.Path.GetExtension(entry.Name)}'.");
+                Logger.LogError("ALERT: File content of file '{filename}' uploaded by '{user}' / {userid} : signature [{sample}] does not match any of the file signatures for file type '{filetype}'. The file was not extracted from the uploaded zip [{zipfile}].", entry.FullName, this.User.Identity.Name, this.User.GetUserId(), Convert.ToHexString(Nucleus.Extensions.AllowedFileTypeExtensions.GetSample(stream)), System.IO.Path.GetExtension(entry.Name), archiveFile.FileName);
               }
               else
               {
@@ -578,6 +587,10 @@ public class FileSystemController : Controller
             }
           }
         }
+      }
+      if (errors.Count > 0)
+      {
+        viewModel.ErrorMessage = $"{errors.Count} file{(errors.Count>1 ? "s" : "")} were blocked: <ul>" + string.Join("", errors.Select(err => $"<li>{err}</li>")) + "</ul>";
       }
     }
     else
@@ -632,7 +645,7 @@ public class FileSystemController : Controller
   private async Task EnsureFolderExists(string provider, string targetFolder, string itemFolder)
   {
     string subFolderName = targetFolder;
-    foreach (string ancestorFolder in itemFolder.Split(new char[] { '\\' }))
+    foreach (string ancestorFolder in itemFolder.Split([ '\\' ]))
     {
       try
       {
@@ -675,7 +688,8 @@ public class FileSystemController : Controller
     {
       SelectedProviderKey = input?.SelectedProviderKey ?? folder?.Provider,
       Providers = this.FileSystemManager.ListProviders(),
-      SelectedFileId = fileId
+      SelectedFileId = fileId,
+      ErrorMessage = input?.ErrorMessage
     };
 
     if (String.IsNullOrEmpty(viewModel.SelectedProviderKey))
@@ -704,14 +718,14 @@ public class FileSystemController : Controller
         {
           settings = new()
           {
-            PageSizes = new() { 250, 500 },
+            PageSizes = [ 250, 500 ],
             PageSize = 500
           };
         }
         else
         {
           // we have to keep re-populating the page sizes, because they aren't the default, and available page sizes aren't sent back in the response
-          settings.PageSizes = new() { 250, 500 };
+          settings.PageSizes = [250, 500];
         }
 
         PagedResult<FileSystemItem> fileSystemItems = await this.FileSystemManager.ListFolder(this.Context.Site, folder.Id, HttpContext.User, "", settings);
@@ -775,7 +789,6 @@ public class FileSystemController : Controller
       if (getPermissions)
       {
         viewModel.Folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.Folder.Id);
-        ////viewModel.Folder.Permissions = await this.FileSystemManager.ListPermissions(viewModel.Folder);
       }
     }
 
@@ -783,6 +796,9 @@ public class FileSystemController : Controller
 
     viewModel.FolderPermissionTypes = await this.FileSystemManager.ListFolderPermissionTypes();
     viewModel.FolderPermissions = viewModel.Folder.Permissions.ToPermissionsList(this.Context.Site);
+
+    Folder parentFolder = await this.FileSystemManager.ListFolder(this.Context.Site, viewModel.Folder.Id, "");
+    viewModel.DisableCopyFolderPermissions = viewModel.DisableCopyFolderPermissions || parentFolder.Folders?.Count == 0;
 
     return viewModel;
   }
@@ -889,7 +905,7 @@ public class FileSystemController : Controller
       Options = SearchQuery.QueryOptions.None
     };
 
-    List<Role> roles = new() { this.Context.Site.AllUsersRole };
+    List<Role> roles = [ this.Context.Site.AllUsersRole ];
 
     if (HttpContext.User.IsSiteAdmin(this.Context.Site))
     {
@@ -906,7 +922,7 @@ public class FileSystemController : Controller
 
     searchQuery.Roles = roles;
 
-    searchQuery.IncludedScopes = new List<string>() { Abstractions.Models.FileSystem.Folder.URN, Abstractions.Models.FileSystem.File.URN };
+    searchQuery.IncludedScopes = [ Folder.URN, Abstractions.Models.FileSystem.File.URN ];
 
     return searchQuery;
   }

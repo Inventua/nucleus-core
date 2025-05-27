@@ -1,0 +1,42 @@
+﻿<package id="a51c170d-e5f7-4deb-8416-69f822dfd2c5" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
+  <name>IndexNow</name>
+  <version>1.0.0.0</version>
+  <publisher name="Inventua" url="https://www.inventua.com/nucleus" email="support@inventua.com" />
+  <description>
+		Adds support for IndexNow.
+	</description>
+  <compatibility minVersion="3.0.0.4" maxVersion="3.*" />
+  <components>
+    <component folderName="IndexNow" optional="false">
+      <controlPanelExtensionDefinition id="93dc1f3d-3e0c-4e02-b60a-0f49d09cea1d">
+        <friendlyName>IndexNow</friendlyName>
+        <helpUrl>https://www.nucleus-cms.com/other-extensions/indexnow/</helpUrl>
+        <description>Configure IndexNow Service Settings.</description>
+        <controllerName>SettingsController</controllerName>
+        <extensionName>IndexNow</extensionName>
+        <scope>Site</scope>
+        <editAction>Settings</editAction>
+        <icon><![CDATA[&#xf02f;]]></icon>
+      </controlPanelExtensionDefinition>
+      <file name="readme.txt" />
+      <!-- 
+        when the project property GenerateEmbeddedFilesManifest=true and your static resources Build Action=Embedded resource, static resource
+        files do not need to be included in package.xml (this file) 
+      -->
+      <!--<file name="viewer.css" />
+			<file name="settings.css" />-->
+      <file name="license.txt" />
+      <folder name="bin">
+        <file name="Nucleus.Extensions.IndexNow.dll" />
+      </folder>
+      <!-- 
+        when the project property RazorCompileOnBuild=true view (.cshtml) files do not need to be included in package.xml (this file) 
+      -->
+      <!--<folder name="Views">
+				<file name="_ViewImports.cshtml" />
+				<file name="Viewer.cshtml" />
+				<file name="Settings.cshtml" />
+			</folder>-->
+    </component>
+  </components>
+</package>

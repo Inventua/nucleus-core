@@ -6,8 +6,8 @@ load-balanced environment by broadcasting update notifications to each node in t
 
 ### Overview
 Nucleus caches most data entities in memory to enhance performance, and modules and other extensions can leverage the [Nucleus Caching System](/developers/caching-data) 
-to store their own data in the cache. However, in a load-balanced environment, without software support for load balancing, updates to configuration 
-or data are only recognized by the server that made the change—other web servers may continue using outdated cached data.
+to store their own data in the cache. In a load-balanced environment, updates to configuration and data are only recognized by the server that made 
+the change—other web servers may continue using outdated cached data.
 
 The Nucleus Load Balancing Extension addresses this issue by listening for cache clear and cache item removal events, which are called when data is 
 changed. It then sends notifications to other web servers in the web farm, instructing them to invalidate the affected cache entries and reload 
@@ -16,8 +16,8 @@ updated settings and content from the database.
 ### Requirements
 
 #### Shared database
-All web servers must use the same (shared) database. Use SQL server, MySQL or PostgreSQL. SQLite is not supported for access from multiple servers and 
-is not an appropriate choice for most production systems.
+All web servers must use the same (shared) database. Use SQL server, MySQL or PostgreSQL. SQLite can work but the other database providers are usually 
+a better choice for most production systems because only a single transaction can write to the database at one time.
 
 #### Shared file system
 The file system used for your site or application's content is separate from the file system used for the application files (installation).
@@ -28,8 +28,12 @@ problems with locked files when upgrading Nucleus or extensions.
 
 > **Recommended**: Use a [Azure Blob Storage](/other-extensions/azure-blob-storage/) or [Amazon S3](/other-extensions/amazon-s3/) file system.
 
+#### ASP.NET Core Data Protection
+In a load-balanced environment, data protection keys must be shared between nodes. When installed, the load balancing extension stores data protection 
+keys in a database table. This is automatic and no configuration is required.
+
 #### Web Servers
-Each node in the cluster (web server) must have a unique DNS name which can be used by the load balancing extension to send HTTP requests directly.
+Each node in the cluster (web server) must have a unique DNS name which can be used by the load balancing extension to send HTTP requests to them.
 Each node can run in (any combination of) Windows, Azure App Service or Linux.
 
 > You may want to configure your firewall, load balancer, or other relevant services to restrict public access to the unique DNS names. Ensure that all 
@@ -86,22 +90,22 @@ Nucleus generates log files which include the server's local machine name. In Wi
 system commands/tools, but in Azure App Service, the machine name is automatically generated.
 
 > By default, log files are written to the `Logs` folder in the path specified in the appSettings.[environment].json Nucleus:FolderOptions:DataFolder 
-setting, so by default, logs will be stored in different locations for each server. If you want to be able to view logs for all nodes from any server, you 
-can configure Nucleus to store logs in a shared location. Override the folder location used for logs by adding or updating the 
+setting, which refers to a local machine folder - so you can only view log files which belong to the current server (node). If you want to be able to view logs 
+for all nodes from any server, you can configure Nucleus to store logs in a shared location. Override the folder location used for logs by adding or updating the 
 Nucleus:TextFileLoggerOptions:Path setting. 
 
-    "FolderOptions": {
-      "DataFolder": "%ProgramData%/Nucleus"
-    },
     "TextFileLoggerOptions": {
-      "Path": "\\my-san\nucleus\logs",
+      "Path": "smb://my-san/nucleus/logs",
       "LogFileRetention": "14.00:00:00"
     }
 
+> If you specify a Windows-style UNC path like `\\my-san\nucleus\logs`, remember to double up the `\` characters - like `\\\\my-san\\nucleus\\logs` - because `\` 
+is a reserved character in JSON.
+
 See Also: [Configuration Reference](/configuration-reference#nucleustextfileloggeroptions)
 
-> A future version of Nucleus will provide a way to override the machine name when it is used to generate log file names so that you can use a consistent 
-name in Azure App Service.
+> In Nucleus version 3.0.0.5 and later, you can override the name used to identify the server in logging filenames, for scheduled task history and in 
+observability/instrumentation. Refer to the MachineName setting in the [Configuration Reference](/configuration-reference#nucleus).
 
 #### Scheduled Tasks
 Scheduled tasks can be configured to run 'Per Server' or 'Per Instance'. 

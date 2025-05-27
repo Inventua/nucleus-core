@@ -30,7 +30,6 @@
     <None Remove="settings.min.css" />
     <None Remove="viewer.css" />
     <None Remove="package.xml" />
-    <None Remove="readme.txt" />
     <None Remove="settings.css" />
     <None Remove="viewer.min.css" />
     <None Remove="Views\EditPost.cshtml" />
@@ -52,7 +51,7 @@
     <Content Include="settings.min.css" />
     <Content Include="viewer.css" />
     <Content Include="package.xml" />
-    <Content Include="readme.txt" />
+    <Content Include="readme.md" />
     <Content Include="settings.css" />
     <Content Include="viewer.min.css" />
     <Content Include="Views\_GroupPermissions.cshtml" />
@@ -89,7 +88,7 @@
 		<ExtensionFolder>Forums</ExtensionFolder>
     <Version>3.0.2</Version>
     <Product>Nucleus</Product>
-    <Copyright>© Inventua Pty Ptd</Copyright>    
+    <Copyright>© Inventua Pty Ltd</Copyright>    
 		<NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
 	</PropertyGroup>
 

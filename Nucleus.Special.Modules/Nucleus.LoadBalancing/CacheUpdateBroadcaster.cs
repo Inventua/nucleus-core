@@ -120,12 +120,12 @@ public class CacheUpdateBroadcaster
             }
             else if (!response.IsSuccessStatusCode)
             {
-              this.Logger.LogError("An error response ({status}) was received when broadcasting an '{action}' action to server '{serverName}' [{item}].", response.StatusCode, action, server.Name, item);
+              this.Logger.LogError("An error response ({status}) was received when broadcasting a '{action}' action to server '{serverName}' [{item}].", response.StatusCode, action, server.Name, item);
             }
           }
           catch (Exception ex)
           {
-            this.Logger.LogError(ex, "Error broadcasting an '{action}' action to server '{serverName}' [{item}].", action, server.Name, item);
+            this.Logger.LogError(ex, "Error broadcasting a '{action}' action to server '{serverName}' [{item}].", action, server.Name, item);
           }
         }, cancellationTokenSource.Token)
       );

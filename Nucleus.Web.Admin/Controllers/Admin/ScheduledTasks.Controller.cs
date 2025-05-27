@@ -1,38 +1,38 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.IO;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models.TaskScheduler;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
-using Nucleus.Abstractions.Managers;
-using Nucleus.Abstractions;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
-using Nucleus.Extensions;
+using Nucleus.Abstractions;
+using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Abstractions.Models.TaskScheduler;
+using Nucleus.Extensions;
 using Nucleus.Extensions.Excel;
+using Nucleus.Extensions.Logging;
 
 namespace Nucleus.Web.Controllers.Admin;
 
 [Area("Admin")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
-public class ScheduledTasksController : Controller
+public partial class ScheduledTasksController : Controller
 {
-  private ILogger<ScheduledTasksController> Logger { get; }
+  private IOptions<MachineOptions> MachineOptions { get; }
   private IScheduledTaskManager ScheduledTaskManager { get; }
   private RunningTaskQueue Queue { get; }
+  private ILogger<ScheduledTasksController> Logger { get; }
 
   private string LogFolderPath { get; }
 
-  public ScheduledTasksController(ILogger<ScheduledTasksController> logger, IOptions<TextFileLoggerOptions> options, IScheduledTaskManager scheduledTaskManager, RunningTaskQueue queue)
+  [System.Text.RegularExpressions.GeneratedRegex(LogFileConstants.LOGFILE_REGEX)]
+  private static partial System.Text.RegularExpressions.Regex LOG_FILE_REGEX();
+
+  public ScheduledTasksController(ILogger<ScheduledTasksController> logger, IOptions<MachineOptions> machineOptions, IOptions<TextFileLoggerOptions> options, IScheduledTaskManager scheduledTaskManager, RunningTaskQueue queue)
   {
-    this.Logger = logger;
     this.ScheduledTaskManager = scheduledTaskManager;
     this.Queue = queue;
     this.LogFolderPath = System.IO.Path.Combine(options.Value.Path, ScheduledTask.SCHEDULED_TASKS_LOG_SUBPATH);
+    this.MachineOptions = machineOptions;
+    this.Logger = logger;
   }
 
   /// <summary>
@@ -75,7 +75,7 @@ public class ScheduledTasksController : Controller
     ViewModels.Admin.ScheduledTaskEditor viewModel = new();
 
     viewModel.ScheduledTask = await ScheduledTaskManager.Get(id);
-    viewModel.LatestHistory = await this.ScheduledTaskManager.GetMostRecentHistory(viewModel.ScheduledTask, !viewModel.ScheduledTask.InstanceType.HasValue || viewModel.ScheduledTask.InstanceType == ScheduledTask.InstanceTypes.PerInstance ? null : Environment.MachineName);
+    viewModel.LatestHistory = await this.ScheduledTaskManager.GetMostRecentHistory(viewModel.ScheduledTask, !viewModel.ScheduledTask.InstanceType.HasValue || viewModel.ScheduledTask.InstanceType == ScheduledTask.InstanceTypes.PerInstance ? null : this.MachineOptions.Value.MachineName);
 
     viewModel.Progress = new() { Status = ScheduledTaskProgress.State.None };
     if (id != Guid.Empty)
@@ -187,8 +187,10 @@ public class ScheduledTasksController : Controller
   {
     List<ViewModels.Admin.SystemIndex.LogEntry> results = ReadLogFile(viewModel.LogFile);
 
-    viewModel.LogContent = new(settings);
-    viewModel.LogContent.TotalCount = results.Count;
+    viewModel.LogContent = new(settings)
+    {
+      TotalCount = results.Count
+    };
 
     viewModel.LogContent.Items = results
       .Where(logitem => logitem.IsMatch(viewModel))
@@ -204,7 +206,10 @@ public class ScheduledTasksController : Controller
 
   private List<ViewModels.Admin.SystemIndex.LogEntry> ReadLogFile(string filename)
   {
-    List<ViewModels.Admin.SystemIndex.LogEntry> results = new();
+    const int MAX_RETRIES = 10;
+
+    List<ViewModels.Admin.SystemIndex.LogEntry> results = [];
+    string[] logContent = null;
 
     if (!String.IsNullOrEmpty(filename))
     {
@@ -212,9 +217,31 @@ public class ScheduledTasksController : Controller
 
       if (System.IO.File.Exists(logFilePath))
       {
-        foreach (string line in System.IO.File.ReadAllLines(logFilePath))
+        int retry = 0;
+        do
         {
-          results.Add(new ViewModels.Admin.SystemIndex.LogEntry(line));
+          try
+          {
+            logContent = System.IO.File.ReadAllLines(logFilePath);
+          }
+          catch (Exception)
+          {
+            // suppress and retry            
+            retry++;
+            if (retry >= MAX_RETRIES) throw;
+          }
+        } while (logContent == null && retry < MAX_RETRIES);
+
+        if (logContent != null)
+        {
+          foreach (string line in logContent)
+          {
+            results.Add(new ViewModels.Admin.SystemIndex.LogEntry(line));
+          }
+        }
+        else
+        {
+          throw new InvalidOperationException($"Unable to read log file '{filename}'");
         }
       }
     }
@@ -247,7 +274,7 @@ public class ScheduledTasksController : Controller
     return viewModel;
   }
 
-  private string GetFriendlyName(System.Type type)
+  private static string GetFriendlyName(System.Type type)
   {
     System.ComponentModel.DisplayNameAttribute displayNameAttribute = type.GetCustomAttributes(false)
       .Where(attr => attr is System.ComponentModel.DisplayNameAttribute)
@@ -262,7 +289,6 @@ public class ScheduledTasksController : Controller
     {
       return displayNameAttribute.DisplayName;
     }
-
   }
 
   private async Task<ViewModels.Admin.ScheduledTaskEditor> BuildViewModel(ScheduledTask scheduledTask)
@@ -275,7 +301,7 @@ public class ScheduledTasksController : Controller
       .Select(type => new ViewModels.Admin.ScheduledTaskEditor.ServiceType(GetFriendlyName(type), $"{type.FullName},{type.Assembly.GetName().Name}"));
 
     viewModel.History = await this.ScheduledTaskManager.ListHistory(scheduledTask);
-    viewModel.LatestHistory = await this.ScheduledTaskManager.GetMostRecentHistory(scheduledTask, !scheduledTask.InstanceType.HasValue || scheduledTask.InstanceType == ScheduledTask.InstanceTypes.PerInstance ? null : Environment.MachineName);
+    viewModel.LatestHistory = await this.ScheduledTaskManager.GetMostRecentHistory(scheduledTask, !scheduledTask.InstanceType.HasValue || scheduledTask.InstanceType == ScheduledTask.InstanceTypes.PerInstance ? null : this.MachineOptions.Value.MachineName);
 
     viewModel.Progress = new() { Status = ScheduledTaskProgress.State.None };
     if (scheduledTask.Id != Guid.Empty)
@@ -295,10 +321,10 @@ public class ScheduledTasksController : Controller
       System.IO.DirectoryInfo logFolder = LogFolder(scheduledTask);
       if (logFolder.Exists)
       {
-        List<Nucleus.Web.ViewModels.Admin.Shared.LogFileInfo> logs = new();
+        List<Nucleus.Web.ViewModels.Admin.Shared.LogFileInfo> logs = [];
         foreach (System.IO.FileInfo file in logFolder.EnumerateFiles("*.log"))
         {
-          System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(file.Name, LogFileConstants.LOGFILE_REGEX);
+          System.Text.RegularExpressions.Match match = LOG_FILE_REGEX().Match(file.Name);
 
           if (match.Success && match.Groups.Count >= 3)
           {

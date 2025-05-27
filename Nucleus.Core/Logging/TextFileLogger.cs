@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.TaskScheduler;
@@ -17,36 +18,37 @@ namespace Nucleus.Core.Logging;
 /// A Text file logger is created by the <see cref="TextFileLoggingProvider"/>.  Text file logs are
 /// automatically deleted after 7 days.  Logging is configured in appSettings.json.
 /// </remarks>
-internal class TextFileLogger : ILogger
+internal partial class TextFileLogger : ILogger
 {
+
+  [GeneratedRegex(LogFileConstants.LOGFILE_REGEX)]
+  private static partial Regex LOG_FILE_REGEX();
+
   private const int MAX_QUEUE_SIZE = 100;
 
   private const Object nullState = null;
 
   private string Category { get; }
 
-  private TextFileLoggingProvider Provider { get; }
-  private TextFileLoggerOptions Options { get; }
+  private static DateTime? LastExpiredLogsCheckDate { get; set; }
+
+  private IOptions<TextFileLoggerOptions> TextFileLoggerOptions { get; }
   private IExternalScopeProvider ScopeProvider { get; set; }
-  private System.Collections.Concurrent.ConcurrentQueue<string> Queue { get; } = new();
-  //private TextFileLoggerRequestInformation RequestInformation { get; }
+  private static System.Collections.Concurrent.ConcurrentQueue<string> Queue { get; } = new();
+  
   private IHttpContextAccessor HttpContextAccessor { get; }
+  private IOptions<MachineOptions> MachineOptions { get; }
 
-  private static SemaphoreSlim _fileAccessSemaphore { get; } = new(1);
+  private readonly static SemaphoreSlim FileAccessSemaphore = new(1);
 
-  public TextFileLogger(TextFileLoggingProvider provider, IHttpContextAccessor httpContextAccessor, TextFileLoggerOptions options, IExternalScopeProvider scopeProvider, string category)
+  public TextFileLogger(IHttpContextAccessor httpContextAccessor, string category, IOptions<TextFileLoggerOptions> textFileLoggerOptions, IOptions<MachineOptions> machineOptions, IExternalScopeProvider scopeProvider)
   {
-    this.Provider = provider;
-    this.Options = options;
+    this.TextFileLoggerOptions = textFileLoggerOptions;
+    this.MachineOptions = machineOptions;
     this.Category = category;
     this.HttpContextAccessor = httpContextAccessor;
     this.ScopeProvider = scopeProvider;
-  }
-
-  public TextFileLogger(string Category)
-  {
-    this.Category = Category;
-  }
+  }  
 
   public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
   {
@@ -56,16 +58,18 @@ internal class TextFileLogger : ILogger
     {
       message = FormatMessage(logLevel, eventId, state, exception, formatter);
 
-      if (_fileAccessSemaphore.CurrentCount > 0)
+      if (FileAccessSemaphore.CurrentCount > 0)
       {
         try
         {
-          _fileAccessSemaphore.Wait();
-          WriteMessage(message);
-
-          while (this.Queue.TryDequeue(out string queuedMessage))
+          if (FileAccessSemaphore.Wait(TimeSpan.FromMilliseconds(10)))
           {
-            WriteMessage(queuedMessage);
+            WriteQueue(); 
+            WriteMessage(message);
+          }
+          else
+          {
+            Enqueue(message);
           }
         }
         catch (IOException)
@@ -75,7 +79,7 @@ internal class TextFileLogger : ILogger
         }
         finally
         {
-          _fileAccessSemaphore.Release();
+          FileAccessSemaphore.Release();
         }
       }
       else
@@ -90,14 +94,22 @@ internal class TextFileLogger : ILogger
   /// </summary>
   /// <param name="message"></param>
   /// <remarks>
-  /// The queue is used when we can't write to the log file immediately because it is already open.  The max queue size check 
+  /// The queue is used when we can't write to the log file immediately because it is already in use.  The max queue size check 
   /// is to prevent excessive memory consumption if the log file is inaccessble for a reason other than that is is locked/in use.
   /// </remarks>
-  private void Enqueue(string message)
+  private static void Enqueue(string message)
   {
-    if (this.Queue.Count < MAX_QUEUE_SIZE)
+    if (Queue.Count < MAX_QUEUE_SIZE)
     {
-      this.Queue.Enqueue(message);
+      Queue.Enqueue(message);
+    }
+  }
+
+  private void WriteQueue()
+  {
+    while (Queue.TryDequeue(out string queuedMessage))
+    {
+      WriteMessage(queuedMessage);
     }
   }
 
@@ -111,17 +123,16 @@ internal class TextFileLogger : ILogger
     // nullState isn't used for anything here.  The IExternalScopeProvider.ForEachScope method requires a TState & state object which allows
     // an object to be passed to the callback but we don't need a state object.
 
-
     this.ScopeProvider.ForEachScope<Object>((scope, state) =>
     {
-      if (scope as RunningTask != null)
+      if (scope is RunningTask)
       {
         LogMessage(scope as RunningTask, message);
       }
     }, nullState);
   }
 
-  private string FormatMessage<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
+  private string FormatMessage<TState>(LogLevel logLevel, EventId _, TState state, Exception exception, Func<TState, Exception, string> formatter)
   {
     string requestInformation;
 
@@ -147,23 +158,23 @@ internal class TextFileLogger : ILogger
 
   public bool IsEnabled(LogLevel logLevel)
   {
-    return this.Options.Enabled;
+    return this.TextFileLoggerOptions.Value.Enabled;
   }
 
   public IDisposable BeginScope<TState>(TState state) => ScopeProvider?.Push(state);
 
   private void LogMessage(RunningTask task, string message)
   {
-    string logPath = System.IO.Path.Combine(this.Options.Path, ScheduledTask.SCHEDULED_TASKS_LOG_SUBPATH, task.ScheduledTask.GetLogFolderName());
-    string logFileName = $"{task.StartDate.ToString(LogFileConstants.DATETIME_FILENAME_FORMAT)}_{Environment.MachineName}.log";
+    string logPath = System.IO.Path.Combine(this.TextFileLoggerOptions.Value.Path, ScheduledTask.SCHEDULED_TASKS_LOG_SUBPATH, task.ScheduledTask.GetLogFolderName());
+    string logFileName = $"{task.StartDate.ToString(LogFileConstants.DATETIME_FILENAME_FORMAT)}_{this.MachineOptions.Value.MachineName}.log";
 
     LogMessage(message, logPath, logFileName);
   }
 
   private void LogMessage(string message)
   {
-    string fileName = $"{DateTime.UtcNow.ToString(LogFileConstants.DATE_FILENAME_FORMAT)}_{Environment.MachineName}.log";
-    LogMessage(message, this.Options.Path, fileName);
+    string fileName = $"{DateTime.UtcNow.ToString(LogFileConstants.DATE_FILENAME_FORMAT)}_{this.MachineOptions.Value.MachineName}.log";
+    LogMessage(message, this.TextFileLoggerOptions.Value.Path, fileName);
   }
 
   private void LogMessage(string Message, string path, string fileName)
@@ -187,27 +198,22 @@ internal class TextFileLogger : ILogger
       // which is reported by the installation wizard so we want Nucleus to be able to run so it can show the wizard.
       return;
     }
-
-    if (this.Provider != null)
+        
+    // remove old log files: only do this once per day
+    if (!LastExpiredLogsCheckDate.HasValue || LastExpiredLogsCheckDate.Value.Date < DateTime.UtcNow.Date)
     {
-      // only do this once per day
-      if (this.Provider.LastExpiredLogsCheckDate.Date < DateTime.UtcNow.Date)
-      {
-        this.Provider.LastExpiredLogsCheckDate = DateTime.UtcNow.Date;
-        CheckFolder(this.Options.Path);
-      }
-    }
+      LastExpiredLogsCheckDate = DateTime.UtcNow.Date;
+      RemoveExpiredLogs(this.TextFileLoggerOptions.Value.Path);
+    }    
   }
 
-
-
-  private void CheckFolder(string path)
+  private void RemoveExpiredLogs(string path)
   {
     foreach (string logFile in Directory.GetFiles(path, "*.log"))
     {
       // try to avoid deleting log files that don't belong to Nucleus by checking that the filename 
       // is in the expected format.
-      Match match = Regex.Match(logFile, LogFileConstants.LOGFILE_REGEX);
+      Match match = LOG_FILE_REGEX().Match(logFile);
 
       if (match.Success)
       {
@@ -215,7 +221,7 @@ internal class TextFileLogger : ILogger
         {
           FileInfo objFileData = new(logFile);
 
-          if (objFileData.LastWriteTime < DateTime.Now.Date.Add(-this.Options.LogFileExpiry))
+          if (objFileData.LastWriteTime < DateTime.Now.Date.Add(-this.TextFileLoggerOptions.Value.LogFileExpiry))
           {
             objFileData.Delete();
           }
@@ -230,7 +236,7 @@ internal class TextFileLogger : ILogger
     // check sub-folders.  Scheduled tasks (and theoretically other components) could write logs to sub-folders.
     foreach (string subFolder in Directory.GetDirectories(path))
     {
-      CheckFolder(subFolder);
+      RemoveExpiredLogs(subFolder);
     }
   }
 }

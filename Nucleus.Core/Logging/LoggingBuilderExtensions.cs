@@ -88,15 +88,17 @@ namespace Nucleus.Core.Logging
 
     public class ConfigureTextFileLogger : IPostConfigureOptions<TextFileLoggerOptions>
     {
-      private IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> FolderOptions { get; }
+      private IOptions<FolderOptions> FolderOptions { get; }
+      private IOptions<MachineOptions> MachineOptions { get; }
 
       // This is populated in AddTextFileLogger because we can't get an IConfiguration instance from dependency injection
       // when the text file logger is used by the StartupLogger (because Startup has not finished yet)
       internal static IConfiguration Configuration { private get; set; }
       
-      public ConfigureTextFileLogger(IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> folderOptions)
+      public ConfigureTextFileLogger(IOptions<FolderOptions> folderOptions, IOptions<MachineOptions> machineOptions)
       {
         this.FolderOptions = folderOptions;
+        this.MachineOptions = machineOptions;
       }
 
       public void PostConfigure(string name, TextFileLoggerOptions options)
@@ -105,9 +107,11 @@ namespace Nucleus.Core.Logging
         // When the text file logger is added to the StartupLogger, dependency injection hasn't been set up yet and folderOptions hasn't
         // been initialized, so we have to read the DataPath ourselves using the Configuration value that we set in AddTextFileLogger.  We
         // set Configuration to null after use so that this code only runs for the StartupLogger.
+        // Same for the MachineName property in MachineOptions.
         if (Configuration != null)
         {
           this.FolderOptions.Value.SetDataFolder(Configuration.GetValue<String>($"{Nucleus.Abstractions.Models.Configuration.FolderOptions.Section}:DataFolder"), true);
+          this.MachineOptions.Value.SetMachineName(Configuration.GetValue<String>($"{Nucleus.Abstractions.Models.Configuration.MachineOptions.Section}:{nameof(Nucleus.Abstractions.Models.Configuration.MachineOptions.MachineName)}"));
           Configuration = null;
         }
 

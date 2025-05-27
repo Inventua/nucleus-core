@@ -1,47 +1,37 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Security;
-using System.Text;
-using System.Threading.Tasks;
-using System.ComponentModel;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Models.Configuration;
-using Microsoft.AspNetCore.Http;
 
-namespace Nucleus.Core.Logging
+namespace Nucleus.Core.Logging;
+
+/// <summary>
+/// Creates an instance of the TextFileLogger.
+/// </summary>
+public class TextFileLoggingProvider : ILoggerProvider
 {
-  /// <summary>
-  /// Creates an instance of the TextFileLogger.
-  /// </summary>
-  public class TextFileLoggingProvider : ILoggerProvider
+  public IOptions<TextFileLoggerOptions> TextFileLoggerOptions { get; }
+  public IOptions<MachineOptions> MachineOptions { get; }
+
+  private IExternalScopeProvider ScopeProvider { get; }
+  private IHttpContextAccessor HttpContextAccessor { get; }
+
+  public TextFileLoggingProvider(IHttpContextAccessor accessor, IOptions<MachineOptions> machineOptions, IOptions<TextFileLoggerOptions> textFileLoggerOptions, IExternalScopeProvider scopeProvider)
   {
-    internal DateTime LastExpiredLogsCheckDate { get; set; }
-    public TextFileLoggerOptions Options { get; }
-    private IExternalScopeProvider ScopeProvider { get; }
-    private IHttpContextAccessor HttpContextAccessor { get; }
+    this.HttpContextAccessor = accessor;
+    this.TextFileLoggerOptions = textFileLoggerOptions;
+    this.MachineOptions = machineOptions;
+    this.ScopeProvider = scopeProvider;
+  }
 
-    public TextFileLoggingProvider(IHttpContextAccessor accessor, IOptions<TextFileLoggerOptions> TextFileLoggerOptions, IExternalScopeProvider scopeProvider)
-		{
-      this.HttpContextAccessor = accessor;
-      this.Options = TextFileLoggerOptions.Value;
-      this.ScopeProvider = scopeProvider;
-    }
+  public ILogger CreateLogger(string categoryName)
+  {
+    return new TextFileLogger(this.HttpContextAccessor, categoryName, this.TextFileLoggerOptions, this.MachineOptions, this.ScopeProvider);
+  }
 
-		public ILogger CreateLogger(string categoryName)
-		{
-      return new TextFileLogger(this, this.HttpContextAccessor, this.Options, this.ScopeProvider, categoryName);
-		}
-
-		public void Dispose()
-		{
-      GC.SuppressFinalize(this);
-		}
-	}
+  public void Dispose()
+  {
+    GC.SuppressFinalize(this);
+  }
 }

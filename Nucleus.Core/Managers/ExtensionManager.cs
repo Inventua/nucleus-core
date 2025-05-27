@@ -86,7 +86,7 @@ namespace Nucleus.Core.Managers
     /// Validate a package.
     /// </summary>
     /// <param name="tempFileName">
-    /// The file name of a zip file to install.  The file must be stored in the Nucleus "Temp" folder.  tempFileName must not contain a path.
+    /// The file name of a zip file to install.  The file is stored in the Nucleus "Temp" folder.  tempFileName must not contain a path.
     /// </param>
     /// <returns></returns>
     /// <remarks>

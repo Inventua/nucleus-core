@@ -11,7 +11,7 @@
 		<VersionSuffix>alpha-1.2</VersionSuffix>
     <Authors>Inventua Pty Ltd</Authors>
 		<Product>Nucleus</Product>
-		<Copyright>(c) Inventua Pty Ltd</Copyright>
+		<Copyright>© Inventua Pty Ltd</Copyright>
 	</PropertyGroup>
 
   <ItemGroup Condition=" '$(Configuration)' == 'Release' ">

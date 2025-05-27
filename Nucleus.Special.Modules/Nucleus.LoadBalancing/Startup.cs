@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.EventHandlers;
 using Nucleus.Abstractions.Models.Cache;
@@ -21,12 +15,14 @@ public class Startup : IHostingStartup
   {
     builder.ConfigureServices((context, services) =>
     {
+      // add manager / data providers
       services.AddSingleton<LoadBalancingManager>();
       services.AddDataProvider<ILoadBalancingDataProvider, DataProviders.LoadBalancingDataProvider, DataProviders.LoadBalancingDbContext>(context.Configuration);
 
-      // configuration
-      //services.Configure<Models.Settings>(context.Configuration.GetSection(Models.Settings.Section), binderOptions => binderOptions.BindNonPublicProperties = true);
+      // data protection
+      services.AddLoadBalancingDataProtection();
 
+      // add CacheUpdateBroadcaster, which is used by the system event handlers
       services.AddSingleton<CacheUpdateBroadcaster>();
 
       // system event handlers

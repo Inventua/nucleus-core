@@ -1,9 +1,10 @@
-﻿/*! nucleus-editmode | Nucleus inline editing client-side handlers and behaviours | (c) Inventua Pty Ptd.  www.nucleus-cms.com */
+﻿/*! nucleus-editmode | Nucleus inline editing client-side handlers and behaviours | (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 jQuery(Page).on("ready.admin", _setupEditMode);
 
 function _setupEditMode(e, args)
 {
   var _sourceModuleId = null;
+  var _sourceElement = null;
 
   // Handle inline content editing
   jQuery('.nucleus-module-editing *[data-inline-edit-route]')
@@ -90,6 +91,7 @@ function _setupEditMode(e, args)
     });
 
     event.originalEvent.dataTransfer.effectAllowed = 'move';
+    _sourceElement = jQuery(event.target);
     _sourceModuleId = jQuery(event.target).attr('data-mid');
   }
 
@@ -137,6 +139,7 @@ function _setupEditMode(e, args)
     jQuery(event.target).removeClass('dragging');
     jQuery('.nucleus-move-droptarget').removeClass('show');
     _sourceModuleId = null;
+    _sourceElement = null;
   }
 
   /// Handle a "drop" event
@@ -149,13 +152,18 @@ function _setupEditMode(e, args)
     if (targetpane !== null && _sourceModuleId !== null)
     {
       var url = document.baseURI + 'admin/pages/movemoduleto?mid=' + _sourceModuleId;
-      var content = new FormData();
+      var formContent = new FormData();
 
-      content.append('pane', targetpane);
+      formContent.append('pane', targetpane);
 
       if (typeof targetmid !== 'undefined')
       {
-        content.append('beforeModuleId', targetmid);
+        formContent.append('beforeModuleId', targetmid);
+      }
+
+      if (_sourceElement !== null)
+      {
+        _addRequestVerificationToken(_sourceElement, formContent);        
       }
 
       jQuery.ajax({
@@ -163,7 +171,7 @@ function _setupEditMode(e, args)
         async: true,
         method: 'POST',
         enctype: 'multipart/form-data',
-        data: content,
+        data: formContent,
         headers: { 'Accept': 'application/json, */*' },
         contentType: false,
         processData: false,
@@ -180,6 +188,20 @@ function _setupEditMode(e, args)
     }
   }
 
+  function _addRequestVerificationToken(eventSourceElement, content)
+  {
+    var requestVerificationTokenInput =
+      jQuery(eventSourceElement)
+        .parents('.nucleus-module-editing')
+        .find('form')
+        .first()
+        .find('[name=__RequestVerificationToken]');
+
+    if (requestVerificationTokenInput.length > 0)
+    {
+      content.append(requestVerificationTokenInput.attr('name'), requestVerificationTokenInput.val());
+    }
+  }
   /// prevent new lines and some common HTML operations in text-only (single line) editable content.  The _commitContentUpdate function
   /// is the main point where we remove HTML from plain-text content, this function is simply to improve the user experience by avoiding 
   /// cases where the newline or HTML styles appear and then disappear a second later when _commitContentUpdate is called.
@@ -342,6 +364,7 @@ function _setupEditMode(e, args)
 
     var formContent = new FormData();
     formContent.append('value', content);
+    _addRequestVerificationToken(element, formContent);
 
     jQuery.ajax({
       url: url,

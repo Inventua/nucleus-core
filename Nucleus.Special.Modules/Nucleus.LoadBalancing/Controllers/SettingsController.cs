@@ -26,6 +26,11 @@ public class SettingsController : Controller
     this.CacheUpdateBroadcaster = cacheUpdateBroadcaster;
   }
 
+  /// <summary>
+  /// Display the settings user interface.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpGet]
   [HttpPost]
   public async Task <ActionResult> Settings(ViewModels.Settings viewModel)
@@ -33,6 +38,11 @@ public class SettingsController : Controller
     return View("Settings", await BuildSettingsViewModel(viewModel));
   }
 
+  /// <summary>
+  /// Save settings.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> SaveSettings(ViewModels.Settings viewModel)
   {
@@ -55,6 +65,12 @@ public class SettingsController : Controller
     return Ok();
   }
 
+  /// <summary>
+  /// Send a test to the specified server to verify connectivity and the API key.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <param name="id"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> TestServer(ViewModels.Settings viewModel, Guid id)
   {
@@ -114,6 +130,9 @@ public class SettingsController : Controller
     viewModel.ApiKeys = await this.ApiKeyManager.List();
 
     viewModel.Servers = [];
+
+    // copy the servers to viewModel.Servers rather than assigning the result of .ListServers so that when we add extra 
+    // empty servers, they are not added to the cache.
     viewModel.Servers.AddRange(await this.LoadBalancingManager.ListServers());
 
     // add extra empty servers so that the user can add new entries

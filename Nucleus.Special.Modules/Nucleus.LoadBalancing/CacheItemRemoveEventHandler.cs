@@ -4,6 +4,9 @@ using Nucleus.Abstractions.Models.Cache;
 
 namespace Nucleus.LoadBalancing;
 
+/// <summary>
+/// Class which listens for CacheItemRemove system events and calls the CacheUpdateBroadcaster to propagate them to other servers.
+/// </summary>
 public class CacheItemRemoveEventHandler : ISingletonSystemEventHandler<CacheItemRemoveEventArgs, Nucleus.Abstractions.Models.Cache.CacheEventTypes.CacheItemRemove>
 { 
   private CacheUpdateBroadcaster CacheUpdateBroadcaster { get; }

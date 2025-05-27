@@ -5,8 +5,8 @@
     <DisableFastUpToDateCheck>True</DisableFastUpToDateCheck>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-    <RazorCompileOnBuild>true</RazorCompileOnBuild>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <RazorCompileOnBuild>true</RazorCompileOnBuild>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
 
@@ -37,6 +37,7 @@
     <None Remove="Views\Signup.cshtml" />
     <None Remove="Views\SignupSettings.cshtml" />
     <None Remove="Views\UserProfile.cshtml" />
+    <None Remove="Views\userprofile.css" />
     <None Remove="Views\UserProfileSettings.cshtml" />
     <None Remove="Views\_VerifyOtp.cshtml" />
     <None Remove="_ViewImports.cshtml" />
@@ -51,6 +52,7 @@
     <Content Include="Views\_VerifyOtp.cshtml" />
     <EmbeddedResource Include="signup.js" />
     <EmbeddedResource Include="signup.min.js" />
+    <EmbeddedResource Include="Views\userprofile.css" />
     <Content Include="Views\ChangePassword.cshtml" />
     <Content Include="Views\ResetPassword.cshtml" />
     <Content Include="Views\Recover.cshtml" />

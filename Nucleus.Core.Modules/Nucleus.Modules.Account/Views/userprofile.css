@@ -1,4 +1,10 @@
-﻿#user-profile input[type=datetime-local], #user-profile input[type=date], #user-profile input[type=number]
+﻿:root
 {
-  width: 16rem;
+  --compact-width: 16rem;
+}
+
+#user-profile input[type=datetime-local], #user-profile input[type=date], #user-profile input[type=number],
+#user-profile input[type=tel]
+{
+  width: var(--compact-width);
 }

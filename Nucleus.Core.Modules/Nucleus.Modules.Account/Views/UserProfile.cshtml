@@ -41,7 +41,7 @@
               }
               @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Id)
 
-              <SettingsControl caption="@Model.User.Profile[profileValueCount].UserProfileProperty.Name" helptext="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText">
+              <SettingsControl caption="@Model.User.Profile[profileValueCount].UserProfileProperty.Name" helptext="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText" class="@Model.User.Profile[profileValueCount].UserProfileProperty.Name.Replace(' ', '_')">
                 @{
                   Dictionary<string, object> parameters = Model.User.Profile[profileValueCount].UserProfileProperty.PrepareParameters();
 

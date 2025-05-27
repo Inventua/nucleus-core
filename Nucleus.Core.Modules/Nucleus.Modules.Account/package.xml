@@ -64,6 +64,9 @@
           <file name="ResetPassword.cshtml" />
         </folder>
       </cleanup>
+      <folder name="Views">
+        <file name="userprofile.css" />
+      </folder>
     </component>
   </components>
 </package>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 
@@ -19,30 +20,30 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     this.HttpClient = httpClient;
   }
 
-  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content)
+  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
   {
-    return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content)
+  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content, CancellationToken cancellationToken)
   {
     if (httpMethod == HttpMethod.Get)
     {
       apiMethod = BuildQueryString(apiMethod, content);
-      return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, callback, null);
+      return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, callback, null, cancellationToken);
     }
     else
     {
-      return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content));
+      return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content), cancellationToken);
     }
   }
 
-  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content)
+  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content, CancellationToken cancellationToken)
   {
-    return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponse<T>(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content)
+  public async Task<T> GetResponse<T>(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content, CancellationToken cancellationToken)
   {
     //HttpRequestMessage request = CreateRequest(baseUrl, relativePath, httpMethod, apiMethod, content);
 
@@ -50,7 +51,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
 
     //HttpResponseMessage response = await this.HttpClient.SendAsync(request);
 
-    HttpResponseMessage response = await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content);
+    HttpResponseMessage response = await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content, cancellationToken);
 
     if (!response.IsSuccessStatusCode)
     {
@@ -60,64 +61,64 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return JsonConvert.DeserializeObject<T>(await response.Content.ReadAsStringAsync());    
   }
 
-  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content)
+  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
   {
-    return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content)
+  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content, CancellationToken cancellationToken)
   {
     if (httpMethod == HttpMethod.Get)
     {
       apiMethod += BuildQueryString(apiMethod, content);
-      return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, null);
+      return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, null, cancellationToken);
     }
     else
     {
-      return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content));
+      return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content), cancellationToken);
     }
   }
 
-  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content)
+  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content, CancellationToken cancellationToken)
   {
-    return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content)
+  public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content, CancellationToken cancellationToken)
   {
     HttpRequestMessage request = CreateRequest(baseUrl, relativePath, httpMethod, apiMethod, content);
 
     request = callback?.Invoke(request) ?? request;
     
-    HttpResponseMessage response = await this.HttpClient.SendAsync(request);
+    HttpResponseMessage response = await this.HttpClient.SendAsync(request, cancellationToken);
 
     return response;
   }
 
-  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content)
+  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
   {
-    return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content)
+  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content, CancellationToken cancellationToken)
   {
     if (httpMethod == HttpMethod.Get)
     {
       apiMethod = BuildQueryString(apiMethod, content);
-      return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, callback, null);
+      return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, callback, null, cancellationToken);
     }
     else
     {
-      return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content));
+      return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, callback, BuildJsonContent(content), cancellationToken);
     }
   }
 
-  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content)
+  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content, CancellationToken cancellationToken)
   {
-    return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponseAsStream(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content)
+  public async Task<System.IO.Stream> GetResponseAsStream(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content, CancellationToken cancellationToken)
   {
     //HttpRequestMessage request = CreateRequest(baseUrl, relativePath, httpMethod, apiMethod, content);
 
@@ -125,7 +126,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
 
     //HttpResponseMessage response = await this.HttpClient.SendAsync(request);
 
-    HttpResponseMessage response = await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content);
+    HttpResponseMessage response = await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content, cancellationToken);
 
     if (!response.IsSuccessStatusCode)
     {
@@ -135,30 +136,30 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return await response.Content.ReadAsStreamAsync();
   }
 
-  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content)
+  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
   {
-    return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content)
+  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, object content, CancellationToken cancellationToken)
   {
     if (httpMethod == HttpMethod.Get)
     {
       apiMethod = BuildQueryString(apiMethod, content);
-      return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, null);
+      return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, null, cancellationToken);
     }
     else
     {
-      return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, BuildJsonContent(content));
+      return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, BuildJsonContent(content), cancellationToken);
     }
   }
 
-  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content)
+  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, HttpContent content, CancellationToken cancellationToken)
   {
-    return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content);
+    return await GetResponseAsString(baseUrl, relativePath, httpMethod, apiMethod, NullCallback, content, cancellationToken);
   }
 
-  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content)
+  public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, Func<HttpRequestMessage, HttpRequestMessage> callback, HttpContent content, CancellationToken cancellationToken)
   {
     //HttpRequestMessage request = CreateRequest(baseUrl, relativePath, httpMethod, apiMethod, content);
 
@@ -166,7 +167,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
 
     //HttpResponseMessage response = await this.HttpClient.SendAsync(request);
 
-    HttpResponseMessage response = await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content);
+    HttpResponseMessage response = await GetResponse(baseUrl, relativePath, httpMethod, apiMethod, callback, content, cancellationToken );
 
     if (!response.IsSuccessStatusCode)
     {

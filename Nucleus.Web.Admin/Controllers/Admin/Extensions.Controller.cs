@@ -136,7 +136,9 @@ public class ExtensionsController : Controller
             name = viewModel.SubscriptionName,
             username = viewModel.Username,
             password = viewModel.Password
-          });
+          },
+          CancellationToken.None
+        );
       }
       else
       {
@@ -153,7 +155,8 @@ public class ExtensionsController : Controller
             name = viewModel.SubscriptionName,
             username = viewModel.Username,
             password = viewModel.Password
-          }
+          },
+          CancellationToken.None
         );
       }
 
@@ -189,13 +192,13 @@ public class ExtensionsController : Controller
 
     try
     {
-      using (Stream package = await this.RestApiClient.GetResponseAsStream(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, $"get-package", new { id }))
+      using (Stream package = await this.RestApiClient.GetResponseAsStream(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, $"get-package", new { id }, CancellationToken.None))
       {
         Abstractions.Models.Extensions.PackageResult result = await this.ExtensionManager.ValidatePackage(package);
 
         if (result.IsValid)
         {
-          viewModel.SelectedPackages.Add(new() 
+          viewModel.SelectedPackages.Add(new()
           {
             FileId = result.FileId,
             Package = result.Package,
@@ -203,7 +206,7 @@ public class ExtensionsController : Controller
             License = result.License,
             HelpLinks = GetHelpLinks(result.Package)
           });
-          
+
         }
         else
         {
@@ -237,7 +240,7 @@ public class ExtensionsController : Controller
     {
       try
       {
-        using (Stream package = await this.RestApiClient.GetResponseAsStream(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, $"get-package", new { id }))
+        using (Stream package = await this.RestApiClient.GetResponseAsStream(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, $"get-package", new { id }, CancellationToken.None))
         {
           Abstractions.Models.Extensions.PackageResult result = await this.ExtensionManager.ValidatePackage(package);
 
@@ -266,7 +269,7 @@ public class ExtensionsController : Controller
         return BadRequest(ex.Message);
       }
     }
-    
+
     return View("Wizard", viewModel);
   }
 
@@ -476,13 +479,20 @@ public class ExtensionsController : Controller
 
     try
     {
-      viewModel.AvailableUpgrades = await GetAvailableUpgrades(viewModel);      
+      viewModel.AvailableUpgrades = await GetAvailableUpgrades(viewModel);
+    }
+    catch (Exception ex) when (ex is TaskCanceledException || ex is HttpRequestException)
+    {
+      this.Logger.LogError(ex, "Getting available upgrades.");
+      viewModel.Messages.Add("Unable to retrieve available upgrades from the store.");
+      viewModel.AvailableUpgrades = [];
     }
     catch (Exception ex)
     {
+      viewModel.AvailableUpgrades = [];
       this.Logger.LogError(ex, "Retrieving available upgrades from the store.");
     }
-        
+
     foreach (Abstractions.Models.Extensions.Package extension in viewModel.InstalledExtensions)
     {
       Guid extensionId = new(extension.id);
@@ -514,7 +524,9 @@ public class ExtensionsController : Controller
     {
       try
       {
-        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId });
+        CancellationTokenSource cancellationTokenSource = new (TimeSpan.FromSeconds(10));
+       
+        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId }, cancellationTokenSource.Token);
         if (response == null)
         {
           // store Id is invalid
@@ -526,7 +538,7 @@ public class ExtensionsController : Controller
           viewModel.IsOwnerAssigned = response.IsOwnerAssigned;
         }
       }
-      catch (HttpRequestException)
+      catch (Exception ex) when (ex is TaskCanceledException || ex is HttpRequestException)
       {
         // suppress exception.  The call to get-subscriber is used to display messages prompting users to register, the extensions store works without
         // registering, so this is a helpful but not essential function.
@@ -550,11 +562,16 @@ public class ExtensionsController : Controller
     }
 
     settings = await this.StoreManager.Get(viewModel.SelectedStore.BaseUrl);
-        
-    List<AvailableUpgrade> response;
-        
+
+    if (settings == null)
+    {
+      return [];
+    }
+
+    CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(15));
+
     // call the store to retrieve available updates
-    response = await this.RestApiClient.GetResponse<List<AvailableUpgrade>>
+    return await this.RestApiClient.GetResponse<List<AvailableUpgrade>>
     (
       viewModel.SelectedStore.BaseUrl,
       viewModel.SelectedStore.APIPath,
@@ -566,9 +583,9 @@ public class ExtensionsController : Controller
         Extensions = viewModel.InstalledExtensions.Select(extension => extension.id),
         Version = typeof(ExtensionsController).Assembly.GetName().Version,
         Track = settings.Track
-      });
-
-    return response;
+      }, 
+      cancellationTokenSource.Token
+    );
   }
 
   private async Task<ViewModels.Admin.ExtensionsUsage> BuildUsageViewModel(Guid extensionId, Guid itemId)
@@ -673,5 +690,5 @@ public class ExtensionsController : Controller
     public Boolean IsOwnerAssigned { get; set; }
   }
 
-  
+
 }

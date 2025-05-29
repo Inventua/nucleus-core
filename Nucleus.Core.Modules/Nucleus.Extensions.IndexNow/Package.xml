@@ -5,7 +5,7 @@
   <description>
 		Adds support for IndexNow.
 	</description>
-  <compatibility minVersion="3.0.0.4" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="IndexNow" optional="false">
       <controlPanelExtensionDefinition id="93dc1f3d-3e0c-4e02-b60a-0f49d09cea1d">

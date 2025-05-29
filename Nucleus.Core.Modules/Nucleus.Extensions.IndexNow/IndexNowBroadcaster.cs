@@ -190,7 +190,8 @@ public class IndexNowBroadcaster
           string.Empty,
           System.Net.Http.HttpMethod.Post,
           string.Empty,
-          notification
+          notification, 
+          cancellationTokenSource.Token
         );
 
         if (!response.IsSuccessStatusCode)
@@ -209,6 +210,6 @@ public class IndexNowBroadcaster
         this.Logger.LogError(ex, "Error sending an IndexNow notification to server '{serverName}' [{item}].", notification.ServiceUrl, String.Join(',', notification.Urls));
         return false;
       }
-    }, cancellationTokenSource.Token);
+    });
   }
 }

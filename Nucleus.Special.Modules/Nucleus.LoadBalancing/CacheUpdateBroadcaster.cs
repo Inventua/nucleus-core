@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
@@ -66,7 +67,8 @@ public class CacheUpdateBroadcaster
       System.Net.Http.HttpMethod.Post,
       VERIFY_ACTION,
       request => request.Sign(server.ApiKey.Id, server.ApiKey.Secret),
-      new CacheClearMessage(this.LoadBalancingManager.Identity, "")
+      new CacheClearMessage(this.LoadBalancingManager.Identity, ""),
+      CancellationToken.None
     );
 
     return response;
@@ -104,7 +106,8 @@ public class CacheUpdateBroadcaster
               System.Net.Http.HttpMethod.Post,
               action,
               request => request.Sign(server.ApiKey.Id, server.ApiKey.Secret),
-              item
+              item, 
+              cancellationTokenSource.Token
             );
 
             if (response.StatusCode == System.Net.HttpStatusCode.UnprocessableEntity)
@@ -127,7 +130,7 @@ public class CacheUpdateBroadcaster
           {
             this.Logger.LogError(ex, "Error broadcasting a '{action}' action to server '{serverName}' [{item}].", action, server.Name, item);
           }
-        }, cancellationTokenSource.Token)
+        })
       );
     }
 

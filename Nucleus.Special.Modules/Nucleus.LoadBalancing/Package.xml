@@ -5,7 +5,7 @@
   <description>
 		Load balancing support for Nucleus.
 	</description>
-  <compatibility minVersion="3.0.0.4" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="LoadBalancing" optional="false">
       <controlPanelExtensionDefinition id="0156b27d-a09d-4f61-82f1-bd1857523b6a">

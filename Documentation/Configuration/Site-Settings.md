@@ -33,15 +33,24 @@ User properties are not fixed - you can add and remove them so that user registr
 in a user registration.
 
 {.table-25-75}
-|                  |                                                                                      |
-|------------------|--------------------------------------------------------------------------------------|
-| Name             | The property name.  This is displayed on-screen as the caption for user input.  |
-| Type             | A namespace which identifies the purpose of the property.  Nucleus core, modules and other extensions use the property type to identify profile properties which have a special purpose. |
-| Help Text        | If specified, help text is used as popup help in the user registration module.  |
+|                        |                                                                                      |
+|------------------------|--------------------------------------------------------------------------------------|
+| Name                   | The property name.  This is displayed on-screen as the caption for user input.  |
+| Type                   | A namespace which identifies the purpose of the property.  Nucleus core, modules and other extensions use the property type to identify profile properties which have a special purpose.  |
+| Category               | Name used to group properties together.  |
+| Required               | User input is sets as a required or optional field.  |
+| Visible                | This displays or hides the property in the user profile module.  |
+| Data Type              | Property type used to create the html element input.  |
+| Max Length             | Maximum length of the user profile property. Only available for the appropriate data types such as text. If not specified, a maximum length of 512 characters is set.  |
+| Input Type             | Attribute of the data type for how data input should be accepted from the user.  |
+| Validation Expression  | Expression used to validate data input.  |
+| Help Text              | If specified, help text is used as popup help in the user registration module.  |
 
 Nucleus adds user properties as [Claims](https://docs.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claims) which
 are added to the user's identity.  Nucleus Core, modules and other extensions use claims to access user profile properties by their type.  Use standard identity 
 namespaces for your property types where possible.
+
+A list of [input types](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input) that can be used to control data input. 
 
 > **_NOTE:_**   The Email and Mobile phone properties are important, because they can be used to communicate with your users - password resets, forum subscription notifications, two factor 
 authentication and other functions may require an email address, mobile phone number, or both. 

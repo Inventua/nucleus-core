@@ -2,12 +2,11 @@
 @Html.AddScript("~/Resources/js/nucleus-admin-extensions.js")
 <div class="ExtensionInstaller">
   <h1 class="nucleus-control-panel-heading">Extensions</h1>
-
+  <a class="nucleus-help-url" href="https://www.nucleus-cms.com/manage/install-extensions/">&#xe887;</a>
   <Tab>
     <TabItem active="true" target="#extensions-index" caption="Extensions"></TabItem>
     <TabItem target="#extensions-store" caption="Store"></TabItem>
   </Tab>
-
   <TabContent>
     <TabPanel id="extensions-index" active="true">
       <div class="mb-2">
@@ -25,9 +24,7 @@
 
           <button type="submit" class="ms-auto btn btn-success install-queued collapse" formaction="@Url.AreaAction("InstallSelectedPackages", "Extensions", "Admin")">Install Queued</button>
         </div>
-
         <ProgressBar caption="Uploading ..." class="upload-progress"></ProgressBar>
-
         <h2>Installed Extensions</h2>
         <div class="InstalledExtensions">
           @{
@@ -197,7 +194,6 @@
             </div>
           </div>
         }
-
         <iframe id="StoreFrame" title="Extensions Store" accesskey="S" src="@Model.StoreUrl" class="Nucleus nucleus-store-frame"></iframe>
       }
     </TabPanel>

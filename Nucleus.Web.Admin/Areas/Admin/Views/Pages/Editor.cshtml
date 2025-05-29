@@ -7,6 +7,7 @@
   @if (Model.PageEditorMode != Nucleus.Web.ViewModels.Admin.PageEditor.PageEditorModes.Default)
   {
     <h1 class="nucleus-control-panel-heading">Page Settings</h1>
+    <a class="nucleus-help-url" href="https://www.nucleus-cms.com/managing-pages/">&#xe887;</a>
   }
   @using (Html.BeginAreaForm("Select", "Pages", "Admin", FormMethod.Post, new { @class = "overflow-auto flex-1", @data_target = Model.PageEditorMode != Nucleus.Web.ViewModels.Admin.PageEditor.PageEditorModes.Default ? ".nucleus-adminpage" : "#nucleus-page-editor", @autocomplete = "off" }))
   {

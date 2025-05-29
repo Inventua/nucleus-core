@@ -67,7 +67,7 @@ function _handleContentLoaded(e, args)
     {
       controlPanelHelpLink.attr('href', helpLink.attr('href'));
       controlPanelHelpLink.removeClass('collapse');
-      helpLink.remove();
+      helpLink.hide();
     }
     else
     {

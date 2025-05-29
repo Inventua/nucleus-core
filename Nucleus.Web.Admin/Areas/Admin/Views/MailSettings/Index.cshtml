@@ -1,8 +1,9 @@
 ﻿@model Nucleus.Web.ViewModels.Admin.MailSettings
 <h1 class="nucleus-control-panel-heading">Mail Settings</h1>
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/mail-providers/">&#xe887;</a>
 @using (Html.BeginAreaForm("SelectMailClient", "MailSettings", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage", @autocomplete = "off", @enctype = "multipart/form-data" }))
 {
-  <fieldset class="flex-grow-1">
+  <fieldset class="flex-grow-1 mail-provider">
     <SettingsControl caption="Default Mail Client" helptext="Select the type of mail client that your site uses.">
       @Html.DropDownListFor(model => model.DefaultMailClientTypeName, new SelectList(Model.AvailableMailClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
     </SettingsControl>
@@ -24,3 +25,26 @@
     <button type="submit" class="btn btn-primary nucleus-show-progress nucleus-show-progress-after" formaction="@Url.AreaAction("Save", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Save Changes</button>
   </div>
 }
+<script>
+jQuery(function()
+{
+  let controlPanelHelpLink = jQuery('#nucleus-control-panel-helpbutton');
+  if (controlPanelHelpLink.length !== 0)
+  {
+    // set help icon
+    let helpLink = jQuery('.mail-provider .nucleus-help-url').first();
+      
+    if (helpLink.length !== 0)
+    {
+      controlPanelHelpLink.attr('href', helpLink.attr('href'));
+      controlPanelHelpLink.removeClass('collapse');
+      helpLink.remove();
+    }
+    else
+    {
+      controlPanelHelpLink.attr('href', 'https://www.nucleus-cms.com/mail-providers/');
+      controlPanelHelpLink.removeClass('collapse');
+    }
+  }
+});
+</script>

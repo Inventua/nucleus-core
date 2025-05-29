@@ -1235,7 +1235,7 @@ function _Page()
           {
             modalHelpLink.attr('href', helpLink.attr('href'));
             modalHelpLink.removeClass('collapse');
-            helpLink.remove();
+            helpLink.hide();
           }
           else
           {

@@ -11,7 +11,9 @@ often contains only one component, but can contain multiple components if needed
 Replace `{generate-guid}` with a guid that you have generated yourself.  There are many web sites including [https://www.guidgen.com/](https://www.guidgen.com/) which can generate Guids 
 for you, as well as [Visual Studio extensions](https://marketplace.visualstudio.com/search?term=insert%20guid&target=VS&category=Tools&vsVersion=&subCategory=All&sortBy=Relevance), and the `uuidgen` command line tool available from the developer command prompt in Visual Studio.
 
-> The Visual Studio templates in the Nucleus Developer Tools automatically create a manifest (package.xml).
+> The Visual Studio templates in the Nucleus Developer Tools automatically create a manifest (package.xml). The Nucleus 
+Developer Tools also provide tools to manage file references in your package.xml file, so you can easily add 
+files to your package.xml without having to edit the file manually.
 
 ``` 
 <?xml version="1.0" encoding="utf-8" ?>
@@ -22,7 +24,7 @@ for you, as well as [Visual Studio extensions](https://marketplace.visualstudio.
   <description>
     Sample Description.
   </description>
-  <compatibility minVersion="1.0.0.0" maxVersion="1.*" />
+  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
   
   <components>
     <component folderName="MyExtension" optional="false">

@@ -1,169 +1,183 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Extensions.Authorization;
 
-namespace Nucleus.ViewFeatures.Controls
+namespace Nucleus.ViewFeatures.Controls;
+
+/// <summary>
+/// Provides a reusable file selector control for selecting files from the site's file system.
+/// </summary>
+/// <remarks>
+/// This ViewComponent renders a file selection UI, allowing users to browse, select, and preview files.
+/// It supports multiple file system providers, folder navigation, and permission checks.
+/// </remarks>
+[ViewComponent(Name = "FileSelector")]
+public class FileSelector : ViewComponent
 {
-	/// <summary>
-	/// File selector control.
-	/// </summary>
-	[ViewComponent(Name = "FileSelector")]
-	public class FileSelector : ViewComponent 
-	{
-		private Context Context { get; }
-		private IFileSystemManager FileSystemManager { get; }
+  /// <summary>
+  /// Gets the current Nucleus <see cref="Context"/>.
+  /// </summary>
+  private Context Context { get; }
 
-		/// <summary>
-		/// Create an instance.
-		/// </summary>
-		/// <param name="Context"></param>
-		/// <param name="fileSystemManager"></param>
-		public FileSelector(Context Context, IFileSystemManager fileSystemManager)
-		{
-			this.Context = Context;
-			this.FileSystemManager = fileSystemManager;
-		}
+  /// <summary>
+  /// Gets the file system manager used to access files and folders.
+  /// </summary>
+  private IFileSystemManager FileSystemManager { get; }
 
-		/// <summary>
-		/// Invoke (render) the control.
-		/// </summary>
-		/// <param name="file"></param>
-		/// <param name="pattern"></param>
-		/// <param name="propertyName"></param>
-		/// <param name="showSelectAnother"></param>
-		/// <param name="selectAnotherActionName"></param>
-		/// <param name="noFilesMessage"></param>
-		/// <param name="showImagePreview"></param>
-		/// <returns></returns>
-		public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
-		{
-			ViewModels.FileSelector viewModel = new() 
-			{
-				AreaName = (string)this.ViewContext.RouteData.Values["area"],
-				ControllerName = (string)this.ViewContext.RouteData.Values["controller"],
-				ExtensionName = (string)this.ViewContext.RouteData.Values["extension"],
-				SelectedFile = file,
-				Providers = this.FileSystemManager.ListProviders(),
-				PropertyName = propertyName ?? "SelectedFile",
-				ShowSelectAnother = showSelectAnother,
-				SelectAnotherActionName = selectAnotherActionName ?? "SelectAnother",
-				NoFilesMessage = noFilesMessage ?? "(no files)",
-				ShowImagePreview = showImagePreview,        
-			};
+  /// <summary>
+  /// Initializes a new instance of the <see cref="FileSelector"/> class.
+  /// </summary>
+  /// <param name="Context">The current Nucleus <see cref="Context"/>.</param>
+  /// <param name="fileSystemManager">The file system manager instance.</param>
+  public FileSelector(Context Context, IFileSystemManager fileSystemManager)
+  {
+    this.Context = Context;
+    this.FileSystemManager = fileSystemManager;
+  }
 
-			if (viewModel.SelectedFile == null)
-			{
-				viewModel.SelectedFile = new();
-			}
-			else
-			{
-				try
-				{
-					if (viewModel.SelectedFile.Id != Guid.Empty)
-					{
-						viewModel.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedFile.Id);
-					}
-					else
-					{
-						// if SelectedFile is not null but doesn't have an ID, that means the user has selected another folder and does not have a file selected yet
-						// We re-populate the .SelectedFolder property below.
-					}
-				}
-				catch (System.IO.FileNotFoundException)
-				{
-					viewModel.SelectedFile = new();
-				}
-			}
+  /// <summary>
+  /// Renders the file selector control.
+  /// </summary>
+  /// <param name="file">The currently selected file, or <c>null</c> if no file is selected.</param>
+  /// <param name="pattern">A regular expression pattern to filter file names (optional).</param>
+  /// <param name="propertyName">The name of the property to bind the selected file to (defaults to "SelectedFile").</param>
+  /// <param name="selectAnotherActionName">The name of the action to invoke when selecting another file (defaults to "SelectAnother").</param>
+  /// <param name="showSelectAnother">Whether to show the "Select Another" button (defaults to <c>true</c>).</param>
+  /// <param name="noFilesMessage">The message to display when no files are available (defaults to "(no files)").</param>
+  /// <param name="showImagePreview">Whether to show an image preview for image files (defaults to <c>false</c>).</param>
+  /// <returns>
+  /// An <see cref="IViewComponentResult"/> that renders the file selector UI.
+  /// </returns>
+  /// <remarks>
+  /// This method prepares the view model, handles file and folder selection logic, applies permission checks,
+  /// and returns the view for rendering.
+  /// </remarks>
+  public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
+  {
+    ViewModels.FileSelector viewModel = new()
+    {
+      AreaName = (string)this.ViewContext.RouteData.Values["area"],
+      ControllerName = (string)this.ViewContext.RouteData.Values["controller"],
+      ExtensionName = (string)this.ViewContext.RouteData.Values["extension"],
+      SelectedFile = file,
+      Providers = this.FileSystemManager.ListProviders(),
+      PropertyName = propertyName ?? "SelectedFile",
+      ShowSelectAnother = showSelectAnother,
+      SelectAnotherActionName = selectAnotherActionName ?? "SelectAnother",
+      NoFilesMessage = noFilesMessage ?? "(no files)",
+      ShowImagePreview = showImagePreview,
+    };
 
-			// https://stackoverflow.com/questions/16816184/mvc-crazy-property-lose-its-value-does-html-hiddenfor-bug
-			// https://stackoverflow.com/questions/594600/possible-bug-in-asp-net-mvc-with-form-values-being-replaced/30698787#30698787
-			// https://newbedev.com/possible-bug-in-asp-net-mvc-with-form-values-being-replaced
-			ModelState.Remove(viewModel.PropertyName + ".Id"); 
-			ModelState.Remove(viewModel.PropertyName + ".Provider");
-			ModelState.Remove(viewModel.PropertyName + ".Parent.Id");
-			ModelState.Remove(viewModel.PropertyName + ".Path");
-
-			// if no provider is selected, default the selected provider key to the first available
-			if (String.IsNullOrEmpty(viewModel.SelectedFile.Provider))
-			{
-				viewModel.SelectedFile.Provider = viewModel.Providers.FirstOrDefault()?.Key;
-			}
-
-			// Populate the folders list with "children" of the currently selected folder
-			if ( viewModel.SelectedFile?.Parent != null && viewModel.SelectedFile.Parent.Id != Guid.Empty)
-			{
-				viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, viewModel.SelectedFile.Parent.Id, HttpContext.User, pattern);
-			}
-			else
-			{
-        // handle default (top) folder 
-        Folder selectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFile.Provider, viewModel.SelectedFile.Parent?.Path ?? "");
-          
-        if (HttpContext.User.HasBrowsePermission(this.Context.Site, selectedFolder))
+    if (viewModel.SelectedFile == null)
+    {
+      viewModel.SelectedFile = new();
+    }
+    else
+    {
+      try
+      {
+        if (viewModel.SelectedFile.Id != Guid.Empty)
         {
-          viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, selectedFolder.Id, HttpContext.User, pattern);
+          viewModel.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedFile.Id);
         }
-			}
-
-			// copy the selected folder so that changes made below don't get reflected in cache
-			viewModel.SelectedFolder = viewModel.SelectedFolder.Copy<Folder>();
-
-			viewModel.SelectedFolder.SortFolders(folder => folder.Name, false);
-			viewModel.SelectedFolder.SortFiles(file => file.Name, false);
-
-			// Add the currently selected folder to the folders list (at the top)
-			viewModel.SelectedFolder.Folders.Insert(0, viewModel.SelectedFolder);
-
-			// add a separator after the currently selected folder, only if there are any child folders
-			if (viewModel.SelectedFolder.Folders.Count > 1)
-			{
-				viewModel.SelectedFolder.Folders.Insert(1, new Folder()
-				{
-					Id = Guid.Empty,
-					Name = "-"
-				});
-			}
-
-			// Add a "up one level" folder to the folders list, unless we are already at the top level
-			if (!String.IsNullOrEmpty(viewModel.SelectedFolder.Path))
-			{
-        Folder parentFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Parent.Id);
-
-        if (HttpContext.User.HasBrowsePermission(this.Context.Site, parentFolder))
+        else
         {
-          viewModel.SelectedFolder.Folders.Insert(0, new Folder()
-          {
-            Id = parentFolder.Id,
-            Name = "..",
-            Parent = parentFolder.Parent,
-            Path = parentFolder.Path,
-            Permissions = parentFolder.Permissions,
-            Provider = parentFolder.Provider
-          });
+          // if SelectedFile is not null but doesn't have an ID, that means the user has selected another folder and does not have a file selected yet
+          // We re-populate the .SelectedFolder property below.
         }
-			}
+      }
+      catch (System.IO.FileNotFoundException)
+      {
+        viewModel.SelectedFile = new();
+      }
+    }
 
-			if (!String.IsNullOrEmpty(viewModel.SelectedFile.Path))
-			{
-				// fully populate the SelectedFile property from the file system
-				viewModel.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedFile.Id);
+    // https://stackoverflow.com/questions/16816184/mvc-crazy-property-lose-its-value-does-html-hiddenfor-bug
+    // https://stackoverflow.com/questions/594600/possible-bug-in-asp-net-mvc-with-form-values-being-replaced/30698787#30698787
+    // https://newbedev.com/possible-bug-in-asp-net-mvc-with-form-values-being-replaced
+    ModelState.Remove(viewModel.PropertyName + ".Id");
+    ModelState.Remove(viewModel.PropertyName + ".Provider");
+    ModelState.Remove(viewModel.PropertyName + ".Parent.Id");
+    ModelState.Remove(viewModel.PropertyName + ".Path");
 
-				// if the user has selected a different provider or folder, set the currenly selected file path to empty
-				if (viewModel.SelectedFile.Parent.Provider != viewModel.SelectedFolder.Provider || viewModel.SelectedFile.Parent.Path != viewModel.SelectedFolder.Path)
-				{
-					viewModel.SelectedFile.Id = Guid.Empty;
-					viewModel.SelectedFile.Path = null;
-				}
-			}
+    // if no provider is selected, default the selected provider key to the first available
+    if (String.IsNullOrEmpty(viewModel.SelectedFile.Provider))
+    {
+      viewModel.SelectedFile.Provider = viewModel.Providers.FirstOrDefault()?.Key;
+    }
 
-			return View("~/Shared/Controls/Views/FileSelector.cshtml", viewModel);
-		}
-	}
+    // Populate the folders list with "children" of the currently selected folder
+    if (viewModel.SelectedFile?.Parent != null && viewModel.SelectedFile.Parent.Id != Guid.Empty)
+    {
+      viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, viewModel.SelectedFile.Parent.Id, HttpContext.User, pattern);
+    }
+    else
+    {
+      // handle default (top) folder 
+      Folder selectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFile.Provider, viewModel.SelectedFile.Parent?.Path ?? "");
+
+      if (HttpContext.User.HasBrowsePermission(this.Context.Site, selectedFolder))
+      {
+        viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, selectedFolder.Id, HttpContext.User, pattern);
+      }
+    }
+
+    // copy the selected folder so that changes made below don't get reflected in cache
+    viewModel.SelectedFolder = viewModel.SelectedFolder.Copy<Folder>();
+
+    viewModel.SelectedFolder.SortFolders(folder => folder.Name, false);
+    viewModel.SelectedFolder.SortFiles(file => file.Name, false);
+
+    // Add the currently selected folder to the folders list (at the top)
+    viewModel.SelectedFolder.Folders.Insert(0, viewModel.SelectedFolder);
+
+    // add a separator after the currently selected folder, only if there are any child folders
+    if (viewModel.SelectedFolder.Folders.Count > 1)
+    {
+      viewModel.SelectedFolder.Folders.Insert(1, new Folder()
+      {
+        Id = Guid.Empty,
+        Name = "-"
+      });
+    }
+
+    // Add a "up one level" folder to the folders list, unless we are already at the top level
+    if (!String.IsNullOrEmpty(viewModel.SelectedFolder.Path))
+    {
+      Folder parentFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Parent.Id);
+
+      if (HttpContext.User.HasBrowsePermission(this.Context.Site, parentFolder))
+      {
+        viewModel.SelectedFolder.Folders.Insert(0, new Folder()
+        {
+          Id = parentFolder.Id,
+          Name = "..",
+          Parent = parentFolder.Parent,
+          Path = parentFolder.Path,
+          Permissions = parentFolder.Permissions,
+          Provider = parentFolder.Provider
+        });
+      }
+    }
+
+    if (!String.IsNullOrEmpty(viewModel.SelectedFile.Path))
+    {
+      // fully populate the SelectedFile property from the file system
+      viewModel.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedFile.Id);
+
+      // if the user has selected a different provider or folder, set the currenly selected file path to empty
+      if (viewModel.SelectedFile.Parent.Provider != viewModel.SelectedFolder.Provider || viewModel.SelectedFile.Parent.Path != viewModel.SelectedFolder.Path)
+      {
+        viewModel.SelectedFile.Id = Guid.Empty;
+        viewModel.SelectedFile.Path = null;
+      }
+    }
+
+    return View("~/Shared/Controls/Views/FileSelector.cshtml", viewModel);
+  }
 }

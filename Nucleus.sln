@@ -272,6 +272,16 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.LoadBalancing", "Nu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.IndexNow", "Nucleus.Core.Modules\Nucleus.Extensions.IndexNow\Nucleus.Extensions.IndexNow.csproj", "{214EC7E3-BC26-426A-8047-399025328701}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "controls", "controls", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+	ProjectSection(SolutionItems) = preProject
+		Documentation\Developers\controls\file-selector.png = Documentation\Developers\controls\file-selector.png
+		Documentation\Developers\controls\FileSelector.md = Documentation\Developers\controls\FileSelector.md
+		Documentation\Developers\controls\FileUpload.md = Documentation\Developers\controls\FileUpload.md
+		Documentation\Developers\controls\folder-selector.png = Documentation\Developers\controls\folder-selector.png
+		Documentation\Developers\controls\FolderSelector.md = Documentation\Developers\controls\FolderSelector.md
+		Documentation\Developers\controls\PagingControl.md = Documentation\Developers\controls\PagingControl.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -560,6 +570,7 @@ Global
 		{67A79D5D-5807-41DC-A457-86E5C6717C5F} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{4E18E14B-41B8-4C93-BD53-1E69DF2E2E82} = {CD49EF69-179E-461A-9C51-041EA3B901CE}
 		{214EC7E3-BC26-426A-8047-399025328701} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
+		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {3542AB19-07D1-46AE-8CC8-295F847A9741}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D84CD364-9C8E-400E-84AA-45562061ED44}

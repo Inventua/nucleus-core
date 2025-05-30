@@ -5,7 +5,7 @@
   <description>
     Application install set for the core user account modules (signup and login).
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.4" maxVersion="3.*" />
   <components>
     <component folderName="Account" optional="false">
       <moduleDefinition id="f0a9ec71-c29e-436e-96e1-72dcdc44c32b">
@@ -62,6 +62,9 @@
           <file name="UserProfile.cshtml" />
           <file name="UserProfileSettings.cshtml" />
           <file name="ResetPassword.cshtml" />
+        </folder>
+        <folder name="Views">
+          <file name="userprofile.css" />
         </folder>
       </cleanup>
     </component>

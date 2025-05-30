@@ -171,9 +171,11 @@ public partial class SiteManager : ISiteManager
     {
       thisProp = await this.GetUserProfileProperty(id);
 
-      List<UserProfileProperty> properties = await provider.ListSiteUserProfileProperties(site.Id);
+      IOrderedEnumerable<UserProfileProperty> properties = (await provider.ListSiteUserProfileProperties(site.Id))
+        .OrderByDescending(prop => prop.Category, StringComparer.OrdinalIgnoreCase)
+        .ThenByDescending(prop => prop.SortOrder);
 
-      properties.Reverse();
+      //properties.Reverse();
       foreach (UserProfileProperty prop in properties)
       {
         if (prop.Id == id)
@@ -221,7 +223,10 @@ public partial class SiteManager : ISiteManager
     {
       thisProp = await provider.GetUserProfileProperty(id);
 
-      List<UserProfileProperty> properties = await provider.ListSiteUserProfileProperties(site.Id);
+      //List<UserProfileProperty> properties = await provider.ListSiteUserProfileProperties(site.Id);
+      IOrderedEnumerable<UserProfileProperty> properties = (await provider.ListSiteUserProfileProperties(site.Id))
+        .OrderBy(prop => prop.Category, StringComparer.OrdinalIgnoreCase)
+        .ThenBy(prop => prop.SortOrder);
 
       foreach (UserProfileProperty prop in properties)
       {

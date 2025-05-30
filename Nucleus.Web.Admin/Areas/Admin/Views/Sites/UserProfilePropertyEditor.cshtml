@@ -5,27 +5,128 @@
 @using Nucleus.Abstractions.Models
 @using (Html.BeginAreaForm("SaveUserProfileProperty", "Sites", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage", @autocomplete = "off" }))
 {
-<fieldset role="group" aria-labelledby="heading">
-	<h2 class="nucleus-modal-caption">User Profile Property</h2>
-	@Html.HiddenFor(model => model.Property.Id)
-	@Html.HiddenFor(model => model.Property.SortOrder)
-	@Html.HiddenFor(model => model.Site.Id)
-	@Html.HiddenFor(model => model.IsCurrentSiteEditor)
-	<SettingsControl caption="Name" helptext="Property name.  The properly name is used as the label text for the property in the user editor.">
-      @Html.TextBoxFor(model => model.Property.Name, new { @required = "true" } )
-	</SettingsControl>
+  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+	  <h2 class="nucleus-modal-caption">User Profile Property</h2>
+	  @Html.HiddenFor(model => model.Property.Id)
+	  @Html.HiddenFor(model => model.Property.SortOrder)
+	  @Html.HiddenFor(model => model.Site.Id)
+	  @Html.HiddenFor(model => model.IsCurrentSiteEditor)
+	  <SettingsControl caption="Name" helptext="Property name.  The property name is used as the label text for the property in the user editor.">
+        @Html.TextBoxFor(model => model.Property.Name, new { @required = "true" } )
+	  </SettingsControl>
 
-	<SettingsControl caption="Type" helptext="Property type (uri).  A list of common types is at https://docs.microsoft.com/en-us/dotnet/api/system.security.claims.claimtypes.  You can also use a custom claim type.  When the user logs in, their profile properties are added to their 'identity' and can be accessed by extensions.">
-		@Html.TextBoxFor(model => model.Property.TypeUri)
-	</SettingsControl>
+@* 	  <SettingsControl caption="Type" helptext="Property type (uri).  A list of common types is at https://docs.microsoft.com/en-us/dotnet/api/system.security.claims.claimtypes.  You can also use a custom claim type.  When the user logs in, their profile properties are added to their 'identity' and can be accessed by extensions.">
+		  @Html.TextBoxFor(model => model.Property.TypeUri)
+	  </SettingsControl> *@
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Category" helptext="Group property.">
+        @Html.TextBoxFor(model => model.Property.Category)
+      </SettingsControl>
+    </div>
 
-	<SettingsControl caption="Help Text" helptext="Property help text.  This is displayed on-screen when a user edits user properties.">
-		@Html.TextBoxFor(model => model.Property.HelpText)
-	</SettingsControl>
-</fieldset>		
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Required" helptext="Optional or mandatory property. This is used to flag whether the user must enter data for the property or not.">
+        @Html.CheckBoxFor(model => model.Property.IsRequired, new { @class = "ToggleSwitch" })
+      </SettingsControl>
+
+      <SettingsControl caption="Visible" helptext="Visible or hidden property. Shows or hides the property to the user.">
+        @Html.CheckBoxFor(model => model.Property.IsVisible, new { @class = "ToggleSwitch" })
+      </SettingsControl>
+    </div>
+
+    <div class="nucleus-flex-fields">
+      <div class="flex-1">
+        <SettingsControl caption="Data Type" helptext="Property data type. Specifies how the property's value should be interpreted or handled.">
+          @Html.DropDownListFor(model => model.Property.DataType, Html.GetEnumSelectList<Nucleus.Abstractions.Models.UserProfileProperty.DataTypes>())
+        </SettingsControl>
+      </div>
+
+      <div class="flex-1 datatype-valueslist" style="display:@(Model.Property.DataType == UserProfileProperty.DataTypes.List ? "block" : "none")">
+        <SettingsControl caption="List" helptext="List associated with the property. Use this value when the data type of the property has been selected as a 'list'.">
+          @Html.DropDownListFor(model => model.Property.ValuesListId, new SelectList(Model.DataTypeValueLists, "Id", "Name"), "(not selected)")
+        </SettingsControl>
+      </div>
+    </div>
+
+    <div class="nucleus-flex-fields">
+      <SettingsControl class="max-length" caption="Max Length" helptext="Maximum length of property. Specifies how the input of the property should be interpreted or handled.">
+        @Html.TextBoxFor(model => model.Property.MaxLength, new { @type = "number", @min = "0", @max = "512" })
+      </SettingsControl>
+
+      <SettingsControl class="input-type" caption="Input Type" helptext="Property input type. This will only be valid if the claims type does not have an input type. A list of available types is at https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input. A few common examples: 'text', 'number', 'date'.">
+        @Html.TextBoxFor(model => model.Property.InputType, new { @maxlength = "64" })
+      </SettingsControl>
+    </div>
+
+    <div class="nucleus-flex-fields">
+      <SettingsControl class="validation-expression" caption="Validation Expression" helptext="Property validation expression.  This expression will be used to validate data input.">
+        @Html.TextBoxFor(model => model.Property.ValidationExpression, new { @maxlength = "256" })
+      </SettingsControl>
+    </div>
+
+
+    <SettingsControl caption="Help Text" helptext="Property help text.  This is displayed on-screen when a user edits user properties.">
+      @Html.TextAreaFor(model => model.Property.HelpText)
+    </SettingsControl>
+  </fieldset>
 
 	<div class="nucleus-button-panel">
 		<input type="submit" class="btn btn-primary" value="Save Changes" data-target="#UserProfilePropertiesList" />
 	</div>
 }
 
+<script>
+  jQuery(function ()
+  {
+    // alert('1');
+    HandleDataTypeSelected(jQuery('#@Html.IdFor(model => model.Property.DataType)'));
+
+    jQuery('#@Html.IdFor(model => model.Property.DataType)').off('change.datatype');
+    jQuery('#@Html.IdFor(model => model.Property.DataType)').on('change.datatype', function()
+    {
+      HandleDataTypeSelected(jQuery(this));
+    });
+
+    function HandleDataTypeSelected(dataTypeElement)
+    {
+      switch(dataTypeElement.val())
+      {
+        case '@((int)UserProfileProperty.DataTypes.Text)':
+          ShowControls(false, true, true, true);
+          break;
+        case '@((int)UserProfileProperty.DataTypes.Checkbox)':
+          ShowControls(false, false, false, false);
+          break;
+        case '@((int)UserProfileProperty.DataTypes.Multiline)':
+          ShowControls(false, true, true, true);
+          break;
+        case '@((int)UserProfileProperty.DataTypes.List)':
+          ShowControls(true, false, false, false);
+          break;
+        case '@((int)UserProfileProperty.DataTypes.Integer)':
+          ShowControls(false, true, true, true);
+          break;
+        case '@((int)UserProfileProperty.DataTypes.Date)':
+          ShowControls(false, false, false, false);
+          break;
+        case '@((int)UserProfileProperty.DataTypes.Datetime)':
+          ShowControls(false, false, false, false);
+          break;
+      }
+    }
+
+    function ShowControls(showList, showMaxLength, showInputType, showValidationExpression)
+    {
+      jQuery('.datatype-valueslist').toggle(showList);
+      jQuery('.max-length label, .max-length input')
+        .prop('disabled', !showMaxLength)
+        .toggleClass('disabled', !showMaxLength);
+      jQuery('.input-type label, .input-type input')
+        .prop('disabled', !showInputType)
+        .toggleClass('disabled', !showInputType);
+      jQuery('.validation-expression label, .validation-expression input')
+        .prop('disabled', !showValidationExpression)        
+        .toggleClass('disabled', !showValidationExpression);
+    }
+  });
+</script>

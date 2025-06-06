@@ -282,6 +282,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "controls", "controls", "{02
 		Documentation\Developers\controls\PagingControl.md = Documentation\Developers\controls\PagingControl.md
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Packaging", "Nucleus.Packaging\Nucleus.Packaging.csproj", "{495B43BD-5314-496A-ABDB-80408174BB4F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -512,6 +514,10 @@ Global
 		{214EC7E3-BC26-426A-8047-399025328701}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{214EC7E3-BC26-426A-8047-399025328701}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{214EC7E3-BC26-426A-8047-399025328701}.Release|Any CPU.Build.0 = Release|Any CPU
+		{495B43BD-5314-496A-ABDB-80408174BB4F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{495B43BD-5314-496A-ABDB-80408174BB4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{495B43BD-5314-496A-ABDB-80408174BB4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{495B43BD-5314-496A-ABDB-80408174BB4F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -90,6 +90,7 @@
     <ProjectReference Include="$(SolutionDir)\Nucleus.Data.Sqlite\Nucleus.Data.Sqlite.csproj" />
     <ProjectReference Include="$(SolutionDir)\Nucleus.Data.SqlServer\Nucleus.Data.SqlServer.csproj" />
     <ProjectReference Include="$(SolutionDir)\Nucleus.Extensions\Nucleus.Extensions.csproj" />
+    <ProjectReference Include="..\Nucleus.Packaging\Nucleus.Packaging.csproj" />
   </ItemGroup>
 
   <ItemGroup>

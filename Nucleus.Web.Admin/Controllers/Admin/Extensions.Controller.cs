@@ -8,7 +8,8 @@ using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Extensions;
-using static Nucleus.Web.ViewModels.Admin.Extensions;
+using static Nucleus.Web.ViewModels.Admin.Extensions.Index;
+using static Nucleus.Web.ViewModels.Admin.Extensions.Wizard;
 
 namespace Nucleus.Web.Controllers.Admin;
 
@@ -44,9 +45,9 @@ public class ExtensionsController : Controller
   /// Display the "extensions" admin page
   /// </summary>
   [HttpGet, HttpPost]
-  public async Task<ActionResult> Index(ViewModels.Admin.Extensions viewModel)
+  public async Task<ActionResult> Index(ViewModels.Admin.Extensions.Index viewModel)
   {
-    return View("Index", await BuildViewModel(viewModel));
+    return View("Index", await BuildIndexViewModel(viewModel));
   }
 
   /// <summary>
@@ -59,8 +60,10 @@ public class ExtensionsController : Controller
   }
 
   /// <summary>
-  /// 
+  /// Return whether a package is installed.
   /// </summary>
+  /// <param name="id"></param>
+  /// <returns></returns>
   [HttpGet]
   public ActionResult QueryPackageInstalled(Guid id)
   {
@@ -81,7 +84,7 @@ public class ExtensionsController : Controller
   /// 
   /// </summary>
   [HttpPost]
-  public async Task<ActionResult> QueryStoreSettings(ViewModels.Admin.Extensions viewModel)
+  public async Task<ActionResult> QueryStoreSettings(ViewModels.Admin.Extensions.Index viewModel)
   {
     GetSelectedStore(viewModel);
 
@@ -106,7 +109,7 @@ public class ExtensionsController : Controller
   /// 
   /// </summary>
   [HttpPost]
-  public async Task<ActionResult> Register(ViewModels.Admin.Extensions viewModel)
+  public async Task<ActionResult> Register(ViewModels.Admin.Extensions.Index viewModel)
   {
     ExtensionsStoreSettings settings;
 
@@ -178,7 +181,7 @@ public class ExtensionsController : Controller
   /// 
   /// </summary>
   [HttpPost]
-  public async Task<ActionResult> InstallPackage(ViewModels.Admin.Extensions viewModel, Guid id)
+  public async Task<ActionResult> InstallPackage(ViewModels.Admin.Extensions.Wizard viewModel, Guid id)
   {
     GetSelectedStore(viewModel);
 
@@ -193,23 +196,24 @@ public class ExtensionsController : Controller
       {
         Abstractions.Models.Extensions.PackageResult result = await this.ExtensionManager.ValidatePackage(package);
 
-        if (result.IsValid)
-        {
-          viewModel.SelectedPackages.Add(new() 
-          {
-            FileId = result.FileId,
-            Package = result.Package,
-            Readme = result.Readme,
-            License = result.License,
-            HelpLinks = GetHelpLinks(result.Package)
-          });
+        //if (result.IsValid)
+        //{
+        viewModel.SelectedPackages.Add(new(result));
+          //{
+          //  FileId = result.FileId,
+          //  Package = result.Package,
+          //  Readme = result.Readme,
+          //  License = result.License,
+          //  HelpLinks = GetHelpLinks(result.Package)
+          //});
           
-        }
-        else
-        {
-          SetMessages(viewModel, result.Messages);
-          return View("Complete", viewModel);
-        }
+        //}
+        //else
+        //{
+          
+        //  SetMessages(viewModel, result.Messages);
+        //  return View("Complete", viewModel);
+        //}
       }
 
       return View("Wizard", viewModel);
@@ -224,7 +228,7 @@ public class ExtensionsController : Controller
   /// Install selected upgrade packages
   /// </summary>
   [HttpPost]
-  public async Task<ActionResult> InstallSelectedPackages(ViewModels.Admin.Extensions viewModel)
+  public async Task<ActionResult> InstallSelectedPackages(ViewModels.Admin.Extensions.Wizard viewModel)
   {
     GetSelectedStore(viewModel);
 
@@ -241,23 +245,23 @@ public class ExtensionsController : Controller
         {
           Abstractions.Models.Extensions.PackageResult result = await this.ExtensionManager.ValidatePackage(package);
 
-          if (result.IsValid)
-          {
-            viewModel.SelectedPackages.Add(new()
-            {
-              FileId = result.FileId,
-              Package = result.Package,
-              Readme = result.Readme,
-              License = result.License,
-              HelpLinks = GetHelpLinks(result.Package)
-            });
+          //if (result.IsValid)
+          //{
+          viewModel.SelectedPackages.Add(new(result));
+            //{
+            //  FileId = result.FileId,
+            //  Package = result.Package,
+            //  Readme = result.Readme,
+            //  License = result.License,
+            //  HelpLinks = GetHelpLinks(result.Package)
+            //});
 
-          }
-          else
-          {
-            SetMessages(viewModel, result.Messages);
-            return View("Complete", viewModel);
-          }
+          //}
+          //else
+          //{
+          //  SetMessages(viewModel, result.Messages);
+          //  return View("Complete", viewModel);
+          //}
         }
 
       }
@@ -278,7 +282,7 @@ public class ExtensionsController : Controller
   // [RequestSizeLimit(67108864)] 
   public async Task<ActionResult> Upload([FromForm] IFormFile[] extensionFiles)
   {
-    ViewModels.Admin.Extensions viewModel = new();
+    ViewModels.Admin.Extensions.Wizard viewModel = new();
 
     if (ControllerContext.ModelState.IsValid)
     {
@@ -294,22 +298,7 @@ public class ExtensionsController : Controller
               {
                 Abstractions.Models.Extensions.PackageResult result = await this.ExtensionManager.ValidatePackage(package);
 
-                if (result.IsValid)
-                {
-                  viewModel.SelectedPackages.Add(new()
-                  {
-                    FileId = result.FileId,
-                    Package = result.Package,
-                    Readme = result.Readme,
-                    License = result.License,
-                    HelpLinks = GetHelpLinks(result.Package)
-                  });
-                }
-                else
-                {
-                  SetMessages(viewModel, result.Messages);
-                  return View("Complete", viewModel);
-                }
+                viewModel.SelectedPackages.Add(new(result));
               }
             }
             catch (Exception ex)
@@ -330,40 +319,18 @@ public class ExtensionsController : Controller
     }
     else
     {
-      // When there is a problem receiving the uploaded file, the error is in ModelState
-      SetMessages(viewModel, ControllerContext.ModelState);
-      return View("Complete", viewModel);
+      ////// When there is a problem receiving the uploaded file, the error is in ModelState
+      ////SetMessages(viewModel, ControllerContext.ModelState);
+      //return View("Complete", BuildCompleteWizardViewModel());
+      return BadRequest(this.ModelState);
     }
 
     return View("Wizard", viewModel);
   }
 
-  private static IEnumerable<HelpLink> GetHelpLinks(Package package)
-  {
-    IEnumerable<HelpLink> moduleHelpLinks = package.components
-      .SelectMany
-      (
-        component =>
-          component.Items.OfType<Abstractions.Models.Extensions.ModuleDefinition>()
-
-      )
-      .Where(mod => !String.IsNullOrEmpty(mod.helpUrl))
-      .Select(mod => new HelpLink() { Text = mod.friendlyName + " (module)", Url = mod.helpUrl });
-
-    IEnumerable<HelpLink> controlPanelHelpLinks =
-        package.components.SelectMany
-        (
-          component =>
-            component.Items.OfType<Abstractions.Models.Extensions.ControlPanelExtensionDefinition>()
-        )
-        .Where(cp => !String.IsNullOrEmpty(cp.helpUrl))
-        .Select(cp => new HelpLink() { Text = cp.friendlyName + " (control panel extension)", Url = cp.helpUrl });
-
-    return moduleHelpLinks.Concat(controlPanelHelpLinks);
-  }
-
+  
   [HttpPost]
-  public async Task<ActionResult> Install(ViewModels.Admin.Extensions viewModel)
+  public async Task<ActionResult> Install(ViewModels.Admin.Extensions.Wizard viewModel)
   {
     foreach (InstallSet installSet in viewModel.SelectedPackages)
     {
@@ -387,11 +354,11 @@ public class ExtensionsController : Controller
 
     this.HostApplicationLifetime.StopApplication();
 
-    return View("Complete", viewModel);
+    return View("Complete", BuildCompleteViewModel("Install Complete", []));
   }
 
   [HttpPost]
-  public async Task<ActionResult> Uninstall(ViewModels.Admin.Extensions viewModel, Guid id)
+  public async Task<ActionResult> Uninstall(ViewModels.Admin.Extensions.Index viewModel, Guid id)
   {
     Abstractions.Models.Extensions.Package uninstallPackage = null;
 
@@ -431,15 +398,12 @@ public class ExtensionsController : Controller
       return BadRequest(ex.Message);
     }
 
-    viewModel = await BuildViewModel(viewModel);
-    viewModel.Title = "Uninstall Complete";
-
     this.HostApplicationLifetime.StopApplication();
 
-    return View("Complete", viewModel);
+    return View("Complete", BuildCompleteViewModel("Uninstall Complete", []));
   }
 
-  private static void SetMessages(ViewModels.Admin.Extensions viewModel, Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState)
+  private static void SetMessages(ViewModels.Admin.Extensions.Complete viewModel, Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState)
   {
     if (!modelState.IsValid)
     {
@@ -453,7 +417,7 @@ public class ExtensionsController : Controller
     }
   }
 
-  private void GetSelectedStore(ViewModels.Admin.Extensions viewModel)
+  private void GetSelectedStore(ViewModels.Admin.Extensions.ExtensionStoreSettings viewModel)
   {
     viewModel.SelectedStore = this.StoreOptions.Value.Stores
       .Where(store => store.BaseUrl == viewModel.SelectedStoreUrl)
@@ -465,7 +429,7 @@ public class ExtensionsController : Controller
     }
   }
 
-  private async Task<ViewModels.Admin.Extensions> BuildViewModel(ViewModels.Admin.Extensions viewModel)
+  private async Task<ViewModels.Admin.Extensions.Index> BuildIndexViewModel(ViewModels.Admin.Extensions.Index viewModel)
   {
     viewModel.InstalledExtensions = [];
     viewModel.StoreOptions = this.StoreOptions.Value;
@@ -540,7 +504,91 @@ public class ExtensionsController : Controller
     return viewModel;
   }
 
-  private async Task<List<ViewModels.Admin.Extensions.AvailableUpgrade>> GetAvailableUpgrades(ViewModels.Admin.Extensions viewModel)
+  private async Task<ViewModels.Admin.Extensions.Wizard> BuildWizardViewModel(ViewModels.Admin.Extensions.Wizard viewModel)
+  {
+    viewModel.InstalledExtensions = [];
+    viewModel.StoreOptions = this.StoreOptions.Value;
+
+    GetSelectedStore(viewModel);
+
+    viewModel.InstalledExtensions = ListInstalledExtensions();
+
+    //try
+    //{
+    //  viewModel.AvailableUpgrades = await GetAvailableUpgrades(viewModel);
+    //}
+    //catch (Exception ex)
+    //{
+    //  this.Logger.LogError(ex, "Retrieving available upgrades from the store.");
+    //}
+
+    //foreach (Abstractions.Models.Extensions.Package extension in viewModel.InstalledExtensions)
+    //{
+    //  Guid extensionId = new(extension.id);
+
+    //  foreach (Abstractions.Models.Extensions.LayoutDefinition layout in extension.components.SelectMany(component => component.Items.OfType<Abstractions.Models.Extensions.LayoutDefinition>().ToList()))
+    //  {
+    //    GetExtensionInfo(viewModel.ExtensionsUsage, extensionId).Layouts.Add(new(new Guid(layout.id), layout.friendlyName));
+    //  }
+
+    //  foreach (Abstractions.Models.Extensions.ContainerDefinition container in extension.components.SelectMany(component => component.Items.OfType<Abstractions.Models.Extensions.ContainerDefinition>().ToList()))
+    //  {
+    //    GetExtensionInfo(viewModel.ExtensionsUsage, extensionId).Containers.Add(new(new Guid(container.id), container.friendlyName));
+    //  }
+
+    //  foreach (Abstractions.Models.Extensions.ModuleDefinition module in extension.components.SelectMany(component => component.Items.OfType<Abstractions.Models.Extensions.ModuleDefinition>().ToList()))
+    //  {
+    //    GetExtensionInfo(viewModel.ExtensionsUsage, extensionId).Modules.Add(new(new Guid(module.id), module.friendlyName));
+    //  }
+
+    //  foreach (Abstractions.Models.Extensions.ControlPanelExtensionDefinition controlPanelExtension in extension.components.SelectMany(component => component.Items.OfType<Abstractions.Models.Extensions.ControlPanelExtensionDefinition>().ToList()))
+    //  {
+    //    GetExtensionInfo(viewModel.ExtensionsUsage, extensionId).ControlPanelExtensions.Add(new(new Guid(controlPanelExtension.id), controlPanelExtension.friendlyName));
+    //  }
+    //}
+
+    viewModel.StoreSettings = await this.StoreManager.Get(viewModel.SelectedStore.BaseUrl);
+
+    if (viewModel.StoreSettings != null && viewModel.StoreSettings.StoreId != Guid.Empty)
+    {
+      try
+      {
+        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId });
+        if (response == null)
+        {
+          // store Id is invalid
+          viewModel.StoreSettings.StoreId = Guid.Empty;
+        }
+        else
+        {
+          viewModel.SubscriptionName = response.Name;
+          viewModel.IsOwnerAssigned = response.IsOwnerAssigned;
+        }
+      }
+      catch (HttpRequestException)
+      {
+        // suppress exception.  The call to get-subscriber is used to display messages prompting users to register, the extensions store works without
+        // registering, so this is a helpful but not essential function.
+      }
+    }
+
+    System.Uri uri = new(new System.Uri(viewModel.SelectedStore.BaseUrl), viewModel.SelectedStore.ViewerPath);
+
+    viewModel.StoreUrl = new Uri(uri, $"?version={typeof(ExtensionsController).Assembly.GetName().Version}&track={viewModel.StoreSettings?.Track}").ToString();
+
+    return viewModel;
+  }
+
+  private ViewModels.Admin.Extensions.Complete BuildCompleteViewModel(string title, List<string> messages)
+  {    
+    return new() 
+    { 
+      Title = title,
+      Messages = messages 
+    };
+  }
+
+  private async Task<List<ViewModels.Admin.Extensions.Index.AvailableUpgrade>> GetAvailableUpgrades(ViewModels.Admin.Extensions.Index viewModel)
   {
     ExtensionsStoreSettings settings;
     GetSelectedStore(viewModel);
@@ -571,9 +619,9 @@ public class ExtensionsController : Controller
     return response;
   }
 
-  private async Task<ViewModels.Admin.ExtensionsUsage> BuildUsageViewModel(Guid extensionId, Guid itemId)
+  private async Task<ViewModels.Admin.Extensions.ExtensionsUsage> BuildUsageViewModel(Guid extensionId, Guid itemId)
   {
-    ViewModels.Admin.ExtensionsUsage viewModel = new()
+    ViewModels.Admin.Extensions.ExtensionsUsage viewModel = new()
     {
       Id = itemId,
       Package = ListInstalledExtensions().Where(package => new Guid(package.id) == extensionId).FirstOrDefault()
@@ -632,9 +680,9 @@ public class ExtensionsController : Controller
     return viewModel;
   }
 
-  private static ViewModels.Admin.Extensions.ExtensionComponents GetExtensionInfo(Dictionary<Guid, ExtensionComponents> extensionInfo, Guid extensionId)
+  private static ViewModels.Admin.Extensions.Index.ExtensionComponents GetExtensionInfo(Dictionary<Guid, ViewModels.Admin.Extensions.Index.ExtensionComponents> extensionInfo, Guid extensionId)
   {
-    if (!extensionInfo.TryGetValue(extensionId, out ViewModels.Admin.Extensions.ExtensionComponents value))
+    if (!extensionInfo.TryGetValue(extensionId, out ViewModels.Admin.Extensions.Index.ExtensionComponents value))
     {
       value = new();
       extensionInfo.Add(extensionId, value);

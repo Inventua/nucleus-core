@@ -200,6 +200,24 @@
 		<RemoveDir Directories="AppPackage" />
 	</Target>
 
+  <!-- if SigningCertificateIdentity hasn't already been set, read it from the NUCLEUS_SIGNING_CERTIFICATE_IDENTITY environment variable  -->
+  <Target Name="GetSignatureIdentity" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release' AND '$(SigningCertificateIdentity)' == ''">    
+    <PropertyGroup>
+      <SigningCertificateIdentity>$(NUCLEUS_SIGNING_CERTIFICATE_IDENTITY)</SigningCertificateIdentity>
+    </PropertyGroup>    
+  </Target>
+  
+  <Target Name = "CheckSignature" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release'">
+    <Message Text="Using Signature: $(SigningCertificateIdentity)" Importance="high" />
+  </Target>
+  
+  <Target Name = "SignExtension" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release' AND '$(SigningCertificateIdentity)' != ''">
+    <SignNucleusExtension PackageFile = "Package.xml" ZipFile="$(ExtensionFolder)_Extension_$(PackageVersion).zip" CertificateIdentity = "$(SigningCertificateIdentity)" />
+  </Target>
+  <UsingTask
+    TaskName = "SignNucleusExtension"
+    AssemblyFile="$(NUCLEUS_TOOLS_PATH)Nucleus.DeveloperTools.MSBuild.dll">
+  </UsingTask>
 	<!-- 
 		Copy the created install package (if we are building in release configuration) to the dev folder/Setup/Extensions 
 		folder, if the project file contains a <CopyToDefaultSetup>true</CopyToDefaultSetup> element.  This makes 

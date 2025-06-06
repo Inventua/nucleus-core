@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Nucleus.Core\core.build.targets" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<Description>Provides support for extension packaging.</Description>
+    <LangVersion>latest</LangVersion>
+    
+    <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
+    <!--<VersionPrefix>1.1.0.1-pre</VersionPrefix>
+    <VersionSuffix>a6.8</VersionSuffix>-->
+
+		<PackageOutputPath>$(SolutionDir)\..\Publish\Nuget Packages</PackageOutputPath>
+		<PackageProjectUrl>https://www.nucleus-cms.com</PackageProjectUrl>
+		<PackageTags>Nucleus</PackageTags>
+		<PackageLicenseFile>license.txt</PackageLicenseFile>
+		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+		<PackageId>Inventua.$(AssemblyName)</PackageId>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    
+    <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
+    <!--<VersionPrefix>1.1.0.1-pre</VersionPrefix>
+    <VersionSuffix>a6.8</VersionSuffix>-->    
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="license.txt" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <None Update="README.md">
+      <PackagePath>\</PackagePath>
+      <Pack>True</Pack>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -81,13 +81,19 @@
       }
     },
     {
-      "addForeignKey": {
-        "name": "FK_UserProfileProperty_ValuesListId",
-        "table": "UserProfileProperties",
-        "Columns": [ "ValuesListId" ],
-        "PrincipalTable": "Lists",
-        "PrincipalColumns": [ "Id" ],
-        "OnDelete": "Restrict"
+      // Sqlite can't add a foreign key on an existing table
+      "DatabaseProviderSpecificOperation": {
+        "exclude": [ "Sqlite" ],
+        "operation": {
+          "addForeignKey": {
+            "name": "FK_UserProfileProperty_ValuesListId",
+            "table": "UserProfileProperties",
+            "Columns": [ "ValuesListId" ],
+            "PrincipalTable": "Lists",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Restrict"
+          }
+        }
       }
     }
   ]

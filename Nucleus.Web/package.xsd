@@ -15,6 +15,7 @@
       <xs:element name="description" type="xs:string" minOccurs="1" maxOccurs="1" />
       <xs:element name="compatibility" type="package:Compatibility" minOccurs="0" maxOccurs="1" />
       <xs:element name="components" type="package:Components" minOccurs="0" maxOccurs="1" />
+      <xs:element name="signature" type="package:Signature" minOccurs="0" maxOccurs="1" />
     </xs:sequence>
     <xs:attribute name="id" type="package:guid" />
   </xs:complexType>
@@ -125,6 +126,24 @@
     <xs:attribute name="uncompress" type="xs:boolean" use="optional" />
   </xs:complexType>
 
+  <xs:complexType name="Signature">
+    <xs:sequence>
+      <xs:element name="signatureValue" type="xs:string" minOccurs="1" maxOccurs="1" />
+      <xs:element name="signingCertificate" type="xs:string" minOccurs="1" maxOccurs="1" />
+      <xs:element name="certificateChain" type="package:certificateChain" minOccurs="1" maxOccurs="1" />
+    </xs:sequence>
+    <xs:attribute name="algorithm" type="xs:string" use="required" />
+    <xs:attribute name="padding" type="xs:string" use="required" />
+    <xs:attribute name="encoding" type="xs:string" use="required" />
+    <xs:attribute name="date" type="xs:dateTime" use="required" />
+  </xs:complexType>
+
+  <xs:complexType name="certificateChain">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="chainCertificate" type="xs:string" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+  
 	<xs:simpleType name="guid">
 		<xs:restriction base="xs:string">
 			<xs:pattern value="[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}" />

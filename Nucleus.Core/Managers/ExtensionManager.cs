@@ -65,21 +65,28 @@ namespace Nucleus.Core.Managers
         installer.DisableLocalChecks = true;
         if (await installer.IsValid())
         {
-          result.IsValid = true;
-          result.FileId = await installer.SaveTempFile();
-          result.Package = await installer.GetPackage();
+          return new()
+          {
+            IsValid = true,
+            FileId = await installer.SaveTempFile(),
+            Package = await installer.GetPackage(),
+            SignatureValidation = installer.SignatureValidation,
 
-          result.Readme = await GetDocumentationFileContents(installer, "readme.txt", "readme.htm", "readme.md", "readme");
-          result.License = await GetDocumentationFileContents(installer, "license.txt", "license.htm", "license.md", "license");
+            Readme = await GetDocumentationFileContents(installer, "readme.txt", "readme.htm", "readme.md", "readme"),
+            License = await GetDocumentationFileContents(installer, "license.txt", "license.htm", "license.md", "license"),
+          };
         }
         else
         {
-          result.IsValid = false;
-          result.Messages = installer.ModelState;
+          return new()
+          {
+            IsValid = false,
+            Messages = installer.Messages,
+          };
         }
       }
 
-      return result;
+      //return result;
     }
 
     /// <summary>
@@ -101,21 +108,43 @@ namespace Nucleus.Core.Managers
       {
         if (await installer.IsValid())
         {
-          result.IsValid = true;
-          result.FileId = await installer.SaveTempFile();
-          result.Package = await installer.GetPackage();
+          return new()
+          {
+            IsValid = true,
+            FileId = await installer.SaveTempFile(),
+            Package = await installer.GetPackage(),
+            SignatureValidation = installer.SignatureValidation,
 
-          result.Readme = await GetDocumentationFileContents(installer, "readme.txt", "readme.htm", "readme.md", "readme");
-          result.License = await GetDocumentationFileContents(installer, "license.txt", "license.htm", "license.md", "license");
+            Readme = await GetDocumentationFileContents(installer, "readme.txt", "readme.htm", "readme.md", "readme"),
+            License = await GetDocumentationFileContents(installer, "license.txt", "license.htm", "license.md", "license")
+          };
         }
         else
         {
-          result.IsValid = false;
-          result.Messages = installer.ModelState;
+          if (installer.GetPackage() == null)
+          {
+            // package is not valid, but we don't have a package to return
+            return new()
+            {
+              IsValid = false,
+              Messages = installer.Messages
+            };
+          }
+          else
+          {
+            return new()
+            {
+              IsValid = false,
+              Messages = installer.Messages,
+              Package = await installer.GetPackage(),
+              SignatureValidation = installer.SignatureValidation,
+
+              Readme = await GetDocumentationFileContents(installer, "readme.txt", "readme.htm", "readme.md", "readme"),
+              License = await GetDocumentationFileContents(installer, "license.txt", "license.htm", "license.md", "license")
+            };
+          }
         }
       }
-
-      return result;
     }
 
     private static async Task<string> GetDocumentationFileContents(ExtensionInstaller installer, params string[] filenames)

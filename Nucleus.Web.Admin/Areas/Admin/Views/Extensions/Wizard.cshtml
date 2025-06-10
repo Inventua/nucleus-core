@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.Extensions
+﻿@model Nucleus.Web.ViewModels.Admin.Extensions.Wizard
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
@@ -8,9 +8,12 @@
     <div class="nucleus-form-buttonrow m-2 d-flex gap-2 justify-content-end">
       @if (Model.SelectedPackages.Count > 1)
       {
-        <h2 class="flex-1">Extension Sets (@Model.SelectedPackages.Count)</h2>
+        <h2 class="flex-1">Selected Extensions (@Model.SelectedPackages.Count)</h2>
       }
-      <button type="submit" class="btn btn-primary">Install Extension@(Model.SelectedPackages.Count > 1 ? "s" : "")</button>
+      @if (Model.SelectedPackages.All(package => package.IsValid))
+      {
+        <button type="submit" class="btn btn-primary">Install Extension@(Model.SelectedPackages.Count > 1 ? "s" : "")</button>
+      }
       <a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary" data-target=".nucleus-adminpage">Cancel</a>
     </div>
 
@@ -22,104 +25,167 @@
             @foreach (var installSet in Model.SelectedPackages.Select((value, index) => new { Index = index, Value = value }))
             {
               <li class="nav-link nav-item p-1" role="presentation">
-                <button id="tab-@installSet.Index" class="text-start nav-link@(installSet.Value == Model.SelectedPackages.First() ? " active" : "")" aria-selected="@(installSet.Value == Model.SelectedPackages.First() ? "true" : "false")" aria-current="page" data-bs-toggle="tab" data-bs-target="#tabpanel-@installSet.Index" role="tab" type="button" aria-controls="tabpanel-@installSet.Index">
-                  @installSet.Value.Package.name
+                <button id="tab-@installSet.Index" class="d-flex text-start nav-link@(installSet.Value == Model.SelectedPackages.First() ? " active" : "")" aria-selected="@(installSet.Value == Model.SelectedPackages.First() ? "true" : "false")" aria-current="page" data-bs-toggle="tab" data-bs-target="#tabpanel-@installSet.Index" role="tab" type="button" aria-controls="tabpanel-@installSet.Index">
+                  <span class="me-4">@installSet.Value.Package.name</span>
+                  @if (!installSet.Value.IsValid)
+                  {
+                    <span class="ms-auto">
+                      <span class="badge text-danger bg-danger rounded-circle p-0 nucleus-material-icon outline">&nbsp;</span>
+                    </span>
+                  }
+                  else if (!installSet.Value.SignatureValidation.IsSigned)
+                  {
+                    <span class="ms-auto">
+                      <span class="badge text-warning bg-warning rounded-circle p-0 nucleus-material-icon outline">&nbsp;</span>
+                    </span>
+                  }
+                  else if (installSet.Value.SignatureValidation.IsSigned && !installSet.Value.SignatureValidation.IsSignatureValid || installSet.Value.Messages.Any())
+                  {
+                    <span class="ms-auto">
+                      <span class="badge text-danger bg-danger rounded-circle p-0 nucleus-material-icon outline">&nbsp;</span>
+                    </span>
+                  }                   
                 </button>
               </li>
             }
-          </ul>      
+          </ul>
         </nav>
       }
       <div class="pills-content d-flex flex-1">
         @foreach (var installSet in Model.SelectedPackages.Select((value, index) => new { Index = index, Value = value }))
         {
           <div id="tabpanel-@installSet.Index" role="tabpanel" aria-labelledby="tab-@installSet.Index" class="flex-1 tab-pane collapse @(installSet.Value == Model.SelectedPackages.First() ? " show active" : "")">
-            @Html.HiddenFor(model => model.SelectedPackages[installSet.Index].FileId)
+            @if (!String.IsNullOrEmpty(Model.SelectedPackages[installSet.Index].FileId))
+            {
+              @Html.HiddenFor(model => model.SelectedPackages[installSet.Index].FileId)
+            }
 
-            <table class="table table-borderless table-sm headers-column">
-              <tr>
-                <th>Name</th>
-                <td>
-                  @installSet.Value.Package.name
-                  @if (installSet.Value.HelpLinks.Any())
+            <div class="d-flex flex-column gap-2 flex-1 overflow-auto">
+              <h2 class="my-auto">
+                @installSet.Value.Package.name
+                @if (installSet.Value.HelpLinks.Any())
+                {
+                  <a class="nucleus-material-icon text-decoration-none align-bottom help-url" target="_blank" href="@installSet.Value.HelpLinks.First().Url">&#xe887;</a>
+                }
+              </h2>                
+              <div>Version @installSet.Value.Package.version</div>
+              <div class="d-flex flex-column">
+                <h3>Description</h3>
+                <span>@installSet.Value.Package.description</span>
+              </div>
+              <div class="d-flex flex-column">
+                <h3 class="d-none">Validation</h3>
+                <div>
+                  @if (Model.SelectedPackages[installSet.Index].Messages.Any())
                   {
-                    <a class="nucleus-material-icon text-decoration-none align-bottom help-url" target="_blank" href="@installSet.Value.HelpLinks.First().Url">&#xe887;</a>
+                    <div class="alert alert-danger">
+                      <strong>Package Errors</strong>
+                      <ul class="my-0">
+                        @foreach (string message in Model.SelectedPackages[installSet.Index].Messages)
+                        {
+                          <li>@message</li>
+                        }
+                      </ul>
+                    </div>
                   }
-                </td>
-              </tr>
-              <tr>
-                <th>Version</th>
-                <td>@installSet.Value.Package.version</td>
-              </tr>
-              <tr>
-                <th>Description</th>
-                <td>@installSet.Value.Package.description</td>
-              </tr>
-              <tr>
-                <th>Publisher</th>
-                <td>
-                  @installSet.Value.Package.publisher.name
-                  @if (!String.IsNullOrEmpty(@installSet.Value.Package.publisher.url))
+                  @if (@installSet.Value.SignatureValidation.IsSigned)
                   {
-                    <text>,</text>
-                    <a href="@installSet.Value.Package.publisher.url" target="_blank">@installSet.Value.Package.publisher.url</a>
+                    if (@installSet.Value.SignatureValidation.IsSignatureValid)
+                    {
+                      <div class="fs-5">
+                        <div class="badge bg-success">This package is signed by @installSet.Value.SignatureValidation.SignedBy</div>
+                      </div>
+                    }
+                    else
+                    {
+                      <div class="alert alert-danger">
+                        This package is signed, and <strong>the signature is not valid</strong>. It may have been tampered with or corrupted. Contact the publisher for assistance.
+                        <ul class="my-0">
+                          @foreach (var error in @installSet.Value.SignatureValidation.SignatureErrors)
+                          {
+                            <li>@error</li>
+                          }
+                        </ul>
+                      </div>
+                    }
                   }
-                </td>
-              </tr>              
-              <tr>
-                <th>Support Email</th>
-                <td><a href="mailto:@installSet.Value.Package.publisher.email">@installSet.Value.Package.publisher.email</a></td>
-              </tr>
-            </table>
-            <div class="d-flex flex-1 gap-1 overflow-auto">
-              @if (!String.IsNullOrEmpty(installSet.Value.Readme))
-              {
-                <div class="d-flex flex-1 flex-column overflow-auto nucleus-package-readme">
-                  <div class="d-flex gap-2 headingrow">
-                    <h3 class="flex-1">Readme</h3>
-                    <button type="button" class="btn btn-sm btn-none nucleus-material-icon view-readme" title="View Full Screen">&#xe5d0;</button>
-                    <button class="nucleus-copy-button nucleus-material-icon btn btn-none ms-1 fs-small" type="button" title="Copy to Clipboard"></button>
-                  </div>
-                  <div class="flex-1 content">@(new Microsoft.AspNetCore.Html.HtmlString(installSet.Value.Readme))</div>
-                </div>                
-              }
-              @if (!String.IsNullOrEmpty(installSet.Value.License))
-              {
-                <div class="d-flex flex-1 flex-column overflow-auto nucleus-package-license">
-                  <div class="d-flex gap-2 headingrow">
-                    <h3 class="flex-1">License</h3>
-                    <button type="button" class="btn btn-sm btn-none nucleus-material-icon view-license" title="View Full Screen">&#xe5d0;</button>
-                    <button class="nucleus-copy-button nucleus-material-icon btn btn-none ms-1 fs-small" type="button" title="Copy to Clipboard"></button>
-                  </div>  
-                  <div class="flex-1 content">@(new Microsoft.AspNetCore.Html.HtmlString(installSet.Value.License))</div>
+                  else
+                  {
+                    <div class="alert alert-warning">
+                      This package is not signed. Installing an unsigned package can pose a security risk.
+                      <div><strong>Proceed only if you trust the source.</strong></div>
+                    </div>
+                  }
                 </div>
-              }
+              </div>
+              <div class="d-flex flex-column">
+                <h3>Publisher</h3>
+                <span>
+                  <RemoveWhitespace>
+                    @installSet.Value.Package.publisher.name
+                    @if (!String.IsNullOrEmpty(@installSet.Value.Package.publisher.url))
+                    {
+                      <text>,</text>
+                      <a href="@installSet.Value.Package.publisher.url" target="_blank">@installSet.Value.Package.publisher.url</a>
+                    }
+                  </RemoveWhitespace>
+                </span>
+              </div>
+              <div class="d-flex flex-column">
+                <h3>Support Email</h3>
+                <span><a href="mailto:@installSet.Value.Package.publisher.email">@installSet.Value.Package.publisher.email</a></span>
+              </div>
+              <div class="d-flex flex-1 gap-1 overflow-auto">
+                @if (!String.IsNullOrEmpty(installSet.Value.Readme))
+                {
+                  <div class="d-flex flex-1 flex-column overflow-auto nucleus-package-readme">
+                    <div class="d-flex gap-2 headingrow">
+                      <h3 class="flex-1">Readme</h3>
+                      <button type="button" class="btn btn-sm btn-none nucleus-material-icon view-readme" title="View Full Screen">&#xe5d0;</button>
+                      <button class="nucleus-copy-button nucleus-material-icon btn btn-none ms-1 fs-small" type="button" title="Copy to Clipboard"></button>
+                    </div>
+                    <div class="flex-1 content">@(new Microsoft.AspNetCore.Html.HtmlString(installSet.Value.Readme))</div>
+                  </div>
+                }
+                @if (!String.IsNullOrEmpty(installSet.Value.License))
+                {
+                  <div class="d-flex flex-1 flex-column overflow-auto nucleus-package-license">
+                    <div class="d-flex gap-2 headingrow">
+                      <h3 class="flex-1">License</h3>
+                      <button type="button" class="btn btn-sm btn-none nucleus-material-icon view-license" title="View Full Screen">&#xe5d0;</button>
+                      <button class="nucleus-copy-button nucleus-material-icon outline btn btn-none ms-1 fs-small" type="button" title="Copy to Clipboard"></button>
+                    </div>
+                    <div class="flex-1 content">@(new Microsoft.AspNetCore.Html.HtmlString(installSet.Value.License))</div>
+                  </div>
+                }
+              </div>
+
             </div>
-          </div>          
+          </div>
         }
-      </div>    
-    </div>  
+      </div>
+    </div>
   }
   <Modal id="full-screen-dialog" title="View License"></Modal>
 </div>
 <script>
   jQuery(document).ready(function ()
   {
-    jQuery('.nucleus-copy-button').on('click', function() 
+    jQuery('.nucleus-copy-button').on('click', function()
     {
       Page.CopyToClipboard(jQuery(this).parents('div.headingrow').siblings('.content').first());
-      return false;      
+      return false;
     });
 
     jQuery('.view-readme, .view-license').on('click', function ()
-    { 
+    {
       var heading = 'View';
 
       if (jQuery(this).hasClass('view-readme')) heading = "View Readme";
       if (jQuery(this).hasClass('view-license')) heading = "View License";
 
       var entryContent = jQuery('<div>' + jQuery(this).parents('div.headingrow').siblings('.content').first().html() + '</div>');
-      
+
       jQuery('#full-screen-dialog').find('.modal-title').html(heading);
       jQuery('#full-screen-dialog').find('.modal-body').html(entryContent.html());
 

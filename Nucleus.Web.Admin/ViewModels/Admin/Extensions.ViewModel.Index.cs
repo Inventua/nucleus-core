@@ -1,36 +1,15 @@
 ﻿using Nucleus.Abstractions.Models;
 
-namespace Nucleus.Web.ViewModels.Admin;
+namespace Nucleus.Web.ViewModels.Admin.Extensions;
 
-public class Extensions
+public class Index : ExtensionStoreSettings
 {
-  public List<InstallSet> SelectedPackages { get; set; } = [];
-
-  public string Title { get; set; } = "Installation Complete.";
-
-  public List<string> Messages { get; } = [];
-
+  
   public IEnumerable<Abstractions.Models.Extensions.Package> InstalledExtensions { get; set; }
 
   public List<AvailableUpgrade> AvailableUpgrades { get; set; } = [];
 
   public Dictionary<Guid, ExtensionComponents> ExtensionsUsage { get; set; } = [];
-
-  public Abstractions.Models.Configuration.StoreOptions StoreOptions { get; set; }
-
-  public Abstractions.Models.Configuration.Store SelectedStore { get; set; }
-
-  public string SelectedStoreUrl { get; set; }
-
-  public ExtensionsStoreSettings StoreSettings { get; set; }
-
-  public Boolean IsOwnerAssigned { get; set; }
-
-  public string SubscriptionName { get; set; }
-  public string Username { get; set; }
-  public string Password { get; set; }
-
-  public string StoreUrl { get; set; }
 
   public class AvailableUpgrade
   {
@@ -47,23 +26,6 @@ public class Extensions
 
     public Boolean Selected { get; set; }
   }
-
-  public class InstallSet
-  {
-    public Nucleus.Abstractions.Models.Extensions.Package Package { get; set; }
-
-    public string Readme { get; set; }
-    public string License { get; set; }
-    public string FileId { get; set; }
-    public IEnumerable<HelpLink> HelpLinks { get; set; }
-  }
-
-  public class HelpLink
-  {
-    public string Text { get; set; }
-    public string Url { get; set; }
-  }
-
 
   public class ExtensionComponents
   {

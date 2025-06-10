@@ -9,45 +9,49 @@
 <table class="table table-sm">
   <thead>
     <tr>
-      <th></th>
-      <th>Name</th>
+      <th>Category</th>
       <th colspan="2"></th>
+      <th>Name</th>
       <th>Type</th>
       <th colspan="4"></th>
     </tr>
   </thead>
   <tbody>
-    @if (Model.Site.UserProfileProperties != null)
+    @if (Model.UserProfilePropertyCategories != null && Model.Site.UserProfileProperties != null)
     {
-      @foreach (var item in Model.UserProfilePropertyCategories.Select((Category, Index) => new { Category, Index }))
+      @foreach (var categoryItem in Model.UserProfilePropertyCategories.Select((Category, Index) => new { Category, Index }))
       {
-        var userProfileProperties = Model.Site.UserProfileProperties.Where(profileProperty => profileProperty.Category == item.Category);
+        var userProfilePropertiesForCategory = Model.Site.UserProfileProperties.Where(profileProperty => profileProperty.Category == categoryItem.Category);
 
-        if (userProfileProperties.Any())
+        @foreach (var userProfileProperty in userProfilePropertiesForCategory)
         {
           <tr>
-            <th colspan="2"><h3 class="mt-2">@item.Category</h3></th>
-            <th class="nucleus-small-cell">
-              @if (item.Index != 0)
+            <td>
+              @if (userProfileProperty == userProfilePropertiesForCategory.First())
               {
-                <button type="submit" formaction="@Url.AreaAction("MoveCategoryUp", "Sites", "Admin")?category=@item.Category" class="nucleus-material-icon btn btn-outline-secondary fw-bold" title="Move Category Up" data-target="#UserProfilePropertiesList">&#xe5d8;</button>
+                <h3 class="mt-2">@(string.IsNullOrEmpty(categoryItem.Category) ? "(no category)" : categoryItem.Category)</h3>
               }
-            </th>
-            <th class="nucleus-small-cell">
-              @if (item.Index < Model.UserProfilePropertyCategories.Count() - 1)
-              {
-                <button type="submit" formaction="@Url.AreaAction("MoveCategoryDown", "Sites", "Admin")?category=@item.Category" class="nucleus-material-icon btn btn-outline-secondary fw-bold" title="Move Category Down" data-target="#UserProfilePropertiesList">&#xe5db;</button>
-              }
-            </th>
-            <th colspan="5"></th>
-          </tr>
-        }
-        @foreach (var userProfileProperty in userProfileProperties)
-        {
-          <tr>
-            <td></td>
+            </td>
+            @if (userProfileProperty == userProfilePropertiesForCategory.First())
+            {
+              <td class="nucleus-small-cell">
+                @if (categoryItem.Index != 0)
+                {
+                  <button type="submit" formaction="@Url.AreaAction("MoveCategoryUp", "Sites", "Admin")?category=@categoryItem.Category" class="nucleus-material-icon btn btn-outline-secondary fw-bold" title="Move Category Up" data-target="#UserProfilePropertiesList">&#xe5d8;</button>
+                }
+              </td>
+              <td class="nucleus-small-cell">
+                @if (categoryItem.Index < Model.UserProfilePropertyCategories.Count() - 1)
+                {
+                  <button type="submit" formaction="@Url.AreaAction("MoveCategoryDown", "Sites", "Admin")?category=@categoryItem.Category" class="nucleus-material-icon btn btn-outline-secondary fw-bold" title="Move Category Down" data-target="#UserProfilePropertiesList">&#xe5db;</button>
+                }
+              </td>
+            }
+            else
+            {
+              <td colspan="2"></td>
+            }
             <td>@userProfileProperty.Name</td>
-            <td colspan="2"></td>
             <td>@userProfileProperty.DataType</td>
             <td class="nucleus-small-cell">
               <button type="submit" formaction="@Url.AreaAction("EditUserProfileProperty", "Sites", "Admin")?id=@userProfileProperty.Id" class="nucleus-material-icon btn btn-secondary" data-target="#nucleus-popupdialog .modal-body">&#xe3c9;</button>
@@ -56,13 +60,13 @@
               <button type="submit" formaction="@Url.AreaAction("DeleteUserProfileProperty", "Sites", "Admin")?id=@userProfileProperty.Id" title="Delete user profile property" class="nucleus-material-icon btn btn-danger" data-target="#UserProfilePropertiesList" data-confirm="This will delete the '@userProfileProperty.Name' user property so that it no longer appears on user data input forms, but it will not remove data from existing users. The deletion will fail if data already exists. Delete this property?">&#xe14c;</button>
             </td>
             <td class="nucleus-small-cell">
-              @if (!userProfileProperty.Equals(userProfileProperties.FirstOrDefault()))
+              @if (!userProfileProperty.Equals(userProfilePropertiesForCategory.FirstOrDefault()))
               {
                 <button type="submit" formaction="@Url.AreaAction("MovePropertyUp", "Sites", "Admin")?id=@userProfileProperty.Id" class="nucleus-material-icon btn btn-outline-secondary" title="Move Up" data-target="#UserProfilePropertiesList">&#xe5d8;</button>
               }
             </td>
             <td class="nucleus-small-cell">
-              @if (!userProfileProperty.Equals(userProfileProperties.LastOrDefault()))
+              @if (!userProfileProperty.Equals(userProfilePropertiesForCategory.LastOrDefault()))
               {
                 <button type="submit" formaction="@Url.AreaAction("MovePropertyDown", "Sites", "Admin")?id=@userProfileProperty.Id" class="nucleus-material-icon btn btn-outline-secondary" title="Move Down" data-target="#UserProfilePropertiesList">&#xe5db;</button>
               }

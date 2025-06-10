@@ -15,9 +15,30 @@
         @Html.TextBoxFor(model => model.Property.Name, new { @required = "true" } )
 	  </SettingsControl>
 
-@* 	  <SettingsControl caption="Type" helptext="Property type (uri).  A list of common types is at https://docs.microsoft.com/en-us/dotnet/api/system.security.claims.claimtypes.  You can also use a custom claim type.  When the user logs in, their profile properties are added to their 'identity' and can be accessed by extensions.">
-		  @Html.TextBoxFor(model => model.Property.TypeUri)
-	  </SettingsControl> *@
+	  <SettingsControl caption="Type" helptext="Property type (uri).  A list of common types is at https://docs.microsoft.com/en-us/dotnet/api/system.security.claims.claimtypes.  You can also use a custom claim type.  When the user logs in, their profile properties are added to their 'identity' and can be accessed by extensions.">
+		  @Html.TextBoxFor(model => model.Property.TypeUri, new { @list = "claim-types" })
+	  </SettingsControl>
+
+    <datalist id="claim-types">
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname">Preferred name or first name.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname">Surname or family name.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress">Email address.</option>
+
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/dateofbirth">Date of birth.</option>
+
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone">Mobile phone number.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/otherphone">Work phone number.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/homephone">Home phone number.</option>
+
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/streetaddress">Street address.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/locality">City, county, or other geographic region.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/stateorprovince">State or province.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/postalcode">Postal code.</option>
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/country">Country.</option>
+
+      <option value="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/webpage">Web page.</option>
+    </datalist>
+
     <div class="nucleus-flex-fields">
       <SettingsControl caption="Category" helptext="Group property.">
         @Html.TextBoxFor(model => model.Property.Category)
@@ -54,8 +75,15 @@
       </SettingsControl>
 
       <SettingsControl class="input-type" caption="Input Type" helptext="Property input type. This will only be valid if the claims type does not have an input type. A list of available types is at https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input. A few common examples: 'text', 'number', 'date'.">
-        @Html.TextBoxFor(model => model.Property.InputType, new { @maxlength = "64" })
+        @Html.TextBoxFor(model => model.Property.InputType, new { @maxlength = "64", @list = "input-types" })
       </SettingsControl>
+
+      <datalist id="input-types">
+        <option value="email">A field for editing an email address, with validation.</option>
+        <option value="number">A field for entering a number, with validation.</option>
+        <option value="tel">Telephone number.</option>
+        <option value="url">A field for entering a URL, with validation.</option>
+      </datalist>
     </div>
 
     <div class="nucleus-flex-fields">

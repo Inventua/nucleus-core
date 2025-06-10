@@ -1,6 +1,9 @@
 ﻿using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Extensions;
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 
 namespace Nucleus.Modules.Account;
 
@@ -14,11 +17,23 @@ public static class UserProfilePropertyExtensions
   /// </summary>
   /// <param name="property"></param>
   /// <returns></returns>
-  public static Dictionary<string, object> PrepareParameters(this UserProfileProperty property)
+  public static Dictionary<string, object> PrepareParameters(this UserProfileProperty property, ViewModels.UserProfile viewModel)
   {
     Dictionary<string, object> parameters = [];
 
+    ClaimTypeOption claimTypeOption = property.ClaimTypeOption(viewModel.ClaimTypeOptions);
+
     parameters.AddIfNotEmpty("type", property.InputType);
+
+    if (property.DataType == UserProfileProperty.DataTypes.Date)
+    {
+      parameters.AddIfNotEmpty("type", "date");
+    }
+
+    if (property.DataType == UserProfileProperty.DataTypes.Datetime)
+    {
+      parameters.AddIfNotEmpty("type", "datetime-local");
+    }
 
     if (property.DataType == UserProfileProperty.DataTypes.Multiline)
     {

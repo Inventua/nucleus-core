@@ -32,7 +32,6 @@
   </ItemGroup>
   <PropertyGroup Label="Nucleus">
     <ExtensionFolder>AdvancedSiteMap</ExtensionFolder>
-    <SigningCertificateIdentity>05 6A 29 BC 8F E6 AB 3C B2 EC 9C 80 05 ED D9 7A</SigningCertificateIdentity>
     <Version>3.0.0</Version>
     <Product>Nucleus</Product>
     <Copyright>© Inventua Pty Ltd</Copyright>

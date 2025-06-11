@@ -69,7 +69,6 @@
     <ExtensionFolder>FilesList</ExtensionFolder>
     <Version>3.0.0</Version>
     <Product>Nucleus</Product>
-    <SigningCertificateIdentity>05 6A 29 BC 8F E6 AB 3C B2 EC 9C 80 05 ED D9 7A</SigningCertificateIdentity>
     <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
     <CopyToDefaultSetup>false</CopyToDefaultSetup>

@@ -4,7 +4,8 @@ namespace Nucleus.Web.ViewModels.Admin.Extensions;
 
 public class Index : ExtensionStoreSettings
 {
-  
+  public string Message { get; set; } 
+
   public IEnumerable<Abstractions.Models.Extensions.Package> InstalledExtensions { get; set; }
 
   public List<AvailableUpgrade> AvailableUpgrades { get; set; } = [];

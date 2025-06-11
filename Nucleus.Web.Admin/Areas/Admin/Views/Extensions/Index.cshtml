@@ -9,13 +9,10 @@
   </Tab>
   <TabContent>
     <TabPanel id="extensions-index" active="true">
-      @if (@Model.Messages.Count > 0)
+      @if (!String.IsNullOrEmpty(@Model.Message))
       {
         <div class="alert alert-warning alert-dismissable mb-2">
-          @foreach (string message in Model.Messages)
-          {
-            <p>@message</p>
-          }
+          <p>@Model.Message</p>
           <a class="btn position-absolute top-0 end-0 nucleus-material-icon" data-bs-dismiss="alert">&#xe5cd;</a>
         </div>
       }

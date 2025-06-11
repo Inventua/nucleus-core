@@ -448,7 +448,7 @@ public class ExtensionsController : Controller
     catch (Exception ex) when (ex is TaskCanceledException || ex is HttpRequestException)
     {
       this.Logger.LogError(ex, "Getting available upgrades.");
-      viewModel.Messages.Add("Unable to retrieve available upgrades from the store.");
+      viewModel.Message = "Unable to retrieve available upgrades from the store.";
       viewModel.AvailableUpgrades = [];
     }
     catch (Exception ex)
@@ -488,7 +488,7 @@ public class ExtensionsController : Controller
     {
       try
       {
-        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId });
+        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId }, CancellationToken.None);
         if (response == null)
         {
           // store Id is invalid

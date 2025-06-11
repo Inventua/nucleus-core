@@ -19,10 +19,6 @@
       @if (Model.PageEditorMode == Nucleus.Web.ViewModels.Admin.PageEditor.PageEditorModes.Default && Model.Page.Id != Guid.Empty)
       {
         <button disabled="@Model.Page.IsFirst" type="submit" accesskey="U" class="btn btn-secondary nucleus-material-icon@(Model.Page.IsFirst ? " disabled" : "")" data-target=".nucleus-adminpage" title="Move Page Up" formaction="@Url.AreaAction("MovePageUp", "Pages", "Admin", new { id = Model.Page.Id })">&#xe5d8;</button>
-      }
-
-      @if (Model.PageEditorMode == Nucleus.Web.ViewModels.Admin.PageEditor.PageEditorModes.Default && Model.Page.Id != Guid.Empty)
-      {
         <button disabled="@Model.Page.IsLast" type="submit" accesskey="D" class="btn btn-secondary nucleus-material-icon@(Model.Page.IsLast ? " disabled" : "")" data-target=".nucleus-adminpage" title="Move Page Down" formaction="@Url.AreaAction("MovePageDown", "Pages" , "Admin" , new { id=Model.Page.Id })">&#xe5db;</button>
       }
     </div>
@@ -39,7 +35,6 @@
     <TabContent>
       <TabPanel id="page-properties" active="true">
         <fieldset role="group" aria-label="Basic Properties">
-
           @*<h2>Basic Properties</h2>*@
           @Html.HiddenFor(model => model.PageEditorMode)
           @Html.HiddenFor(model => model.Page.Id)
@@ -49,7 +44,6 @@
             <SettingsControl caption="Page Name" helptext="Name of the page.  The page name is displayed in menus.">
               @Html.TextBoxFor(model => model.Page.Name, new { @class = "PageName", @maxlength = 256, @required = "true" })
             </SettingsControl>
-
             <SettingsControl caption="Page Title" helptext="Title of the page.  The page title is displayed in some browser page/tab captions, is displayed as the heading for search results, and is important for search engine optimisation.">
               @Html.TextBoxFor(model => model.Page.Title, new { @maxlength = 256 })
             </SettingsControl>
@@ -96,16 +90,13 @@
 
         <fieldset role="group" aria-labelledby="heading">
           <h2>Meta Data</h2>
-
           <SettingsControl caption="Keywords" helptext="Enter page keywords separated by commas.  Keywords may be used by a built-in search indexing service.  They are not used by search engines like Google search, and are not rendered within the page meta-data.">
             @Html.TextBoxFor(model => model.Page.Keywords, new { @maxlength = 512 })
           </SettingsControl>
         </fieldset>
 
-
         <fieldset role="group" aria-labelledby="heading">
           <h2>Layout</h2>
-
           <div class="nucleus-flex-fields">
             <SettingsControl caption="Page Layout" helptext="Select a page layout for this page, or select '(site default)' to use the default layout for this site.">
               <div class="d-flex gap-1">
@@ -162,7 +153,6 @@
             }
           </table>
         </fieldset>
-
       </TabPanel>
 
       <TabPanel id="page-permissions">

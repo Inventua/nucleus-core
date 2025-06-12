@@ -69,7 +69,7 @@
                 }
               </h2>                
               <div>Version @installSet.Value.Package.version</div>
-              <div class="d-flex flex-column">
+              <div class="d-flex flex-column gap-2">
                 <h3>Description</h3>
                 <span>@installSet.Value.Package.description</span>
               </div>
@@ -93,7 +93,7 @@
                     if (@installSet.Value.SignatureValidation.IsSignatureValid)
                     {
                       <div class="fs-5">
-                        <div class="badge bg-success">This package is signed by @installSet.Value.SignatureValidation.SignedBy</div>
+                        <div class="badge bg-success">This package was signed by @installSet.Value.SignatureValidation.SignedBy on @installSet.Value.SignatureValidation.Date.FormatDate(this.Context.Request.GetUserTimeZone(), true)</div>
                       </div>
                     }
                     else
@@ -118,7 +118,7 @@
                   }
                 </div>
               </div>
-              <div class="d-flex flex-column">
+              <div class="d-flex flex-column gap-2">
                 <h3>Publisher</h3>
                 <span>
                   <RemoveWhitespace>
@@ -131,7 +131,7 @@
                   </RemoveWhitespace>
                 </span>
               </div>
-              <div class="d-flex flex-column">
+              <div class="d-flex flex-column gap-2">
                 <h3>Support Email</h3>
                 <span><a href="mailto:@installSet.Value.Package.publisher.email">@installSet.Value.Package.publisher.email</a></span>
               </div>

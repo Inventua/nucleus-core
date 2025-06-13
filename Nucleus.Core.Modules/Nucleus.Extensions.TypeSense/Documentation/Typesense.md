@@ -27,7 +27,8 @@ The Typesense Search extension provides a search index manager and a search prov
 The Typesense Search extension settings are accessed in the `Manage` control panel.
 
 When creating each index entry, the Typesense index provider:
-- Calls your [Tika](https://cwiki.apache.org/confluence/display/TIKA/TikaServer#TikaServer-InstallationofTikaServer) server to extract plain text from file and other content, if you have configured a Tika server Url. You need to install and configure the [Tika Server Converter extension]() for Nucleus to use a Tika server.
+- Calls your [Tika](https://cwiki.apache.org/confluence/display/TIKA/TikaServer#TikaServer-InstallationofTikaServer) server to extract plain text from file and other 
+content, if you have installed and configured the [Tika Server Converter extension](/tika-server-converter/) for Nucleus to use a Tika server.
 - Splits large content into chunks, so that vector embedding works better.
 - Creates a vector embedding using the [gte-large](https://huggingface.co/thenlper/gte-large) language model. Vector search and embedding are built in 
 to Typesearch.
@@ -41,7 +42,6 @@ to Typesearch.
 | Typesense Server Url      | Enter the domain name or address of the Typesense Search server, including the scheme (http: or https:) and port.  The default port is 8108.   |
 | Index Name                | Enter an index name (in Typesense this is called a 'Collection Name').  The index is created automatically.  |
 | Api Key                   | Enter your Typesense API key. |
-| Tika Server Url           | Enter your Tika server address, including the scheme (http: or https:) and port. The defaukt port is 9998. If you leave this value empty, search feeds will still work, but most file contents will not be included in the index, only meta-data. |
 | Attachments Size Limit    | You can specify an upper size limit (in mb) for documents which are submitted to the index.  Documents which are larger than the size limit will have index entries containing meta-data only.  To specify no limit, enter zero (0). |
 | Indexing Pause            | You can specify an pause in-between each indexing operation (in seconds), or zero for no pause. See additional information below. |
 | Boost Settings            | You can increase or decrease the boost for some search index fields.  This influences the relevance of a document when you are searching, and results are sorted by relevance.  The default boost value for all fields is 1. |
@@ -64,7 +64,7 @@ take longer to run, but can prevent it from failing.  If you are hosting in an A
 and restarts applications which have too many TCP ports open.  
 
 If you are hosting in Azure, try an indexing pause of 2.5 seconds.  This will reduce the 
-number of HTTP requests to 24 per minute, which gives the Azure time to release unused 
+number of HTTP requests to 24 per minute, which gives the Azure App Service time to release unused 
 [SNAT](https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-outbound-connections) ports.  For a search index with 5000 entries, this would 
 increase the search feed duration to around 3.5 hours.
 

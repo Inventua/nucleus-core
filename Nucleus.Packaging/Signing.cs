@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml;
+using Nucleus.Packaging.Models;
 
 namespace Nucleus.Packaging;
 

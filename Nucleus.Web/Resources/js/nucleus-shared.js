@@ -1227,6 +1227,7 @@ function _Page()
             title.text(title.attr('data-original-text'));
           }
         }
+
         var helpLink = jQuery('.nucleus-help-url').first();
         var modalHelpLink = wrapper.find('.btn-help');
         if (modalHelpLink.length !== 0)
@@ -1235,7 +1236,7 @@ function _Page()
           {
             modalHelpLink.attr('href', helpLink.attr('href'));
             modalHelpLink.removeClass('collapse');
-            helpLink.hide();
+            helpLink.remove();
           }
           else
           {
@@ -1243,7 +1244,7 @@ function _Page()
             modalHelpLink.addClass('collapse');
           }
         }
-
+        
         // Set the target of forms, buttons to the modal's body, if the control doesn't already have a data-target and the control's form doesn't already have a data-target.
         jQuery(target).find('form, button, input').each(function (index, element)
         {

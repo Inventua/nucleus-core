@@ -5,7 +5,7 @@
   <description>
 		Search provider for TypeSense.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="TypeSense" optional="false">
       <controlPanelExtensionDefinition id="d14d2458-9f38-4aae-9275-153eb729d679">

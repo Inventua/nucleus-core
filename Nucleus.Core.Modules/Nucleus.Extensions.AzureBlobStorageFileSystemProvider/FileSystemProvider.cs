@@ -39,7 +39,17 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 			}
 		}
 
-		public override async Task<Folder> CreateFolder(string parentPath, string newFolder)
+    /// <inheritdoc />
+    public override string GetRootUri()
+    {
+      BlobServiceClient client = new(this.Options.ConnectionString);
+      BlobContainerClient containerClient = client.GetBlobContainerClient(this.RootPath);
+      return containerClient.Uri.ToString();
+    }
+
+
+
+    public override async Task<Folder> CreateFolder(string parentPath, string newFolder)
 		{
       PathUri parent = new PathUri(this.RootPath, parentPath);
       PathUri path;

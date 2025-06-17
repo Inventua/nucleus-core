@@ -5,7 +5,7 @@
   <description>
 		The SAML client allows users to sign on to Nucleus using an external SAML2 service (Identity Provider).
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="SAML Client" optional="false">
       <controlPanelExtensionDefinition id="FC4C96E3-BFE2-4D6F-A56A-358202982E72">

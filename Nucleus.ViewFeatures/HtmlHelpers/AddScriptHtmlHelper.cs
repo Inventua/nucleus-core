@@ -7,8 +7,9 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.ClientResources;
+using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Extensions;
 
 namespace Nucleus.ViewFeatures.HtmlHelpers;
 
@@ -403,6 +404,9 @@ public static class AddScriptHtmlHelper
         if (!String.IsNullOrEmpty(script.Key))
         {
           TagBuilder builder = new("script");
+
+          builder.Attributes.Add("nonce", htmlHelper.ViewContext.HttpContext.Nonce());
+
           if (script.Value.IsDynamic)
           {
             builder.Attributes.Add("data-dynamic", "true");

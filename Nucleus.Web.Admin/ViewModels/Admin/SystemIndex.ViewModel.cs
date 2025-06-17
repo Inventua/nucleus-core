@@ -174,8 +174,9 @@ public class SystemIndex
             break;
         }
 
-        // Message could contain commas, so we just use the rest of the string
-        this.Message = input.Substring(length);
+        // Message could contain commas, so we just use the rest of the string. The TextFileLogger replaces newlines with the pipe character, so
+        // we reverse that here.
+        this.Message = input.Substring(length).Replace('|', '\n');
       }
       else
       {

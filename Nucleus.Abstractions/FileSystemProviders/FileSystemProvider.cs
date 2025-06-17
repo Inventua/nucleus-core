@@ -22,13 +22,20 @@ namespace Nucleus.Abstractions.FileSystemProviders
 		/// <param name="HomeDirectory"></param>
 		public abstract void Configure(IConfigurationSection configSection, string HomeDirectory);
 
-		/// <summary>
-		/// Create a new folder.
-		/// </summary>
-		/// <param name="parentPath"></param>
-		/// <param name="newFolder"></param>
-		/// <returns></returns>
-		public abstract Task<Folder> CreateFolder(string parentPath, string newFolder);
+    /// <summary>
+    /// Get the root Uri for this file system provider.  This is used when preparing the Content-Security-Policy header,
+    /// which controls where images, css and other resources can come from.
+    /// </summary>
+    /// <returns></returns>
+    public virtual string GetRootUri() { return ""; }
+
+    /// <summary>
+    /// Create a new folder.
+    /// </summary>
+    /// <param name="parentPath"></param>
+    /// <param name="newFolder"></param>
+    /// <returns></returns>
+    public abstract Task<Folder> CreateFolder(string parentPath, string newFolder);
 
 		/// <summary>
 		/// Delete an existing folder.

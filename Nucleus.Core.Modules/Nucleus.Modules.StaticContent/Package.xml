@@ -6,7 +6,7 @@
   <description>
     The Static Content module displays static content files inline in markdown, html or text file format, and can serve other supported file types as regular HTTP responses.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="StaticContent" optional="false">
       <moduleDefinition id="0930d4fe-0469-47e6-a28b-7c42d85a61fd">

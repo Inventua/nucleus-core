@@ -6,7 +6,7 @@
   <description>
     The Shadow Module displays a copy of a module from another page.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="Shadow" optional="false">
       <moduleDefinition id="ffaf61a9-6f15-4173-9927-532d3dedcdb5">

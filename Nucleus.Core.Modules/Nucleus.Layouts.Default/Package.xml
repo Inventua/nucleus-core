@@ -5,7 +5,7 @@
   <description>
 		Nucleus Standard Layouts and Containers
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="DefaultLayouts" optional="false">
       <!-- 

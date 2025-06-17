@@ -7,7 +7,7 @@
 		to other web sites and applications. Users can use their Nucleus credentials to access web sites which are 
 		configured to use Nucleus as their SAML2 identity provider.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="SAMLServer" optional="false">
       <controlPanelExtensionDefinition id="01CC95F7-20AD-4776-97A9-40B32F6D0968">

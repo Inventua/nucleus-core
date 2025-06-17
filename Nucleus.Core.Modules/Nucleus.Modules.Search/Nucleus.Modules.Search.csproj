@@ -48,19 +48,16 @@
     <EmbeddedResource Include="viewer.min.css" />
     <EmbeddedResource Include="Viewer.min.js" />
     <Content Include="Views\_ViewerInput.cshtml" />
-    <Content Include="Views\_PageMenu.cshtml">
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
+    <Content Include="Views\_PageMenu.cshtml" />
     <Content Include="Views\_Suggestions.cshtml" />
     <Content Include="Views\Viewer.cshtml" />
     <Content Include="Views\Settings.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0" />
-    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.5-alpha-1.6" />
+    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.5-alpha-1.6" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.5-alpha-1.6" />
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />
   </ItemGroup>

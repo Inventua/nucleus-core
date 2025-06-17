@@ -5,7 +5,7 @@
   <description>
     The page links module displays a list of links which are used to navigate to elements in the current page.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="PageLinks" optional="false">
       <moduleDefinition id="ed660e12-28c4-4baa-9dbe-d530f848a277">

@@ -505,6 +505,19 @@ public class FileSystemManager : IFileSystemManager
 		return this.FileSystemProviderFactory.Providers;
 	}
 
+  public IEnumerable<string> ListProviderUris(Site site)
+  {
+    List<string> result = [];
+
+    foreach (var providerInfo in this.ListProviders())
+    {
+      FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, providerInfo.Key);
+      result.Add(provider.GetRootUri());
+    }
+
+    return result.Where(item => !String.IsNullOrEmpty(item));
+  }
+
 	/// <summary>
 	/// Return a folder with the Folders and Files properties populated.
 	/// </summary>

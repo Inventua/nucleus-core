@@ -5,7 +5,7 @@
   <description>
 		Nucleus File system provider for Amazon S3 and compatible cloud storage services.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="AmazonS3FileSystemProvider" optional="false">
       <file name="readme.txt" />

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.Layout;
+using Nucleus.Extensions;
 using Nucleus.ViewFeatures.HtmlHelpers;
 
 namespace Nucleus.ViewFeatures.TagHelpers;
@@ -93,12 +94,8 @@ public class ContainerStylesTagHelper : TagHelper
         // (that is, have a container-styles=true attribute) so that when containers define default values for container style variables they
         // are applied by container-styles.css
         AddStyleHtmlHelper.AddStyle(this.ViewContext, AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_CONTAINER_STYLES);
-        cssClasses.Insert(0, "nucleus-container");
 
-        cssClasses = cssClasses.Distinct().ToList();
-        output.Attributes.SetAttribute("class", String.Join(' ', cssClasses));
-        
-        // add style attribute to set css variables for custom values
+        // create a <style> to contain custom values for the container.
         if (cssStyles.Any())
         {
           if (output.Attributes.TryGetAttribute("style", out TagHelperAttribute existingStyleAttribute))
@@ -106,8 +103,20 @@ public class ContainerStylesTagHelper : TagHelper
             cssStyles.InsertRange(0, existingStyleAttribute.Value.ToString().Split(SpaceChars, StringSplitOptions.RemoveEmptyEntries));
           }
           cssStyles = cssStyles.Distinct().ToList();
-          output.Attributes.SetAttribute("style", String.Join("; ", cssStyles));
+
+          TagBuilder styleTagBuilder = new TagBuilder("style");
+          styleTagBuilder.Attributes.Add("nonce", this.ViewContext.HttpContext.Nonce());
+          styleTagBuilder.InnerHtml.Append($"._{containerContext.Module.Id} {{{String.Join("; ", cssStyles)}}}");
+          output.PreContent.AppendHtml(styleTagBuilder);
+          //output.Attributes.SetAttribute("style", String.Join("; ", cssStyles));
+          cssClasses.Add($"_{containerContext.Module.Id}");
         }
+
+        cssClasses.Insert(0, "nucleus-container");
+
+        cssClasses = cssClasses.Distinct().ToList();
+        output.Attributes.SetAttribute("class", String.Join(' ', cssClasses));
+        
       }
     }
 

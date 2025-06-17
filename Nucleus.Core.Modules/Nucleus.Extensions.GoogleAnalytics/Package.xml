@@ -6,7 +6,7 @@
   <description>
     Use this extension to add Google Analytics reporting to your site.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="GoogleAnalytics" optional="false">
       <controlPanelExtensionDefinition id="955b089f-f002-446e-bde0-71f3fe64caab">

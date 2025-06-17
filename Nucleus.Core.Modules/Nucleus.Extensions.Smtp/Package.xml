@@ -5,7 +5,7 @@
   <description>
 		Adds support for sending emails using SMTP.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="Smtp Mail" optional="false">
       <file name="readme.txt" />

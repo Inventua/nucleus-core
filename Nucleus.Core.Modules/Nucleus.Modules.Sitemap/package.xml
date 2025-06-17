@@ -6,7 +6,7 @@
     The site map module displays a list of pages within your site.  It can be used as a full site map for users, as a side-menu, or to
     display a list of pages in on a landing page.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="Sitemap" optional="false">
       <moduleDefinition id="0392bf73-c646-4ccc-bcb5-372a75b9ea84">

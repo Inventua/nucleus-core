@@ -5,7 +5,7 @@
   <description>
     Module used for embedding another HTML page in your site.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="IFrame" optional="false">
       <moduleDefinition id="505e91b2-df6b-49b9-b66e-770ed68db047">

@@ -5,7 +5,7 @@
   <description>
 		The OAuth client allows users to sign on to Nucleus using an external OAuth2 service.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="OAuth Client" optional="false">
       <controlPanelExtensionDefinition id="C93446E0-CEB6-40E6-80A9-E15BC7CB85A2">

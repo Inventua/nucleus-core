@@ -57,43 +57,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nucleus.Modules.StaticConte
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{800D8125-BD40-410A-B1E9-C1E62224DC03}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Setup and Configuration", "Setup and Configuration", "{ECD9AE80-AE2F-46F1-8EB1-E48F1ED7EAA8}"
-	ProjectSection(SolutionItems) = preProject
-		Documentation\Setup and Configuration\Api-Keys.md = Documentation\Setup and Configuration\Api-Keys.md
-		Documentation\Setup and Configuration\Api-Keys.png = Documentation\Setup and Configuration\Api-Keys.png
-		Documentation\Setup and Configuration\Azure-App-Service.md = Documentation\Setup and Configuration\Azure-App-Service.md
-		Documentation\Setup and Configuration\Configuration.md = Documentation\Setup and Configuration\Configuration.md
-		Documentation\Setup and Configuration\Docker.md = Documentation\Setup and Configuration\Docker.md
-		Documentation\Setup and Configuration\Install-Extensions.md = Documentation\Setup and Configuration\Install-Extensions.md
-		Documentation\Setup and Configuration\Install-Extensions.png = Documentation\Setup and Configuration\Install-Extensions.png
-		Documentation\Setup and Configuration\Installation.md = Documentation\Setup and Configuration\Installation.md
-		Documentation\Setup and Configuration\Linux.md = Documentation\Setup and Configuration\Linux.md
-		Documentation\Setup and Configuration\Lists.md = Documentation\Setup and Configuration\Lists.md
-		Documentation\Setup and Configuration\Mail-Templates.md = Documentation\Setup and Configuration\Mail-Templates.md
-		Documentation\Setup and Configuration\Roles.md = Documentation\Setup and Configuration\Roles.md
-		Documentation\Setup and Configuration\Scheduled-Tasks-Editor.png = Documentation\Setup and Configuration\Scheduled-Tasks-Editor.png
-		Documentation\Setup and Configuration\Scheduled-Tasks.md = Documentation\Setup and Configuration\Scheduled-Tasks.md
-		Documentation\Setup and Configuration\Scheduled-Tasks.png = Documentation\Setup and Configuration\Scheduled-Tasks.png
-		Documentation\Setup and Configuration\Search-Settings.md = Documentation\Setup and Configuration\Search-Settings.md
-		Documentation\Setup and Configuration\setup-wizard-checks.png = Documentation\Setup and Configuration\setup-wizard-checks.png
-		Documentation\Setup and Configuration\setup-wizard-db.png = Documentation\Setup and Configuration\setup-wizard-db.png
-		Documentation\Setup and Configuration\setup-wizard-extensions.png = Documentation\Setup and Configuration\setup-wizard-extensions.png
-		Documentation\Setup and Configuration\setup-wizard-filesystems.png = Documentation\Setup and Configuration\setup-wizard-filesystems.png
-		Documentation\Setup and Configuration\setup-wizard-finish.png = Documentation\Setup and Configuration\setup-wizard-finish.png
-		Documentation\Setup and Configuration\setup-wizard-site.png = Documentation\Setup and Configuration\setup-wizard-site.png
-		Documentation\Setup and Configuration\setup-wizard-template.png = Documentation\Setup and Configuration\setup-wizard-template.png
-		Documentation\Setup and Configuration\setup-wizard-users.png = Documentation\Setup and Configuration\setup-wizard-users.png
-		Documentation\Setup and Configuration\Site-Settings-Editor.png = Documentation\Setup and Configuration\Site-Settings-Editor.png
-		Documentation\Setup and Configuration\Site-Settings.md = Documentation\Setup and Configuration\Site-Settings.md
-		Documentation\Setup and Configuration\Site-Settings.png = Documentation\Setup and Configuration\Site-Settings.png
-		Documentation\Setup and Configuration\System-Administrators.md = Documentation\Setup and Configuration\System-Administrators.md
-		Documentation\Setup and Configuration\System.md = Documentation\Setup and Configuration\System.md
-		Documentation\Setup and Configuration\System.png = Documentation\Setup and Configuration\System.png
-		Documentation\Setup and Configuration\Users.md = Documentation\Setup and Configuration\Users.md
-		Documentation\Setup and Configuration\Users.png = Documentation\Setup and Configuration\Users.png
-		Documentation\Setup and Configuration\windows.md = Documentation\Setup and Configuration\windows.md
-	EndProjectSection
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nucleus.Extensions.AzureBlobStorageFileSystemProvider", "Nucleus.Core.Modules\Nucleus.Extensions.AzureBlobStorageFileSystemProvider\Nucleus.Extensions.AzureBlobStorageFileSystemProvider.csproj", "{BE4E2A1D-F255-4F21-A80A-1E016C09F0A2}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nucleus.Data.MySql", "Nucleus.Data.MySql\Nucleus.Data.MySql.csproj", "{5359B271-0112-49F8-A6ED-1CC6A21F9C32}"
@@ -151,8 +114,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "topics", "topics", "{7E69EF
 		Documentation\Developers\topics\database-scripts.md = Documentation\Developers\topics\database-scripts.md
 		Documentation\Developers\topics\event-handlers.md = Documentation\Developers\topics\event-handlers.md
 		Documentation\Developers\topics\Extension-Packaging.md = Documentation\Developers\topics\Extension-Packaging.md
-		Documentation\Developers\topics\razor-views.md = Documentation\Developers\topics\razor-views.md
 		Documentation\Developers\topics\package-signing.md = Documentation\Developers\topics\package-signing.md
+		Documentation\Developers\topics\razor-views.md = Documentation\Developers\topics\razor-views.md
 		Documentation\Developers\topics\saving-settings.md = Documentation\Developers\topics\saving-settings.md
 		Documentation\Developers\topics\startup.md = Documentation\Developers\topics\startup.md
 	EndProjectSection
@@ -539,7 +502,6 @@ Global
 		{E80E7C50-A6E0-40F3-B043-DA76922A9FAB} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{2857114B-9F79-4A54-9ADF-8C2337E7569A} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{A317F888-BFD7-4EC8-92BC-D75ECE4F92B3} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
-		{ECD9AE80-AE2F-46F1-8EB1-E48F1ED7EAA8} = {800D8125-BD40-410A-B1E9-C1E62224DC03}
 		{BE4E2A1D-F255-4F21-A80A-1E016C09F0A2} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{87D24D71-4026-4693-A812-212F16C9E952} = {800D8125-BD40-410A-B1E9-C1E62224DC03}
 		{3542AB19-07D1-46AE-8CC8-295F847A9741} = {800D8125-BD40-410A-B1E9-C1E62224DC03}

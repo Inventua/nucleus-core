@@ -341,7 +341,6 @@ public class Startup
 
       app.UseNucleusOpenTelemetryEndPoint(this.Configuration, this.Environment);
 
-      app.UseMiddleware<SecurityHeadersMiddleware>();
       app.UseRequestLocalization();
 
       // check & warn if the text file logger configuration is invalid
@@ -385,12 +384,14 @@ public class Startup
       // the order here is important.  The page routing and module routing middleware sets the Nucleus context, which is used by some of the
       // authorization handlers, but ModuleRoutingMiddleware does a permission check, which requires that Authentication has run - and
       // middleware is executed in the order of the code below
-      //app.UseMiddleware<MergedFileProviderMiddleware>();
 
       app.UseMiddleware<PageRoutingMiddleware>();
       app.UseAuthentication();
       app.UseMiddleware<Nucleus.Core.FileSystemProviders.FileIntegrityCheckerMiddleware>();
       app.UseMiddleware<ModuleRoutingMiddleware>();
+
+      app.UseMiddleware<SecurityHeadersMiddleware>();
+
       app.UseAuthorization();
       app.UseControlPanel(this.Configuration.GetSection("Nucleus:ControlPanel:Name").Value);
 

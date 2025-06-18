@@ -58,31 +58,38 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware
       {
         string fileSystemUris = site == null ? "" : String.Join(" ", this.FileSystemManager.ListProviderUris(site));
       
-        List<string> policyDirectives = [];
+        Dictionary<string, string> policyDirectives = new(StringComparer.OrdinalIgnoreCase);
 
-        policyDirectives.Add(GenerateDirective("default-src", "'self' $paths", fileSystemUris));
+        policyDirectives.Add("default-src", GenerateDirective("default-src", "'self' $paths", fileSystemUris));
         // - in script-src, 'strict-dynamic' is required so that Google Analytics, the Monaco editor, etc can load scripts 
         // - when 'strict-dynamic' is specified, 'self' is ignored
-        policyDirectives.Add(GenerateDirective("script-src", $"$paths $nonce 'strict-dynamic'", fileSystemUris));
-        policyDirectives.Add(GenerateDirective("style-src", $"'self' $paths $nonce", fileSystemUris));
-        policyDirectives.Add(GenerateDirective("img-src", "'self' $paths data:", fileSystemUris));
+        policyDirectives.Add("script-src", GenerateDirective("script-src", $"$paths $nonce 'strict-dynamic'", fileSystemUris));
+        policyDirectives.Add("style-src", GenerateDirective("style-src", $"'self' $paths $nonce", fileSystemUris));
+        policyDirectives.Add("img-src", GenerateDirective("img-src", "'self' $paths data:", fileSystemUris));
+        policyDirectives.Add("connect-src", GenerateDirective("connect-src", "'self'", fileSystemUris));
 
-        policyDirectives.Add(GenerateDirective("frame-ancestors", "'self'", fileSystemUris));
+        policyDirectives.Add("frame-ancestors", GenerateDirective("frame-ancestors", "'self'", fileSystemUris));
+        
+        // Nucleus extensions store
+        policyDirectives.Add("frame-src", GenerateDirective("frame-src", "'self' https://www.nucleus-cms.com/store", fileSystemUris));
 
         if (!String.IsNullOrEmpty(this.Options.Value.ReportUri))
         {
-          policyDirectives.Add(GenerateDirective("report-uri", this.Options.Value.ReportUri, ""));
-          policyDirectives.Add(GenerateDirective("report-to", "csp-endpoint", ""));
+          policyDirectives.Add("report-uri", GenerateDirective("report-uri", this.Options.Value.ReportUri, ""));
+          policyDirectives.Add("report-to", GenerateDirective("report-to", "csp-endpoint", ""));
         }
 
-        policy = String.Join("; ", policyDirectives);
+        // Add missing directives from config
+        foreach (SecurityDirective option in this.Options.Value.Directives.Where(directive => !policyDirectives.ContainsKey(directive.Name)))
+        {
+          policyDirectives.Add(option.Name, GenerateDirective(option.Name, String.IsNullOrEmpty(option.Value) ? "'self' $paths" : option.Value, option.Uris));
+        }
+
+        policy = String.Join("; ", policyDirectives.Values);
         ContentSecurityPolicyCache[site.Id] = policy;
       }
 
-      if (!String.IsNullOrEmpty(this.Options.Value.ReportUri))
-      {
-        AddHeader(context, "Content-Security-Policy", policy.Replace("$nonce", nonceRule));
-      }
+      AddHeader(context, this.Options.Value.ReportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy", policy.Replace("$nonce", nonceRule));      
     }
 
     AddHeader(context, "Reporting-Endpoints", $"csp-endpoint=\"{this.Options.Value.ReportUri}\"");

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Nucleus.Abstractions.Models.Configuration;
 
@@ -26,6 +27,11 @@ public class SecurityHeaderOptions
   /// auto-generated directives which would otherwise be set by SecurityHeadersMiddleware.  
   /// </summary>
   public IEnumerable<SecurityDirective> Directives { get; private set; } = [];
+
+  /// <summary>
+  /// Content Security Policy report-only mode. If set to true, the Content Security Policy will be applied in report-only mode.
+  /// </summary>
+  public Boolean ReportOnly { get; private set; } = false;
 
   /// <summary>
   /// If set, overrides the URI to which Content Security Policy violation reports should be sent.

@@ -1,4 +1,4 @@
-﻿@model Nucleus.Extensions.GoogleAnalytics.ViewModels.Settings
+﻿@model Nucleus.Extensions.GoogleAnalytics.ViewModels.Render
 @using Nucleus.Extensions
 @{ Layout = ""; }
 jQuery(document).ready(function ()
@@ -8,7 +8,7 @@ jQuery(document).ready(function ()
   gtag('js', new Date());
   gtag('config', '@Model.GoogleAnalyticsId', 
   {
-    'nonce': '@Context.Nonce()',
+    'nonce': '@Model.Nonce',
     'cookie_flags': 'max-age=7200;secure;SameSite=None', 
     'anonymize_ip': true 
   } );

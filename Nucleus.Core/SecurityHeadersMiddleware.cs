@@ -63,7 +63,7 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware
         policyDirectives.Add("default-src", GenerateDirective("default-src", "'self' $paths", fileSystemUris));
         // - in script-src, 'strict-dynamic' is required so that Google Analytics, the Monaco editor, etc can load scripts 
         // - when 'strict-dynamic' is specified, 'self' is ignored
-        policyDirectives.Add("script-src", GenerateDirective("script-src", $"$paths $nonce 'strict-dynamic'", fileSystemUris));
+        policyDirectives.Add("script-src", GenerateDirective("script-src", $"$paths $nonce 'strict-dynamic' 'wasm-unsafe-eval'", fileSystemUris));
         policyDirectives.Add("style-src", GenerateDirective("style-src", $"'self' $paths $nonce", fileSystemUris));
         policyDirectives.Add("img-src", GenerateDirective("img-src", "'self' $paths data:", fileSystemUris));
         policyDirectives.Add("connect-src", GenerateDirective("connect-src", "'self'", fileSystemUris));

@@ -159,7 +159,7 @@
   <!-- Find Blazor WebAssembly build outputs from project references -->
   <Target Name="IdentifyReferencedProjectWasmFiles" AfterTargets="PostBuildEvent">
     <ItemGroup>
-      <ExtensionWasmFiles Include="%(ProjectReference.RootDir)%(ProjectReference.Directory)bin\$(Configuration)\$(TargetFramework)\wwwroot\_framework\%(ProjectReference.FileName).wasm.*" />
+      <ExtensionWasmFiles Include="%(ProjectReference.RootDir)%(ProjectReference.Directory)bin\$(Configuration)\$(TargetFramework)\wwwroot\_framework\%(ProjectReference.FileName)*.wasm.*" />
     </ItemGroup>
   </Target>
 

@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Models.ClientResources;
 using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Extensions;
 
 namespace Nucleus.ViewFeatures.HtmlHelpers;
 
@@ -51,20 +52,32 @@ public static class AddWebAssemblyHtmlHelper
     ResourceFileOptions resourceFileOptions = context.RequestServices.GetService<IOptions<ResourceFileOptions>>().Value;
     ClientResources pageResources = (ClientResources)context.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
 
+    string finalassemblyPath = assemblyPath;
+    string rootPath = context.RequestServices.GetService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath;
+   
+    // .net 9 and later add a "fingerprint" to wasm filenames. We don't want callers to have to specify the 
+    // ever-changing fingerprint in their calls to .AddWebAssembly, so we look for the file that they want (with the
+    // fingerprint) that matches the file name that they specified.
+    if (!System.IO.File.Exists(System.IO.Path.Join(rootPath, assemblyPath)))
+    {
+      string searchPattern =
+        System.IO.Path.GetFileNameWithoutExtension(assemblyPath) + ".*" + System.IO.Path.GetExtension(assemblyPath);
+
+      string[] files = System.IO.Directory.GetFiles(
+        System.IO.Path.Join(rootPath , System.IO.Path.GetDirectoryName(assemblyPath)),
+        searchPattern,
+        System.IO.SearchOption.TopDirectoryOnly);
+      if (files.Length > 0)
+      {
+        // we found a file with the same name, but with a fingerprint in the filename, use it instead
+        finalassemblyPath = 
+          System.IO.Path.Join( System.IO.Path.GetDirectoryName(assemblyPath), System.IO.Path.GetFileName(files[0]))
+          .Replace('\\', '/');
+      }
+    }
+
     if (!pageResources.WebAssemblies.ContainsKey(assemblyPath))
     {
-      string finalassemblyPath = assemblyPath;
-
-      if (resourceFileOptions.UseMinifiedJs && assemblyPath.StartsWith("/") && !assemblyPath.EndsWith(".min.js"))
-      {
-        Microsoft.AspNetCore.Hosting.IWebHostEnvironment webHostingEnvironment = context.RequestServices.GetService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>();
-        string minifiedFileName = System.IO.Path.GetFileNameWithoutExtension(finalassemblyPath) + ".min" + System.IO.Path.GetExtension(finalassemblyPath);
-
-        if (AddStyleHtmlHelper.LocalFileExists(webHostingEnvironment, context.Request.PathBase, assemblyPath, minifiedFileName))
-        {
-          finalassemblyPath = assemblyPath.Substring(0, assemblyPath.Length - System.IO.Path.GetFileName(assemblyPath).Length) + minifiedFileName;
-        }
-      }
 
       pageResources.WebAssemblies.Add(assemblyPath, new WebAssembly()
       {
@@ -92,6 +105,7 @@ public static class AddWebAssemblyHtmlHelper
     if (pageResources.WebAssemblies.Any())
     {
       TagBuilder builder = new("script");
+      builder.Attributes.Add("nonce", htmlHelper.ViewContext.HttpContext.Nonce());
       string assembliesArrayItems = String.Join(',', pageResources.WebAssemblies.Values.Select(webAssembly => $"'{webAssembly.Path}?ver={webAssembly.Version}'"));
       builder.InnerHtml.AppendHtml($"Page.AddWasmRuntimeAssemblies( [{assembliesArrayItems}] );");
       output.AppendHtml(builder);

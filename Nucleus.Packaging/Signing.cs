@@ -84,8 +84,6 @@ public class Signing
   /// <exception cref="InvalidOperationException"></exception>
   public static void Sign(string zipFile, string packageManifestFilename, string certificateIdentity, Boolean allowInvalidCertificates)
   {
-    X509Chain certificateChain = null;
-
     if (string.IsNullOrEmpty(zipFile))
     {
       throw new ArgumentException("Zip file path cannot be null or empty.", nameof(zipFile));
@@ -101,7 +99,7 @@ public class Signing
       throw new ArgumentException("Certificate identity cannot be null or empty.", nameof(certificateIdentity));
     }
 
-    certificateChain = LoadCertificateFromStore(certificateIdentity, allowInvalidCertificates);
+    X509Chain certificateChain = LoadCertificateFromStore(certificateIdentity, allowInvalidCertificates);
     
     Sign(zipFile, packageManifestFilename, SIGNATURE_ALGORITHM_DEFAULT, SIGNATURE_PADDING_DEFAULT, certificateChain, allowInvalidCertificates);
   }
@@ -121,10 +119,10 @@ public class Signing
   /// <exception cref="InvalidOperationException"></exception>
   public static void Sign(string zipFileName, string packageManifestFilename, HashAlgorithmName hashAlgorithmName, RSASignaturePadding padding, X509Chain certificateChain, Boolean allowInvalidCertificates)
   {
-    using (FileStream zipFileStream = new FileStream(zipFileName, FileMode.Open, FileAccess.ReadWrite))
+    using (FileStream zipFileStream = new(zipFileName, FileMode.Open, FileAccess.ReadWrite))
     {
       X509Certificate2 certificate = GetSigningCertificate(certificateChain);
-      using (ZipArchive archive = new ZipArchive(zipFileStream, ZipArchiveMode.Update))
+      using (ZipArchive archive = new(zipFileStream, ZipArchiveMode.Update))
       {
         Sign(archive, packageManifestFilename, hashAlgorithmName, padding, certificateChain, allowInvalidCertificates);
       }
@@ -455,7 +453,7 @@ public class Signing
   /// <returns></returns>
   private static MemoryStream BuildPayload(ZipArchive archive, string packageManifestFilename)
   {
-    MemoryStream payload = new MemoryStream();
+    MemoryStream payload = new();
 
     foreach (ZipArchiveEntry entry in archive.Entries.OrderBy(zipEntry => zipEntry.Name, StringComparer.OrdinalIgnoreCase))
     {
@@ -657,8 +655,10 @@ public class Signing
   /// <returns></returns>
   private static XmlDocument ReadPackageXml(Stream input)
   {
-    XmlDocument xmlDoc = new System.Xml.XmlDocument();
-    xmlDoc.PreserveWhitespace = true;
+    XmlDocument xmlDoc = new()
+    {
+      PreserveWhitespace = true
+    };
 
     xmlDoc.Load(input);
 
@@ -727,8 +727,6 @@ public class Signing
   /// <param name="archive"></param>
   /// <param name="packageManifestFilename"></param>
   /// <param name="certificateChain"></param>
-  /// <param name="hashAlgorithmName"></param>
-  /// <param name="padding"></param>
   /// <param name="signature"></param>
   private static void WriteSignature(ZipArchive archive, string packageManifestFilename, X509Chain certificateChain, Signature signature)
   {
@@ -851,7 +849,7 @@ public class Signing
   /// <returns></returns>
   private static XmlNamespaceManager BuildNamespaceManager(XmlDocument document)
   {
-    XmlNamespaceManager nsmgr = new XmlNamespaceManager(document.NameTable);
+    XmlNamespaceManager nsmgr = new(document.NameTable);
     nsmgr.AddNamespace(XmlPaths.NamespacePrefix, document.DocumentElement.NamespaceURI);
     return nsmgr;
   }

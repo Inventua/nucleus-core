@@ -52,13 +52,17 @@
   </Target>
   
 	<Target Name="GetPackageAssemblies" AfterTargets="PostBuildEvent">
-		<XmlPeek XmlInputPath="package.xml" Namespaces="&lt;Namespace Prefix='p' Uri='urn:nucleus/schemas/package/1.0'/&gt;" Query="//p:package/p:components/p:component/p:folder[@name='Bin' or @name='bin']/p:file/@name">
-			<Output TaskParameter="Result" ItemName="_XmlPackageAssemblies" />
-		</XmlPeek>
+    <GetPackageAssemblies PackageFile = "Package.xml" AssembliesFolder = "bin\$(Configuration)\$(TargetFramework)\">
+      <Output TaskParameter="Content" ItemName="_PackageAssemblyFiles" />
+    </GetPackageAssemblies>    
 		<ItemGroup>
-			<PackageAssemblies Include="@(_XmlPackageAssemblies->'bin\$(Configuration)\$(TargetFramework)\%(Identity)')" />
+			<PackageAssemblies Include="@(_PackageAssemblyFiles->'bin\$(Configuration)\$(TargetFramework)\%(Identity)')" />
 		</ItemGroup>
 	</Target>
+  <UsingTask
+    TaskName = "GetPackageAssemblies"
+    AssemblyFile="$(NUCLEUS_TOOLS_PATH)Nucleus.DeveloperTools.MSBuild.dll">
+  </UsingTask>
 
   <Target Name="ValidateNucleusToolsPath" AfterTargets="PostBuildEvent">
     <Warning
@@ -183,8 +187,7 @@
 		<Copy SourceFiles="@(OutputAssemblies)" DestinationFolder="$(NUCLEUS_PATH)Extensions\$(ExtensionFolder)\bin\%(RecursiveDir)" Retries="2" />
 		<Copy SourceFiles="@(PackageContents)" DestinationFolder="$(NUCLEUS_PATH)Extensions\$(ExtensionFolder)\%(RelativeDir)\%(RecursiveDir)" Retries="2" />
 		
-		<RemoveDir Directories="$(NUCLEUS_PATH)_OLD-$(ExtensionFolder)" />
-		
+		<RemoveDir Directories="$(NUCLEUS_PATH)_OLD-$(ExtensionFolder)" />		
 	</Target>
 
 	<!-- Create a install package (zip file) if the project is being built in release configuration -->
@@ -199,6 +202,15 @@
 
 		<RemoveDir Directories="AppPackage" />
 	</Target>
+
+  <Target Name = "FixWebAssemblyFiles" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release'">
+    <FixWebAssemblyFiles PackageFile = "Package.xml" ZipFile="$(ExtensionFolder)_Extension_$(PackageVersion).zip" />
+  </Target>
+  <UsingTask
+    TaskName = "FixWebAssemblyFiles"
+    AssemblyFile="$(NUCLEUS_TOOLS_PATH)Nucleus.DeveloperTools.MSBuild.dll">
+  </UsingTask>
+  
 
   <!-- if SigningCertificateIdentity hasn't already been set, read it from the NUCLEUS_SIGNING_CERTIFICATE_IDENTITY environment variable  -->
   <Target Name="GetSignatureIdentity" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release' AND '$(SigningCertificateIdentity)' == ''">    

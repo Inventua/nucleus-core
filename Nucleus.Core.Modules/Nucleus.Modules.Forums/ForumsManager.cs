@@ -22,6 +22,7 @@ public class ForumsManager
   {
     public const string Forum = Nucleus.Modules.Forums.Models.Forum.URN + "/permissiontype";
   }
+
   public static class PermissionScopes
   {
     public static string FORUM_VIEW = $"{PermissionScopeNamespaces.Forum}/{PermissionType.PermissionScopeTypes.VIEW}";
@@ -136,7 +137,7 @@ public class ForumsManager
   /// <summary>
   /// Delete the specifed <see cref="Forum"/> from the database.
   /// </summary>
-  /// <param name="Forums"></param>
+  /// <param name="forum"></param>
   public async Task Delete(Forum forum)
   {
     await this.PermissionsManager.DeletePermissions(forum.Permissions);
@@ -151,9 +152,9 @@ public class ForumsManager
   }
 
   /// <summary>
-  /// List all <see cref="Forum"/>s within the specified site.
+  /// List all <see cref="Forum"/>s within the specified group.
   /// </summary>
-  /// <param name="site"></param>
+  /// <param name="group"></param>
   /// <returns></returns>
   public async Task<List<Forum>> List(Group group)
   {
@@ -167,7 +168,6 @@ public class ForumsManager
     }
 
     return results;
-
   }
 
   /// <summary>

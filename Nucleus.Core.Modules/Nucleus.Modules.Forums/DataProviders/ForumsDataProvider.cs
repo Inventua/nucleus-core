@@ -345,7 +345,12 @@ namespace Nucleus.Modules.Forums.DataProviders
 				.Include(settings => settings.StatusList)
 					.ThenInclude(statuslist => statuslist.Items)
 				.Include(forum => forum.AttachmentsFolder)
-				.AsSplitQuery()
+          .ThenInclude(folder => folder.Permissions)
+            .ThenInclude(permission => permission.Role)
+        .Include(forum => forum.AttachmentsFolder)
+          .ThenInclude(folder => folder.Permissions)
+            .ThenInclude(permission => permission.PermissionType)
+        .AsSplitQuery()
 				.AsNoTracking()
 				.FirstOrDefaultAsync();
 		}

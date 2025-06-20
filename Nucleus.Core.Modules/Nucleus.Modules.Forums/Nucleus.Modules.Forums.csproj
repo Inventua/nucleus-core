@@ -1,23 +1,24 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
-		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
-		<DisableFastUpToDateCheck>True</DisableFastUpToDateCheck>
-		<RootNamespace>Nucleus.Modules.Forums</RootNamespace>
-		<EnableDefaultContentItems>false</EnableDefaultContentItems>
-		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-		<RazorCompileOnBuild>false</RazorCompileOnBuild>
-	</PropertyGroup>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <DisableFastUpToDateCheck>True</DisableFastUpToDateCheck>
+    <RootNamespace>Nucleus.Modules.Forums</RootNamespace>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <RazorCompileOnBuild>true</RazorCompileOnBuild>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<FrameworkReference Include="Microsoft.AspNetCore.App" />
-	</ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 
-<ItemGroup>
-		<None Remove="**\*.vspscc" />
-		<None Remove="**\*.scc" />
-		<None Remove="*.zip" />
-	</ItemGroup>
+  <ItemGroup>
+    <None Remove="**\*.vspscc" />
+    <None Remove="**\*.scc" />
+    <None Remove="*.zip" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="DataProviders\Migrations\Scripts\01.00.00.json" />
@@ -48,12 +49,12 @@
 
   <ItemGroup>
     <Content Include="license.txt" />
-    <Content Include="settings.min.css" />
-    <Content Include="viewer.css" />
+    <EmbeddedResource Include="settings.min.css" />
+    <EmbeddedResource Include="viewer.css" />
     <Content Include="package.xml" />
     <Content Include="readme.md" />
-    <Content Include="settings.css" />
-    <Content Include="viewer.min.css" />
+    <EmbeddedResource Include="settings.css" />
+    <EmbeddedResource Include="viewer.min.css" />
     <Content Include="Views\_GroupPermissions.cshtml" />
     <Content Include="Views\ManageSubscriptions.cshtml" />
     <Content Include="Views\_ForumList.cshtml" />
@@ -82,15 +83,17 @@
     <PackageReference Include="Inventua.Nucleus.Data.EntityFramework" Version="3.0.0" />
     <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0" />
     <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0" />
+    <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />
   </ItemGroup>
 
-	<PropertyGroup Label="Nucleus">
-		<ExtensionFolder>Forums</ExtensionFolder>
+  <PropertyGroup Label="Nucleus">
+    <ExtensionFolder>Forums</ExtensionFolder>
     <Version>3.0.2</Version>
     <Product>Nucleus</Product>
-    <Copyright>© Inventua Pty Ltd</Copyright>    
-		<NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
-	</PropertyGroup>
+    <Copyright>© Inventua Pty Ltd</Copyright>
+    <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>
+  </PropertyGroup>
 
-	<Import Label="ModulePostBuild" Project="$(NUCLEUS_PATH)module.build.targets" Condition="Exists('$(NUCLEUS_PATH)module.build.targets')" />
+  <Import Label="ModulePostBuild" Project="$(NUCLEUS_PATH)module.build.targets" Condition="Exists('$(NUCLEUS_PATH)module.build.targets')" />
 </Project>

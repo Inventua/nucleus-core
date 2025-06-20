@@ -20,26 +20,28 @@
       </moduleDefinition>
       <file name="readme.md" />
       <file name="license.txt" />
-      <file name="viewer.css" />
-      <file name="settings.css" />
-      <file name="viewer.min.css" />
-      <file name="settings.min.css" />
       <folder name="bin">
         <file name="Nucleus.Modules.Forums.dll" />
       </folder>
-      <folder name="Views">
-        <file name="ListForums.cshtml" />
-        <file name="ViewForum.cshtml" />
-        <file name="Settings.cshtml" />
-        <file name="GroupEditor.cshtml" />
-        <file name="_GroupPermissions.cshtml" />
-        <file name="_ForumList.cshtml" />
-        <file name="ForumEditor.cshtml" />
-        <file name="ViewPost.cshtml" />
-        <file name="EditPost.cshtml" />
-        <file name="ReplyPost.cshtml" />
-        <file name="ManageSubscriptions.cshtml" />
-      </folder>
+      <cleanup>
+        <file name="viewer.css" />
+        <file name="settings.css" />
+        <file name="viewer.min.css" />
+        <file name="settings.min.css" />
+        <folder name="Views">
+          <file name="ListForums.cshtml" />
+          <file name="ViewForum.cshtml" />
+          <file name="Settings.cshtml" />
+          <file name="GroupEditor.cshtml" />
+          <file name="_GroupPermissions.cshtml" />
+          <file name="_ForumList.cshtml" />
+          <file name="ForumEditor.cshtml" />
+          <file name="ViewPost.cshtml" />
+          <file name="EditPost.cshtml" />
+          <file name="ReplyPost.cshtml" />
+          <file name="ManageSubscriptions.cshtml" />
+        </folder>
+      </cleanup>
     </component>
   </components>
 </package>

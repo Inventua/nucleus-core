@@ -26,7 +26,7 @@ namespace Nucleus.Modules.Forums.ViewModels
 		public IEnumerable<SelectListItem> AvailableRoles { get; set; } 
 		public IEnumerable<List> Lists { get; set; }
 		public IEnumerable<PermissionType> ForumPermissionTypes { get; set; }
-		public PermissionsList GroupPermissions { get; set; } = new();
+		public PermissionsList GroupPermissions { get; set; } = [];
 		
 	}
 }

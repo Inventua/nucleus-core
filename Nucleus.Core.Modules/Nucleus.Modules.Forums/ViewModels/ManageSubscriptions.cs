@@ -11,8 +11,8 @@ namespace Nucleus.Modules.Forums.ViewModels
 	{
     public Boolean CanSubscribe { get; set; } = true;
 
-    public IList<Group> Groups { get; set; }
-    public IList<Forum> Forums { get; set; }
+    public IEnumerable<Group> Groups { get; set; }
+    public IEnumerable<Forum> Forums { get; set; }
 
     public UserSubscriptions Subscriptions { get; set; }
 	}

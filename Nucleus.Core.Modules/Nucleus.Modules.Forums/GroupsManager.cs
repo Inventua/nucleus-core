@@ -66,12 +66,13 @@ public class GroupsManager
 						result.Settings = new();
 					}
 
-					result.Forums = new List<Forum>();
+					List<Forum> forums = [];
 					foreach (Guid forumId in await provider.ListForums(result))
 					{
-						result.Forums.Add(await this.ForumsManager.Get(forumId));
+						forums.Add(await this.ForumsManager.Get(forumId));
 					}
-					await CheckPermissionsExist(result);
+          result.Forums = forums;
+          await CheckPermissionsExist(result);
 				}
 
 				return result;

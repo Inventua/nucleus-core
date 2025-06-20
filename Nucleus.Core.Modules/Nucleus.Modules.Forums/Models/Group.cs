@@ -25,8 +25,8 @@ namespace Nucleus.Modules.Forums.Models
 
 		public Settings Settings { get; set; }
 
-		public IList<Forum> Forums { get; set; }
+		public List<Forum> Forums { get; set; }
 
-		public List<Permission> Permissions { get; set; } = new();
+		public List<Permission> Permissions { get; set; } = [];
 	}
 }

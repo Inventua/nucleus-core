@@ -49,30 +49,33 @@ function _handleContentLoaded(e, args)
     });
   }
 
-  // Set heading	
-  var heading = jQuery('.nucleus-control-panel-heading').first();
-  if (heading.length !== 0)
+  if (args.target.is('.nucleus-adminpage.nucleus-admin-content'))
   {
-    jQuery('#nucleus-control-panel-heading').html(heading.html());
-    jQuery('#nucleus-control-panel-heading').show();
-    heading.remove();
-  }
-
-  // set help icon
-  var helpLink = jQuery('.nucleus-help-url').first();
-  var controlPanelHelpLink = jQuery('#nucleus-control-panel-helpbutton');
-  if (controlPanelHelpLink.length !== 0)
-  {
-    if (helpLink.length !== 0)
+    // Set heading	
+    var heading = jQuery('.nucleus-control-panel-heading').first();
+    if (heading.length !== 0)
     {
-      controlPanelHelpLink.attr('href', helpLink.attr('href'));
-      controlPanelHelpLink.removeClass('collapse');
-      helpLink.hide();
+      jQuery('#nucleus-control-panel-heading').html(heading.html());
+      jQuery('#nucleus-control-panel-heading').show();
+      heading.remove();
     }
-    else
+    
+  // set help icon
+    var helpLink = jQuery('.nucleus-help-url').first();
+    var controlPanelHelpLink = jQuery('#nucleus-control-panel-helpbutton');
+    if (controlPanelHelpLink.length !== 0)
     {
-      controlPanelHelpLink.attr('href', '');
-      controlPanelHelpLink.addClass('collapse');
+      if (helpLink.length !== 0)
+      {
+        controlPanelHelpLink.attr('href', helpLink.attr('href'));
+        controlPanelHelpLink.removeClass('collapse');
+        helpLink.remove();
+      }
+      else 
+      {
+        controlPanelHelpLink.attr('href', '');
+        controlPanelHelpLink.addClass('collapse');
+      }
     }
   }
 

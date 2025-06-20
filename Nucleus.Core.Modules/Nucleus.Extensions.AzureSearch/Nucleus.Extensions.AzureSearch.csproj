@@ -58,7 +58,7 @@
 		<PackageReference Include="Azure.Storage.Blobs" Version="12.23.0" />
 		<PackageReference Include="HtmlAgilityPack" Version="1.11.72" />
 		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0" />
-		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0" />
+		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.5-alpha-1.6" />
 
     <!-- 
       Azure.Storage.Blobs references Azure.Storage.Common which references Azure.Core, which references System.ClientModel >= 1.1.0, but in .NET9, 

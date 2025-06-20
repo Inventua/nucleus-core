@@ -38,6 +38,11 @@ public class PackageResult
     public Boolean IsSignatureValid { get; set; }
 
     /// <summary>
+    /// The signature date.
+    /// </summary>
+    public DateTime Date { get; set; }
+
+    /// <summary>
     /// Name of the certificate used to sign the package.
     /// </summary>
     public string SignedBy { get; set; }

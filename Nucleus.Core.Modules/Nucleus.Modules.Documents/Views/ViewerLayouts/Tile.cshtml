@@ -4,10 +4,10 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Modules.Documents.ViewModels
 @using Nucleus.Modules.Documents.HtmlHelpers
-@* @Html.AddStyle("~!/Tile.css") *@
 <div class="documents">
   @if (Model.AllowSorting)
   {
+    @Html.AddScript("~!/Tile.js")
     <span>Sort by:</span>
 
     <div class="document-sort-list" aria-label="Sort By">
@@ -17,22 +17,22 @@
       </div>
 
       <ul class="collapse">
-        <li>@Html.LinkButton("", "Title", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Title)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Title)}", false, new { data_target = ".Documents.parent()" })</li>
+        <li>@Html.LinkButton("", "Title", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Title)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Title)}", false, new {  })</li>
         @if (Model.ShowCategory)
         {
-          <li>@Html.LinkButton("", "Category", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Category)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Category)}", false, new { data_target = ".Documents.parent()" })</li>
+          <li>@Html.LinkButton("", "Category", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Category)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Category)}", false, new {  })</li>
         }
         @if (Model.ShowModifiedDate)
         {
-          <li>@Html.LinkButton("", "Modified Date", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.ModifiedDate)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.ModifiedDate)}", false, new { data_target = ".Documents.parent()" })</li>
+          <li>@Html.LinkButton("", "Modified Date", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.ModifiedDate)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.ModifiedDate)}", false, new {  })</li>
         }
         @if (Model.ShowSize)
         {
-          <li>@Html.LinkButton("", "Size", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Size)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Size)}", false, new { data_target = ".Documents.parent()" })</li>
+          <li>@Html.LinkButton("", "Size", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Size)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Size)}", false, new {  })</li>
         }
         @if (Model.ShowDescription)
         {
-          <li>@Html.LinkButton("", "Description", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Description)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Description)}", false, new { data_target = ".Documents.parent()" })</li>
+          <li>@Html.LinkButton("", "Description", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Description)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Description)}", false, new {  })</li>
         }
       </ul>
     </div>
@@ -68,21 +68,3 @@
     }
   </div>
 </div>
-
-@if (Model.AllowSorting)
-{
-  <script>
-    // allow clicks outside the dropdown to close it
-    jQuery(document).on('click', function (event)
-    {
-      jQuery('.document-sort-list ul').removeClass('show');
-    });
-
-    jQuery('.document-sort-list-selected').on('click', function (event)
-    {
-      jQuery(this).siblings('ul').addClass('show');
-      event.stopPropagation();
-      event.preventDefault();
-    });
-  </script>
-}

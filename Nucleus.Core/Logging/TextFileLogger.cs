@@ -148,11 +148,11 @@ internal partial class TextFileLogger : ILogger
 
     if (exception != null)
     {
-      return $"A,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)} {exception.Message}: {exception}".Replace(Environment.NewLine, "|").Replace("\n", "");
+      return $"A,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)} {exception.Message}: {exception}".ReplaceLineEndings().Replace(Environment.NewLine, "|").Replace("\n", "");
     }
     else
     {
-      return $"A,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)}".Replace(Environment.NewLine, "|");
+      return $"A,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)}".ReplaceLineEndings().Replace(Environment.NewLine, "|");
     }
   }
 

@@ -49,18 +49,18 @@ namespace Nucleus.Extensions.GoogleAnalytics.Controllers
 		}
 
 		[HttpGet]
-		public ActionResult RenderGoogleAnalyticsScript(string id)
+		public ActionResult RenderGoogleAnalyticsScript(string nonce)
 		{
 			ControllerContext.HttpContext.Response.ContentType = "text/javascript; charset=utf-8";
 
 			Response.GetTypedHeaders().CacheControl =
 				new Microsoft.Net.Http.Headers.CacheControlHeaderValue()
 				{
-					Public=true,
-					MaxAge = TimeSpan.FromDays(30)
-				};
+          NoCache = true,
+          NoStore = true
+        };
 
-			return View("AnalyticsScript", BuildSettingsViewModel(null));
+			return View("AnalyticsScript", BuildRenderViewModel(nonce));
 		}
 
 		private ViewModels.Settings BuildSettingsViewModel(ViewModels.Settings viewModel)
@@ -83,5 +83,22 @@ namespace Nucleus.Extensions.GoogleAnalytics.Controllers
 			return viewModel;
 		}
 
-	}
+    private ViewModels.Render BuildRenderViewModel(string nonce)
+    {      
+       ViewModels.Render viewModel = new() { Nonce = nonce };
+      
+
+      if (this.Context.Site.SiteSettings.TryGetValue(SETTING_ANALYTICS_ID, out string googleId))
+      {
+        viewModel.GoogleAnalyticsId = googleId;
+      }
+
+      if (this.Context.Site.SiteSettings.TryGetValue(SETTING_EXCLUDE_ADMINISTRATORS, out Boolean excludeAdmins))
+      {
+        viewModel.ExcludeAdministrators = excludeAdmins;
+      }
+
+      return viewModel;
+    }
+  }
 }

@@ -1,20 +1,14 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.FileSystem;
-using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Modules.IFrame.Models;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Nucleus.Modules.IFrame.Controllers;
+
 [Extension("IFrame")]
 public class IFrameViewerController : Controller
 {
@@ -84,7 +78,12 @@ public class IFrameViewerController : Controller
 
       if (cssStyle.Length > 0)
       {
-        viewModel.FrameAttributes.Add("style", cssStyle.ToString());
+        // render a <style> instead of adding a style attribute so that this module works with a 
+        // Content-Security-Policy that disallows inline styles. The NonceTagHelper automatically adds 
+        // a nonce attribute to <style> tags.
+        string cssClass = $"_frame-{this.Context.Module.Id}";
+        viewModel.CustomStyles = $".{cssClass} {{{cssStyle.ToString()}}}";
+        viewModel.FrameAttributes.Add("class", cssClass);
       }
       
       return View("Viewer", viewModel);

@@ -5,7 +5,7 @@
   <description>
 		Nucleus search provider for Azure Search.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="AzureSearch" optional="false">
       <controlPanelExtensionDefinition id="204D31FE-3B6B-47F8-B435-B8470F6462D5">

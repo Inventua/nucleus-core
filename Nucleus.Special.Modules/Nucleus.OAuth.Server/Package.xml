@@ -7,7 +7,7 @@
 		to other web sites and applications. Users can use their Nucleus credentials to access web sites which are configured 
 		to use Nucleus as their OAuth2 identity provider.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="OAuth Server" optional="false">
       <controlPanelExtensionDefinition id="2a55b505-2089-4e7c-9c0b-3111812d21bc">

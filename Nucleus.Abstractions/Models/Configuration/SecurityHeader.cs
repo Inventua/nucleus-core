@@ -6,20 +6,20 @@ using System.Threading.Tasks;
 
 namespace Nucleus.Abstractions.Models.Configuration
 {
-	/// <summary>
-	/// Class used to read settings for security headers.
-	/// </summary>
-	public class SecurityHeaderOption
+  /// <summary>
+  /// Class used to read settings for security headers. Security header options override the default behavior of SecurityHeadersMiddleware.
+  /// </summary>
+  public class SecurityHeader
 	{
 		/// <summary>
 		/// Header name.
 		/// </summary>
-		public string HeaderName { get; private set; }
+		public string Name { get; private set; }
 
 		/// <summary>
 		/// Header value.
 		/// </summary> 
-		public string HeaderValue { get; private set; }
+		public string Value { get; private set; }
 
 	}
 }

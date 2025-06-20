@@ -5,7 +5,7 @@
   <description>
 		This module works with the Azure Search extension and service to provide an AI-powered chat service.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="AzureAIChat" optional="false">
       <moduleDefinition id="81046b51-6666-414c-b33e-a830daf5855e">

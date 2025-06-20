@@ -54,6 +54,9 @@ public static class CoreServiceExtensions
     AddOption<SecurityHeaderOptions>(services, configuration, SecurityHeaderOptions.Section);
     // Add middleware
     services.AddSingleton<SecurityHeadersMiddleware>();
+    // add Context Security Policy reporting endpoint
+    //_csp-reports
+
     return services;
   }
 

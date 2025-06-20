@@ -65,7 +65,14 @@ namespace Nucleus.Core.FileSystemProviders
 			}
 		}
 
-		private string BuildPath(string path)
+    /// <inheritdoc />
+    public override string GetRootUri()
+    {
+      // Local file system has the same root URI, as the site;
+      return "";
+    }
+
+    private string BuildPath(string path)
 		{
 			if (String.IsNullOrEmpty(path))
 			{

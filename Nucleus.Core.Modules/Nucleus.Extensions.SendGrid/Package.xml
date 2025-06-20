@@ -5,7 +5,7 @@
   <description>
 		Adds support for sending emails using the Twilio SendGrid API.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="SendGrid Mail" optional="false">
       <file name="readme.txt" />

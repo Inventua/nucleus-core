@@ -44,9 +44,9 @@ files to your package.xml without having to edit the file manually.
 ```
 
 
-### Manifest (package.xml)
+### Manifest (package.xml) Elements
 
-## `<package>`
+#### `<package>`
 The root element of a manifest file is the `<package>` element.  It must have a unique id (guid) and must include the `xmlns="urn:nucleus/schemas/package/1.0"` attribute.
 
 The package element contains:
@@ -61,7 +61,7 @@ The package element contains:
 | compatibility    | No        | (element)   The compatibility element defines which Nucleus versions that the extension is compatible with. |
 | components       | Yes       | (element)   The components element contains one or more `<component>` elements which provide installation instructions to Nucleus.  |
 
-## `<publisher>` 
+#### `<publisher>` 
 
 {.table-0-0-75}
 | Name             | Required? | Description                                                                          |
@@ -70,7 +70,7 @@ The package element contains:
 | url              | No        | (attribute) Your website url, or the Url for product information for your extension. |
 | email            | No        | (attribute) A support email address for your extension.   |
 
-## `<compatibility>` 
+#### `<compatibility>` 
 
 {.table-0-0-75}
 | Name             | Required? | Description                                                                          |
@@ -81,10 +81,10 @@ The package element contains:
 The `maxVersion` attribute is not required, but is recommended.  You can use '*' in place of any parts of the version.
 
 
-## `<components>` 
+#### `<components>` 
 The `<components>` element wraps one or more `<component>` elements.
 
-## `<component>` 
+#### `<component>` 
 
 {.table-0-0-75}
 | Name             | Required? | Description                                                                          |
@@ -95,7 +95,7 @@ The `<components>` element wraps one or more `<component>` elements.
 The `<component>` element can contain any combination of:  moduleDefinition, layoutDefinition, containerDefinition, controlPanelExtensionDefinition, 
 file, folder, cleanup.
 
-## `<moduleDefinition>` 
+#### `<moduleDefinition>` 
 Modules must specify additional information for use by Nucleus.
 
 {.table-0-0-75}
@@ -113,7 +113,7 @@ Modules must specify additional information for use by Nucleus.
 > The classTypeName is the assembly-qualified name for your controller class.  You need to include the class name (including namespace) followed by a comma, then the assembly name (without .dll).  You
 do not need to include version, culture or the public key token.
 
-## `<layoutDefinition>` 
+#### `<layoutDefinition>` 
 Layouts must specify additional information for use by Nucleus.
 
 {.table-0-0-75}
@@ -123,7 +123,7 @@ Layouts must specify additional information for use by Nucleus.
 | friendlyName     | Yes       | (element)   The display name for your layout.  This is displayed in the Nucleus user interface. |
 | relativePath     | Yes       | (element)   The path to the layout view (razor page), relative to the root of your extension.  |
 
-## `<containerDefinition>` 
+#### `<containerDefinition>` 
 Containers must specify additional information for use by Nucleus.
 
 {.table-0-0-75}
@@ -133,7 +133,7 @@ Containers must specify additional information for use by Nucleus.
 | friendlyName     | Yes       | (element)   The display name for your container.  This is displayed in the Nucleus user interface. |
 | relativePath     | Yes       | (element)   The path to the container view (razor page), relative to the root of your extension.  |
 
-## `<controlPanelExtensionDefinition>` 
+#### `<controlPanelExtensionDefinition>` 
 Control panel extensions must specify additional information for use by Nucleus.
 
 {.table-0-0-75}
@@ -146,8 +146,9 @@ Control panel extensions must specify additional information for use by Nucleus.
 | extensionName    | Yes       | (element)  The name of the extension that the control panel extension belongs to.  This value must match the value of the `Extension()` attribute in your controller class and is used for MVC routing. |
 | scope            | Yes       | (element)  Specifies whether the control panel extension is added to the `Manage` or `Settings` control panel.  The allowed values are `Site` or `Global`.  If your control panel extension saves settings for the current site, choose `Site`.  If your settings are for the entire Nucleus instance, choose `Global`. |
 | editAction       | Yes       | (element)  The name of the Controller Action to run when the user selects the control panel extension.  This action should render a View. |
+| icon             | No        | (element)  Specifies an icon to use in the `manage` or `settings` page. The icon value can be a character value, wrapped in a CDATA (example: <![CDATA[&#xf042;]]>) from [Material Symbols](https://fonts.google.com/icons), an SVG element, or the relative path to an image that you install as part of your package. Whatever way you specify your icon, the rendered size will be rendered as a 44x44 pixels. |
 
-## `<file>` 
+#### `<file>` 
 Specifies a file to copy during installation.  The file must be present in the package, in a folder location that matches the structure 
 represented by the manifest's file/folder elements.  The file is copied to /Extensions/extension-name/folder, where folder is the root when 
 the file element is a child of the `<components>`, or a sub-folder if the `<file>` element is a child of a `<folder>` element.
@@ -158,7 +159,7 @@ the file element is a child of the `<components>`, or a sub-folder if the `<file
 | name             | Yes       | (attribute) File name. |
 | uncompress       | No        | (attribute, boolean).  If set to true, and the file is a .zip file, the file will be un-compressed into the target folder. |
 
-## `<folder>` 
+#### `<folder>` 
 Specifies a folder.  `<folder>` elements can contain `<file>` elements or nested `<folder>` elements to represent the target folder structure within the /extensions/[folder-name] folder.
 
 {.table-0-0-75}
@@ -166,7 +167,7 @@ Specifies a folder.  `<folder>` elements can contain `<file>` elements or nested
 |------------------|-----------|--------------------------------------------------------------------------|
 | name             | Yes       | (attribute) Folder name, relative to the component folder name. |
 
-## `<cleanup>` 
+#### `<cleanup>` 
 Use the `<cleanup>` element to remove components during an upgrade when they are no longer needed.
 
 The `<cleanup>` element can contain any number of moduleDefinition, layoutDefinition, containerDefinition, controlPanelExtensionDefinition, 

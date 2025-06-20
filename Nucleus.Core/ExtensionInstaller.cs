@@ -13,7 +13,6 @@ using Nucleus.Extensions.Logging;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Collections.Generic;
-using Nucleus.Packaging.Signing;
 using Nucleus.Packaging;
 
 namespace Nucleus.Core;
@@ -501,7 +500,7 @@ public class ExtensionInstaller : IDisposable
   {
     // check signature
 
-    if (!ExtensionPackageSigning.HasSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
+    if (!Signing.HasSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
     {
       // packages are allowed to be unsigned
       this.SignatureValidation.IsSigned = false;
@@ -513,13 +512,13 @@ public class ExtensionInstaller : IDisposable
           
       try
       {
-        if (ExtensionPackageSigning.ValidateSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
+        if (Signing.ValidateSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
         {          
           if (this.IsCertificateValid())
           {
             this.SignatureValidation.IsSignatureValid = true;
-            this.SignatureValidation.SignedBy = ExtensionPackageSigning.GetPublisher(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME);
-            //return true;
+            this.SignatureValidation.SignedBy = Signing.GetPublisherFromSigningCertificate(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME);
+            this.SignatureValidation.Date = Signing.ReadSignatureFromPackage(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME).Date;
           }
           else
           {
@@ -556,7 +555,7 @@ public class ExtensionInstaller : IDisposable
   private Boolean IsCertificateValid()
   {
     // check signature
-    if (!ExtensionPackageSigning.HasSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
+    if (!Signing.HasSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
     {
       // packages are allowed to be unsigned, but this function should not be called if the package is unsigned.
       throw new InvalidOperationException("Cannot validate certificate chain for an unsigned package.");
@@ -565,7 +564,7 @@ public class ExtensionInstaller : IDisposable
     {
       try
       {
-        if (ExtensionPackageSigning.ValidateCertificateChain(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
+        if (Signing.ValidateCertificateChain(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
         {
           return true;
         }

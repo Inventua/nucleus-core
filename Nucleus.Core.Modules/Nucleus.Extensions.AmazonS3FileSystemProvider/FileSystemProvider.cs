@@ -11,6 +11,7 @@ using Microsoft.Extensions.Options;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
+using System.Net;
 
 namespace Nucleus.Extensions.AmazonS3FileSystemProvider
 {
@@ -62,13 +63,21 @@ namespace Nucleus.Extensions.AmazonS3FileSystemProvider
 			}
 		}
 
-		/// <summary>
-		/// Configure and return an instance of the AmazonS3Client class.
-		/// </summary>
-		/// <returns>
-		/// An instance of the AmazonS3Client class which can be used to call S3 API functions.
-		/// </returns>
-		private AmazonS3Client BuildClient()
+    /// <inheritdoc />
+    public override string GetRootUri()
+    {
+      PathUri path = new PathUri(this.RootPath, "");
+
+      return this.Options.ServiceUrl + "/" + path.BucketName + "/";
+    }
+
+    /// <summary>
+    /// Configure and return an instance of the AmazonS3Client class.
+    /// </summary>
+    /// <returns>
+    /// An instance of the AmazonS3Client class which can be used to call S3 API functions.
+    /// </returns>
+    private AmazonS3Client BuildClient()
 		{
 			AWSCredentials credentials = new BasicAWSCredentials(this.Options.AccessKey, this.Options.Secret);
 			AmazonS3Config config = new AmazonS3Config()

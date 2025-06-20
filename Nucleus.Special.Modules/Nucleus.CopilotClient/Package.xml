@@ -5,7 +5,7 @@
   <description>
 		Adds a connection to your Microsoft Copilot, which you create using Copilot Studio.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="CopilotClient" optional="false">
       <moduleDefinition id="8b80d359-1260-4b35-9416-dd70d89396a1">

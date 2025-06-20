@@ -5,7 +5,7 @@
   <description>
 		Tools for migrating your DotNetNuke DNN web site to Nucleus.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="DNNMigration" optional="false">
       <controlPanelExtensionDefinition id="022642F8-67E4-4956-9F41-97473377B692">

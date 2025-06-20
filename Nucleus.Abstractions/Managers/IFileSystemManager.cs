@@ -139,6 +139,13 @@ public interface IFileSystemManager
   public IReadOnlyList<FileSystemProviderInfo> ListProviders();
 
   /// <summary>
+  /// Return a list of base URIs for all file system providers.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <returns></returns>
+  public IEnumerable<string> ListProviderUris(Site site);
+
+  /// <summary>
   /// Return a folder with the Folders and Files properties populated.
   /// </summary>
   /// <param name="site"></param>

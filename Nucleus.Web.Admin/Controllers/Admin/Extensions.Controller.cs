@@ -434,6 +434,8 @@ public class ExtensionsController : Controller
 
   private async Task<ViewModels.Admin.Extensions.Index> BuildIndexViewModel(ViewModels.Admin.Extensions.Index viewModel)
   {
+    CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(15));
+
     viewModel.InstalledExtensions = [];
     viewModel.StoreOptions = this.StoreOptions.Value;
 
@@ -443,7 +445,7 @@ public class ExtensionsController : Controller
 
     try
     {
-      viewModel.AvailableUpgrades = await GetAvailableUpgrades(viewModel);
+      viewModel.AvailableUpgrades = await GetAvailableUpgrades(viewModel, cancellationTokenSource.Token);
     }
     catch (Exception ex) when (ex is TaskCanceledException || ex is HttpRequestException)
     {
@@ -488,7 +490,7 @@ public class ExtensionsController : Controller
     {
       try
       {
-        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId }, CancellationToken.None);
+        SubscriberResponse response = await this.RestApiClient.GetResponse<SubscriberResponse>(viewModel.SelectedStore.BaseUrl, viewModel.SelectedStore.APIPath, HttpMethod.Get, "get-subscriber", new { Id = viewModel.StoreSettings.StoreId }, cancellationTokenSource.Token);
         if (response == null)
         {
           // store Id is invalid
@@ -600,7 +602,7 @@ public class ExtensionsController : Controller
     };
   }
 
-  private async Task<List<ViewModels.Admin.Extensions.Index.AvailableUpgrade>> GetAvailableUpgrades(ViewModels.Admin.Extensions.Index viewModel)
+  private async Task<List<ViewModels.Admin.Extensions.Index.AvailableUpgrade>> GetAvailableUpgrades(ViewModels.Admin.Extensions.Index viewModel, CancellationToken cancellationToken)
   {
     ExtensionsStoreSettings settings;
     GetSelectedStore(viewModel);
@@ -616,8 +618,6 @@ public class ExtensionsController : Controller
       return [];
     }
 
-    CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(15));
-
     // call the store to retrieve available updates
     return await this.RestApiClient.GetResponse<List<AvailableUpgrade>>
     (
@@ -632,7 +632,7 @@ public class ExtensionsController : Controller
         Version = typeof(ExtensionsController).Assembly.GetName().Version,
         Track = settings.Track
       }, 
-      cancellationTokenSource.Token
+      cancellationToken
     );
   }
 

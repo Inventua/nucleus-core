@@ -47,7 +47,7 @@ namespace Nucleus.Extensions.GoogleAnalytics
 							
 							// Render the script (RenderGoogleAnalyticsScript action) 
 							// The id querystring value is present as a "cache buster", in case the user changes their analytics id
-							Nucleus.ViewFeatures.HtmlHelpers.AddScriptHtmlHelper.AddScript(executingContext.HttpContext,  urlHelper.NucleusAction("RenderGoogleAnalyticsScript", "GoogleAnalytics", "GoogleAnalytics") + $"?id={googleAnalyticsId}", false, 1001);
+							Nucleus.ViewFeatures.HtmlHelpers.AddScriptHtmlHelper.AddScript(executingContext.HttpContext,  urlHelper.NucleusAction("RenderGoogleAnalyticsScript", "GoogleAnalytics", "GoogleAnalytics", new { nonce=executingContext.HttpContext.Nonce() }), false, 1001);
 						}
 					}
 				}

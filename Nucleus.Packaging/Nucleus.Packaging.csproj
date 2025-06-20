@@ -1,16 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\Nucleus.Core\core.build.targets" />
   <PropertyGroup>
+    <!-- The assembly is a .net standard assembly so that it can be used by the Nucleus developer tools -->
     <TargetFramework>netstandard2.0</TargetFramework>
+    <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\Nucleus.Packaging.xml</DocumentationFile>
     
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<Description>Provides support for extension packaging.</Description>
     <LangVersion>latest</LangVersion>
     
-    <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
-    <!--<VersionPrefix>1.1.0.1-pre</VersionPrefix>
-    <VersionSuffix>a6.8</VersionSuffix>-->
-
 		<PackageOutputPath>$(SolutionDir)\..\Publish\Nuget Packages</PackageOutputPath>
 		<PackageProjectUrl>https://www.nucleus-cms.com</PackageProjectUrl>
 		<PackageTags>Nucleus</PackageTags>
@@ -18,17 +16,16 @@
 		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
 		<PackageId>Inventua.$(AssemblyName)</PackageId>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    
-    <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
-    <!--<VersionPrefix>1.1.0.1-pre</VersionPrefix>
-    <VersionSuffix>a6.8</VersionSuffix>-->    
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>    
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="license.txt" Pack="true" PackagePath="" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="9.0.6" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Update="README.md">
@@ -36,5 +33,4 @@
       <Pack>True</Pack>
     </None>
   </ItemGroup>
-
 </Project>

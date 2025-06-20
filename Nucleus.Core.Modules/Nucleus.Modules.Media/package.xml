@@ -6,7 +6,7 @@
   <description>
     The media module presents multimedia content on a page.  It can be used to show video, images, PDF documents within your page, and will render a download link for other file types.
   </description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
     <component folderName="Media" optional="false">
       <moduleDefinition id="2ffdf8a4-edab-48e5-80c6-7b068e4721bb">

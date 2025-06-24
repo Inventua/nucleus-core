@@ -2,33 +2,33 @@
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }
 
 @property --title-color
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }
 
 @property --title-background-color
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }
 
 @property --title-padding
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }
 
 @property --title-margin
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }

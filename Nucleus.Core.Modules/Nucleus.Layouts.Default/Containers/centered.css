@@ -2,19 +2,19 @@
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }
 
 @property --title-alignment
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }
 
 @property --content-alignment
 {
   /* disabled: true */
   syntax: "*";
-  inherits: false;
+  inherits: true;
 }

@@ -1,14 +1,20 @@
 ﻿@property --container-alignment
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }
 
 @property --title-alignment
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }
 
 @property --content-alignment
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }

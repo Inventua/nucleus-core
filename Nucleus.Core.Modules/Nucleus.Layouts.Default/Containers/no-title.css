@@ -1,24 +1,34 @@
 ﻿@property --title-alignment
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }
 
 @property --title-color
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }
 
 @property --title-background-color
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }
 
 @property --title-padding
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }
 
 @property --title-margin
 {
   /* disabled: true */
+  syntax: "*";
+  inherits: false;
 }

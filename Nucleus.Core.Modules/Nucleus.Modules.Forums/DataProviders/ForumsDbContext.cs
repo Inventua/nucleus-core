@@ -93,8 +93,12 @@ public class ForumsDbContext : Nucleus.Data.EntityFramework.DbContext
 		builder.Entity<Settings>().ToTable("ForumSettings");
 		builder.Entity<Settings>().Property<Guid>("RelatedId");
 		builder.Entity<Settings>().HasKey("RelatedId");
+    builder.Entity<Permission>()
+      .HasOne<Nucleus.Abstractions.Models.FileSystem.Folder>()
+      .WithMany(settings => settings.Permissions)
+      .HasForeignKey("RelatedId");
 
-		builder.Entity<Settings>()
+    builder.Entity<Settings>()
 			.HasOne(settings => settings.StatusList)
 			.WithMany()
 			.HasForeignKey("StatusListId");

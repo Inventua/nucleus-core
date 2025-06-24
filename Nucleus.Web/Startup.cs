@@ -341,6 +341,7 @@ public class Startup
 
       app.UseNucleusOpenTelemetryEndPoint(this.Configuration, this.Environment);
 
+      app.UseMiddleware<SecurityHeadersMiddleware>();
       app.UseRequestLocalization();
 
       // check & warn if the text file logger configuration is invalid
@@ -390,7 +391,6 @@ public class Startup
       app.UseMiddleware<Nucleus.Core.FileSystemProviders.FileIntegrityCheckerMiddleware>();
       app.UseMiddleware<ModuleRoutingMiddleware>();
 
-      app.UseMiddleware<SecurityHeadersMiddleware>();
 
       app.UseAuthorization();
       app.UseControlPanel(this.Configuration.GetSection("Nucleus:ControlPanel:Name").Value);

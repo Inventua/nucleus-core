@@ -16,6 +16,7 @@ using Microsoft.Extensions.Options;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Conversion;
 using Nucleus.Abstractions.EventHandlers;
+using Nucleus.Abstractions.EventHandlers.SystemEventTypes;
 using Nucleus.Abstractions.Mail;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -52,10 +53,17 @@ public static class CoreServiceExtensions
   {
     // Register action & post-configuration for security header options 
     AddOption<SecurityHeaderOptions>(services, configuration, SecurityHeaderOptions.Section);
+
     // Add middleware
     services.AddSingleton<SecurityHeadersMiddleware>();
-    // add Context Security Policy reporting endpoint
-    //_csp-reports
+
+    // We listen for Page/PageModule updates in the SecurityHeadersMiddleware, so that we can clear the cache, so we need to register
+    // it as a singleton system event handler for each combination of those events.
+    services.AddSingleton<ISingletonSystemEventHandler<Page, Create>>( services => { return services.GetRequiredService<SecurityHeadersMiddleware>(); });
+    services.AddSingleton<ISingletonSystemEventHandler<Page, Update>>(services => { return services.GetRequiredService<SecurityHeadersMiddleware>(); });
+
+    services.AddSingleton<ISingletonSystemEventHandler<PageModule, Create>>( services => { return services.GetRequiredService<SecurityHeadersMiddleware>(); });
+    services.AddSingleton<ISingletonSystemEventHandler<PageModule, Update>>(services => { return services.GetRequiredService<SecurityHeadersMiddleware>(); });
 
     return services;
   }

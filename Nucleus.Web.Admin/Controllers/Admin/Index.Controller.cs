@@ -1,15 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Managers;
-using Nucleus.Abstractions;
+using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
 
@@ -24,16 +18,20 @@ public class IndexController : Controller
   /// Current Nucleus context.
   /// </summary>
   /// <remarks>
-  /// For requests to the admin components, the context will only ever contain a Site, the Page and Module properties will be null.
+  /// For requests to the admin components, the context will only ever contain a Site, the Page and Module properties 
+  /// will be null.
   /// </remarks>
   private Context Context { get; set; }
   private IPageManager PageManager { get; }
+  private IOptions<StoreOptions> StoreOptions { get; }
 
-  public IndexController(ILogger<IndexController> Logger, Context context, IPageManager pageManager)
+  public IndexController(Context context, IPageManager pageManager, IOptions<StoreOptions> storeOptions, ILogger<IndexController> logger)
   {
-    this.Logger = Logger;
     this.Context = context;
     this.PageManager = pageManager;
+    this.StoreOptions = storeOptions;
+
+    this.Logger = logger;
   }
 
   /// <summary>
@@ -54,10 +52,14 @@ public class IndexController : Controller
       IsSiteAdmin = ControllerContext.HttpContext.User.IsSiteAdmin(Context.Site),
 
       CanEditPage = ControllerContext.HttpContext.User.HasEditPermission(this.Context.Site, page),
-      CanEditContent = ControllerContext.HttpContext.User.CanEditContent(this.Context.Site, page)
-    };
-    viewModel.IsEditMode = (viewModel.CanEditContent && ControllerContext.HttpContext.User.IsEditing(ControllerContext.HttpContext));
+      CanEditContent = ControllerContext.HttpContext.User.CanEditContent(this.Context.Site, page),
 
+      StoreUrls = this.StoreOptions.Value
+        .Stores
+        .Select(store => new System.Uri(new System.Uri(store.BaseUrl), store.ViewerPath).ToString())
+    };
+
+    viewModel.IsEditMode = (viewModel.CanEditContent && ControllerContext.HttpContext.User.IsEditing(ControllerContext.HttpContext));
     viewModel.ControlPanelDockingCssClass = viewModel.CanEditContent && ControllerContext.HttpContext.IsTopDockSelected() ? "control-panel-dock-top" : "";
    
     return View("Index", viewModel);

@@ -4,7 +4,9 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Extensions
 @using Nucleus.Abstractions.Models.Configuration
+@using static Nucleus.Abstractions.Models.ClientResources.AllowedSource
 @Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
+@Html.AddAllowedSource(AllowedSourceTypes.FrameSrc, "https://www.google.com/")
 @if (Model.RecaptchaEnabled)
 {
   @Html.AddScript("https://www.google.com/recaptcha/api.js?render=explicit&onload=onRecaptchaLoadCallback", true)

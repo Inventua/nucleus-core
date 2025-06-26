@@ -52,6 +52,7 @@
     <Content Include="Views\_VerifyOtp.cshtml" />
     <EmbeddedResource Include="signup.js" />
     <EmbeddedResource Include="signup.min.js" />
+    <EmbeddedResource Include="Views\signup.css" />
     <EmbeddedResource Include="Views\userprofile.css" />
     <Content Include="Views\ChangePassword.cshtml" />
     <Content Include="Views\ResetPassword.cshtml" />

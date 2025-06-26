@@ -1,31 +1,65 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Nucleus.Abstractions.EventHandlers;
+using Nucleus.Abstractions.EventHandlers.SystemEventTypes;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Cache;
+using Nucleus.Abstractions.Models.ClientResources;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions;
+using Nucleus.Extensions.Authorization;
 
-namespace Nucleus.Core.Layout;
+namespace Nucleus.Core;
 
 /// <summary>
-/// Adds security headers to the response.
+/// Adds security headers to the response including a Content-Security-Policy.
 /// </summary>
-public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware
+public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
+  ISingletonSystemEventHandler<Page, Create>,
+  ISingletonSystemEventHandler<Page, Update>,
+  ISingletonSystemEventHandler<PageModule, Create>,
+  ISingletonSystemEventHandler<PageModule, Update>
 {
   private IFileSystemManager FileSystemManager { get; }
+  private IOptions<StoreOptions> StoreOptions { get; }
   private IOptions<SecurityHeaderOptions> Options { get; }
+  private ICacheManager CacheManager { get; }
 
-  private static ConcurrentDictionary<Guid, string> ContentSecurityPolicyCache { get; } = [];
+  private const string CSP_HEADER = "Content-Security-Policy";
 
-  public SecurityHeadersMiddleware(IFileSystemManager fileSystemManager, IOptions<SecurityHeaderOptions> options)
+  /// <summary>
+  /// Set of header names that should only be added to HTML responses.
+  /// </summary>
+  private static readonly IEnumerable<string> HtmlOnlyHeaderNames = [ CSP_HEADER ];
+
+  /// <summary>
+  /// Represents a cached Content Security Policy (CSP)
+  /// </summary>
+  public class ContentSecurityPolicy
+  {
+    public string Policy { get; set; }
+
+    public ContentSecurityPolicy(string policy)
+    {
+      this.Policy = policy;
+    }
+  }
+
+  //private static ConcurrentDictionary<string, string> ContentSecurityPolicyCache { get; } = [];
+
+  public SecurityHeadersMiddleware(IFileSystemManager fileSystemManager, ICacheManager cacheManager, IOptions<StoreOptions> storeOptions, IOptions<SecurityHeaderOptions> options)
   {
     this.FileSystemManager = fileSystemManager;
+    this.CacheManager = cacheManager;
+    this.StoreOptions = storeOptions;
     this.Options = options;
   }
 
@@ -43,96 +77,258 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware
     {
       AddHeader(context, option.Name, option.Value);
     }
-    
-    //AddHeader(context, "Content-Security-Policy", $"default-src 'self' {fileSystemUris}; script-src {fileSystemUris} {nonceRule} 'strict-dynamic'; style-src 'self' {fileSystemUris} {nonceRule}; img-src 'self' {fileSystemUris} data:; frame-ancestors 'self'; report-uri {reportUri}; report-to csp-endpoint");
-    
-    // If the Content-Security-Policy header is not already set and the request is for HTML content, generate and add it.
-    // This is the same check that is done in AddHeader, but is included here to save the performance overhead of generating
-    // the policy if it is not needed.
-    if (!context.Response.Headers.ContainsKey("Content-Security-Policy") && ShouldAddHeader(context, "Content-Security-Policy"))
-    {
-      Site site = context.RequestServices.GetService<Context>().Site;
-      string nonceRule = $"'nonce-{context.Nonce()}'";
-
-      if (!ContentSecurityPolicyCache.TryGetValue(site.Id, out string policy))
-      {
-        string fileSystemUris = site == null ? "" : String.Join(" ", this.FileSystemManager.ListProviderUris(site));
-      
-        Dictionary<string, string> policyDirectives = new(StringComparer.OrdinalIgnoreCase);
-
-        policyDirectives.Add("default-src", GenerateDirective("default-src", "'self' $paths", fileSystemUris));
-        // - in script-src, 'strict-dynamic' is required so that Google Analytics, the Monaco editor, etc can load scripts 
-        // - when 'strict-dynamic' is specified, 'self' is ignored
-        policyDirectives.Add("script-src", GenerateDirective("script-src", $"$paths $nonce 'strict-dynamic' 'wasm-unsafe-eval'", fileSystemUris));
-        policyDirectives.Add("style-src", GenerateDirective("style-src", $"'self' $paths $nonce", fileSystemUris));
-        policyDirectives.Add("img-src", GenerateDirective("img-src", "'self' $paths data:", fileSystemUris));
-        policyDirectives.Add("connect-src", GenerateDirective("connect-src", "'self'", fileSystemUris));
-
-        policyDirectives.Add("frame-ancestors", GenerateDirective("frame-ancestors", "'self'", fileSystemUris));
-        
-        // Nucleus extensions store
-        policyDirectives.Add("frame-src", GenerateDirective("frame-src", "'self' https://www.nucleus-cms.com/store", fileSystemUris));
-
-        if (!String.IsNullOrEmpty(this.Options.Value.ReportUri))
-        {
-          policyDirectives.Add("report-uri", GenerateDirective("report-uri", this.Options.Value.ReportUri, ""));
-          policyDirectives.Add("report-to", GenerateDirective("report-to", "csp-endpoint", ""));
-        }
-
-        // Add missing directives from config
-        foreach (SecurityDirective option in this.Options.Value.Directives.Where(directive => !policyDirectives.ContainsKey(directive.Name)))
-        {
-          policyDirectives.Add(option.Name, GenerateDirective(option.Name, String.IsNullOrEmpty(option.Value) ? "'self' $paths" : option.Value, option.Uris));
-        }
-
-        policy = String.Join("; ", policyDirectives.Values);
-        ContentSecurityPolicyCache[site.Id] = policy;
-      }
-
-      AddHeader(context, this.Options.Value.ReportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy", policy.Replace("$nonce", nonceRule));      
-    }
-
-    AddHeader(context, "Reporting-Endpoints", $"csp-endpoint=\"{this.Options.Value.ReportUri}\"");
 
     AddHeader(context, "X-Content-Type-Options", "nosniff");
-    AddHeader(context, "X-XSS-Protection", "1; mode=block");
+    AddHeader(context, "Cross-Origin-Opener-Policy", "same-origin");
+
+    // Removed X-XSS-Protection. Now that we are generating a full content-security-policy, we don't sent the non-standard 
+    // X-XSS-Protection header. From https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-XSS-Protection: "It is
+    // recommended that you use Content-Security-Policy instead of XSS filtering."
+    // AddHeader(context, "X-XSS-Protection", "1; mode=block");
+
     AddHeader(context, "Referrer-Policy", "same-origin");
     AddHeader(context, "X-Permitted-Cross-Domain-Policies", "none");
 
-    await next(context);
+    // only generate a content security policy if it was not already set by config, or by a previous middleware.
+    if (!context.Response.Headers.ContainsKey(CSP_HEADER) && ShouldAddHeader(context, CSP_HEADER))
+    {
+      // Content-Security-Policy header generation needs data from the response & to allow extensions to add allowed
+      // sources, so we need to generate it in .OnStarting.
+      context.Response.OnStarting(state =>
+      {
+        // If the Content-Security-Policy header is not already set and the response contains HTML, generate and add it.
+        // This is the same check that is done in AddHeader, but is included here to save the performance overhead of generating
+        // the policy if it is not needed.
+
+        // we need to check if the header is already set a second time, because it may have been set in between the time we
+        // checked it above and the OnStarting event.
+        if (!context.Response.Headers.ContainsKey(CSP_HEADER) && ShouldAddHeader(context, CSP_HEADER))
+        {
+          Site site = context.RequestServices.GetService<Context>().Site;
+          string nonceRule = $"'nonce-{context.Nonce()}'";
+
+          // we cache Content-Security-Policy per user roles(s)/Site/Page
+          string cacheKey = CacheKey(context, site, context.User);
+
+          // get policy from cache, or generate it & add to cache if it is not in the cache
+          ContentSecurityPolicy policy = this.ContentSecurityPolicyCache().Get(cacheKey, (string key) =>
+          {
+            return new(GenerateContentSecurityPolicy(context, site));
+          });
+
+          AddHeader
+          (
+            context,
+            this.Options.Value.ReportOnly ? "Content-Security-Policy-Report-Only" : CSP_HEADER,
+            policy.Policy.Replace("$nonce", nonceRule)
+          );
+        }
+
+        AddHeader(context, "Reporting-Endpoints", $"csp-endpoint=\"{this.Options.Value.ReportUri}\"");
+
+        return Task.CompletedTask;
+      }, context);
+
+      await next(context);
+    }
   }
 
   /// <summary>
-  /// Generates a security directive based on the provided directive name, value template, and the relevant 
-  /// config options.
+  /// Returns the cache collection for per-role/site/path content security policies.
+  /// </summary>
+  /// <returns></returns>
+  private CacheCollection<string, ContentSecurityPolicy> ContentSecurityPolicyCache()
+  {
+    return this.CacheManager.Get<string, ContentSecurityPolicy>();
+  }
+
+  /// <summary>
+  /// Generates a cache key for the content security policy based on the user's roles, site ID, and request path.
+  /// </summary>
+  /// <param name="context"></param>
+  /// <param name="site"></param>
+  /// <param name="user"></param>
+  /// <returns></returns>
+  private static string CacheKey(HttpContext context, Site site, ClaimsPrincipal user)
+  {
+    string key;
+
+    if (user.IsSystemAdministrator())
+    {
+      key = $"system-administrator:{site.Id}:{context.Request.Path}";
+    }
+    else if (user.IsSiteAdmin(site))
+    {
+      key = $"site-administrator:{site.Id}:{context.Request.Path}";
+    }
+    else
+    {
+      IEnumerable<string> roles = user.Claims
+        .Where(claim => claim.Type == System.Security.Claims.ClaimTypes.Role)
+        .Select(claim => claim.Value);
+
+      key = "user:" + EncodeRoles(roles.Any() ? roles : ["Anonymous"]) + $":{site.Id}:{context.Request.Path}";
+    }
+
+    return key;
+  }
+
+  /// <summary>
+  /// Listen for Page updates & clear the policy cache.
+  /// </summary>
+  /// <param name="item"></param>
+  /// <returns></returns>
+  public Task Invoke(Page item)
+  {
+    this.ContentSecurityPolicyCache().Clear();
+    return Task.CompletedTask;
+  }
+
+  /// <summary>
+  /// Listen for Module updates & clear the policy cache.
+  /// </summary>
+  /// <param name="item"></param>
+  /// <returns></returns>
+  public Task Invoke(PageModule item)
+  {
+    this.ContentSecurityPolicyCache().Clear();
+    return Task.CompletedTask;
+  }
+
+  /// <summary>
+  /// Generates a MD5 hash of role names. This is used to generate a cache key.
+  /// </summary>
+  /// <param name="value"></param>
+  /// <returns></returns>
+  private static string EncodeRoles(IEnumerable<string> value)
+  {
+    byte[] valueBytes = System.Text.Encoding.UTF8.GetBytes(String.Join(":", value));
+    return Convert.ToHexString(MD5.HashData(valueBytes));
+  }
+
+  /// <summary>
+  /// Generates the Content Security Policy based on the provided context and site. The policy is generated based 
+  /// on the security directives defined in the configuration, default rules and any allowed sources which have 
+  /// been added by extensions by using the Html.AddAllowedSource Html helper.
+  /// </summary>
+  /// <param name="context"></param>
+  /// <param name="site"></param>
+  /// <returns></returns>
+  private string GenerateContentSecurityPolicy(HttpContext context, Site site)
+  {
+    IEnumerable<string> fileSystemUris = site == null ? [] : this.FileSystemManager.ListProviderUris(site);
+
+    Dictionary<string, string> policyDirectives = new(StringComparer.OrdinalIgnoreCase)
+    {
+      { "base-uri", GenerateDirective(context, "base-uri", context.Request.Host.Value, []) },
+      { "default-src", GenerateDirective(context, "default-src", "'self' $paths", fileSystemUris) },
+      { "connect-src", GenerateDirective(context, "connect-src", "'self' $paths", []) },
+      { "font-src", GenerateDirective(context, "font-src", "'self' $paths", fileSystemUris) },
+      // - in script-src, 'strict-dynamic' is required so that Google Analytics, the Monaco editor, etc can load scripts. 
+      // - when 'strict-dynamic' is specified, 'self' is ignored.
+      // - Html.AddWebAssembly() adds 'wasm-unsafe-eval' so that WebAssembly can work so we don't need it here.
+      { "script-src", GenerateDirective(context, "script-src", "$paths $nonce 'strict-dynamic'", []) },
+      { "script-src-attr", GenerateDirective(context, "script-src-attr", "$paths", []) },
+      { "style-src", GenerateDirective(context, "style-src", "'self' $paths $nonce", fileSystemUris) },
+      { "style-src-attr", GenerateDirective(context, "style-src-attr", "$paths", []) },
+      { "img-src", GenerateDirective(context, "img-src", "'self' $paths data:", fileSystemUris) },
+      { "object-src", GenerateDirective(context, "object-src", "'self' $paths", fileSystemUris) },
+      { "media-src", GenerateDirective(context, "media-src", "'self' $paths", fileSystemUris) },
+      { "frame-ancestors", GenerateDirective(context, "frame-ancestors", "'self' $paths", []) },
+      { "frame-src", GenerateDirective(context, "frame-src", "'self' $paths", fileSystemUris)}
+    };
+
+    // Add any directives from config which are not already in policyDirectives.
+    foreach (SecurityDirective option in this.Options.Value.Directives.Where(directive => !policyDirectives.ContainsKey(directive.Name)))
+    {
+      policyDirectives.Add(option.Name, GenerateDirective(context, option.Name, String.IsNullOrEmpty(option.Value) ? "'self' $paths" : option.Value, option.Uris.Split([' ', ',', ';'])));
+    }
+
+    // Add any directives for allowed sources which are not already in policyDirectives.
+    foreach (IGrouping<string, AllowedSource> allowSourcesGroup in context.GetClientResources()
+    .AllowedSources.Values
+      .GroupBy(source => source.Type.DisplayName())
+      .Where(group => !policyDirectives.ContainsKey(group.Key)))
+    {
+      policyDirectives.Add(allowSourcesGroup.Key, GenerateDirective(context, allowSourcesGroup.Key, "'self' $paths", []));
+    }
+
+    if (!String.IsNullOrEmpty(this.Options.Value.ReportUri))
+    {
+      policyDirectives.Add("report-uri", GenerateDirective(null, "report-uri", this.Options.Value.ReportUri, []));
+      policyDirectives.Add("report-to", GenerateDirective(null, "report-to", "csp-endpoint", []));
+    }
+
+    // remove any directives whose content is a duplicate of the default-src directive content to simplify the policy.
+    string defaultSrcDirective = policyDirectives["default-src"];
+    if (!String.IsNullOrEmpty(defaultSrcDirective))
+    {
+      foreach (KeyValuePair<string, string> directive in policyDirectives.Where(item => item.Key != "default-src" && item.Value == defaultSrcDirective).ToList())
+      {
+        policyDirectives.Remove(directive.Key);
+      }
+    }
+
+    return String.Join("; ",
+      policyDirectives
+        .Where(item => !String.IsNullOrEmpty(item.Value))
+        .Select(item => $"{item.Key} {item.Value}".Trim())
+      );
+  }
+
+  /// <summary>
+  /// Generates a content security policy directive based on the specified directive name, value template,  
+  /// config options and allowed sources.
   /// </summary>
   /// <param name="directiveName"></param>
   /// <param name="generatedValueTemplate"></param>
   /// <param name="uriPaths"></param>
   /// <returns></returns>
-  private string GenerateDirective(string directiveName, string generatedValueTemplate, string uriPaths)
+  private string GenerateDirective(HttpContext context, string directiveName, string generatedValueTemplate, IEnumerable<string> uriPaths)
   {
     SecurityDirective option = this.Options.Value
       .Directives
       .FirstOrDefault(directive => directive.Name.Equals(directiveName, StringComparison.OrdinalIgnoreCase));
 
+    IEnumerable<AllowedSource> allowedSources = context?.GetClientResources()?.AllowedSources
+      .Values
+      .Where(source => source.Type.DisplayName() == directiveName);
+
     if (!String.IsNullOrEmpty(option?.Value))
     {
       // If the directive has a value, use it instead of the generated value.
-      return $"{directiveName} {option.Value}";
+      return $"{option.Value}";
+    }
+
+    string paths = String.Join(" ", uriPaths.Concat(allowedSources?.Select(source => source.Url) ?? []));
+
+    if (paths.Contains("'unsafe-inline'"))
+    {
+      /// If the path contain 'unsafe-inline' and the template contains a $nonce, remove 
+      /// the nonce from the template because nonce causes the unsafe-inline directive to be ignored.
+      if (generatedValueTemplate.Contains("$nonce"))
+      {
+        generatedValueTemplate = generatedValueTemplate.Replace("$nonce", "");
+      }
     }
 
     switch (option?.UriOperation)
     {
-      case SecurityDirective.UriOperations.Append:
-        return $"{directiveName} {generatedValueTemplate.Replace("$paths", uriPaths + " " + option.Uris)}";
       case SecurityDirective.UriOperations.Replace:
-        return $"{directiveName} {generatedValueTemplate.Replace("$paths", option.Uris)}";
-      default:
-        return $"{directiveName} {generatedValueTemplate.Replace("$paths", uriPaths)}";
+        return $"{generatedValueTemplate.Replace("$paths", option.Uris)}";
+      case SecurityDirective.UriOperations.Append:
+        return $"{generatedValueTemplate.Replace("$paths", paths + " " + option.Uris)}";
+      default: // option is null
+        return $"{generatedValueTemplate.Replace("$paths", paths)}";
     }
   }
 
+  /// <summary>
+  /// Add a header to the response if it is not already present and if it is approporate for the response content-type.
+  /// </summary>
+  /// <param name="context"></param>
+  /// <param name="name"></param>
+  /// <param name="value"></param>
   private static void AddHeader(HttpContext context, string name, string value)
   {
     if (!string.IsNullOrEmpty(name))
@@ -145,28 +341,22 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware
   }
 
   /// <summary>
-  /// Determines whether a header should be added to the response based on whether the request's Accept headers expect
-  /// a HTML response.
+  /// Determines whether a header should be added to the response based on whether the response content-type is HTML or SVG.
   /// </summary>
   /// <param name="context"></param>
   /// <param name="name"></param>
   /// <returns></returns>
   private static Boolean ShouldAddHeader(HttpContext context, string name)
   {
-    return (context.Request.Headers.Accept.Any(acceptHeader => acceptHeader.Contains("*/*") || acceptHeader.Contains("text/html") || acceptHeader.Contains("image/svg+xml")) || !IsHtmlOnlyHeader(name));    
+    return
+    (
+      context.Response.ContentType == null ||
+      context.Response.ContentType.Contains("text/html") ||
+      context.Response.ContentType.Contains("image/svg+xml")
+    )
+    ||
+    !IsHtmlOnlyHeader(name);
   }
-
-  /// <summary>
-  /// Set of header names that should only be added to HTML responses.
-  /// </summary>
-  private static readonly HashSet<string> HtmlOnlyHeaderNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-      "Content-Security-Policy",
-      "X-Content-Security-Policy",
-      "X-UA-Compatible",
-      "X-WebKit-CSP",
-      "X-XSS-Protection"
-    };
 
   /// <summary>
   /// Returns whether a header is one that should only be added to HTML responses.
@@ -175,6 +365,6 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware
   /// <returns></returns>
   private static Boolean IsHtmlOnlyHeader(string name)
   {
-    return HtmlOnlyHeaderNames.Contains(name);
+    return HtmlOnlyHeaderNames.Contains(name, StringComparer.OrdinalIgnoreCase);
   }
 }

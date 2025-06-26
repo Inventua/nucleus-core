@@ -2,19 +2,20 @@
 @using Nucleus.Extensions
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models.FileSystem
+@using static Nucleus.Abstractions.Models.ClientResources.AllowedSource
 @Html.AddStyle("~#/media.css")
-<div class="Media">
+<div class="media">
 	@switch (Model.SelectedItemType)
 	{
 		case Nucleus.Modules.Media.ViewModels.Viewer.MediaTypes.Generic:
-			<div class="Name">@Model.SelectedFile.Name</div>
+			<div class="name">@Model.SelectedFile.Name</div>
 			@if (Model.ShowCaption && !String.IsNullOrEmpty(Model.Caption))
 			{
         <div class="caption" inline-edit-mode="SingleLineText" inline-edit-route="@Url.NucleusAction("UpdateCaption", "Media", "Media")">@Model.Caption</div>
 			}
 			<div>
-				<span class="ModifiedDate">@Model.SelectedFile.DateModified</span>
-				<span class="Size">@Model.SelectedFile.Size.FormatFileSize()</span>
+				<span class="modified-date">@Model.SelectedFile.DateModified</span>
+				<span class="size">@Model.SelectedFile.Size.FormatFileSize()</span>
 			</div>
 
       <a class="btn btn-outline-dark" href="@Url.FileLink(Model.SelectedFile, false)" aria-label="@Model.AlternateText">
@@ -25,19 +26,36 @@
 			break;
 
 		case Nucleus.Modules.Media.ViewModels.Viewer.MediaTypes.Image:
-      <img src="@Model.SourceUrl" alt="@Model.AlternateText" style="@Model.Style" />
+      @if (!String.IsNullOrEmpty(Model.AllowedUrl()))
+      {
+        @Html.AddAllowedSource(AllowedSourceTypes.ImgSrc, Model.AllowedUrl())
+      }
+      <img src="@Model.SourceUrl" alt="@Model.AlternateText" data-height="@Model.Height" data-width="@Model.Width" />
 			break;
 
 		case Nucleus.Modules.Media.ViewModels.Viewer.MediaTypes.PDF:
-      <embed src="@Model.SourceUrl" type="application/pdf" title="@Model.AlternateText" style="@Model.Style" />
+      @if (!String.IsNullOrEmpty(Model.AllowedUrl()))
+      {
+        @Html.AddAllowedSource(AllowedSourceTypes.ObjectSrc, Model.AllowedUrl())
+      }
+      <embed src="@Model.SourceUrl" type="application/pdf" title="@Model.AlternateText" data-height="@Model.Height" data-width="@Model.Width" />
 			break;
 
 		case Nucleus.Modules.Media.ViewModels.Viewer.MediaTypes.Video:
-      <video controls src="@Model.SourceUrl" title="@Model.AlternateText" style="@Model.Style" @(Model.AutoPlay ? "autoplay": "")></video>
+      @if (!String.IsNullOrEmpty(Model.AllowedUrl()))
+      {
+        @Html.AddAllowedSource(AllowedSourceTypes.MediaSrc, Model.AllowedUrl())
+      }
+      <video controls src="@Model.SourceUrl" title="@Model.AlternateText" data-height="@Model.Height" data-width="@Model.Width" autoplay="@Model.AutoPlay"></video>
 			break;
 
     case Nucleus.Modules.Media.ViewModels.Viewer.MediaTypes.YouTube:
-      <iframe controls src="@Model.SourceUrl" frameborder="0" title="@Model.AlternateText" style="@Model.Style" allow="autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>
+      @if (!String.IsNullOrEmpty(Model.AllowedUrl()))
+      {
+        @Html.AddAllowedSource(AllowedSourceTypes.FrameSrc, Model.AllowedUrl())
+      }
+
+      <iframe controls src="@Model.SourceUrl" data-aspect-ratio="@Model.AspectRatio" frameborder="0" title="@Model.AlternateText" data-height="@Model.Height" data-width="@Model.Width" allow="autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>
       
       break;
 	}
@@ -56,3 +74,28 @@
       break;
   }
 </div>
+<script>
+  jQuery(function() 
+  {
+    jQuery('.media iframe, .media video, .media embed, .media img').each(function()
+    { 
+      var height = jQuery(this).data("height");
+      if (height !== '')
+      {
+        jQuery(this).height(height);
+      }
+      
+      var width = jQuery(this).data("width");
+      if (width !== '')
+      {
+        jQuery(this).width(width);
+      }
+
+      var aspect = jQuery(this).data("aspect-ratio");
+      if (aspect !== '')     
+      {
+        jQuery(this).css('aspect-ratio', aspect);
+      }
+    });
+  });
+</script>

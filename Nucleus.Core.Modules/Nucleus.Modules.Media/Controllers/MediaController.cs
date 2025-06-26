@@ -232,19 +232,30 @@ public class MediaController : Controller
       switch (viewModel.SourceType)
       {
         case Models.Settings.AvailableSourceTypes.File:
-          viewModel.SourceUrl = Url.FileLink(viewModel.SelectedFile, true);
-          if (String.IsNullOrEmpty(viewModel.Height))
-          {
-            viewModel.Height = $"{viewModel.SelectedFile.Height}px";
-          }
-          if (String.IsNullOrEmpty(viewModel.Width))
-          {
-            viewModel.Width = $"{viewModel.SelectedFile.Width}px";
+          if (viewModel.SelectedFile != null)
+          { 
+            viewModel.SourceUrl = Url.FileLink(viewModel.SelectedFile, true);
+
+            // if height and width are not set, use the file's dimensions if available
+            if (String.IsNullOrEmpty(viewModel.Height) && String.IsNullOrEmpty(viewModel.Width))
+            {
+              if (viewModel.SelectedFile.Height != null)
+              { 
+                viewModel.Height = $"{viewModel.SelectedFile.Height}px";
+              }
+
+              if (viewModel.SelectedFile.Width != null)
+              {                
+                viewModel.Width = $"{viewModel.SelectedFile.Width}px";                
+              }
+            } 
           }
           break;
+
         case Models.Settings.AvailableSourceTypes.Url:
           viewModel.SourceUrl = viewModel.Url;
           break;
+
         case Models.Settings.AvailableSourceTypes.YouTube:
           viewModel.SourceUrl = $"https://www.youtube-nocookie.com/embed/{viewModel.YoutubeId}?mute=1&autoplay={(viewModel.AutoPlay ? "1" : "0")}";
           break;
@@ -252,10 +263,11 @@ public class MediaController : Controller
 
       viewModel.SelectedItemType = GetMediaType(viewModel, viewModel.AlwaysDownload);
 
-      viewModel.Style =
-        (String.IsNullOrEmpty(viewModel.Height) ? "" : $"height:{viewModel.Height};") +
-        (String.IsNullOrEmpty(viewModel.Width) ? "width: auto;" : $"width:{viewModel.Width};") +
-        (viewModel.SourceType == Models.Settings.AvailableSourceTypes.YouTube && (String.IsNullOrEmpty(viewModel.Height) || String.IsNullOrEmpty(viewModel.Width)) ? "aspect-ratio: 16 / 9;" : "");
+      if (viewModel.SourceType == Models.Settings.AvailableSourceTypes.YouTube && (String.IsNullOrEmpty(viewModel.Height) || String.IsNullOrEmpty(viewModel.Width)))
+      {
+        viewModel.AspectRatio = "16 / 9";
+      }
+      viewModel.Width = String.IsNullOrEmpty(viewModel.Width) ? "auto" : viewModel.Width;
     }
 
     return viewModel;

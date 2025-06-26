@@ -1,15 +1,23 @@
 ﻿@model Nucleus.Web.ViewModels.Admin.Index
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Abstractions
+@using static Nucleus.Abstractions.Models.ClientResources.AllowedSource
+@* 
+  Add store Url(s) to the Content-Security-Policy header. 
+  This must be done at the "top" level because of the way that Content-Security-Policy works: CSP works at the document 
+  level, and we progressively load control panel items using XmlHttpRequest. If we were to add the store URLs in the 
+  "extensions" partial view, they would not be applied to the initial document load & would not work.
+*@
+@Html.AddAllowedSources(AllowedSourceTypes.FrameSrc, Model.StoreUrls)
 @{
   Layout = "";
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="utf-8">
   <base href="@Url.Content("~/")" />
   <meta name="viewport" content="width=device-width" />
-  <meta charset="utf-8">
   <meta content="text/html" http-equiv="Content-Type" />
   <title>Nucleus Admin</title>
   @Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.BOOTSTRAP)

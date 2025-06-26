@@ -5,9 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Models.ClientResources;
-using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions;
 
 namespace Nucleus.ViewFeatures.HtmlHelpers;
@@ -49,8 +47,7 @@ public static class AddWebAssemblyHtmlHelper
   /// <param name="version"></param>
   internal static IHtmlContent AddWebAssembly(HttpContext context, string assemblyPath, string version)
   {
-    ResourceFileOptions resourceFileOptions = context.RequestServices.GetService<IOptions<ResourceFileOptions>>().Value;
-    ClientResources pageResources = (ClientResources)context.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
+    ClientResources pageResources = (ClientResources)context.GetClientResources();
 
     string finalassemblyPath = assemblyPath;
     string rootPath = context.RequestServices.GetService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath;
@@ -84,8 +81,6 @@ public static class AddWebAssemblyHtmlHelper
         Path = finalassemblyPath,
         Version = version
       });
-
-      context.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] = pageResources;
     }
 
     return new HtmlContentBuilder();
@@ -100,10 +95,13 @@ public static class AddWebAssemblyHtmlHelper
   {
     HtmlContentBuilder output = new();
 
-    ClientResources pageResources = (ClientResources)htmlHelper.ViewContext.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
+    ClientResources pageResources = (ClientResources)htmlHelper.ViewContext.HttpContext.GetClientResources();
 
-    if (pageResources.WebAssemblies.Any())
+    if (pageResources.WebAssemblies.Count != 0)
     {
+      // add 'wasm-unsafe-eval' to content security policy so that the browser can execute web assemblies. 
+      htmlHelper.AddAllowedSource(AllowedSource.AllowedSourceTypes.ScriptSrc, "'wasm-unsafe-eval'");
+      
       TagBuilder builder = new("script");
       builder.Attributes.Add("nonce", htmlHelper.ViewContext.HttpContext.Nonce());
       string assembliesArrayItems = String.Join(',', pageResources.WebAssemblies.Values.Select(webAssembly => $"'{webAssembly.Path}?ver={webAssembly.Version}'"));
@@ -111,23 +109,10 @@ public static class AddWebAssemblyHtmlHelper
       output.AppendHtml(builder);
 
       // Once consumed, clear the webassemblies list to prevent double-rendering in case RenderWebAssemblies is called twice.
-      pageResources.WebAssemblies.Clear();
-      htmlHelper.ViewContext.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] = pageResources;
+      pageResources.WebAssemblies.Clear();      
     }
 
     return output;
-  }
-
-  /// <summary>
-  /// Return the version of the Nucleus core assemblies.
-  /// </summary>
-  /// <remarks>
-  /// Well-known scripts are hosted by Nucleus.Web, so their version should come from one of the Nucleus core assemblies.
-  /// </remarks>
-  /// <returns></returns>
-  private static string GetCoreVersion()
-  {
-    return typeof(AddWebAssemblyHtmlHelper).Assembly.GetName().Version.ToString();
   }
 
   /// <summary>

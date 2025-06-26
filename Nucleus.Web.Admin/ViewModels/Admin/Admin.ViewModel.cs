@@ -16,5 +16,7 @@ namespace Nucleus.Web.ViewModels.Admin
 		public Boolean CanEditContent { get; set; }
 		public Boolean IsEditMode { get; set; }
     public string ControlPanelDockingCssClass { get; set; }
+
+    public IEnumerable<string> StoreUrls { get; set; }
   }
 }

@@ -172,6 +172,8 @@ public static class AddScriptHtmlHelper
         // No longer required: https://github.com/microsoft/monaco-editor/pull/4652 
         // AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR_LOADER_NLS, true);
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_MONACO_EDITOR_MAIN, false);
+        // The Monaco editor uses inline styles extensively, so we have to enable that on Content-Security-Policy
+        htmlHelper.AddAllowedSource(AllowedSource.AllowedSourceTypes.StyleSrc, "'unsafe-inline'");
         break;
       case WellKnownScripts.BLAZOR_SERVER:
         AddWellKnownScript(htmlHelper, WELLKNOWN_BLAZOR_SERVER);
@@ -348,25 +350,24 @@ public static class AddScriptHtmlHelper
   internal static IHtmlContent AddScript(HttpContext context, string scriptPath, Boolean isAsync, Boolean isDynamic, int order, string version)
   {
     ResourceFileOptions resourceFileOptions = context.RequestServices.GetService<IOptions<ResourceFileOptions>>().Value;
-    //Dictionary<string, Nucleus.Abstractions.Models.StaticResources.Script> scripts = (Dictionary<string, Nucleus.Abstractions.Models.StaticResources.Script>)context.Items[SCRIPTS_ITEMS_KEY] ?? new(StringComparer.OrdinalIgnoreCase);
-    ClientResources pageResources = (ClientResources)context.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
+    ClientResources pageResources = (ClientResources)context.GetClientResources(); 
 
     if (!pageResources.ScriptsLocked && !pageResources.Scripts.ContainsKey(scriptPath))
     {
       string finalScriptPath = scriptPath;
 
-      if (resourceFileOptions.UseMinifiedJs && scriptPath.StartsWith("/") && !scriptPath.EndsWith(".min.js"))
+      if (resourceFileOptions.UseMinifiedJs && scriptPath.StartsWith('/') && !scriptPath.EndsWith(".min.js"))
       {
         Microsoft.AspNetCore.Hosting.IWebHostEnvironment webHostingEnvironment = context.RequestServices.GetService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>();
         string minifiedFileName = System.IO.Path.GetFileNameWithoutExtension(finalScriptPath) + ".min" + System.IO.Path.GetExtension(finalScriptPath);
 
         if (AddStyleHtmlHelper.LocalFileExists(webHostingEnvironment, context.Request.PathBase, scriptPath, minifiedFileName))
         {
-          finalScriptPath = scriptPath.Substring(0, scriptPath.Length - System.IO.Path.GetFileName(scriptPath).Length) + minifiedFileName;
+          finalScriptPath = string.Concat(scriptPath.AsSpan(0, scriptPath.Length - System.IO.Path.GetFileName(scriptPath).Length), minifiedFileName);
         }
       }
 
-      pageResources.Scripts.Add(scriptPath, new Nucleus.Abstractions.Models.ClientResources.Script()
+      pageResources.Scripts.Add(scriptPath, new()
       {
         Path = finalScriptPath,
         IsAsync = isAsync,
@@ -375,13 +376,10 @@ public static class AddScriptHtmlHelper
         Version = version,
         IsExtensionScript = scriptPath.StartsWith("/" + Nucleus.Abstractions.RoutingConstants.EXTENSIONS_ROUTE_PATH_PREFIX, StringComparison.OrdinalIgnoreCase)
       });
-
-      context.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] = pageResources;
     }
 
     return new HtmlContentBuilder();
   }
-
 
   /// <summary>
   /// Adds the scripts submitted by AddScript to the layout.  This method is intended for use by the Nucleus Core layout.
@@ -393,13 +391,13 @@ public static class AddScriptHtmlHelper
     HtmlContentBuilder scriptOutput = new();
 
     //Dictionary<string, Nucleus.Abstractions.Models.StaticResources.Script> scripts = (Dictionary<string, Nucleus.Abstractions.Models.StaticResources.Script>)htmlHelper.ViewContext.HttpContext.Items[Nucleus.Extensions.StaticResources.SCRIPTS_ITEMS_KEY] ?? new(StringComparer.OrdinalIgnoreCase);
-    ClientResources pageResources = (ClientResources)htmlHelper.ViewContext.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
+    ClientResources pageResources = (ClientResources)htmlHelper.ViewContext.HttpContext.GetClientResources();
 
-    if (pageResources.Scripts.Any())
+    if (pageResources.Scripts.Count != 0)
     {
       // Sort to ensure that a specific order is most important, followed by whether the script belongs to an extension.  The sort by IsExtensionScript is
       // so that extension scripts are rendered after core scripts.
-      foreach (KeyValuePair<string, Nucleus.Abstractions.Models.ClientResources.Script> script in pageResources.Scripts.OrderBy(script => script.Value.Order).ThenBy(script => script.Value.IsExtensionScript))
+      foreach (KeyValuePair<string, Script> script in pageResources.Scripts.OrderBy(script => script.Value.Order).ThenBy(script => script.Value.IsExtensionScript))
       {
         if (!String.IsNullOrEmpty(script.Key))
         {
@@ -422,10 +420,8 @@ public static class AddScriptHtmlHelper
 
       // Once consumed, clear the scripts item to prevent double-rendering in case RenderScripts is called twice.
       pageResources.Scripts.Clear();
-      htmlHelper.ViewContext.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] = pageResources;
     }
 
     return scriptOutput;
   }
-
 }

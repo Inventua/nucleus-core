@@ -49,6 +49,7 @@ public class ContainerManager : IContainerManager
       {
         NormalizeRelativePath(result);
       }
+
       return results;
     }
   }
@@ -58,12 +59,13 @@ public class ContainerManager : IContainerManager
   /// </summary>
   /// <param name="containerDefinition"></param>
   /// <returns></returns>
-  private ContainerDefinition NormalizeRelativePath(ContainerDefinition containerDefinition)
+  private static ContainerDefinition NormalizeRelativePath(ContainerDefinition containerDefinition)
   {
     if (containerDefinition != null)
     {
       containerDefinition.RelativePath = Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(containerDefinition.RelativePath);
     }
+
     return containerDefinition;
   }
 
@@ -93,7 +95,7 @@ public class ContainerManager : IContainerManager
   /// <returns></returns>
   public async Task<List<ContainerStyle>> ListContainerStyles(Site site, Page page, ContainerDefinition containerDefinition)
   {
-    List<ContainerStyle> results = new();
+    List<ContainerStyle> results = [];
 
     const string CONTAINER_STYLE_PROPERTY_REGEX = "@property\\s*--(?<propertyName>[A-Za-z0-9-]*)\\s*{(\\s*\\/\\*\\s*title:\\s*(?<propertyTitle>[^\\*]*)\\s*\\*\\/)?(\\s*\\/\\*\\s*group:\\s*(?<propertyGroup>[^\\*]*)\\s*\\*\\/)?(\\s*\\/\\*\\s*baseClass:\\s*(?<propertyBaseCssClass>[^\\*]*)\\s*\\*\\/)?(\\s*\\/\\*\\s*preserveOrder: \\s*(?<propertyPreserveOrder>[^\\*]*)\\s*\\*\\/)?(\\s*\\/\\*\\s*disabled: \\s*(?<propertyDisabled>[^\\*]*)\\s*\\*\\/)?\\s*(syntax:\\s*\"(?<propertySyntax>[^\"]*)\"\\s*;)?";
     const string PROPERTY_VALUES_REGEX = "-(?<valueName>[A-Za-z0-9]*)\\s*{(\\s*\\/\\*\\s*title:\\s*(?<valueTitle>[^\\*]*))?";
@@ -101,19 +103,16 @@ public class ContainerManager : IContainerManager
     // container must support container styles, otherwise don't allow any selections
     if (await SupportsContainerStyles(site, page, containerDefinition))
     {
-      List<string> cssFiles = new List<string>() { "/Shared/Containers/container-styles.css" };
+      List<string> cssFiles = [ "/Shared/Containers/container-styles.css" ];
       cssFiles.AddRange(await GetContainerCssReferences(site, page, containerDefinition));
 
       // parse each css file and identify @property elements, which are used to define container styles
       foreach (string relativePath in cssFiles)
       {
-        //string containerCssStylesPath = System.IO.Path.Join(Environment.CurrentDirectory, relativePath);
         Microsoft.Extensions.FileProviders.IFileInfo fileInfo = this.WebHostEnvironment.ContentRootFileProvider.GetFileInfo(relativePath);
         if (fileInfo.Exists)
-        //if (System.IO.File.Exists(containerCssStylesPath))
         {
           string containerCss = await fileInfo.ReadAllText();
-          //containerCss = System.IO.File.ReadAllText(containerCssStylesPath);
           
           // find properties
           foreach (Match stylePropertyMatch in Regex.Matches(containerCss, CONTAINER_STYLE_PROPERTY_REGEX, RegexOptions.Multiline).Cast<Match>())
@@ -147,7 +146,7 @@ public class ContainerManager : IContainerManager
           foreach (ContainerStyle currentStyle in results)
           {
             // find property values
-            List<ContainerStyleValue> propertyValues = new();
+            List<ContainerStyleValue> propertyValues = [];
 
             foreach (Match stylePropertyValueMatch in Regex.Matches(containerCss, currentStyle.Name + PROPERTY_VALUES_REGEX, RegexOptions.Multiline).Cast<Match>())
             {
@@ -184,7 +183,7 @@ public class ContainerManager : IContainerManager
     return results.Where(result => !result.Disabled).ToList();
   }
 
-  private string GetStringValue(Group group, string defaultValue)
+  private static string GetStringValue(Group group, string defaultValue)
   {
     if (group.Success)
     {
@@ -238,7 +237,7 @@ public class ContainerManager : IContainerManager
 
   private async Task<List<string>> GetContainerCssReferences(Site site, Page page, ContainerDefinition containerDefinition)
   {
-    List<string> cssFiles = new();
+    List<string> cssFiles = [];
 
     string cssStylesheetsRegEx = "@Html.AddStyle\\s*\\(\\s*\"(?<cssFile>[^\"]*)";
     string cssStylesheetsRegEx2 = "<link.*href\\s*=\\s*[\"'](?<cssFile>[^\"']*)";
@@ -251,9 +250,8 @@ public class ContainerManager : IContainerManager
 
     Microsoft.Extensions.FileProviders.IFileInfo fileInfo = this.WebHostEnvironment.ContentRootFileProvider.GetFileInfo(containerPath);
     if (containerPath != null && fileInfo.Exists)
-    //  if (containerPath != null && System.IO.File.Exists(containerFullPath))
     {
-      string containerContent = await fileInfo.ReadAllText();// System.IO.File.ReadAllText(containerFullPath);
+      string containerContent = await fileInfo.ReadAllText();
       // look for container stylesheets
       foreach (string regex in new string[] { cssStylesheetsRegEx, cssStylesheetsRegEx2 })
       {

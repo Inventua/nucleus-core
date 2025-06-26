@@ -64,4 +64,10 @@ public class ClientResources
   /// A list of Web Assemblies to dynamically load.
   /// </summary>
   public Dictionary<string, WebAssembly> WebAssemblies { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+  /// <summary>
+  /// Allowed sources for Content Security Policy for the page, used to control which resources can be loaded 
+  /// by the browser.
+  /// </summary>
+  public Dictionary<string, AllowedSource> AllowedSources { get; } = new(StringComparer.OrdinalIgnoreCase);
 }

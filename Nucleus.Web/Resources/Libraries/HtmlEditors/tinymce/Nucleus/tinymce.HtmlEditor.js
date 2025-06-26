@@ -15,7 +15,7 @@
       if (isAdminMode)
       {
         plugins = 'link lists table'
-        toolbar = 'code_monaco | undo redo | styles | table | bold italic strikethrough | link pages unlink | images | alignleft aligncenter alignright alignjustify | bullist numlist | hr | removeformat';
+        toolbar = 'code_monaco | undo redo | styles | table | bold italic strikethrough | link pages unlink | images | alignleft aligncenter alignright | bullist numlist | hr | removeformat';
         external_plugins = {
           pages: '../Nucleus/tinymce.pages.min.js',
           images: '../Nucleus/tinymce.images.min.js',
@@ -25,14 +25,17 @@
       else
       {
         plugins = 'link lists'
-        toolbar = 'code | undo redo | styles | bold italic strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist | hr | removeformat';
+        toolbar = 'code | undo redo | styles | bold italic strikethrough | alignleft aligncenter alignright | bullist numlist | hr | removeformat';
         external_plugins = {};
       }           
 
-      // make the <mark> element available to styles
+      // make the <mark> element available to styles & set css classes for alignments
       formats =
       {
-        mark: { inline: 'mark' }
+        mark: { inline: 'mark' },
+        alignleft: { selector: 'p,h1,h2,h3,h4,h5,h6,td,th,div,ul,ol,li,table,img,audio,video', classes: 'text-start' },
+        aligncenter: { selector: 'p,h1,h2,h3,h4,h5,h6,td,th,div,ul,ol,li,table,img,audio,video', classes: 'text-center' },
+        alignright: { selector: 'p,h1,h2,h3,h4,h5,h6,td,th,div,ul,ol,li,table,img,audio,video', classes: 'text-end' }
       };
 
       // define which styles can be selected
@@ -64,15 +67,17 @@
       }
 
       var theme = Page.GetCookie('nucleus_control_panel_theme');
-      
+
+      var styleSheets = jQuery('link[rel="stylesheet"][href]').map(function () { return new URL(jQuery(this).attr('href'), document.baseURI).href });
+      styleSheets.push(theme === 'dark' ? "dark" : "default");
+
       var htmlEditor = tinymce.init({
         target: value,
         document_base_url: document.baseURI,
         convert_urls: false,
         height: '100%',
-        skinxx: 'tinymce-5',
         skin: theme === 'dark' ? "tinymce-5-dark" : "tinymce-5",
-        content_css: theme === 'dark' ? "dark" : "default",
+        content_css: styleSheets.toArray(),
         plugins: plugins,
         menubar: false,
         toolbar: toolbar,

@@ -25,6 +25,7 @@ public class FileSelectorController : Controller
 
   [HttpGet]
   [HttpPost]
+  [IgnoreAntiforgeryToken]
   public ActionResult Index(ViewModels.User.FileSelector viewModel, string pattern, Boolean showUpload = false, string uploadFilter = "", Boolean showImagePreview = true, Boolean showSelectAnother = true, string noFilesMessage = "(no files)")
   {
     viewModel.Pattern = pattern;

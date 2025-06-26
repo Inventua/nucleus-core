@@ -77,7 +77,7 @@ public static class AddStyleHtmlHelper
   private const string WELLKNOWN_NUCLEUS_CONTAINER_STYLES = "~/Shared/Containers/container-styles.css";
 
   private static readonly string[] WELL_KNOWN_PATHS = 
-  {
+  [
     WELLKNOWN_BOOTSTRAP,
     WELLKNOWN_NUCLEUS_SHARED,
     WELLKNOWN_NUCLEUS_ADMIN,
@@ -86,7 +86,7 @@ public static class AddStyleHtmlHelper
     WELLKNOWN_NUCLEUS_PAGINGCONTROL,
     WELLKNOWN_NUCLEUS_MONACO_EDITOR,
     WELLKNOWN_NUCLEUS_CONTAINER_STYLES
-  };
+  ];
 
   /// <summary>
   /// Style sort orders
@@ -321,26 +321,26 @@ public static class AddStyleHtmlHelper
   internal static IHtmlContent AddStyle(ViewContext context, string stylesheetPath, Boolean defer, Boolean isDynamic, string version, int sortIndex)
   {
     ResourceFileOptions resourceFileOptions = context.HttpContext.RequestServices.GetService<IOptions<ResourceFileOptions>>().Value;
-    //Dictionary<string, Nucleus.Abstractions.Models.StaticResources.StyleSheet> stylesheets = (Dictionary<string, Nucleus.Abstractions.Models.StaticResources.StyleSheet>)context.HttpContext.Items[ITEMS_KEY] ?? new(StringComparer.OrdinalIgnoreCase);
-    ClientResources pageResources = (ClientResources)context.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
+    ClientResources pageResources = (ClientResources)context.HttpContext.GetClientResources();
+
     stylesheetPath = new Microsoft.AspNetCore.Mvc.Routing.UrlHelper(context).Content(context.ResolveExtensionUrl(stylesheetPath));
 
     if (!pageResources.StylesLocked && !pageResources.StyleSheets.ContainsKey(stylesheetPath))
     {
       string finalStylesheetPath = stylesheetPath;
 
-      if (resourceFileOptions.UseMinifiedJs && stylesheetPath.StartsWith("/") && !stylesheetPath.EndsWith(".min.css"))
+      if (resourceFileOptions.UseMinifiedJs && stylesheetPath.StartsWith('/') && !stylesheetPath.EndsWith(".min.css"))
       {
         Microsoft.AspNetCore.Hosting.IWebHostEnvironment webHostingEnvironment = context.HttpContext.RequestServices.GetService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>();
         string minifiedFileName = System.IO.Path.GetFileNameWithoutExtension(stylesheetPath) + ".min" + System.IO.Path.GetExtension(stylesheetPath);
 
         if (LocalFileExists(webHostingEnvironment, context.HttpContext.Request.PathBase, stylesheetPath, minifiedFileName))
         {
-          finalStylesheetPath = stylesheetPath.Substring(0, stylesheetPath.Length - System.IO.Path.GetFileName(stylesheetPath).Length) + minifiedFileName;
+          finalStylesheetPath = string.Concat(stylesheetPath.AsSpan(0, stylesheetPath.Length - System.IO.Path.GetFileName(stylesheetPath).Length), minifiedFileName);
         }
       }
 
-      pageResources.StyleSheets.Add(stylesheetPath, new Nucleus.Abstractions.Models.ClientResources.StyleSheet()
+      pageResources.StyleSheets.Add(stylesheetPath, new()
       {
         Path = finalStylesheetPath,
         Defer = defer,
@@ -349,12 +349,10 @@ public static class AddStyleHtmlHelper
         SortIndex = sortIndex
       });
 
-      context.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] = pageResources;
     }
 
     return new HtmlContentBuilder();
   }
-
 
   private static int GetSortOrder(WellKnownScripts script)
   {
@@ -406,8 +404,6 @@ public static class AddStyleHtmlHelper
 
     IFileInfo file = webHostingEnvironment.ContentRootFileProvider.GetFileInfo(localFilePath + '/' + fileName);
     return file.Exists;
-
-    //return System.IO.File.Exists(System.IO.Path.Join(contentRootPath, localStyleFilePath, fileName));
   }
 
   /// <summary>
@@ -418,12 +414,11 @@ public static class AddStyleHtmlHelper
   public static IHtmlContent RenderStyles(this IHtmlHelper htmlHelper)
   {
     HtmlContentBuilder scriptOutput = new();
-    //Dictionary<string, Nucleus.Abstractions.Models.StaticResources.StyleSheet> stylesheets = (Dictionary<string, Nucleus.Abstractions.Models.StaticResources.StyleSheet>)htmlHelper.ViewContext.HttpContext.Items[ITEMS_KEY] ?? new(StringComparer.OrdinalIgnoreCase);
-    ClientResources pageResources = (ClientResources)htmlHelper.ViewContext.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] ?? new();
+    ClientResources pageResources = htmlHelper.ViewContext.HttpContext.GetClientResources(); 
    
-    if (pageResources.StyleSheets.Any())
+    if (pageResources.StyleSheets.Count > 0)
     {
-      foreach (KeyValuePair<string, Nucleus.Abstractions.Models.ClientResources.StyleSheet> style in pageResources.StyleSheets.OrderBy(sheet => sheet.Value.SortIndex))
+      foreach (KeyValuePair<string, StyleSheet> style in pageResources.StyleSheets.OrderBy(sheet => sheet.Value.SortIndex))
       {
         if (!String.IsNullOrEmpty(style.Key))
         {
@@ -451,7 +446,6 @@ public static class AddStyleHtmlHelper
 
       // Once consumed, clear the stylesheets item to prevent double-rendering in case RenderStyles is called twice.
       pageResources.StyleSheets.Clear();
-      htmlHelper.ViewContext.HttpContext.Items[Nucleus.Abstractions.Models.ClientResources.ClientResources.ITEMS_KEY] = pageResources;
     }
 
     return scriptOutput;

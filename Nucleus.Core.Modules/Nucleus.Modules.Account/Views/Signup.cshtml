@@ -4,11 +4,13 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Extensions
 @using Nucleus.Abstractions.Models.Configuration
+@using static Nucleus.Abstractions.Models.ClientResources.AllowedSource
 @using Nucleus.Modules.Account
 @Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
 @Html.AddStyle("~!/signup.css")
 @Html.AddScript(AddScriptHtmlHelper.WellKnownScripts.JQUERY)
 @Html.AddScript(AddScriptHtmlHelper.WellKnownScripts.NUCLEUS_TOGGLESWITCH)
+@Html.AddAllowedSource(AllowedSourceTypes.FrameSrc, "https://www.google.com/")
 @if (Model.RecaptchaEnabled)
 {
   @Html.AddScript("https://www.google.com/recaptcha/api.js?render=explicit&onload=onRecaptchaLoadCallback", true)

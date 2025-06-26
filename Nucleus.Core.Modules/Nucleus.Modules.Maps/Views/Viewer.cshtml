@@ -1,7 +1,7 @@
 ﻿@model Nucleus.Modules.Maps.ViewModels.Viewer
 @Html.AddStyle("~#/viewer.css")
 <div class="d-flex gap-3 MapViewer">
-  <img src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { })" width="@Model.MapSettings.Width" height="@Model.MapSettings.Height" />
+  <img alt="" src="@Url.NucleusAction("RenderMap", "MapsViewer", "Maps", new { })" width="@Model.MapSettings.Width" height="@Model.MapSettings.Height" />
 
   @if (Model.MapSettings.ShowLegend && Model.Markers?.Count() > 0)
   {
@@ -9,12 +9,12 @@
       @if (!string.IsNullOrEmpty(Model.MapSettings.LegendHeading))
       {
         <h4>@Model.MapSettings.LegendHeading</h4>
-      }
+      }      
       <div class="map-markers-grid">
         @foreach (var marker in Model.Markers)
         {
           <div class="map-marker-item">
-            <span style="--marker-color:@marker.Color;" class="map-marker-glyph"></span>
+            <span data-color="@marker.Color" class="map-marker-glyph"></span>
             <span class="map-marker-label">@marker.Label</span>
             @if (!string.IsNullOrEmpty(marker.Legend)){<span class="map-marker-legend">@marker.Legend</span>}
           </div>
@@ -23,3 +23,11 @@
     </div>
   }
 </div>
+<script>
+  $(document).ready(function () {
+    jQuery('.map-marker-glyph').each(function() 
+    {
+      jQuery(this)[0].style.setProperty('--marker-color', jQuery(this).data('color'));
+    });
+  });
+</script>

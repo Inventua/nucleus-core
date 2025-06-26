@@ -3,7 +3,9 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Modules.ContactUs.ViewModels
+@using static Nucleus.Abstractions.Models.ClientResources.AllowedSource
 @Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
+@Html.AddAllowedSource(AllowedSourceTypes.FrameSrc, "https://www.google.com/")
 @if (Model.MessageSent)
 {
   <div class="alert alert-info">Your message has been sent.</div>

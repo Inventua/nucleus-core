@@ -1,14 +1,14 @@
-﻿.Media .Name
+﻿.media .name
 {
 	font-weight: bold;
 }
 
-.Media .Size
+.media .size
 {
 	display: block;
 	font-size: var(--font-size-smallest);
 }
 
-.Media .ModifiedDate
+.media .modified-date
 {
 }

@@ -177,7 +177,7 @@ public class UserProfileController : Controller
             break;
 
           case UserProfileProperty.DataTypes.Integer:
-            if (!int.TryParse(item.Property.Value, out _))
+            if (item.Property.UserProfileProperty.IsRequired && !int.TryParse(item.Property.Value, out _))
             {
               ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be an integer.");
             }

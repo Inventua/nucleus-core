@@ -59,18 +59,7 @@
 
           <SettingsControl caption="@Model.User.Profile[profileValueCount].UserProfileProperty.Name" helptext="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText">
             @{
-              //Dictionary<string, object> parameters = new();
               Dictionary<string, object> parameters = Model.User.Profile[profileValueCount].UserProfileProperty.PrepareParameters(); //Model.ClaimTypeOptions);
-
-              // ClaimTypeOption claimTypeOption = Model.User.Profile[profileValueCount].UserProfileProperty.ClaimTypeOption(Model.ClaimTypeOptions);
-              // if (claimTypeOption.InputType != null)
-              // {
-              //   parameters.Add("type", claimTypeOption.InputType);
-              // }
-              // if (claimTypeOption.Pattern != null)
-              // {
-              //   parameters.Add("pattern", claimTypeOption.Pattern);
-              // }
 
               @switch (Model.User.Profile[profileValueCount].UserProfileProperty.DataType)
               {

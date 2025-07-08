@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
@@ -41,7 +42,7 @@ public class DocumentsViewerController : Controller
 
     viewModel.GetSettings(this.Context.Module);
 
-    viewModel.SortKey = String.IsNullOrEmpty(sortkey) ? viewModel.DefaultSortOrder : sortkey;
+    viewModel.SortKey = !String.IsNullOrEmpty(sortkey) ? sortkey : viewModel.DefaultSortOrder;
     viewModel.SortDescending = descending;
     viewModel.Page = this.Context.Page;
 
@@ -80,21 +81,41 @@ public class DocumentsViewerController : Controller
 
     if (!string.IsNullOrEmpty(viewModel.SortKey))
     {
-      System.Reflection.PropertyInfo prop = typeof(ViewModels.Viewer.DocumentInfo).GetProperties().Where(prop => prop.Name == viewModel.SortKey).FirstOrDefault();
-      if (prop != null)
-      {
-        viewModel.Documents = viewModel.Documents
-          .OrderBy(document => prop.GetValue(document))
-          .ThenBy(document => document.Title)
-          .ToList();
-
-        if (!descending)
-        {
-          viewModel.Documents.Reverse();
-        }
-      }
+      viewModel.Documents = viewModel.Documents
+        // Sort the documents based on the specified sort key and order.
+        .IfThenElse
+        (
+          () => !descending,
+          documentList => documentList
+            .OrderBy(document => GetSortValue(document, viewModel.SortKey))
+            .ThenBy(document => document.Title),
+          documentList => documentList
+            .OrderByDescending(document => GetSortValue(document, viewModel.SortKey))
+            .ThenBy(document => document.Title)
+        ).ToList();
     }
 
     return viewModel;
   }
+
+  private object GetSortValue(ViewModels.Viewer.DocumentInfo document, string sortKey)
+  {
+    switch (sortKey)
+    {
+      case nameof(ViewModels.Viewer.DocumentInfo.Title):
+        return document.Title;
+      case nameof(ViewModels.Viewer.DocumentInfo.Description):
+        return document.Description;
+      case nameof(ViewModels.Viewer.DocumentInfo.Category):
+        return document.Category?.Value;
+      case nameof(ViewModels.Viewer.DocumentInfo.ModifiedDate):
+        return document.ModifiedDate;
+      case nameof(ViewModels.Viewer.DocumentInfo.Size):
+        return document.Size;
+      default:
+        throw new InvalidOperationException($"Invalid sort key {sortKey}.");
+    }
+  }
+
+
 }

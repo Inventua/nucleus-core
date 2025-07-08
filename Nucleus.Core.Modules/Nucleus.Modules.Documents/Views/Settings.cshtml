@@ -7,7 +7,7 @@
 
 <h1 class="nucleus-modal-caption">Documents Settings</h1>
 
-@using (Html.BeginNucleusForm("Settings", "Documents", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+@using (Html.BeginNucleusForm("SaveSettings", "DocumentsSettings", "Documents", FormMethod.Post, new { @enctype = "multipart/form-data" }))
 {
   <div id="DocumentsSettings" class="DocumentsSettings">
 		<Tab>
@@ -18,39 +18,39 @@
 		<TabContent>
 			<TabPanel id="document-list" active="true">
 				<div class="nucleus-form-tools">
-          @Html.SubmitButton("&#xe147", "Add Document", @Url.NucleusAction("Create", "Documents", "Documents"), new { @data_target = "#DocumentEditor" })
+          @Html.SubmitButton("&#xe147", "Add Document", @Url.NucleusAction("Create", "DocumentsSettings", "Documents"), new { @data_target = "#DocumentEditor" })
 				</div>
 
         <table class="table table-sm table-striped Documents">
           <thead>
 					<tr>
 						<th>Title</th>
-						<th>Category</th>
+						<th colspan="5">Category</th>
 					</tr>
           </thead>
           <tbody>
-					@for (int documentCount = 0; documentCount < Model.Documents.Count; documentCount++)
+					@foreach (var item in Model.Documents.Select((Document, Index) => new { Index, Document }))
 					{
 						<tr>
 							<td>
-								@Html.HiddenFor(model => model.Documents[documentCount].Id)
-								@Model.Documents[documentCount].Title
+								@Html.HiddenFor(model => item.Document.Id)
+								@item.Document.Title
 							</td>
 
-							<td>@Model.Documents[documentCount].Category?.Name</td>
+							<td>@item.Document.Category?.Name</td>
 
-							<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("Edit", "Documents", "Documents")?id=@Model.Documents[documentCount].Id" value="&#xe3c9;" class="nucleus-material-icon btn btn-primary" title="Edit" data-target="#DocumentEditor" /></td>
-							<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("Delete", "Documents", "Documents")?id=@Model.Documents[documentCount].Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete" data-confirm="Delete this document?" /></td>
+							<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("Edit", "DocumentsSettings", "Documents")?id=@item.Document.Id" value="&#xe3c9;" class="nucleus-material-icon btn btn-primary" title="Edit" data-target="#DocumentEditor" /></td>
+							<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("Delete", "DocumentsSettings", "Documents")?id=@item.Document.Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete" data-confirm="Delete this document?" /></td>
 							<td class="nucleus-small-cell">
-								@if (documentCount != 0)
+								@if (item.Index != 0)
 								{
-									<input type="submit" formaction="@Url.NucleusAction("MoveUp", "Documents", "Documents")?id=@Model.Documents[documentCount].Id" value="&#xe5d8;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Up" />
+									<input type="submit" formaction="@Url.NucleusAction("MoveUp", "DocumentsSettings", "Documents")?id=@item.Document.Id" value="&#xe5d8;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Up" />
 								}
 							</td>
 							<td class="nucleus-small-cell">
-								@if (documentCount < Model.Documents.Count - 1)
+								@if (item.Index < Model.Documents.Count - 1)
 								{
-									<input type="submit" formaction="@Url.NucleusAction("MoveDown", "Documents", "Documents")?id=@Model.Documents[documentCount].Id" value="&#xe5db;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Down" />
+									<input type="submit" formaction="@Url.NucleusAction("MoveDown", "DocumentsSettings", "Documents")?id=@item.Document.Id" value="&#xe5db;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Down" />
 								}
 							</td>
 						</tr>
@@ -64,7 +64,7 @@
 					<h2>Settings</h2>
 					<div class="nucleus-flex-fields">
 						<SettingsControl caption="Categories List" helptext="Select the list to use for categories for this module instance.  Lists are managed in the Nucleus Lists manager.">
-							@Html.DropDownListFor(model => model.CategoryList.Id, new SelectList(Model.Lists, "Id", "Name"), "(not selected)")
+							@Html.DropDownListFor(model => model.CategoryListId, new SelectList(Model.Lists, "Id", "Name"), "(not selected)")
 						</SettingsControl>
 						<SettingsControl caption="Layout" helptext="Display layout.">
 							@Html.DropDownListFor(model => model.Layout, new SelectList(Model.Layouts))
@@ -106,7 +106,7 @@
 					</div>
 
 					<div class="nucleus-button-panel">
-						@Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "Documents", "Documents"), new { })
+						@Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "DocumentsSettings", "Documents"), new { })
 					</div>
 				</fieldset>
 			</TabPanel>

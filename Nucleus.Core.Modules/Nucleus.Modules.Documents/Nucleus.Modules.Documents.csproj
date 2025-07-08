@@ -5,6 +5,7 @@
 		<DisableFastUpToDateCheck>True</DisableFastUpToDateCheck>
 		<EnableDefaultContentItems>false</EnableDefaultContentItems>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <RazorCompileOnBuild>true</RazorCompileOnBuild>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
@@ -30,16 +31,19 @@
     <None Remove="Views\Settings.cshtml" />
     <None Remove="Views\Viewer.cshtml" />
     <None Remove="Views\ViewerLayouts\Table.cshtml" />
+    <None Remove="Views\ViewerLayouts\Table.css" />
     <None Remove="Views\ViewerLayouts\Tile.cshtml" />
+    <None Remove="Views\ViewerLayouts\Tile.css" />
+    <None Remove="Views\ViewerLayouts\Tile.js" />
     <None Remove="_ViewImports.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="documents.css" />
+    <EmbeddedResource Include="documents.css" />
     <Content Include="license.txt" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
-    <Content Include="settings.css" />
+    <EmbeddedResource Include="settings.css" />
     <Content Include="Views\Viewer.cshtml" />
     <Content Include="Views\Settings.cshtml" />
     <Content Include="Views\Editor.cshtml" />
@@ -50,6 +54,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.00.json" />
+    <EmbeddedResource Include="Views\ViewerLayouts\Table.css" />
+    <EmbeddedResource Include="Views\ViewerLayouts\Tile.css" />
+    <EmbeddedResource Include="Views\ViewerLayouts\Tile.js" />
   </ItemGroup>
 
   <ItemGroup>

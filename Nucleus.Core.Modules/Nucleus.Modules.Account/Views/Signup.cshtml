@@ -52,11 +52,6 @@
             <h4>@category</h4>
           }
           @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Id)
-
-          @* @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Name)
-          @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.TypeUri)
-          @Html.TextBoxFor(model => model.User.Profile[profileValueCount].Value, parameters) *@
-
           <SettingsControl caption="@Model.User.Profile[profileValueCount].UserProfileProperty.Name" helptext="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText">
             @{
               Dictionary<string, object> parameters = Model.User.Profile[profileValueCount].UserProfileProperty.PrepareParameters(); //Model.ClaimTypeOptions);

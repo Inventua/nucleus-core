@@ -16,6 +16,9 @@ using Nucleus.Abstractions.Models.Configuration;
 
 namespace Nucleus.Modules.Documents.Controllers;
 
+/// <summary>
+/// Controller for the administrative view.
+/// </summary>
 [Extension("Documents")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
 public class DocumentsSettingsController : Controller
@@ -187,99 +190,9 @@ public class DocumentsSettingsController : Controller
     return View("Editor", await BuildEditorViewModel(viewModel));
   }
 
-
-  ////private async Task<ViewModels.Viewer> BuildSettingsViewModel(string sortkey, Boolean descending)
-  ////{
-  ////  ViewModels.Viewer viewModel = new();
-  ////  viewModel.SortKey = sortkey;
-  ////  viewModel.SortDescending = descending;
-
-  ////  viewModel.Page = this.Context.Page;
-  ////  //viewModel.AllowSorting = this.Context.Module.ModuleSettings.Get(MODULESETTING_ALLOWSORTING, false);
-  ////  //viewModel.ShowCategory = this.Context.Module.ModuleSettings.Get(MODULESETTING_SHOW_CATEGORY, true);
-  ////  //viewModel.ShowDescription = this.Context.Module.ModuleSettings.Get(MODULESETTING_SHOW_DESCRIPTION, true);
-  ////  //viewModel.ShowModifiedDate = this.Context.Module.ModuleSettings.Get(MODULESETTING_SHOW_MODIFIEDDATE, true);
-  ////  //viewModel.ShowSize = this.Context.Module.ModuleSettings.Get(MODULESETTING_SHOW_SIZE, true);
-
-  ////  if (String.IsNullOrEmpty(viewModel.SortKey))
-  ////  {
-  ////    viewModel.SortKey = this.Context.Module.ModuleSettings.Get(MODULESETTING_DEFAULTSORTORDER, "");
-  ////  }
-
-  ////  string layoutPath = $"ViewerLayouts/{this.Context.Module.ModuleSettings.Get(MODULESETTING_LAYOUT, "Table")}.cshtml";
-
-  ////  //if (!System.IO.File.Exists($"{this.FolderOptions.GetExtensionFolder("Documents", false)}/Views/{layoutPath}"))
-  ////  //{
-  ////  //	layoutPath = $"ViewerLayouts/Table.cshtml";
-  ////  //}
-
-  ////  // Check that the selected Viewer Layout file exists, if not, use the default (Table.cshtml)
-  ////  IFileInfo layoutFile = this.WebHostEnvironment.ContentRootFileProvider.GetFileInfo($"Extensions/Documents/Views/{layoutPath}");
-  ////  if (!layoutFile.Exists)
-  ////  {
-  ////    layoutPath = $"ViewerLayouts/Table.cshtml";
-  ////  }
-
-  ////  viewModel.Layout = layoutPath;
-
-  ////  foreach (Models.Document document in await this.DocumentsManager.List(this.Context.Site, this.Context.Module))
-  ////  {
-  ////    ViewModels.Viewer.DocumentInfo docInfo = new()
-  ////    {
-  ////      Id = document.Id,
-  ////      Title = document.Title,
-  ////      Description = document.Description,
-  ////      Category = document.Category,
-  ////      File = document.File,
-  ////      SortOrder = document.SortOrder
-  ////    };
-
-  ////    if (document.File != null)
-  ////    {
-  ////      File file = await this.FileSystemManager.GetFile(this.Context.Site, document.File.Id);
-
-  ////      // As of 1.0.1, .GetFile(site, id) always populates file.parent & file.parent.permissions
-  ////      // .GetFolder always reads permissions, and mostly comes from cache, so it will yield better performance
-  ////      // than calling .ListPermissions.
-  ////      //file.Parent = await this.FileSystemManager.GetFolder(this.Context.Site, file.Parent.Id);
-  ////      //file.Parent.Permissions = await this.FileSystemManager.ListPermissions(file.Parent);
-
-  ////      if (User.HasViewPermission(this.Context.Site, file.Parent))
-  ////      {
-  ////        if (file != null)
-  ////        {
-  ////          docInfo.ModifiedDate = file.DateModified;
-  ////          docInfo.Size = file.Size;
-  ////        }
-
-  ////        viewModel.Documents.Add(docInfo);
-  ////      }
-  ////    }
-  ////  }
-
-  ////  if (!string.IsNullOrEmpty(viewModel.SortKey))
-  ////  {
-  ////    System.Reflection.PropertyInfo prop = typeof(ViewModels.Viewer.DocumentInfo).GetProperties().Where(prop => prop.Name == viewModel.SortKey).FirstOrDefault();
-  ////    if (prop != null)
-  ////    {
-  ////      viewModel.Documents = viewModel.Documents.OrderBy(document => prop.GetValue(document)).ThenBy(document => document.Title).ToList();
-
-  ////      if (!descending)
-  ////      {
-  ////        viewModel.Documents.Reverse();
-  ////      }
-  ////    }
-  ////  }
-
-  ////  return viewModel;
-  ////}
-
   private async Task<ViewModels.Settings> BuildSettingsViewModel(ViewModels.Settings viewModel)
   {
-    if (viewModel == null)
-    {
-      viewModel = new();
-    }
+    viewModel ??= new();
 
     viewModel.GetSettings(this.Context.Module);
 

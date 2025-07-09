@@ -12,9 +12,18 @@ using Nucleus.Extensions;
 
 namespace Nucleus.Modules.Documents.Controllers;
 
+/// <summary>
+/// Controller for the end-user view.
+/// </summary>
 [Extension("Documents")]
 public class DocumentsViewerController : Controller
 {
+  /// <summary>
+  /// Path to the Documents Viewer Layouts folder.
+  /// </summary>
+  /// <remarks>
+  /// New Viewer Layouts can be added in this folder by this or other extensions.
+  /// </remarks>
   private const string DOCUMENT_VIEWER_PATH = "Extensions/Documents/Views/";
 
   private IWebHostEnvironment WebHostEnvironment { get; }
@@ -81,40 +90,35 @@ public class DocumentsViewerController : Controller
 
     if (!string.IsNullOrEmpty(viewModel.SortKey))
     {
+      // Sort the documents based on the selected sort key and order.
       viewModel.Documents = viewModel.Documents
-        // Sort the documents based on the specified sort key and order.
-        .IfThenElse
+        .OrderBy
         (
-          () => !descending,
+          descending,
+          documentList => documentList
+            .OrderByDescending(document => GetSortValue(document, viewModel.SortKey)),
           documentList => documentList
             .OrderBy(document => GetSortValue(document, viewModel.SortKey))
-            .ThenBy(document => document.Title),
-          documentList => documentList
-            .OrderByDescending(document => GetSortValue(document, viewModel.SortKey))
-            .ThenBy(document => document.Title)
-        ).ToList();
+        )
+        .ThenBy(document => document.Title)
+        .ToList();
     }
 
     return viewModel;
   }
 
-  private object GetSortValue(ViewModels.Viewer.DocumentInfo document, string sortKey)
+  private static object GetSortValue(ViewModels.Viewer.DocumentInfo document, string sortKey)
   {
-    switch (sortKey)
+    return sortKey switch
     {
-      case nameof(ViewModels.Viewer.DocumentInfo.Title):
-        return document.Title;
-      case nameof(ViewModels.Viewer.DocumentInfo.Description):
-        return document.Description;
-      case nameof(ViewModels.Viewer.DocumentInfo.Category):
-        return document.Category?.Value;
-      case nameof(ViewModels.Viewer.DocumentInfo.ModifiedDate):
-        return document.ModifiedDate;
-      case nameof(ViewModels.Viewer.DocumentInfo.Size):
-        return document.Size;
-      default:
-        throw new InvalidOperationException($"Invalid sort key {sortKey}.");
-    }
+      nameof(ViewModels.Viewer.DocumentInfo.Title) => document.Title,
+      nameof(ViewModels.Viewer.DocumentInfo.Description) => document.Description,
+      nameof(ViewModels.Viewer.DocumentInfo.Category) => document.Category?.Value,
+      nameof(ViewModels.Viewer.DocumentInfo.ModifiedDate) => document.ModifiedDate,
+      nameof(ViewModels.Viewer.DocumentInfo.Size) => document.Size,
+      nameof(ViewModels.Viewer.DocumentInfo.SortOrder) => document.SortOrder,
+      _ => throw new InvalidOperationException($"Invalid sort key {sortKey}."),
+    };
   }
 
 

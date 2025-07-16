@@ -17,7 +17,7 @@
       </div>
 
       <ul class="collapse">
-        <li>@Html.LinkButton("", "Title", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Title)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Title)}", false, new {  })</li>
+        <li>@Html.LinkButton("", "Title", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Title)}&descending={!Model.SortDescending || Model.SortKey != nameof(Viewer.DocumentInfo.Title)}", false, new { })</li>
         @if (Model.ShowCategory)
         {
           <li>@Html.LinkButton("", "Category", $"{Url.PageLink(Model.Page)}?sortkey={nameof(Viewer.DocumentInfo.Category)}&descending={!Model.SortDescending || Model.SortKey!=nameof(Viewer.DocumentInfo.Category)}", false, new {  })</li>
@@ -37,32 +37,31 @@
       </ul>
     </div>
   }
-
   <div class="document-tiles">
-    @for (int documentCount = 0; documentCount < Model.Documents.Count; documentCount++)
+    @foreach (var document in Model.Documents)
     {
       <div>
-        @Html.AddEditingControls(Model.Documents[documentCount].Id)
+        @Html.AddEditingControls(document.Id)
         <div class="document-title">
-          <a href="@Url.FileLink(Model.Documents[documentCount].File)" alt="@Model.Documents[documentCount].Title" id="_@Model.Documents[documentCount].Id" inline-edit-route="@Url.NucleusAction("UpdateTitle", "Documents", "Documents", new { id = Model.Documents[documentCount].Id })">
-            @Model.Documents[documentCount].Title
+          <a href="@Url.FileLink(document.File)" alt="@document.Title" id="_@document.Id" inline-edit-route="@Url.NucleusAction("UpdateTitle", "DocumentsSettings", "Documents", new { id = document.Id })">
+            @document.Title
           </a>
         </div>
         @if (Model.ShowCategory)
         {
-          <div class="document-category">@Model.Documents[documentCount].Category?.Name</div>
+          <div class="document-category">@document.Category?.Name</div>
         }
         @if (Model.ShowModifiedDate)
         {
-          <div class="document-modifieddate">@Model.Documents[documentCount].ModifiedDate.FormatDate(this.Context.Request.GetUserTimeZone())</div>
+          <div class="document-modifieddate">@document.ModifiedDate.FormatDate(this.Context.Request.GetUserTimeZone())</div>
         }
         @if (Model.ShowSize)
         {
-          <div class="document-size">@Model.Documents[documentCount].Size.FormatFileSize()</div>
+          <div class="document-size">@document.Size.FormatFileSize()</div>
         }
         @if (Model.ShowDescription)
         {
-          <div class="document-description" inline-edit-route="@Url.NucleusAction("UpdateDescription", "Documents", "Documents", new { id = Model.Documents[documentCount].Id })">@Html.Raw(Model.Documents[documentCount].Description.ToHtml("text/plain"))</div>
+          <div class="document-description" inline-edit-route="@Url.NucleusAction("UpdateDescription", "DocumentsSettings", "Documents", new { id = document.Id })">@Html.Raw(document.Description.ToHtml("text/plain"))</div>
         }
       </div>
     }

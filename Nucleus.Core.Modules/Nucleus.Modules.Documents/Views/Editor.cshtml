@@ -8,7 +8,7 @@
 {
 	this.Layout = Model.UseLayout;
 }
-@using (Html.BeginNucleusForm("Edit", "Documents", FormMethod.Post, new { @enctype = "multipart/form-data", @data_target = "#DocumentEditor" }))
+@using (Html.BeginNucleusForm("Edit", "DocumentsSettings", FormMethod.Post, new { @enctype = "multipart/form-data", @data_target = "#DocumentEditor" }))
 {
 	<Tab>
 		<tabitem target="#page-properties" caption="Properties" active="true"></tabitem>
@@ -51,10 +51,10 @@
 		</TabPanel>
 	</TabContent>
 	<div class="nucleus-button-panel">
-		<input type="submit" class="btn btn-primary" value="Save Changes" formaction="@Url.NucleusAction("Save", "Documents", "Documents")" data-target="#DocumentEditor.parent()" />
+		<input type="submit" class="btn btn-primary" value="Save Changes" formaction="@Url.NucleusAction("Save", "DocumentsSettings", "Documents")" data-target="#DocumentEditor.parent()" />
 		@if (Model.SelectedDocument != null && Model.SelectedDocument.Id != Guid.Empty)
 		{
-			<input type="submit" class="btn btn-danger" value="Delete Document" formaction="@Url.NucleusAction("Delete", "Documents", "Documents")" data-confirm="Delete this document?" data-target="#DocumentEditor.parent()" />
+      <input type="submit" class="btn btn-danger" value="Delete Document" formaction="@Url.NucleusAction("Delete", "DocumentsSettings", "Documents")?id=@Model.SelectedDocument.Id" data-confirm="Delete this document?" data-target="#DocumentEditor.parent()" />
 		}
     <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Close</button>
 	</div>

@@ -502,7 +502,7 @@ public class ExtensionsController : Controller
           viewModel.IsOwnerAssigned = response.IsOwnerAssigned;
         }
       }
-      catch (HttpRequestException)
+      catch (Exception ex) when (ex is TaskCanceledException || ex is HttpRequestException)
       {
         // suppress exception.  The call to get-subscriber is used to display messages prompting users to register, the extensions store works without
         // registering, so this is a helpful but not essential function.

@@ -17,11 +17,29 @@ public static class UserProfilePropertyExtensions
   /// </summary>
   /// <param name="property"></param>
   /// <returns></returns>
-  public static Dictionary<string, object> PrepareParameters(this UserProfileProperty property, ViewModels.UserProfile viewModel)
+  public static Dictionary<string, object> PrepareParameters(this UserProfileProperty property) //, ClaimTypeOptions claimTypeOptions)//, ViewModels.UserProfile viewModel)
   {
     Dictionary<string, object> parameters = [];
 
-    ClaimTypeOption claimTypeOption = property.ClaimTypeOption(viewModel.ClaimTypeOptions);
+    ////ClaimTypeOption claimTypeOption = property.ClaimTypeOption(claimTypeOptions); //viewModel.ClaimTypeOptions);
+
+    //// if (claimTypeOption.InputType != null)
+    //// {
+    ////   parameters.Add("type", claimTypeOption.InputType);
+    //// }
+    //// if (claimTypeOption.Pattern != null)
+    //// {
+    ////   parameters.Add("pattern", claimTypeOption.Pattern);
+    //// }
+
+    ////if (!string.IsNullOrEmpty(claimTypeOption.InputType))
+    ////{
+    ////  parameters.Add("type", claimTypeOption.InputType);
+    ////}
+    ////else
+    ////{
+    ////  parameters.AddIfNotEmpty("type", property.InputType);
+    ////}
 
     parameters.AddIfNotEmpty("type", property.InputType);
 
@@ -51,14 +69,6 @@ public static class UserProfilePropertyExtensions
 
     return parameters;
   }
-
-  //private static void AddIfNotEmpty(this IDictionary<string, object> dictionary, string key, int value)
-  //{
-  //  if (value != 0)
-  //  {
-  //    dictionary.TryAdd(key, value);
-  //  }
-  //}
 
   private static void AddIfNotEmpty(this IDictionary<string, object> dictionary, string key, Boolean value)
   {

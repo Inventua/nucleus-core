@@ -51,30 +51,30 @@
     </tr>
   </thead>
   <tbody>
-    @for (int documentCount = 0; documentCount < Model.Documents.Count; documentCount++)
+    @foreach (var document in Model.Documents)
     {
       <tr>
         <td>
-          @Html.AddEditingControls(Model.Documents[documentCount].Id)
-          <a href="@Url.FileLink(Model.Documents[documentCount].File)" alt="@Model.Documents[documentCount].Title" id="_@Model.Documents[documentCount].Id" inline-edit-route="@Url.NucleusAction("UpdateTitle", "Documents", "Documents", new { id = Model.Documents[documentCount].Id })">
-            @Model.Documents[documentCount].Title
+          @Html.AddEditingControls(document.Id)
+          <a href="@Url.FileLink(document.File)" alt="@document.Title" id="_@document.Id" inline-edit-route="@Url.NucleusAction("UpdateTitle", "DocumentsSettings", "Documents", new { id = document.Id })">
+            @document.Title
           </a>
         </td>
         @if (Model.ShowCategory)
         {
-          <td>@Model.Documents[documentCount].Category?.Name</td>
+          <td>@document.Category?.Name</td>
         }
         @if (Model.ShowModifiedDate)
         {
-          <td>@Model.Documents[documentCount].ModifiedDate.FormatDate(this.Context.Request.GetUserTimeZone())</td>
+          <td>@document.ModifiedDate.FormatDate(this.Context.Request.GetUserTimeZone())</td>
         }
         @if (Model.ShowSize)
         {
-          <td class="text-nowrap">@Model.Documents[documentCount].Size.FormatFileSize()</td>
+          <td class="text-nowrap">@document.Size.FormatFileSize()</td>
         }
         @if (Model.ShowDescription)
         {
-          <td><div inline-edit-route="@Url.NucleusAction("UpdateDescription", "Documents", "Documents", new { id = Model.Documents[documentCount].Id })">@Html.Raw(Model.Documents[documentCount].Description.ToHtml("text/plain"))</div></td>
+          <td><div inline-edit-route="@Url.NucleusAction("UpdateDescription", "DocumentsSettings", "Documents", new { id = document.Id })">@Html.Raw(document.Description.ToHtml("text/plain"))</div></td>
         }
       </tr>
     }

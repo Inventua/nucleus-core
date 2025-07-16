@@ -21,5 +21,5 @@ public class Signup : SignupSettings
   public string NewPassword { get; set; }
   public string ConfirmPassword { get; set; }
   public string RecaptchaVerificationToken { get; set; }
-
+  public Dictionary<Guid, Nucleus.Abstractions.Models.List> ValuesList { get; set; } = [];
 }

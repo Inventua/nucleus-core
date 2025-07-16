@@ -13,7 +13,8 @@
         <friendlyName>Documents</friendlyName>
         <helpUrl>https://www.nucleus-cms.com/documentation/modules/documents/</helpUrl>
         <extension>Documents</extension>
-        <viewController>Documents</viewController>
+        <viewController>DocumentsViewer</viewController>
+        <settingsController>DocumentsSettings</settingsController>
         <viewAction>Index</viewAction>
         <editAction>Settings</editAction>
         <categories>Content</categories>
@@ -25,18 +26,20 @@
       <folder name="bin">
         <file name="Nucleus.Modules.Documents.dll" />
       </folder>
-      <folder name="Views">
-        <file name="Viewer.cshtml" />
-        <file name="Settings.cshtml" />
-        <file name="Editor.cshtml" />
-        <folder name="ViewerLayouts">
-          <file name="Table.cshtml" />
-          <file name="Tile.cshtml" />
-          <!--<file name="Table.css" />
-          <file name="Tile.css" />-->
-          <file name="Tile.js" />
+      <cleanup>
+        <folder name="Views">
+          <file name="Viewer.cshtml" />
+          <file name="Settings.cshtml" />
+          <file name="Editor.cshtml" />
+          <folder name="ViewerLayouts">
+            <file name="Table.cshtml" />
+            <file name="Tile.cshtml" />
+            <!--<file name="Table.css" />
+            <file name="Tile.css" />-->
+            <file name="Tile.js" />
+          </folder>
         </folder>
-      </folder>
+      </cleanup>
     </component>
   </components>
 </package>

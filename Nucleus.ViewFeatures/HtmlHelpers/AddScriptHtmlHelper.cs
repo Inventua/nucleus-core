@@ -108,7 +108,7 @@ public static class AddScriptHtmlHelper
     public const int LATE = 1000;
   }
 
-  internal const string BOOTSTRAP_VERSION = "5.3.5";
+  internal const string BOOTSTRAP_VERSION = "5.3.7";
   internal const string JQUERY_VERSION = "3.7.1";
   internal const string MONACO_VERSION = "0.52.2";
 

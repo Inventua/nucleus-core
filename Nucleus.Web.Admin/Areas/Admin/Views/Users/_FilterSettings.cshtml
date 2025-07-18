@@ -1,25 +1,58 @@
 ﻿@model Nucleus.Web.ViewModels.Admin.UserIndex
-<button type="button" class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target=".user-filter-options">
-  Filter <span class="nucleus-material-icon">&#xe5c5;</span>
-</button>
-<div class="collapse user-filter-options">
-	<fieldset aria-label="Filtering and Sorting">
-    <div class="d-flex">
-      <h3 class="d-inline-block mt-0">Filter Users</h3>
-      <button type="button" class="btn-close ms-auto" data-bs-toggle="collapse" data-bs-target=".user-filter-options" aria-label="Close"></button>
-    </div>
-		<SettingsControl caption="Approved" helptext="User approved flag filter.">
-      @Html.DropDownListFor(model => model.FilterSelections.Approved, Html.GetEnumSelectList<Nucleus.Web.ViewModels.Admin.UserFilterOptions.ApprovedFilter>(), new { @class = "flex-grow-1"} )
-    </SettingsControl>
+<fieldset aria-label="Filtering and Sorting">
+  <div class="d-flex">
+    <h3 class="d-inline-block mt-0">Filter Users</h3>
+    <button type="button" class="btn-close ms-auto" data-bs-toggle="collapse" data-bs-target=".user-filter-options" aria-label="Close"></button>
+  </div>
+  <SettingsControl caption="Approved" helptext="User approved flag filter.">
+    @Html.DropDownListFor(model => model.FilterSelections.Approved, Html.GetEnumSelectList<Nucleus.Web.ViewModels.Admin.UserFilterOptions.ApprovedFilter>(), new { @class = "flex-grow-1" })
+  </SettingsControl>
 
-    <SettingsControl caption="Verified" helptext="User verified flag filter.">
-      @Html.DropDownListFor(model => model.FilterSelections.Verified, Html.GetEnumSelectList<Nucleus.Web.ViewModels.Admin.UserFilterOptions.VerifiedFilter>(), new { @class = "flex-grow-1"} )
-    </SettingsControl>
+  <SettingsControl caption="Verified" helptext="User verified flag filter.">
+    @Html.DropDownListFor(model => model.FilterSelections.Verified, Html.GetEnumSelectList<Nucleus.Web.ViewModels.Admin.UserFilterOptions.VerifiedFilter>(), new { @class = "flex-grow-1" })
+  </SettingsControl>
 
-    <SettingsControl caption="Role" helptext="Specify a role to filter by.">
-      @Html.DropDownListFor(model => model.FilterSelections.RoleId, Model.FilterRoles, "(any)", new { @class = "flex-grow-1"} )
-    </SettingsControl>
+  <SettingsControl caption="Role" helptext="Specify a role to filter by.">
+    @Html.DropDownListFor(model => model.FilterSelections.RoleId, Model.FilterRoles, "(any)", new { @class = "flex-grow-1" })
+  </SettingsControl>
 
-    <button type="submit" data-target=".nucleus-index-items" data-bs-toggle="collapse" data-bs-target=".user-filter-options" class="btn btn-primary btn-sm mt-2" formaction="@Url.AreaAction("List", "Users", "Admin")">Apply</button>
-	</fieldset>
-</div>
+  <h4 class="mt-4">Date Ranges</h4>
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Registered Date" helptext="Select the starting date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.SignupStartDate, new { @type = "datetime-local" })
+    </SettingsControl>
+    <SettingsControl caption="To" class="hide-label" helptext="Select the ending date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.SignupEndDate, new { @type = "datetime-local" })
+    </SettingsControl>
+  </div>
+
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Most Recent Login Date" helptext="Select the starting date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.LastLoginStartDate, new { @type = "datetime-local" })
+    </SettingsControl>
+    <SettingsControl caption="To" class="hide-label" helptext="Select the ending date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.LastLoginEndDate, new { @type = "datetime-local" })
+    </SettingsControl>
+  </div>
+
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Approved Date" helptext="Select the starting date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.ApprovedStartDate, new { @type = "datetime-local" })
+    </SettingsControl>
+    <SettingsControl caption="To" class="hide-label" helptext="Select the ending date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.ApprovedEndDate, new { @type = "datetime-local" })
+    </SettingsControl>
+  </div>
+
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Verification Date" helptext="Select the starting date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.VerifiedStartDate, new { @type = "datetime-local" })
+    </SettingsControl>
+    <SettingsControl caption="To" class="hide-label" helptext="Select the ending date range to filter by.">
+      @Html.TextBoxFor(model => model.FilterSelections.VerifiedEndDate, new { @type = "datetime-local" })
+    </SettingsControl>
+  </div>
+
+  <button type="submit" data-target=".nucleus-index-items" data-bs-toggle="collapse" data-bs-target=".user-filter-options" class="btn btn-primary btn-sm mt-2" formaction="@Url.AreaAction("List", "Users", "Admin")">Apply</button>
+  <button type="submit" data-target=".user-filter-options" class="btn btn-secondary btn-sm mt-2" formaction="@Url.AreaAction("ResetFilter", "Users", "Admin")">Reset</button>
+</fieldset>

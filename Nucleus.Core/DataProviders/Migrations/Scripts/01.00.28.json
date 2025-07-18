@@ -1,0 +1,82 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.28",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "UserSecrets",
+        "name": "ApprovedDate",
+        "clrType": "datetime",
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "UserSecrets",
+        "name": "VerifiedDate",
+        "clrType": "datetime",
+        "isnullable": true
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "SqlServer", "Sqlite" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE [UserSecrets] SET [ApprovedDate] = COALESCE([Users].[DateChanged], [Users].[DateAdded]) FROM [UserSecrets] INNER JOIN [Users] ON [Users].[Id] = [UserSecrets].[UserId] WHERE [ApprovedDate] IS NULL AND [Approved] = 1;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE `UserSecrets` SET `ApprovedDate` = COALESCE(`Users`.`DateChanged`, `Users`.`DateAdded`) FROM `UserSecrets` INNER JOIN `Users` ON `Users`.`Id` = `UserSecrets`.`UserId` WHERE `ApprovedDate` IS NULL AND `Approved` = 1;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "PostgreSQL" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE \"UserSecrets\" SET \"ApprovedDate\" = COALESCE(\"Users\".\"DateChanged\", \"Users\".\"DateAdded\") FROM \"UserSecrets\" INNER JOIN \"Users\" ON \"Users\".\"Id\" = \"UserSecrets\".\"UserId\" WHERE \"ApprovedDate\" IS NULL AND \"Approved\" = TRUE;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "SqlServer", "Sqlite" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE [UserSecrets] SET [VerifiedDate] = COALESCE([Users].[DateChanged], [Users].[DateAdded]) FROM [UserSecrets] INNER JOIN [Users] ON [Users].[Id] = [UserSecrets].[UserId] WHERE [VerifiedDate] IS NULL AND [Verified] = 1;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE `UserSecrets` SET `VerifiedDate` = COALESCE(`Users`.`DateChanged`, `Users`.`DateAdded`) FROM `UserSecrets` INNER JOIN `Users` ON `Users`.`Id` = `UserSecrets`.`UserId` WHERE `VerifiedDate` IS NULL AND `Verified` = 1;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "PostgreSQL" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE \"UserSecrets\" SET \"VerifiedDate\" = COALESCE(\"Users\".\"DateChanged\", \"Users\".\"DateAdded\") FROM \"UserSecrets\" INNER JOIN \"Users\" ON \"Users\".\"Id\" = \"UserSecrets\".\"UserId\" WHERE \"VerifiedDate\" IS NULL AND \"Verified\" = TRUE;"
+          }
+        }
+      }
+    }
+  ]
+}

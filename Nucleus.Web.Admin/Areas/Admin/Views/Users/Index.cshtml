@@ -10,7 +10,12 @@
     <div class="nucleus-form-tools mt-1">
       @Html.TextBoxFor(model => model.SearchTerm, new { @class = "align-self-stretch", @placeholder = "search", @type = "search" })
       <button type="submit" title="Search" class="user-search nucleus-material-icon btn btn-outline-secondary">&#xe8b6;</button>
-      @await Html.PartialAsync("_FilterSettings", Model)
+      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target=".user-filter-options">
+        Filter <span class="nucleus-material-icon">&#xe5c5;</span>
+      </button>
+      <div class="collapse user-filter-options">
+        @await Html.PartialAsync("_FilterSettings", Model)
+      </div>
     </div>
     <div class="nucleus-index-items flex-1">
       @await Html.PartialAsync("_UserList", Model)

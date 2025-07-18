@@ -1,16 +1,36 @@
 ﻿@model Nucleus.Web.ViewModels.Admin.UserIndex
 @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.Users, propertyName = "Users", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })
 <ul class="user-list">
-	@foreach (var item in Model.Users.Items)
-	{
-		<li>
-      <a href="@Url.Content("~/Admin/Users/Editor")?id=@item.Id" data-target=".UserEditor">
-        <div class="fw-bold">@(String.IsNullOrEmpty(item.UserName) ? "Blank User Name" : item.UserName)</div>
-        @if (Model.Site.HasProperty(System.Security.Claims.ClaimTypes.GivenName) || Model.Site.HasProperty(System.Security.Claims.ClaimTypes.Surname))
-        {
-          <div class="small fst-italic">@item.Profile.GetProperty(System.Security.Claims.ClaimTypes.GivenName)?.Value @item.Profile.GetProperty(System.Security.Claims.ClaimTypes.Surname)?.Value</div>
-        }
-        <div class="small">@item.Profile.GetProperty(System.Security.Claims.ClaimTypes.Email)?.Value</div>
+  @foreach (var item in Model.Users.Items)
+  {
+    <li>
+      <a href="@Url.Content("~/Admin/Users/Editor")?id=@item.Id" data-target=".UserEditor" class="d-flex flex-row">
+        <div class="user-details flex-1">
+          <div class="fw-bold">@(String.IsNullOrEmpty(item.UserName) ? "Blank User Name" : item.UserName)</div>
+          @if (Model.Site.HasProperty(System.Security.Claims.ClaimTypes.GivenName) || Model.Site.HasProperty(System.Security.Claims.ClaimTypes.Surname))
+          {
+            <div class="small fst-italic">@item.Profile.GetProperty(System.Security.Claims.ClaimTypes.GivenName)?.Value @item.Profile.GetProperty(System.Security.Claims.ClaimTypes.Surname)?.Value</div>
+          }
+          <div class="small">@item.Profile.GetProperty(System.Security.Claims.ClaimTypes.Email)?.Value</div>
+        </div>
+        <div class="nucleus-material-icon fs-5 user-icons">
+          @if (item.Approved)
+          {
+            <div class="text-success" title="Approved">&#xe8e8;</div>
+          }
+          else
+          {
+            <div title="Not Approved">&#xe9d4;</div>
+          }
+          @if (item.Verified)
+          {
+            <div class="text-success" title="Verified">&#xef76;</div>
+          }
+          else
+          {
+            <div title="Not Verified">&#xf30e;</div>
+          }
+        </div>
       </a>
     </li>
 	}

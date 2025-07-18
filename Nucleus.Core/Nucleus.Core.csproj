@@ -51,6 +51,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.28.json" />
     <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.27.json" />
     <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.26.json" />
     <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.25.json" />

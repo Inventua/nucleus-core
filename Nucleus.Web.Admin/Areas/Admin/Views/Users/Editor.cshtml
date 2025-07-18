@@ -148,6 +148,26 @@
                     <span>Never</span>
                   }
                 </label>
+                @if (Model.User.Approved)
+                {
+                  <label class="flex-1">
+                    Approved Date:
+                    @if (Model.User.Secrets.ApprovedDate.HasValue)
+                    {
+                      <span>@Model.User.Secrets.ApprovedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                    }
+                  </label>
+                }
+                @if (Model.User.Verified)
+                {
+                  <label class="flex-1">
+                    Verified Date:
+                    @if (Model.User.Secrets.VerifiedDate.HasValue)
+                    {
+                      <span>@Model.User.Secrets.VerifiedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                    }
+                  </label>
+                }
               </div>
             }
           </div>

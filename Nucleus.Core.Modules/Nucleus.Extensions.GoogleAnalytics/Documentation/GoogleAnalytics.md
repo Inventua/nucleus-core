@@ -16,3 +16,9 @@ The Google Analytics extension settings are accessed in the `Manage` control pan
 |---------------------|--------------------------------------------------------------------------------------|
 | Google Analytics ID | Enter your Google Analytics measurement ID.  If you want to temporarily disable Google Analytics reporting, set this entry to blank.  |
 | Don't track Administrator Users | Specifies that Analytics should not track activity when a system administrator or site administrator is logged in.  |
+
+
+## Notes
+Starting in version 3.1, the Google Analytics extension disables Google Signals and Google Ad personalization signals, regardless 
+of your Google Analytics account settings. These features are not compatible with the 
+Nucleus [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP).

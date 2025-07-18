@@ -60,7 +60,7 @@ function _handleContentLoaded(e, args)
       heading.remove();
     }
     
-  // set help icon
+    // set help icon
     var helpLink = jQuery('.nucleus-help-url').first();
     var controlPanelHelpLink = jQuery('#nucleus-control-panel-helpbutton');
     if (controlPanelHelpLink.length !== 0)
@@ -71,7 +71,7 @@ function _handleContentLoaded(e, args)
         controlPanelHelpLink.removeClass('collapse');
         helpLink.remove();
       }
-      else 
+      else if (typeof (args.request.responseJSON) === 'undefined')
       {
         controlPanelHelpLink.attr('href', '');
         controlPanelHelpLink.addClass('collapse');

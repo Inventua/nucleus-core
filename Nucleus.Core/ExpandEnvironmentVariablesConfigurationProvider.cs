@@ -6,7 +6,8 @@ namespace Nucleus.Core;
 /// <summary>
 /// IConfigurationSource which creates an instance of EnvironmentVariableReplacementsConfigurationProvider, which is used to 
 /// override configuration file settings with values where environment variable tokens have been replaced with the
-/// environment variable values.
+/// environment variable values. 
+/// The actual expansion of enviroment variables happens in <see cref="CoreServiceExtensions.ExpandEnvironmentVariables(IConfigurationBuilder)"/>.
 /// </summary>
 internal class ExpandEnvironmentVariablesConfigurationSource : IConfigurationSource
 {
@@ -32,6 +33,7 @@ internal class ExpandEnvironmentVariablesConfigurationSource : IConfigurationSou
 /// <summary>
 /// ConfigurationProvider which is used to override configuration file settings with values where environment variable tokens
 /// have been replaced with the environment variable values.
+/// The actual expansion of enviroment variables happens in <see cref="CoreServiceExtensions.ExpandEnvironmentVariables(IConfigurationBuilder)"/>.
 /// </summary>
 internal class ExpandEnvironmentVariablesConfigurationProvider : ConfigurationProvider
 {

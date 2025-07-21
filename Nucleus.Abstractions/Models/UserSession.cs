@@ -83,8 +83,12 @@ namespace Nucleus.Abstractions.Models
 		/// </remarks>
 		public UserSession(Site site, User user, Boolean rememberMe, System.Net.IPAddress remoteIpAddress, DateTime expiry, Boolean slidingExpiry)
 		{
-			this.Id = Guid.NewGuid();
-			this.IssuedDate = DateTime.UtcNow;
+      // generating the session ID with Guid.NewGuid is important: When using SQL server, we generally auto-create Ids with 
+      // NEWSEQUENTIALID() so it is possible to guess the value of the next generated GUID, but by using Guid.NewGuid the value is
+      // random.
+      this.Id = Guid.NewGuid();
+			
+      this.IssuedDate = DateTime.UtcNow;
 			this.SlidingExpiry = slidingExpiry;
 			this.IsPersistent = rememberMe;
 			this.UserId = user.Id;

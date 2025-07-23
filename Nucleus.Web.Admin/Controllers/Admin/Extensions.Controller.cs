@@ -361,7 +361,7 @@ public class ExtensionsController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> Uninstall(ViewModels.Admin.Extensions.Index viewModel, Guid id)
+  public ActionResult Uninstall(ViewModels.Admin.Extensions.Index viewModel, Guid id)
   {
     Abstractions.Models.Extensions.Package uninstallPackage = null;
 

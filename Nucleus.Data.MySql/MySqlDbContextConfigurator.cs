@@ -36,6 +36,8 @@ namespace Nucleus.Data.MySql
 				options.UseMySql(this.DatabaseConnectionOption.ConnectionString, ServerVersion.AutoDetect(this.DatabaseConnectionOption.ConnectionString),options => 
         {
           options.EnableRetryOnFailure();
+          options.EnablePrimitiveCollectionsSupport(true);
+          options.TranslateParameterizedCollectionsToConstants();
         });
 				return true;
 			}

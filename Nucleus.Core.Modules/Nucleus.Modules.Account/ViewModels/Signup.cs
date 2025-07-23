@@ -17,7 +17,6 @@ public class Signup : SignupSettings
   public Nucleus.Abstractions.Models.User User { get; set; }
   public ClaimTypeOptions ClaimTypeOptions { get; set; }
 
-  [Required(ErrorMessage = "Password is required")]
   public string NewPassword { get; set; }
   public string ConfirmPassword { get; set; }
   public string RecaptchaVerificationToken { get; set; }

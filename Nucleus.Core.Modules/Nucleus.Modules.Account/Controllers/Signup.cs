@@ -58,8 +58,6 @@ public class SignupController : Controller
     this.ControllerContext.ModelState.Remove($"{nameof(ViewModels.Signup.User)}.{nameof(ViewModels.Signup.User.UserName)}");
     this.ControllerContext.ModelState.RemovePrefix($"{nameof(ViewModels.Signup.User)}.{nameof(ViewModels.Signup.User.Profile)}");
 
-    ModelState.Clear();
-
     Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = await this.UserManager.ValidatePasswordComplexity(nameof(viewModel.NewPassword), viewModel.NewPassword);
     
     if (viewModel.ConfirmPassword != viewModel.NewPassword)
@@ -106,7 +104,12 @@ public class SignupController : Controller
         {
           return Forbid();  // returns to the home page
         }
-       }
+        else if (responseToken.Score < settings.RecaptchaScoreThreshold)
+        {
+          this.Logger.LogWarning("Signup from suspected robot, score: '{score}'. Message ignored.", responseToken?.Score);
+          return Forbid();  // returns to the home page
+        }
+      }
       catch (Exception ex)
       {
         this.Logger?.LogError(ex, "Verify token.");
@@ -169,7 +172,7 @@ public class SignupController : Controller
     {
       if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
       {
-        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} is required.");
+        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
       }
       else
       {

@@ -64,8 +64,6 @@ public class UserProfileController : Controller
     this.ControllerContext.ModelState.Remove($"{nameof(ViewModels.UserProfile.User)}.{nameof(ViewModels.UserProfile.User.UserName)}");
     this.ControllerContext.ModelState.RemovePrefix($"{nameof(ViewModels.UserProfile.User)}.{nameof(ViewModels.UserProfile.User.Profile)}");
 
-    ModelState.Clear();
-
     // repopulate user profile properties from the database.
     foreach (UserProfileValue profileValue in viewModel.User.Profile)
     {
@@ -144,7 +142,7 @@ public class UserProfileController : Controller
     {
       if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
       {
-        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} is required.");
+        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
       }
       else
       {

@@ -26,7 +26,7 @@ public static class Extensions
   {
     services.AddOption<InstrumentationOptions>(config, InstrumentationOptions.Section);
 
-    InstrumentationOptions instrumentationOptions = new();    
+    InstrumentationOptions instrumentationOptions = new();
     config.GetSection(InstrumentationOptions.Section)
       .Bind(instrumentationOptions, options => options.BindNonPublicProperties = true);
 
@@ -37,12 +37,17 @@ public static class Extensions
     // un-catchable and crashes Nucleus during startup.
     // Therefore, in Ubuntu 24.04.2 instrumentation should not be enabled. But in Windows, we want to add resource monitoring regardless of whether
     // instrumentation is enabled, so that we can use IResourceMonitor to display memory usage information in the system information page.
-    
-    // Add Resource Monitoring if we are running in WIndows or instrumentation is enabled
+
+    // Add Resource Monitoring if we are running in Windows or instrumentation is enabled
     if (instrumentationOptions.Enabled || OperatingSystem.IsWindows())
     {
       services.AddResourceMonitoring();
     }
+
+    // always add ResourceMonitorService, which is a replacement for the deprecated Microsoft ResourceMonitorService used to 
+    // collect usage information for display in the System Information page and in logs.
+    services.AddSingleton<ResourceMonitorService>();
+    services.AddHostedService(services => services.GetRequiredService<ResourceMonitorService>());
 
     // only start instrumentation if it is enabled, and we are not on MacOS, because resource monitoring does
     // not work in MacOS, https://github.com/dotnet/extensions/issues/5962
@@ -60,20 +65,21 @@ public static class Extensions
             serviceInstanceId: config.GetValue<string>($"{MachineOptions.Section}:{nameof(MachineOptions.MachineName)}") ?? Environment.MachineName
           );
         })
-        
+
         .WithMetrics(builder =>
         {
           builder.AddAspNetCoreInstrumentation();
           builder.AddHttpClientInstrumentation();
           builder.AddRuntimeInstrumentation();
           builder.AddProcessInstrumentation();
+
           builder.AddMeter("nucleus*", "aspnetcore*", "process*", "dotnet*");
           builder.AddPrometheusExporter(options =>
           {
             options.ScrapeEndpointPath = instrumentationOptions.ScrapeEndpointPath ?? "/_metrics";
             options.ScrapeResponseCacheDurationMilliseconds = (int)instrumentationOptions.CacheDuration.TotalMilliseconds;
           });
-         
+
           if (!String.IsNullOrEmpty(instrumentationOptions.OtlpEndPoint))
           {
             if (Uri.TryCreate(instrumentationOptions.OtlpEndPoint, UriKind.Absolute, out Uri otlpTargetUri))
@@ -100,12 +106,8 @@ public static class Extensions
       //});
 
       services.AddHostedService<TelemetryMonitor>();
-
       services.AddSingleton<TelemetryMiddleware>();
     }
-
-    // we add resource monitoring regardless of config file settings, because we use IResourceMonitor in the system information page
-    //services.AddResourceMonitoring();
 
     return services;
   }
@@ -126,7 +128,7 @@ public static class Extensions
     if (instrumentationOptions.Enabled)
     {
       builder.UseOpenTelemetryPrometheusScrapingEndpoint();
-      builder.UseMiddleware<TelemetryMiddleware>();           
+      builder.UseMiddleware<TelemetryMiddleware>();
     }
     return builder;
   }

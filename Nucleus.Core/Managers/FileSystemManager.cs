@@ -1040,8 +1040,9 @@ public class FileSystemManager : IFileSystemManager
 					file = RemoveSiteHomeDirectory(site, await this.GetFile(site, file.Id));
 				}
 
-				// if the file system provider does not set the parent, read it
-				if (file.Parent == null)
+        // if parent object is not set, read it. This can happen when this function is called from a file upload action, where
+        // the parent folder will not be set (MVC deserialization).
+        if (file.Parent == null)
 				{
 					file.Parent = await this.GetFolder(site, file.Provider ?? this.ListProviders().FirstOrDefault()?.Key, "");
 				}
@@ -1055,7 +1056,7 @@ public class FileSystemManager : IFileSystemManager
 		}
 		catch (System.IO.FileNotFoundException)
 		{
-			// in case file has been deleted
+			// underlying file has been deleted
 		}
 
 		return file;

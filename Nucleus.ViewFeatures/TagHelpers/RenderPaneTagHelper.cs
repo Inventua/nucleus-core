@@ -50,9 +50,8 @@ namespace Nucleus.ViewFeatures.TagHelpers
 		async public override Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
 		{
       IModuleContentRenderer renderer = this.ViewContext.HttpContext.RequestServices.GetService<IModuleContentRenderer>();
-      Context nucleusContext = this.ViewContext.HttpContext.RequestServices.GetService<Context>();
       
-      IHtmlContent content = await renderer.RenderPaneAsync(this.ViewContext, nucleusContext, this.Name);
+      IHtmlContent content = await renderer.RenderPaneAsync(this.ViewContext, this.Name);
             
 			if (content == null)
 			{

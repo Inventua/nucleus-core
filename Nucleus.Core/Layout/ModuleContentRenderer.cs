@@ -97,8 +97,9 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <param name="htmlHelper"></param>
   /// <param name="paneName"></param>
   /// <returns></returns>
-  public async Task<IHtmlContent> RenderPaneAsync(ViewContext viewContext, Context context, string paneName)
+  public async Task<IHtmlContent> RenderPaneAsync(ViewContext viewContext, string paneName)
   {
+    Context context = viewContext.HttpContext.RequestServices.GetService<Context>();
     HtmlContentBuilder output = new();
 
     ArgumentNullException.ThrowIfNull(context);
@@ -136,7 +137,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
           try
           {
             // pane name '*' is a special value, used by search feed generators to render content for all panes in a plain format without containers
-            IHtmlContent moduleBody = await RenderModuleView(viewContext, context.Site, context.Page, moduleInfo, context.LocalPath, paneName != "*");
+            IHtmlContent moduleBody = await RenderModuleView(viewContext, moduleInfo, context, paneName != "*");
             output.AppendHtml(moduleBody);
           }
           catch (System.InvalidOperationException e)
@@ -179,26 +180,41 @@ public class ModuleContentRenderer : IModuleContentRenderer
     return output;
   }
 
+  /// <summary>
+  /// Render a module's "View" action.
+  /// </summary>
+  /// <param name="viewContext"></param>
+  /// <param name="module">Specifies the module being rendered.</param>
+  /// <param name="context"></param>
+  /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
+  /// <returns></returns>
+  public async Task<IHtmlContent> RenderModuleView(ViewContext viewContext, PageModule module, Boolean renderContainer)
+  {
+    Context context = viewContext.HttpContext.RequestServices.GetService<Context>();
+    return await RenderModuleView(viewContext, module, context, renderContainer);
+  }
 
   /// <summary>
   /// Render a module's "View" action.
   /// </summary>
-  /// <param name="htmlHelper"></param>
-  /// <param name="moduleInfo">Specifies the module being rendered.</param>
+  /// <param name="viewContext"></param>
+  /// <param name="module">Specifies the module being rendered.</param>
+  /// <param name="context"></param>
   /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
   /// <returns></returns>
-  public async Task<IHtmlContent> RenderModuleView(ViewContext viewContext, Site site, Page page, PageModule moduleInfo, LocalPath localPath, Boolean renderContainer)
+  private async Task<IHtmlContent> RenderModuleView(ViewContext viewContext, PageModule module, Context context, Boolean renderContainer)
   {
     // IHttpContextFactory is transient so we need to get it every time we want to use it
     // https://github.com/dotnet/aspnetcore/blob/42925a4cebf501fd00aae1a1e899a969b4a2bd9a/src/Hosting/Hosting/src/WebHostBuilder.cs#L292
     IHttpContextFactory httpContextFactory = viewContext.HttpContext.RequestServices.GetService<IHttpContextFactory>();
+    
 
     HtmlContentBuilder output = new();
     System.Security.Claims.ClaimsPrincipal user = viewContext.HttpContext.User;
 
-    if (user.HasViewPermission(site, page, moduleInfo))
+    if (user.HasViewPermission(context.Site, context.Page, module))
     {
-      HttpResponse moduleOutput = await BuildModuleOutput(httpContextFactory, viewContext, site, page, moduleInfo, localPath, moduleInfo.ModuleDefinition.ViewController, moduleInfo.ModuleDefinition.ViewAction, renderContainer);
+      HttpResponse moduleOutput = await BuildModuleOutput(httpContextFactory, module, viewContext, context, module.ModuleDefinition.ViewController, module.ModuleDefinition.ViewAction, renderContainer);
 
       if (moduleOutput.StatusCode == (int)System.Net.HttpStatusCode.PermanentRedirect)
       {
@@ -216,9 +232,10 @@ public class ModuleContentRenderer : IModuleContentRenderer
           {
             PageModule redirectModuleInfo = await this.PageModuleManager.Get(moduleId);
             Page redirectPage = await this.PageManager.Get(redirectModuleInfo.PageId);
-            if (user.HasViewPermission(site, redirectPage, redirectModuleInfo))
+            if (user.HasViewPermission(context.Site, redirectPage, redirectModuleInfo))
             {
-              moduleOutput = await BuildModuleOutput(httpContextFactory, viewContext, site, redirectPage, redirectModuleInfo, localPath, redirectModuleInfo.ModuleDefinition.ViewController, redirectModuleInfo.ModuleDefinition.ViewAction, renderContainer);
+              context.Page = redirectPage;
+              moduleOutput = await BuildModuleOutput(httpContextFactory, redirectModuleInfo, viewContext, context, redirectModuleInfo.ModuleDefinition.ViewController, redirectModuleInfo.ModuleDefinition.ViewAction, renderContainer);
             }
             else
             {
@@ -229,7 +246,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
           else
           {
             this.Logger?.LogTrace("A PermanentRedirect response with a X-NucleusAction header could not be handled because the location header value '{location}' did not contain valid module information.", moduleOutput.Headers.Location);
-            if (!user.IsEditing(viewContext.HttpContext, site, page))
+            if (!user.IsEditing(viewContext.HttpContext, context.Site, context.Page))
             {
               // if the user is not editing, return empty content.  Otherwise continue, so that we render a module with no content (but with edit controls and a container)
               return output;
@@ -245,7 +262,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
         return output;
       }
 
-      Boolean isEditing = user.IsEditing(viewContext.HttpContext, site, page, moduleInfo);
+      Boolean isEditing = user.IsEditing(viewContext.HttpContext, context.Site, context.Page, module);
 
       // modules can return NoContent to indicate that they have nothing to display, and should not be rendered (including that 
       // their container is not rendered).  We check to see if the user is editing the page & ignore NoContent so that editors
@@ -261,9 +278,9 @@ public class ModuleContentRenderer : IModuleContentRenderer
       // output DOM to be consistent, so that CSS for the layout/container/module can always target the same DOM structure.
       TagBuilder moduleView = new("div");
 
-      if (HasAdminPermissionOnly(moduleInfo))
+      if (HasAdminPermissionOnly(module))
       {
-        if (isEditing && user.IsSiteAdmin(site))
+        if (isEditing && user.IsSiteAdmin(context.Site))
         {
           // an admin user is editing, and the module has admin permissions only, show a "Visible by Administrators only" warning
           moduleView.AddCssClass("nucleus-adminviewonly");
@@ -276,9 +293,9 @@ public class ModuleContentRenderer : IModuleContentRenderer
         }
       }
 
-      if (!String.IsNullOrEmpty(moduleInfo.Style))
+      if (!String.IsNullOrEmpty(module.Style))
       {
-        moduleView.AddCssClass(moduleInfo.Style);
+        moduleView.AddCssClass(module.Style);
       }
 
       if (isEditing)
@@ -286,8 +303,8 @@ public class ModuleContentRenderer : IModuleContentRenderer
         // add editing controls
         moduleView.AddCssClass("nucleus-module-editing");
 
-        moduleView.InnerHtml.AppendHtml(moduleInfo.BuildMoveDropTarget(moduleInfo.Pane, "Move here"));
-        moduleView.InnerHtml.AppendHtml(BuildModuleEditControls(viewContext, moduleInfo, user.HasEditPermission(site, page)));
+        moduleView.InnerHtml.AppendHtml(module.BuildMoveDropTarget(module.Pane, "Move here"));
+        moduleView.InnerHtml.AppendHtml(BuildModuleEditControls(viewContext, module, user.HasEditPermission(context.Site, context.Page)));
       }
 
       moduleView.InnerHtml.AppendHtml(ToHtmlContent(moduleOutput));
@@ -355,19 +372,21 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <summary>
   /// Render a module's "Edit" action.
   /// </summary>
-  /// <param name="htmlHelper"></param>
-  /// <param name="moduleInfo">Specifies the module being rendered.</param>
+  /// <param name="viewContext"></param>
+  /// <param name="module"></param>
+  /// <param name="context">Specifies the module being rendered.</param>
   /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
   /// <returns></returns>
-  public async Task<IHtmlContent> RenderModuleEditor(ViewContext viewContext, Site site, Page page, PageModule moduleInfo, LocalPath localPath, Boolean renderContainer)
+  public async Task<IHtmlContent> RenderModuleEditor(ViewContext viewContext, PageModule module, Boolean renderContainer)
   {
     // IHttpContextFactory is transient so we need to get it every time we want to use it
     // https://github.com/dotnet/aspnetcore/blob/42925a4cebf501fd00aae1a1e899a969b4a2bd9a/src/Hosting/Hosting/src/WebHostBuilder.cs#L292
     IHttpContextFactory httpContextFactory = viewContext.HttpContext.RequestServices.GetService<IHttpContextFactory>();
+    Context context = viewContext.HttpContext.RequestServices.GetService<Context>();
 
-    if (moduleInfo.ModuleDefinition.EditAction != null && viewContext.HttpContext.User.HasEditPermission(site, page, moduleInfo))
+    if (module.ModuleDefinition.EditAction != null && viewContext.HttpContext.User.HasEditPermission(context.Site, context.Page, module))
     {
-      HttpResponse moduleOutput = await BuildModuleOutput(httpContextFactory, viewContext, site, page, moduleInfo, localPath, String.IsNullOrEmpty(moduleInfo.ModuleDefinition.SettingsController) ? moduleInfo.ModuleDefinition.ViewController : moduleInfo.ModuleDefinition.SettingsController, moduleInfo.ModuleDefinition.EditAction, renderContainer);
+      HttpResponse moduleOutput = await BuildModuleOutput(httpContextFactory, module, viewContext, context, String.IsNullOrEmpty(module.ModuleDefinition.SettingsController) ? module.ModuleDefinition.ViewController : module.ModuleDefinition.SettingsController, module.ModuleDefinition.EditAction, renderContainer);
 
       return ToHtmlContent(moduleOutput);
     }
@@ -380,19 +399,19 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <summary>
   /// Render the specified control panel extension.
   /// </summary>
-  /// <param name="htmlHelper"></param>
-  /// <param name="moduleInfo">Specifies the module being rendered.</param>
-  /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
+  /// <param name="viewContext"></param>
+  /// <param name="controlPanelExtension">Specifies the control panel extension being rendered.</param>
   /// <returns></returns>
-  public async Task<IHtmlContent> RenderControlPanelExtension(ViewContext viewContext, Site site, ControlPanelExtensionDefinition controlPanelExtension)
+  public async Task<IHtmlContent> RenderControlPanelExtension(ViewContext viewContext, ControlPanelExtensionDefinition controlPanelExtension)
   {
     // IHttpContextFactory is transient so we need to get it every time we want to use it
     // https://github.com/dotnet/aspnetcore/blob/42925a4cebf501fd00aae1a1e899a969b4a2bd9a/src/Hosting/Hosting/src/WebHostBuilder.cs#L292
     IHttpContextFactory httpContextFactory = viewContext.HttpContext.RequestServices.GetService<IHttpContextFactory>();
+    Context context = viewContext.HttpContext.RequestServices.GetService<Context>();
 
     if (controlPanelExtension.EditAction != null)
     {
-      HttpResponse moduleOutput = await BuildControlPanelExtensionOutput(httpContextFactory, viewContext, site, controlPanelExtension, controlPanelExtension.ControllerName, controlPanelExtension.EditAction);
+      HttpResponse moduleOutput = await BuildControlPanelExtensionOutput(httpContextFactory, viewContext, context.Site, controlPanelExtension, controlPanelExtension.ControllerName, controlPanelExtension.EditAction);
 
       return ToHtmlContent(moduleOutput);
     }
@@ -405,15 +424,18 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <summary>
   /// Render the specified action for a module.
   /// </summary>
+  /// <param name="httpContextFactory"></param>
+  /// <param name="module"></param>
   /// <param name="viewContext"></param>
-  /// <param name="moduleinfo">Specifies the module being rendered.</param>
+  /// <param name="context">Nucleus context.</param>
+  /// <param name="controller"></param>
   /// <param name="action">Specifies the name of the action being rendered.</param>
-  /// <param name="RenderContainer">Specifies whether to wrap the module output in a container.</param>
+  /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
   /// <returns></returns>
   /// <remarks>
   /// Permissions checks should be done by the caller.
   /// </remarks>
-  private async Task<HttpResponse> BuildModuleOutput(IHttpContextFactory httpContextFactory, ViewContext viewContext, Site site, Page page, PageModule moduleinfo, LocalPath localPath, string controller, string action, Boolean RenderContainer)
+  private async Task<HttpResponse> BuildModuleOutput(IHttpContextFactory httpContextFactory, PageModule module, ViewContext viewContext, Context context, string controller, string action, Boolean renderContainer)
   {
     HttpResponse response;
 
@@ -437,23 +459,23 @@ public class ModuleContentRenderer : IModuleContentRenderer
         newHttpContext.RequestServices = moduleScope.ServiceProvider;
 
         //IActionDescriptorCollectionProvider actionDescriptorProvider = moduleScope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
-        ControllerActionDescriptor actionDescriptor = GetActionDescriptor(controller, action, moduleinfo);
+        ControllerActionDescriptor actionDescriptor = GetActionDescriptor(controller, action, module);
 
         // Report common error (when the module definition is invalid)
         if (actionDescriptor == null || actionDescriptor.MethodInfo == null)
         {
-          throw new InvalidOperationException($"Module Definition is invalid: Action '{action}' does not exist in extension '{moduleinfo.ModuleDefinition.Extension}', controller '{controller}'.");
+          throw new InvalidOperationException($"Module Definition is invalid: Action '{action}' does not exist in extension '{module.ModuleDefinition.Extension}', controller '{controller}'.");
         }
 
         Context scopedContext = (Context)moduleScope.ServiceProvider.GetService(typeof(Context));
+       
+        scopedContext.Site = context.Site;
+        scopedContext.Page = context.Page;
+        scopedContext.Module = module;         // set module to the module being processed
+        scopedContext.LocalPath = context.LocalPath;
+        scopedContext.MatchedRoute = context.MatchedRoute;
 
-        // set context.Module to the module being processed
-        scopedContext.Module = moduleinfo;
-        scopedContext.Page = page;
-        scopedContext.Site = site;
-        scopedContext.LocalPath = localPath;
-
-        using (AssemblyLoadContext.ContextualReflectionScope scope = Plugins.AssemblyLoader.EnterExtensionContext(moduleinfo.ModuleDefinition.Extension, actionDescriptor.ControllerTypeInfo.AssemblyQualifiedName))
+        using (AssemblyLoadContext.ContextualReflectionScope scope = Plugins.AssemblyLoader.EnterExtensionContext(module.ModuleDefinition.Extension, actionDescriptor.ControllerTypeInfo.AssemblyQualifiedName))
         {
           await BuildContent(newHttpContext, actionDescriptor);
         }
@@ -461,9 +483,9 @@ public class ModuleContentRenderer : IModuleContentRenderer
         // Restore the original service provider before moduleScope is disposed to prevent it from also being disposed
         newHttpContext.RequestServices = originalServiceProvider;
 
-        if (RenderContainer)
+        if (renderContainer)
         {
-          response = await BuildContainerOutput(site, page, localPath, moduleinfo, newHttpContext);
+          response = await BuildContainerOutput(newHttpContext, scopedContext);
         }
         else
         {
@@ -472,11 +494,14 @@ public class ModuleContentRenderer : IModuleContentRenderer
 #if DEBUG
         stopWatch.Stop();
 
-        this.ModulesRenderedHistogram.Record((float)stopWatch.ElapsedTicks / Stopwatch.Frequency * 1000,  // ms with decimals
-          new KeyValuePair<string, object>("module.title", scopedContext.Module?.Title),
-          //new KeyValuePair<string, object>("module.id", scopedContext.Module?.Id),
-          new KeyValuePair<string, object>("module.type", $"{scopedContext.Module?.ModuleDefinition?.Extension}:{scopedContext.Module?.ModuleDefinition?.FriendlyName}"),
-          new KeyValuePair<string, object>("request.path", viewContext.HttpContext.Request.Path));
+        this.ModulesRenderedHistogram.Record
+        (
+          (float)stopWatch.ElapsedTicks / Stopwatch.Frequency * 1000,  // ms with decimals
+          new KeyValuePair<string, object>("module.title", module?.Title),
+          //new KeyValuePair<string, object>("module.id", module?.Id),
+          new KeyValuePair<string, object>("module.type", $"{module?.ModuleDefinition?.Extension}:{module?.ModuleDefinition?.FriendlyName}"),
+          new KeyValuePair<string, object>("request.path", viewContext.HttpContext.Request.Path)
+        );
 #endif
         return response;
       }
@@ -523,7 +548,6 @@ public class ModuleContentRenderer : IModuleContentRenderer
         // executed, it gets DI objects from the module scope
         newHttpContext.RequestServices = moduleScope.ServiceProvider;
 
-        //IActionDescriptorCollectionProvider actionDescriptorProvider = moduleScope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
         ControllerActionDescriptor actionDescriptor = GetActionDescriptor(controller, action, controlPanelExtension);
 
         // Report common error (when the module definition is invalid)
@@ -534,11 +558,12 @@ public class ModuleContentRenderer : IModuleContentRenderer
 
         Context scopedContext = (Context)moduleScope.ServiceProvider.GetService(typeof(Context));
 
-        // set context.Module to the module being processed
+        // control panel extensions only have a site
+        scopedContext.Site = site;
         scopedContext.Module = null;
         scopedContext.Page = null;
-        scopedContext.Site = site;
         scopedContext.LocalPath = null;
+        scopedContext.MatchedRoute = null;
 
         using (AssemblyLoadContext.ContextualReflectionScope scope = Plugins.AssemblyLoader.EnterExtensionContext(controlPanelExtension.ExtensionName, actionDescriptor.ControllerTypeInfo.AssemblyQualifiedName))
         {
@@ -547,9 +572,8 @@ public class ModuleContentRenderer : IModuleContentRenderer
 
         // Restore the original service provider before moduleScope is disposed to prevent it from also being disposed
         newHttpContext.RequestServices = originalServiceProvider;
-                
+
         response = newHttpContext.Response;
-        
 
         return response;
       }
@@ -565,24 +589,19 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <summary>
   /// Render a container and return the rendered result.
   /// </summary>
-  /// <param name="moduleinfo">Specifies the module being rendered.</param>
-  /// <param name="content">Rendered module output.</param>
+  /// <param name="httpContext"></param>
+  /// <param name="context"></param>
   /// <returns></returns>
   /// <remarks>
   /// The rendered output of a container includes the module output.
   /// </remarks>
-  private async Task<HttpResponse> BuildContainerOutput(Site site, Page page, LocalPath localPath, PageModule moduleinfo, HttpContext httpContext)
+  private async Task<HttpResponse> BuildContainerOutput(HttpContext httpContext, Context context)
   {
-    ContainerContext scopedContainerContext;
-    IServiceProvider originalServiceProvider;
-
-    // https://github.com/aspnet/Mvc/issues/6900
-
     await using (AsyncServiceScope moduleScope = httpContext.RequestServices.CreateAsyncScope())
     {
       // We must store and restore the original newHttpContext.RequestServices, so that the main HttpContext.RequestServices 
       // object doesn't get disposed in between calls (when there are multiple modules on a page).
-      originalServiceProvider = httpContext.RequestServices;
+      IServiceProvider originalServiceProvider = httpContext.RequestServices;
 
       try
       {
@@ -590,11 +609,12 @@ public class ModuleContentRenderer : IModuleContentRenderer
         // executed, it gets DI objects from the module scope
         httpContext.RequestServices = moduleScope.ServiceProvider;
 
-        scopedContainerContext = (ContainerContext)moduleScope.ServiceProvider.GetService<ContainerContext>();
-        scopedContainerContext.Site = site;
-        scopedContainerContext.Page = page;
-        scopedContainerContext.Module = moduleinfo;
-        scopedContainerContext.LocalPath = localPath;
+        ContainerContext scopedContainerContext = (ContainerContext)moduleScope.ServiceProvider.GetService<ContainerContext>();
+        scopedContainerContext.Site = context.Site;
+        scopedContainerContext.Page = context.Page;
+        scopedContainerContext.Module = context.Module;
+        scopedContainerContext.LocalPath = context.LocalPath;
+        scopedContainerContext.MatchedRoute = context.MatchedRoute;
 
         TagBuilder section = new("section");
         section.InnerHtml.AppendHtml(ToHtmlContent(httpContext.Response));
@@ -655,7 +675,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
     // we catch the module's rendered output in a memory stream so that we can add it to the page output
     string tag = $"{httpContext.Request.GetDisplayUrl()}: {actionDescriptor.DisplayName}";
     this.Logger?.LogTrace("Allocate RecyclableMemoryStream '{tag}'", tag);
-    httpContext.Response.Body = RecyclableMemoryStreamManager.GetStream(tag : tag);
+    httpContext.Response.Body = RecyclableMemoryStreamManager.GetStream(tag: tag);
 
     // Create the controller and run the controller action
     await this.ActionInvokerFactory.CreateInvoker(controllerContext).InvokeAsync();
@@ -694,7 +714,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
   private ControllerActionDescriptor GetActionDescriptor(string controllerName, string action, PageModule moduleinfo)
   {
     ControllerActionDescriptor actionDescriptor = null;
-   
+
     if (!String.IsNullOrEmpty(controllerName))
     {
       IEnumerable<ControllerActionDescriptor> descriptors = null;
@@ -736,8 +756,8 @@ public class ModuleContentRenderer : IModuleContentRenderer
     }
 
     if (actionDescriptor == null)
-    {      
-      throw new InvalidOperationException($"Unable to load an action descriptor for the module '{moduleinfo.ModuleDefinition.FriendlyName}' [{controllerName}.{action}].  Check your package.xml and controller class.  A common cause of this error is that your package.xml has the wrong controller or action name specified, or your controller class doesn't have a Nucleus 'Extension' attribute.");      
+    {
+      throw new InvalidOperationException($"Unable to load an action descriptor for the module '{moduleinfo.ModuleDefinition.FriendlyName}' [{controllerName}.{action}].  Check your package.xml and controller class.  A common cause of this error is that your package.xml has the wrong controller or action name specified, or your controller class doesn't have a Nucleus 'Extension' attribute.");
     }
 
     actionDescriptor.RouteValues["extension"] = moduleinfo.ModuleDefinition.Extension;

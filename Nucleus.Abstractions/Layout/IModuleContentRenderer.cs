@@ -33,35 +33,29 @@ namespace Nucleus.Abstractions.Layout
     /// Render the module instances within the specified pane.
     /// </summary>
     /// <param name="viewContext"></param>
-    /// <param name="context"></param>
     /// <param name="paneName"></param>
     /// <returns></returns>
-    public Task<IHtmlContent> RenderPaneAsync(ViewContext viewContext, Context context, string paneName);
+    public Task<IHtmlContent> RenderPaneAsync(ViewContext viewContext, string paneName);
 
     /// <summary>
     /// Render a module's "View" action.
     /// </summary>
     /// <param name="viewContext"></param>
-    /// <param name="site"></param>
-    /// <param name="page"></param>
-    /// <param name="moduleInfo">Specifies the module being rendered.</param>
-    /// <param name="localPath"></param>
+    /// <param name="module"></param>
     /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
     /// <returns></returns>
 
-    public Task<IHtmlContent> RenderModuleView(ViewContext viewContext, Site site, Page page, PageModule moduleInfo, LocalPath localPath, Boolean renderContainer);
+    public Task<IHtmlContent> RenderModuleView(ViewContext viewContext, PageModule module, Boolean renderContainer);
 
     /// <summary>
     /// Render a module's "Edit" action.
     /// </summary>
     /// <param name="viewContext"></param>
-    /// <param name="site"></param>
-    /// <param name="page"></param>
-    /// <param name="moduleInfo">Specifies the module being rendered.</param>
-    /// <param name="localPath"></param>
+    /// <param name="module"></param>
+    /// <param name="context"></param>
     /// <param name="renderContainer">Specifies whether to wrap the module output in a container.</param>
     /// <returns></returns>
-    public Task<IHtmlContent> RenderModuleEditor(ViewContext viewContext, Site site, Page page, PageModule moduleInfo, LocalPath localPath, Boolean renderContainer);
+    public Task<IHtmlContent> RenderModuleEditor(ViewContext viewContext, PageModule module, Boolean renderContainer);
 
 
     /// <summary>
@@ -71,6 +65,6 @@ namespace Nucleus.Abstractions.Layout
     /// <param name="site"></param>
     /// <param name="controlPanelExtension">Specifies the control panel extension being rendered.</param>
     /// <returns></returns>
-    public Task<IHtmlContent> RenderControlPanelExtension(ViewContext viewContext, Site site, ControlPanelExtensionDefinition controlPanelExtension);
+    public Task<IHtmlContent> RenderControlPanelExtension(ViewContext viewContext, ControlPanelExtensionDefinition controlPanelExtension);
   }
 }

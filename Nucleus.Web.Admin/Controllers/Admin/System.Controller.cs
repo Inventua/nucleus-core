@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Diagnostics.ResourceMonitoring;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -34,16 +33,16 @@ public class SystemController : Controller
   private ICacheManager CacheManager { get; }
   private IWebHostEnvironment HostingEnvironment { get; }
   private IHostApplicationLifetime HostApplicationLifetime { get; }
-  private IResourceMonitor Monitor { get; }
+  private Nucleus.Core.Services.Instrumentation.ResourceMonitorService ResourceUtilization { get; }
 
   private const string LINUX_OS_INFO_FILE = "/etc/os-release";
 
 
-  public SystemController(IHostApplicationLifetime hostApplicationLifetime, IWebHostEnvironment hostingEnvironment, Context context, RunningTaskQueue runningTaskQueue, ICacheManager cacheManager, IOptions<MachineOptions> machineOptions, IOptions<DatabaseOptions> databaseOptions, IOptions<TextFileLoggerOptions> options, IConfiguration configuration, ISessionManager sessionManager, ILogger<SystemController> logger, IResourceMonitor monitor = null)
+  public SystemController(IHostApplicationLifetime hostApplicationLifetime, IWebHostEnvironment hostingEnvironment, Context context, RunningTaskQueue runningTaskQueue, ICacheManager cacheManager, IOptions<MachineOptions> machineOptions, IOptions<DatabaseOptions> databaseOptions, IOptions<TextFileLoggerOptions> options, IConfiguration configuration, ISessionManager sessionManager, ILogger<SystemController> logger, Nucleus.Core.Services.Instrumentation.ResourceMonitorService resourceMonitorService)
   {
     this.HostApplicationLifetime = hostApplicationLifetime;
     this.HostingEnvironment = hostingEnvironment;
-    this.Monitor = monitor;
+    this.ResourceUtilization = resourceMonitorService;
     this.Context = context;
     this.RunningTaskQueue = runningTaskQueue;
     this.CacheManager = cacheManager;
@@ -433,11 +432,11 @@ public class SystemController : Controller
 
   }
 
-  private ResourceUtilization GetUtilization()
+  private Nucleus.Core.Services.Instrumentation.ResourceUtilization GetUtilization()
   {
     try
     {
-      return this.Monitor?.GetUtilization(TimeSpan.FromSeconds(5)) ?? default;
+      return this.ResourceUtilization.GetUtilization(5);
     }
     catch (Exception)
     {
@@ -459,7 +458,7 @@ public class SystemController : Controller
 
     System.Diagnostics.Process.GetCurrentProcess().Refresh();
     TimeSpan uptime = DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
-    ResourceUtilization resourceUtilization = GetUtilization();
+    Nucleus.Core.Services.Instrumentation.ResourceUtilization resourceUtilization = GetUtilization();
 
     ViewModels.Admin.SystemIndex viewModelOutput = new()
     {
@@ -480,8 +479,8 @@ public class SystemController : Controller
       Uptime = FormatUptime(uptime)
     };
 
-    // For Linux, see if there is an /etc/os-release file and get more information.  /etc/os-release is fairly standard on Linux and contains
-    // the "proper" OS Name and version
+    // For Linux, see if there is an /etc/os-release file and get more information.  /etc/os-release is fairly standard
+    // on Linux and contains the "proper" OS Name and version
     if (Environment.OSVersion.Platform == PlatformID.Unix)
     {
       try

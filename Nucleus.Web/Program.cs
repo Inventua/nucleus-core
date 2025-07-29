@@ -142,11 +142,10 @@ public class Program
   {
     try
     {
-      IResourceMonitor resourceMonitor = WebHost.Services.GetService<IResourceMonitor>();
-      System.Diagnostics.Process process = System.Diagnostics.Process.GetCurrentProcess();
-      process.Refresh();
-
-      TimeSpan upTime = DateTime.UtcNow - process.StartTime.ToUniversalTime();
+      Nucleus.Core.Services.Instrumentation.ResourceMonitorService resourceMonitor = WebHost.Services.GetService<Nucleus.Core.Services.Instrumentation.ResourceMonitorService>();
+      Core.Services.Instrumentation.ResourceUtilization resourceUtilization = resourceMonitor.GetUtilization(5);
+      
+      TimeSpan upTime = DateTime.UtcNow - resourceUtilization.StartTime;
       string formattedUptime = "";
       {
         if (upTime.Days > 0)
@@ -167,27 +166,15 @@ public class Program
         formattedUptime += $"{upTime.Seconds} seconds";
       }
 
-      // resource monitoring can be disabled, so resourceMonitor can be null
-      ResourceUtilization? resourceUtilization = resourceMonitor?.GetUtilization(TimeSpan.FromSeconds(5));
-
-      if (resourceUtilization != null)
-      {
-        // resource monitoring is enabled, log message with cpu and memory usage included
-        string formattedMemoryUse = Nucleus.Extensions.NumberExtensions.FormatFileSize(((long?)resourceUtilization?.MemoryUsedInBytes));
-        WebHost?.Logger()?.LogCritical("Nucleus is shutting down. CPU: {cpu}%, Memory: {memory}% [{bytes}], Start Time: {start}, Uptime: {uptime}.", resourceUtilization?.CpuUsedPercentage.ToString("0.00"), resourceUtilization?.MemoryUsedPercentage.ToString("0.00"), formattedMemoryUse, process.StartTime, formattedUptime);
-      }
-      else
-      {
-        // resource monitoring is disabled, log simplified message
-        WebHost?.Logger()?.LogCritical("Nucleus is shutting down. Start Time: {start}, Uptime: {uptime}.", process.StartTime, formattedUptime);
-      }
+      string formattedMemoryUse = Nucleus.Extensions.NumberExtensions.FormatFileSize(((long?)resourceUtilization.MemoryUsedInBytes));
+      WebHost?.Logger()?.LogCritical("Nucleus is shutting down. CPU: {cpu}%, Memory: {memory}% [{bytes}], Start Time: {start}, Uptime: {uptime}.", resourceUtilization.CpuUsedPercentage.ToString("0.00"), resourceUtilization.MemoryUsedPercentage.ToString("0.00"), formattedMemoryUse, resourceUtilization.StartTime, formattedUptime);
     }
-    catch (ObjectDisposedException ex) 
+    catch (Exception ex) 
     {
       // WebHost.Services.GetService<IResourceMonitor> can throw an ObjectDisposedException if Nucleus fails during startup. We suppress this 
       // exception, as it is not the cause of the startup failure, and logging it can cause confusion when troubleshooting.
 
-      WebHost?.Logger()?.LogError(ex, "Nucleus is shutting down but an exception was thrown acquiring resource usage data for the shutdown message.");
+      WebHost?.Logger()?.LogError(ex, "Nucleus is shutting down. An exception was thrown acquiring resource usage data for the shutdown message.");
     }
   }
 

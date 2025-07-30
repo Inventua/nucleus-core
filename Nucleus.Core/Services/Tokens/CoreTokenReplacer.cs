@@ -65,6 +65,10 @@ public class CoreTokenReplacer : ITokenReplacer
         FormatString(data.NucleusContext.Page ?.Description, format, defaultValue)
     },
     {
+      "Page.Keywords", (data, token, format, defaultValue) =>
+        FormatString(data.NucleusContext.Page?.Keywords, format, defaultValue)
+    },
+    {
       "Page.Url", (data, token, format, defaultValue) =>
         FormatString(data.NucleusContext.Site?.AbsoluteUrl(data.NucleusContext.Page, data.HttpContextAccessor.HttpContext.Request.IsHttps), format, defaultValue)
     },
@@ -74,11 +78,11 @@ public class CoreTokenReplacer : ITokenReplacer
     },
     {
       "Page.LinkUrl", (data, token, format, defaultValue) =>
-        FormatString(data.NucleusContext.Page ?.LinkUrl, format, defaultValue)
+        FormatString(data.NucleusContext.Page?.LinkUrl, format, defaultValue)
     },
     {
       "Page.Title", (data, token, format, defaultValue) =>
-        FormatString(data.NucleusContext.Page ?.Title, format, defaultValue)
+        FormatString(data.NucleusContext.Page?.Title, format, defaultValue)
     },
     {
       "Page.DateAdded", (data, token, format, defaultValue) =>

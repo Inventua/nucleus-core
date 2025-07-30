@@ -1,9 +1,7 @@
-﻿using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.Configuration;
-using Nucleus.Extensions;
+﻿// THIS FILE IS NOT IN USE
+using Nucleus.Abstractions.Models;
 using System;
 using System.Collections.Generic;
-using System.Security.Claims;
 
 namespace Nucleus.Modules.Account;
 
@@ -21,46 +19,22 @@ public static class UserProfilePropertyExtensions
   {
     Dictionary<string, object> parameters = [];
 
-    ////ClaimTypeOption claimTypeOption = property.ClaimTypeOption(claimTypeOptions); //viewModel.ClaimTypeOptions);
-
-    //// if (claimTypeOption.InputType != null)
-    //// {
-    ////   parameters.Add("type", claimTypeOption.InputType);
-    //// }
-    //// if (claimTypeOption.Pattern != null)
-    //// {
-    ////   parameters.Add("pattern", claimTypeOption.Pattern);
-    //// }
-
-    ////if (!string.IsNullOrEmpty(claimTypeOption.InputType))
-    ////{
-    ////  parameters.Add("type", claimTypeOption.InputType);
-    ////}
-    ////else
-    ////{
-    ////  parameters.AddIfNotEmpty("type", property.InputType);
-    ////}
-
     parameters.AddIfNotEmpty("type", property.InputType);
 
-    if (property.DataType == UserProfileProperty.DataTypes.Date)
+    switch (property.DataType)
     {
-      parameters.AddIfNotEmpty("type", "date");
-    }
-
-    if (property.DataType == UserProfileProperty.DataTypes.Datetime)
-    {
-      parameters.AddIfNotEmpty("type", "datetime-local");
-    }
-
-    if (property.DataType == UserProfileProperty.DataTypes.Multiline)
-    {
-      parameters.Add("rows", Math.Ceiling((property.MaxLength ?? PROFILE_VALUE_MAX_LENGTH) / TEXTAREA_AVERAGE_CHARS_PER_LINE));
-    }
-
-    if (property.DataType == UserProfileProperty.DataTypes.Checkbox)
-    {
-      parameters.Add("class", "ToggleSwitch");
+      case UserProfileProperty.DataTypes.Date:
+        parameters.AddIfNotEmpty("type", "date");
+        break;
+      case UserProfileProperty.DataTypes.Datetime:
+        parameters.AddIfNotEmpty("type", "datetime-local");
+        break;
+      case UserProfileProperty.DataTypes.Multiline:
+        parameters.Add("rows", Math.Ceiling((property.MaxLength ?? PROFILE_VALUE_MAX_LENGTH) / TEXTAREA_AVERAGE_CHARS_PER_LINE));
+        break;
+      case UserProfileProperty.DataTypes.Checkbox:
+        parameters.Add("class", "ToggleSwitch");
+        break;
     }
 
     parameters.AddIfNotEmpty("required", property.IsRequired);
@@ -85,29 +59,4 @@ public static class UserProfilePropertyExtensions
       dictionary.TryAdd(key, value);
     }
   }
-
-  //private static void AddIfNotEmpty<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key, TValue value)
-  //{
-  //  // Type testing with pattern matching for integer datatypes
-  //  if ((object)value is int outputIntValue) 
-  //  {
-  //    if (outputIntValue > 0)
-  //    {
-  //      dictionary.TryAdd(key, value);
-  //    }
-  //  }
-  //  else if ((object)value is Boolean outputBooleanValue)
-  //  {
-  //    if (outputBooleanValue)
-  //    {
-  //      dictionary.TryAdd(key, value);
-  //    }
-  //  }
-  //  else
-  //  {
-  //    if ((object)value != null)
-  //      dictionary.TryAdd(key, value);
-  //  }
-  //}
-
 }

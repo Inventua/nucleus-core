@@ -1,4 +1,4 @@
-﻿jQuery(function ()
+﻿(function ($)
 {
   jQuery.fn.Recaptcha = function (conf)
   {
@@ -36,7 +36,7 @@
               form.on('submit', Page.PostPartialContent);
               let submitEvent = new jQuery.Event('submit');
               submitEvent.originalEvent = event;
-              submitEvent.originalEvent.submitter = control;
+              submitEvent.originalEvent.submitter = control[0];
 
               form.trigger(submitEvent);
             });

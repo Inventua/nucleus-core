@@ -19,4 +19,5 @@ public class UserProfile
   public ViewModels.VerifyOtp VerifyOtpViewModel { get; set; }
       
   public Dictionary<Guid, Nucleus.Abstractions.Models.List> ValuesList { get; set; } = [];
+
 }

@@ -33,5 +33,8 @@
 	</div>
 	<div class="nucleus-form-buttonrow">
 		@Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "AcceptTermsAdmin", "AcceptTerms"), new { @class = "btn btn-primary" })
+    <SettingsControl caption="Enable Token Replacement?" rendermode="LabelLast" class="inner-inline ms-auto align-self-end" helptext="Enables run-time token replacement for content.">
+      @Html.CheckBoxFor(model => model.TokenReplacementEnabled, new { @class = "ToggleSwitch" })
+    </SettingsControl>
 	</div>
 }

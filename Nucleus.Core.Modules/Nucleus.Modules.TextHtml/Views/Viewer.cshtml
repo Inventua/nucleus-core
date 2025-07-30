@@ -1,8 +1,9 @@
 ﻿@model Nucleus.Modules.TextHtml.ViewModels.Viewer
+@inject Nucleus.Abstractions.Conversion.ITokenReplacementHandler TokenReplacementHandler
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
 @using Nucleus.Extensions
 @addTagHelper "*, Nucleus.ViewFeatures"
-<div class="nucleus-content" inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "TextHtml", "TextHtml", Model.Content == null ? new { } : new { id = Model.Content.Id } )">
-@Html.Raw(Model.Content?.ToHtml())
+<div class="nucleus-content" inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "TextHtmlSettings", "TextHtml", Model.Content == null ? new { } : new { id = Model.Content.Id } )">
+  @Html.Raw(Model.TokenReplacementEnabled ? TokenReplacementHandler.ReplaceTokens(Model.Content?.ToHtml()) : Model.Content?.ToHtml())
 </div>

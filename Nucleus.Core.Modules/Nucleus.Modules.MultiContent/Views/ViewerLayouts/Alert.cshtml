@@ -5,17 +5,17 @@
 @Html.AddStyle("~#/viewer.css")
 @foreach (var content in Model.Contents)
 {
-<div role="alert" class="alert @($"alert-{Model.LayoutSettings.AlertStyle.ToLower()}")@(Model.LayoutSettings.ShowCloseButton ? " alert-dismissible fade show" : "")">
-	@if (Model.LayoutSettings.ShowCloseButton)
-	{
-		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-	}
-	@if (!String.IsNullOrEmpty(content.Title))
-	{
-    <h3 inline-edit-route="@Url.NucleusAction("UpdateTitle", "MultiContent", "MultiContent", new { @id = content.Id } )">@content.Title</h3>
-	}
-  <section inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "MultiContent", "MultiContent", new { @id = content.Id } )">
-	@Html.Raw(content.ToHtml())
-  </section>
-</div>
+  <div role="alert" class="alert @($"alert-{Model.LayoutSettings.AlertStyle.ToLower()}")@(Model.LayoutSettings.ShowCloseButton ? " alert-dismissible fade show" : "")">
+    @if (Model.LayoutSettings.ShowCloseButton)
+    {
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    }
+    @if (!String.IsNullOrEmpty(content.Title))
+    {
+      <h3 inline-edit-route="@Url.NucleusAction("UpdateTitle", "MultiContentSettings", "MultiContent", new { @id = content.Id } )">@content.Title</h3>
+    }
+    <section inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "MultiContentSettings", "MultiContent", new { @id = content.Id } )">
+      @Html.Raw(content.ToHtml())
+    </section>
+  </div>
 }

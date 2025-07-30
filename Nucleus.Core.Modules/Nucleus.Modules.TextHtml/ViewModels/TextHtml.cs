@@ -1,15 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
-using Microsoft.AspNetCore.Html;
+﻿using Nucleus.Abstractions.Models;
 
-namespace Nucleus.Modules.TextHtml.ViewModels
+namespace Nucleus.Modules.TextHtml.ViewModels;
+
+public class Viewer : Models.Settings
 {
-	public class Viewer
-	{
-    public Content Content { get; set; } 
-
-	}
+  public Content Content { get; set; }
 }

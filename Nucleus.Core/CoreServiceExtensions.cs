@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Builder;
@@ -29,6 +28,7 @@ using Nucleus.Core.Layout;
 using Nucleus.Core.Logging;
 using Nucleus.Core.Plugins;
 using Nucleus.Core.Services.Conversion;
+using Nucleus.Core.Services.Tokens;
 
 namespace Nucleus.Core;
 
@@ -91,6 +91,10 @@ public static class CoreServiceExtensions
   {
     services.AddSingleton<Nucleus.Abstractions.Conversion.IContentConverter, BasicContentConverter>();
     services.AddSingleton<IContentConverterFactory, ContentConverterFactory>();
+
+    services.AddScoped<ITokenReplacementHandler, TokenReplacementHandler>();
+    services.AddScoped<ITokenReplacer, Nucleus.Core.Services.Tokens.CoreTokenReplacer>();
+
     return services;
   }
 

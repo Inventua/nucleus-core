@@ -1,28 +1,35 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Nucleus.Abstractions.Models;
-//using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Extensions;
 
-namespace Nucleus.Modules.StaticContent.Models
+namespace Nucleus.Modules.StaticContent.Models;
+
+public class Settings
 {
-  public class Settings
-  {
+  private class ModuleSettingsKeys
+  { 
     public const string MODULESETTING_DEFAULT_FILE_ID = "staticcontent:defaultfile:id";
     public const string MODULESETTING_ADD_COPY_BUTTONS = "staticcontent:add-copy-buttons";
+    public const string SETTING_TOKEN_REPLACEMENT_ENABLED = "multicontent:token-replacement-enabled";
+  }
 
-    public Guid DefaultFileId { get; set; }
+  public bool TokenReplacementEnabled { get; set; } = false;
 
-    public Boolean AddCopyButtons { get; set; }
+  public Guid DefaultFileId { get; set; }
 
-    public void ReadSettings(PageModule module)
-    {
-      this.DefaultFileId = module.ModuleSettings.Get(MODULESETTING_DEFAULT_FILE_ID, Guid.Empty);
-      this.AddCopyButtons = module.ModuleSettings.Get(MODULESETTING_ADD_COPY_BUTTONS, true);
-      
-    }
+  public Boolean AddCopyButtons { get; set; } = true;
+
+  public void GetSettings(PageModule module)
+  {
+    this.DefaultFileId = module.ModuleSettings.Get(ModuleSettingsKeys.MODULESETTING_DEFAULT_FILE_ID, this.DefaultFileId);
+    this.AddCopyButtons = module.ModuleSettings.Get(ModuleSettingsKeys.MODULESETTING_ADD_COPY_BUTTONS, this.AddCopyButtons);
+    this.TokenReplacementEnabled = module.ModuleSettings.Get(ModuleSettingsKeys.SETTING_TOKEN_REPLACEMENT_ENABLED, this.TokenReplacementEnabled);
+  }
+
+  public void SetSettings(PageModule module)
+  {
+    module.ModuleSettings.Set(ModuleSettingsKeys.MODULESETTING_DEFAULT_FILE_ID, this.DefaultFileId);
+    module.ModuleSettings.Set(ModuleSettingsKeys.MODULESETTING_ADD_COPY_BUTTONS, this.AddCopyButtons);
+    module.ModuleSettings.Set(ModuleSettingsKeys.SETTING_TOKEN_REPLACEMENT_ENABLED, this.TokenReplacementEnabled);
   }
 }

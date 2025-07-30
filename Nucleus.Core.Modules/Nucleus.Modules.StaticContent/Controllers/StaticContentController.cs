@@ -1,18 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Authorization;
+﻿using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
-using Nucleus.Extensions.Authorization;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Extensions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.ViewFeatures;
+using Nucleus.Extensions.Authorization;
 using Nucleus.Modules.StaticContent.Models;
+using Nucleus.ViewFeatures;
 
 namespace Nucleus.Modules.StaticContent.Controllers
 {
@@ -24,14 +20,14 @@ namespace Nucleus.Modules.StaticContent.Controllers
 		private IFileSystemManager FileSystemManager { get; }
 		private ICacheManager CacheManager { get; }
 
-		public StaticContentController(Context Context, ICacheManager cacheManager, IPageModuleManager pageModuleManager, IFileSystemManager fileSystemManager)
+    public StaticContentController(Context Context, ICacheManager cacheManager, IPageModuleManager pageModuleManager, IFileSystemManager fileSystemManager)
 		{
 			this.Context = Context;
 			this.CacheManager = cacheManager;
 
 			this.PageModuleManager = pageModuleManager;
 			this.FileSystemManager = fileSystemManager;
-		}
+    }
 
 		[HttpGet]
 		public async Task<ActionResult> Index()
@@ -113,7 +109,7 @@ namespace Nucleus.Modules.StaticContent.Controllers
 					await ReplaceAttribute(viewModel, document, "link", "href");
 					await ReplaceAttribute(viewModel, document, "script", "src");
 
-					viewModel.Content = new(document.DocumentNode.OuterHtml);
+					viewModel.Content = document.DocumentNode.OuterHtml;
 				}
 
 				return View("Viewer", viewModel);
@@ -212,7 +208,12 @@ namespace Nucleus.Modules.StaticContent.Controllers
 		{
 			ViewModels.Viewer viewModel = new();
 
-			viewModel.ReadSettings(this.Context.Module);
+			viewModel.GetSettings(this.Context.Module);
+
+      if (User.IsEditing(HttpContext))
+      {
+        viewModel.TokenReplacementEnabled = false;
+      }
 
 			try
 			{

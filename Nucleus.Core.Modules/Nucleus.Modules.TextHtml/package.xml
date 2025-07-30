@@ -15,7 +15,8 @@
         <helpUrl>https://www.nucleus-cms.com/documentation/modules/texthtml/</helpUrl>
         <extension>TextHtml</extension>
         <viewController>TextHtml</viewController>
-        <viewAction>Index</viewAction>
+        <settingsController>TextHtmlSettings</settingsController>
+        <viewAction>Index</viewAction>        
         <editAction>Edit</editAction>
         <categories>Content</categories>
       </moduleDefinition>

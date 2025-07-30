@@ -195,8 +195,7 @@ public class DefaultController : Controller
       {
         Expires = DateTime.UtcNow.AddMinutes(60),
         IsEssential = true,
-        SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict,
-        HttpOnly = httpContext.Request.IsHttps
+        SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict
       };
 
       httpContext.Response.Cookies.Append(PermissionExtensions.EDIT_COOKIE_NAME, "true", options);

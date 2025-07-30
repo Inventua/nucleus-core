@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Nucleus.Abstractions.Models;
 
@@ -93,7 +94,7 @@ public static class ModuleSettingsExtensions
     }
     else
     {
-      if (DateTime.TryParse(value.SettingValue, out DateTime result))
+      if (DateTime.TryParse(value.SettingValue, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out DateTime result))
       {
         return result;
       }

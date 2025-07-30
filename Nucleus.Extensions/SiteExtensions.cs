@@ -316,7 +316,7 @@ public static class SiteExtensions
   /// <param name="key"></param>
   /// <returns></returns>
   /// <remarks>
-  /// The home directory is validated using using Azure/S3 rules for container names, since that's mostly what the site home directory 
+  /// The home directory is validated using Azure/S3 rules for container names, since that's mostly what the site home directory 
   /// will be.  This prevents some valid folder names for local storage from being used, but the more strict validation will allow users 
   /// to migrate to Azure/S3 later if required, and still have a valid home directory setting.
   /// </remarks>

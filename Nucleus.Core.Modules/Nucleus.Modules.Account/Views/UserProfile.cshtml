@@ -29,6 +29,7 @@
           <h3>Profile</h3>
           @{
             var category = "";
+            Nucleus.Abstractions.Models.List propertyList = null;
           }
           @for (int profileValueCount = 0; profileValueCount < Model.User.Profile.Count; profileValueCount++)
           {
@@ -39,43 +40,15 @@
                 category = Model.User.Profile[profileValueCount].UserProfileProperty.Category;
                 <h4>@category</h4>
               }
-              @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Id)
 
-              <SettingsControl caption="@Model.User.Profile[profileValueCount].UserProfileProperty.Name" helptext="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText" class="@Model.User.Profile[profileValueCount].UserProfileProperty.Name.Replace(' ', '_')">
-                @{
-                  Dictionary<string, object> parameters = Model.User.Profile[profileValueCount].UserProfileProperty.PrepareParameters(); //Model.ClaimTypeOptions);
-
-                  @switch (Model.User.Profile[profileValueCount].UserProfileProperty.DataType)
-                  {
-                    case Nucleus.Abstractions.Models.UserProfileProperty.DataTypes.List:
-                      {
-                        List<ListItem> listItems = [];
-                        if (Model.ValuesList.TryGetValue(Model.User.Profile[profileValueCount].UserProfileProperty.Id, out Nucleus.Abstractions.Models.List list))
-                        {
-                          listItems = list.Items;
-                        }
-                        @Html.DropDownListFor(model => model.User.Profile[profileValueCount].Value, new SelectList(listItems, "Id", "Name"), Model.User.Profile[profileValueCount].UserProfileProperty.IsRequired ? null : "(not selected)", parameters)
-                        break;
-                      }
-                    case UserProfileProperty.DataTypes.Checkbox:
-                      {
-                        Boolean.TryParse(Model.User.Profile[profileValueCount].Value, out Boolean checkBoxValue);
-                        @Html.CheckBox(Html.IdFor(model => model.User.Profile[profileValueCount].Value), checkBoxValue, parameters)
-                        break;
-                      }
-                    case UserProfileProperty.DataTypes.Multiline:
-                      {
-                        @Html.TextAreaFor(model => model.User.Profile[profileValueCount].Value, parameters)
-                        break;
-                      }
-                    default:
-                      {
-                        @Html.TextBoxFor(model => model.User.Profile[profileValueCount].Value, parameters)
-                        break;
-                      }
-                  }
+              if (Model.User.Profile[profileValueCount].UserProfileProperty.DataType == Nucleus.Abstractions.Models.UserProfileProperty.DataTypes.List)
+              {
+                if (Model.ValuesList.TryGetValue(Model.User.Profile[profileValueCount].UserProfileProperty.Id, out Nucleus.Abstractions.Models.List list))
+                {
+                  propertyList = list;
                 }
-              </SettingsControl>
+              }
+              @Html.UserProfileSettingsControl(model => model.User.Profile[profileValueCount], propertyList, Nucleus.ViewFeatures.TagHelpers.SettingsControlTagHelper.RenderModes.LabelFirst, null)
             }
           }
         </fieldset>

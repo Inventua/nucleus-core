@@ -62,7 +62,7 @@ namespace Nucleus.Extensions.Authorization
 		{
 			if (user.IsApproved() && user.IsVerified())
 			{
-				return user.IsSystemAdministrator() || (site.AdministratorsRole != null && user.IsInRole(site.AdministratorsRole.Name));
+				return user.IsSystemAdministrator() || (site?.AdministratorsRole != null && user.IsInRole(site?.AdministratorsRole.Name));
 			}
 			else
 			{

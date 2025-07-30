@@ -116,9 +116,9 @@ public static class UserProfileSettingsControlHtmlHelper
     {
       case UserProfileProperty.DataTypes.List:
         if (list == null)
-        {
+        {          
           // If the list is null, return an empty dropdown list.
-          return html.DropDownListFor(expression, new SelectList(new List<string>()), htmlAttributes);
+          return html.DropDownListFor(expression, new SelectList(new List<string>()), htmlAttributes);          
         }
         return html.DropDownListFor(expression, new SelectList(list.Items, "Id", "Name", value.Value), value.UserProfileProperty.IsRequired ? null : "(not selected)", htmlAttributes);
 

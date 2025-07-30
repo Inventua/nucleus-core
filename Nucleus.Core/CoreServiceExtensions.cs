@@ -186,7 +186,7 @@ public static class CoreServiceExtensions
     services.AddSingleton<Abstractions.Models.TaskScheduler.RunningTaskQueue>();
 
     // We add the task scheduler separately as a singleton so that we can use the same instance when also adding it as both a 
-    // IHostedService and ISystemEventHandler.  The Task scheduler implements ISystemEventHandler in order to  immediately 
+    // IHostedService and ISystemEventHandler.  The Task scheduler implements ISystemEventHandler in order to immediately 
     // re-evaluate a scheduled task after it has been updated/changed.
     services.AddSingleton<Services.TaskScheduler>();
     services.AddHostedService<Services.TaskScheduler>(serviceProvider => serviceProvider.GetRequiredService<Services.TaskScheduler>());
@@ -195,7 +195,6 @@ public static class CoreServiceExtensions
     // config options
     services.AddOption<ResourceFileOptions>(configuration, ResourceFileOptions.Section);
     services.AddOption<PasswordOptions>(configuration, PasswordOptions.Section);
-    services.AddOption<ClaimTypeOptions>(configuration, ClaimTypeOptions.Section);
     services.AddOption<HtmlEditorOptions>(configuration, HtmlEditorOptions.Section);
     services.AddOption<StoreOptions>(configuration, StoreOptions.Section);
 

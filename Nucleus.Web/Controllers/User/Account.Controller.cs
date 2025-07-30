@@ -26,16 +26,13 @@ public class AccountController : Controller
   private ISessionManager SessionManager { get; }
   private IPageManager PageManager { get; }
 
-  private ClaimTypeOptions ClaimTypeOptions { get; }
-
-  public AccountController(Context context, ILogger<AccountController> Logger, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IOptions<ClaimTypeOptions> claimTypeOptions)
+  public AccountController(Context context, ILogger<AccountController> Logger, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager)
   {
     this.Context = context;
     this.Logger = Logger;
     this.UserManager = userManager;
     this.PageManager = pageManager;
     this.SessionManager = sessionManager;
-    this.ClaimTypeOptions = claimTypeOptions.Value;
   }
 
   public ActionResult Index(string returnUrl)

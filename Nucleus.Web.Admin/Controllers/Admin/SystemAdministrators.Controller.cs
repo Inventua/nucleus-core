@@ -24,16 +24,14 @@ namespace Nucleus.Web.Controllers.Admin
 		private ILogger<UsersController> Logger { get; }
 		private IUserManager UserManager { get; }
 		private IRoleManager RoleManager { get; }
-		private ClaimTypeOptions ClaimTypeOptions { get; }
-
+	
 		private Context Context { get; }
 
-		public SystemAdministratorsController(Context context, ILogger<UsersController> logger, IUserManager userManager, IOptions<ClaimTypeOptions> claimTypeOptions)
+		public SystemAdministratorsController(Context context, ILogger<UsersController> logger, IUserManager userManager)
 		{
 			this.Context = context;
 			this.Logger = logger;
 			this.UserManager = userManager;
-			this.ClaimTypeOptions = claimTypeOptions.Value;
 		}
 
 		/// <summary>
@@ -146,7 +144,6 @@ namespace Nucleus.Web.Controllers.Admin
 			ViewModels.Admin.UserEditor viewModel = new();
 
 			viewModel.User = user;
-			viewModel.ClaimTypeOptions = this.ClaimTypeOptions;
 
 			viewModel.IsCurrentUser = (user.Id == ControllerContext.HttpContext.User.GetUserId());
 			

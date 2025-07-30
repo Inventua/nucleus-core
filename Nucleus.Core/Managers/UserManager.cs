@@ -23,17 +23,15 @@ public class UserManager : IUserManager
 {
   private IDataProviderFactory DataProviderFactory { get; }
   private PasswordOptions PasswordOptions { get; }
-  private ClaimTypeOptions ClaimTypeOptions { get; }
   private ICacheManager CacheManager { get; }
   private ILogger<UserManager> Logger { get; }
 
-  public UserManager(ILogger<UserManager> logger, IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IOptions<PasswordOptions> passwordOptions, IOptions<ClaimTypeOptions> claimTypeOptions)
+  public UserManager(ILogger<UserManager> logger, IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IOptions<PasswordOptions> passwordOptions)
   {
     this.Logger = logger;
     this.CacheManager = cacheManager;
     this.DataProviderFactory = dataProviderFactory;
     this.PasswordOptions = passwordOptions.Value;
-    this.ClaimTypeOptions = claimTypeOptions.Value;
   }
 
   /// <summary>
@@ -567,6 +565,8 @@ public class UserManager : IUserManager
   /// <param name="user"></param>
   public async Task Save(Site site, User user)
   {
+    UpdateVerificationAndApprovalDates(user);
+
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveUser(site, user);
@@ -578,14 +578,49 @@ public class UserManager : IUserManager
   {
     user.Approved = !site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval);
     user.Verified = !site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification);
+
+    UpdateVerificationAndApprovalDates(user);
   }
 
   public async Task SaveSecrets(User user)
   {
+    UpdateVerificationAndApprovalDates(user);
+
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveUserSecrets(user);
       this.CacheManager.UserCache().Remove(user.Id);
+    }
+  }
+    
+  /// <summary>
+  /// Set the approved/verified dates for the user based on whether they are being approved or verified.
+  /// </summary>
+  /// <param name="user"></param>
+  private void UpdateVerificationAndApprovalDates(User user)
+  {
+    if (user.Secrets != null)
+    {
+      // If the user is approved, set the approved date to now
+      if (user.Approved)
+      {
+        user.Secrets.ApprovedDate = user.Secrets.ApprovedDate == null ? DateTime.UtcNow : user.Secrets.ApprovedDate;
+      }
+      else
+      {
+        // if the user is not being approved, clear the approved date.
+        user.Secrets.ApprovedDate = null;
+      }
+
+      // If the user is verified, set the verified date to now
+      if (user.Verified)
+      {
+        user.Secrets.VerifiedDate = user.Secrets.VerifiedDate == null ? DateTime.UtcNow : user.Secrets.VerifiedDate;
+      }
+      else
+      {
+        user.Secrets.VerifiedDate = null;
+      }
     }
   }
 
@@ -602,6 +637,8 @@ public class UserManager : IUserManager
     {
       throw new InvalidOperationException($"The name that you entered '{user.UserName}' is already used by an existing system administrator. Please enter a unique name.");
     }
+
+    UpdateVerificationAndApprovalDates(user);
 
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {

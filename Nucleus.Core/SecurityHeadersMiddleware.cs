@@ -38,7 +38,7 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
   /// <summary>
   /// Set of header names that should only be added to HTML responses.
   /// </summary>
-  private static readonly IEnumerable<string> HtmlOnlyHeaderNames = [ CSP_HEADER ];
+  private static readonly IEnumerable<string> HtmlOnlyHeaderNames = [CSP_HEADER];
 
   /// <summary>
   /// Represents a cached Content Security Policy (CSP)
@@ -105,23 +105,26 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
         if (!context.Response.Headers.ContainsKey(CSP_HEADER) && ShouldAddHeader(context, CSP_HEADER))
         {
           Site site = context.RequestServices.GetService<Context>().Site;
-          string nonceRule = $"'nonce-{context.Nonce()}'";
-
-          // we cache Content-Security-Policy per user roles(s)/Site/Page
-          string cacheKey = CacheKey(context, site, context.User);
-
-          // get policy from cache, or generate it & add to cache if it is not in the cache
-          ContentSecurityPolicy policy = this.ContentSecurityPolicyCache().Get(cacheKey, (string key) =>
+          if (site != null)
           {
-            return new(GenerateContentSecurityPolicy(context, site));
-          });
+            string nonceRule = $"'nonce-{context.Nonce()}'";
 
-          AddHeader
-          (
-            context,
-            this.Options.Value.ReportOnly ? "Content-Security-Policy-Report-Only" : CSP_HEADER,
-            policy.Policy.Replace("$nonce", nonceRule)
-          );
+            // we cache Content-Security-Policy per user roles(s)/Site/Page
+            string cacheKey = CacheKey(context, site, context.User);
+
+            // get policy from cache, or generate it & add to cache if it is not in the cache
+            ContentSecurityPolicy policy = this.ContentSecurityPolicyCache().Get(cacheKey, (string key) =>
+            {
+              return new(GenerateContentSecurityPolicy(context, site));
+            });
+
+            AddHeader
+            (
+              context,
+              this.Options.Value.ReportOnly ? "Content-Security-Policy-Report-Only" : CSP_HEADER,
+              policy.Policy.Replace("$nonce", nonceRule)
+            );
+          }
         }
 
         AddHeader(context, "Reporting-Endpoints", $"csp-endpoint=\"{this.Options.Value.ReportUri}\"");

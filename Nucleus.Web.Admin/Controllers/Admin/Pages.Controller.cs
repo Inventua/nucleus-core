@@ -1,9 +1,14 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Collections.Generic;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -12,6 +17,15 @@ using Nucleus.Abstractions.Models.Permissions;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Matching;
+using Microsoft.AspNetCore.Routing.Template;
+using System.Reflection;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Components.Routing;
+using System.Linq;
+using System;
 
 namespace Nucleus.Web.Controllers.Admin;
 
@@ -31,7 +45,7 @@ public class PagesController : Controller
   private IContentManager ContentManager { get; set; }
 
   public const string CUSTOM_CONTAINER_STYLE_VALUE = "__custom";
-   
+
   public PagesController(
     IWebHostEnvironment webHostEnvironment,
     Context context,
@@ -362,7 +376,6 @@ public class PagesController : Controller
       }
     }
 
-
     page = await this.PageManager.Get(page.Id);
 
     viewModel = await BuildIndexViewModel(page.Id, true);
@@ -466,7 +479,7 @@ public class PagesController : Controller
     viewModel.PagePermissions = viewModel.Page.Permissions.ToPermissionsList(this.Context.Site);
 
     viewModel = await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false);
-    
+
     // once a role has been removed in the UI, the copy permissions function won't work properly until the page is saved, so disable it
     viewModel.DisableCopyPagePermissions = true;
 
@@ -524,6 +537,19 @@ public class PagesController : Controller
     viewModel.Page.Permissions = await RebuildPermissions(viewModel.PagePermissions);
     viewModel.Page.LinkFileId = viewModel.SelectedLinkFile?.Id;
 
+    foreach (var item in viewModel.Page.Routes.Select((route, index) => new { route, index}))
+    {
+      if (!IsRouteAvailable(item.route.Path, out string message))
+      {
+        ModelState.AddModelError<ViewModels.Admin.PageEditor>(model => model.Page.Routes[item.index].Path, message);
+      }
+    }
+
+    if (!ModelState.IsValid)
+    {
+      return BadRequest(ModelState);
+    }
+
     await this.PageManager.Save(this.Context.Site, viewModel.Page);
 
     if (viewModel.PageEditorMode != ViewModels.Admin.PageEditor.PageEditorModes.Default)
@@ -542,6 +568,104 @@ public class PagesController : Controller
     else
     {
       return View("Index", await BuildIndexViewModel(viewModel.Page.Id, isNew));
+    }
+  }
+
+  private Boolean IsRouteAvailable(string route, out string message)
+  {
+    message = null; 
+
+    if (!route.StartsWith('/'))
+    {
+      route = $"/{route}";
+    }
+
+    IEnumerable<RouteEndpoint> routeEndpoints = HttpContext.RequestServices.GetService<IEnumerable<EndpointDataSource>>()
+     .SelectMany(source => source.Endpoints)
+     .Where(endpoint => endpoint is RouteEndpoint)
+     .Cast<RouteEndpoint>()
+     .Where(endpoint => endpoint?.RoutePattern?.RawText != null)
+     .Where(endpoint => endpoint?.RoutePattern?.RawText != Nucleus.Abstractions.RoutingConstants.DEFAULT_PAGE_PATTERN)
+     .Where(endpoint => endpoint?.RoutePattern?.RawText != "{**path:file}");
+    LinkGenerator linkGenerator = HttpContext.RequestServices.GetRequiredService<LinkGenerator>();
+
+    foreach (RouteEndpoint endpoint in routeEndpoints)
+    {      
+      RouteValueDictionary values = new();
+      RouteTemplate template = TemplateParser.Parse(endpoint.RoutePattern.RawText);
+      TemplateMatcher matcher = new(template, values);
+
+      if (matcher.TryMatch(route, values))
+      {
+        // we have matched the pattern of the endpoint, but more than one endpoint may match the same pattern, so we need to
+        // check the route values to get the right data for the error message
+        ControllerActionDescriptor descriptor =  endpoint.Metadata.OfType<ControllerActionDescriptor>().FirstOrDefault();
+        
+        if (descriptor == null || !this.IsEqual(values, descriptor.RouteValues))
+        {
+          // the template matches, but the route values do not
+          continue;         
+        }
+
+        message = $"Route '{route}' is already in use by {GetEndpointDisplayName(endpoint)}.";
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /// <summary>
+  /// Return whether the values in values1 match values2
+  /// </summary>
+  /// <param name="values1"></param>
+  /// <param name="values2"></param>
+  /// <returns></returns>
+  private Boolean IsEqual(RouteValueDictionary values1, IDictionary<string, string?> values2)
+  {
+    foreach (KeyValuePair<string, string> value in values2)
+    {
+      if (!values1.TryGetValue(value.Key, out object? value1))
+      {
+        return value.Value == null;
+      }
+      else if (!TemplateBinder.RoutePartsEqual((string)value1, value.Value))
+      {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private string GetEndpointDisplayName(RouteEndpoint endpoint)
+  {
+    IEnumerable<ControllerActionDescriptor> controllers = endpoint.Metadata.OfType<ControllerActionDescriptor>();
+    if (controllers.Any())
+    {
+      TypeInfo type = controllers.First().ControllerTypeInfo;
+      
+      // if the controller has a display name, use it
+      System.ComponentModel.DisplayNameAttribute displayAttribute = type.GetCustomAttribute<System.ComponentModel.DisplayNameAttribute>();
+      if (displayAttribute != null)
+      {
+        // display name
+        return $"'{displayAttribute.DisplayName}'";      
+      }
+
+      // otherwise try the Nucleus extension name
+      Abstractions.ExtensionAttribute extensionAttribute = type.GetCustomAttribute<Nucleus.Abstractions.ExtensionAttribute>();
+      if (extensionAttribute != null)
+      {  // extension name
+        return $"the '{type.GetCustomAttribute<Nucleus.Abstractions.ExtensionAttribute>()?.RouteValue}' Extension";
+      }
+
+      // last resort, use the class name
+      return $"{type.Name} [{type.FullName}]";
+    }
+    else
+    {
+      return endpoint.DisplayName;
     }
   }
 
@@ -1322,7 +1446,7 @@ public class PagesController : Controller
     {
       return 2;
     }
-    
+
     if (this.Context.Site.RegisteredUsersRole.Equals(role))
     {
       return 3;
@@ -1355,11 +1479,11 @@ public class PagesController : Controller
       .Where(role => role.RoleGroup != null)
       .Select(role => role.RoleGroup.Name)
       .Distinct()
-      .OrderBy(name => name);      
+      .OrderBy(name => name);
 
     if (roleGroups.Any())
     {
-      availableRoles.Append(new() { Id = Guid.NewGuid(), Name = "-" });      
+      availableRoles.Append(new() { Id = Guid.NewGuid(), Name = "-" });
     }
 
     Dictionary<string, SelectListGroup> groups = roleGroups.ToDictionary(name => name, name => new SelectListGroup() { Name = name });

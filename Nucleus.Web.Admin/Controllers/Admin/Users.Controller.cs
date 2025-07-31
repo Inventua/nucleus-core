@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Mail;
@@ -24,24 +25,26 @@ public class UsersController : Controller
   private ILogger<UsersController> Logger { get; }
   private IUserManager UserManager { get; }
   private IRoleManager RoleManager { get; }
-  private ClaimTypeOptions ClaimTypeOptions { get; }
   private PasswordOptions PasswordOptions { get; }
   private IMailTemplateManager MailTemplateManager { get; }
   private IMailClientFactory MailClientFactory { get; }
   private IPageManager PageManager { get; }
+  private IListManager ListManager { get; }
+  private ISiteManager SiteManager { get; }
 
   private Context Context { get; }
 
-  public UsersController(Context context, ILogger<UsersController> logger, IUserManager userManager, IRoleManager roleManager, IPageManager pageManager, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IOptions<ClaimTypeOptions> claimTypeOptions, IOptions<PasswordOptions> passwordOptions)
+  public UsersController(Context context, ILogger<UsersController> logger, IUserManager userManager, ISiteManager siteManager, IRoleManager roleManager, IPageManager pageManager, IListManager listManager, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IOptions<PasswordOptions> passwordOptions)
   {
     this.Context = context;
     this.Logger = logger;
+    this.SiteManager = siteManager;
     this.RoleManager = roleManager;
     this.UserManager = userManager;
     this.PageManager = pageManager;
+    this.ListManager = listManager;
     this.MailTemplateManager = mailTemplateManager;
     this.MailClientFactory = mailClientFactory;
-    this.ClaimTypeOptions = claimTypeOptions.Value;
     this.PasswordOptions = passwordOptions.Value;
   }
 
@@ -86,9 +89,9 @@ public class UsersController : Controller
   {
     IList<User> users = await this.UserManager.List(this.Context.Site);
 
-    var exporter = new ExcelWriter<User>
+    ExcelWriter<User> exporter = new 
     (
-    ExcelWorksheet.Modes.IncludeSpecifiedPropertiesOnly
+      ExcelWorksheet.Modes.IncludeSpecifiedPropertiesOnly
     );
 
     exporter.AddColumn(user => user.Id);
@@ -126,6 +129,23 @@ public class UsersController : Controller
 
     viewModel = await BuildViewModel(id == Guid.Empty ? await this.UserManager.CreateNew(this.Context.Site) : await this.UserManager.Get(this.Context.Site, id));
 
+    if (viewModel.User.Profile.Where(propertyValue => propertyValue.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List).Any())
+    {
+      // Populate all user property lists.
+      foreach (var item in viewModel.User.Profile.Where(value => value.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List))
+      {
+        if (item.UserProfileProperty.ValuesListId != null)
+        {
+          var list = await this.ListManager.Get(item.UserProfileProperty.ValuesListId.Value);
+          if (list != null)
+          {
+            viewModel.ValuesList.TryAdd(item.UserProfileProperty.Id, list);
+          }
+        }
+      }
+    }
+
+
     return View("Editor", viewModel);
   }
 
@@ -150,9 +170,13 @@ public class UsersController : Controller
   [HttpPost]
   public async Task<ActionResult> Save(ViewModels.Admin.UserEditor viewModel)
   {
-    if (!ControllerContext.ModelState.IsValid)
+    this.ControllerContext.ModelState.Remove($"{nameof(ViewModels.Admin.UserEditor.User)}.{nameof(ViewModels.Admin.UserEditor.User.UserName)}");
+    this.ControllerContext.ModelState.RemovePrefix($"{nameof(ViewModels.Admin.UserEditor.User)}.{nameof(ViewModels.Admin.UserEditor.User.Profile)}");
+
+    // repopulate user profile properties from the database.
+    foreach (UserProfileValue profileValue in viewModel.User.Profile)
     {
-      return BadRequest(ControllerContext.ModelState);
+      profileValue.UserProfileProperty = await this.SiteManager.GetUserProfileProperty(profileValue.UserProfileProperty.Id);
     }
 
     // only save a password for a new user (and if they entered one)
@@ -168,7 +192,10 @@ public class UsersController : Controller
         Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = await this.UserManager.ValidatePasswordComplexity(nameof(viewModel.EnteredPassword), viewModel.EnteredPassword);
         if (!modelState.IsValid)
         {
-          return BadRequest(modelState);
+          foreach (System.Collections.Generic.KeyValuePair<string, ModelStateEntry> error in modelState)
+          {
+            this.ControllerContext.ModelState.AddModelError(error.Key, error.Value.Errors.FirstOrDefault()?.ErrorMessage ?? "An unspecified error occurred.");
+          }
         }
 
         viewModel.User.Secrets.SetPassword(viewModel.EnteredPassword);
@@ -188,6 +215,14 @@ public class UsersController : Controller
       // the data provider to overwrite an existing user's secrets record with blanks.  
 
       viewModel.User.Secrets = (await this.UserManager.Get(viewModel.User.Id)).Secrets;
+    }
+
+    Validate(viewModel);
+
+    // Only display the modelstate errors after validating the fields and user password complexity.
+    if (!ControllerContext.ModelState.IsValid)
+    {
+      return BadRequest(ControllerContext.ModelState);
     }
 
     // If the user has no roles assigned (or they have all been deleted), model binding will set .Roles to null - which is interpreted
@@ -214,8 +249,6 @@ public class UsersController : Controller
     {
       viewModel.User.Secrets.PasswordExpiryDate = DateTime.UtcNow;
     }
-    
-    await SetUserValidationDatetime(viewModel);
 
     await this.UserManager.Save(this.Context.Site, viewModel.User);
 
@@ -402,7 +435,8 @@ public class UsersController : Controller
   public async Task<ActionResult> RemoveUserRole(ViewModels.Admin.UserEditor viewModel, Guid roleId)
   {
     await this.UserManager.RemoveRole(viewModel.User, roleId);
-    this.ControllerContext.ModelState.RemovePrefix("User.Roles");
+    //this.ControllerContext.ModelState.RemovePrefix("User.Roles");
+    this.ControllerContext.ModelState.RemovePrefix($"{nameof(ViewModels.Admin.UserEditor.User)}.{nameof(ViewModels.Admin.UserEditor.User.Roles)}");
     return View("Editor", await BuildViewModel(viewModel.User));
   }
 
@@ -539,7 +573,6 @@ public class UsersController : Controller
     ViewModels.Admin.UserEditor viewModel = new();
 
     viewModel.User = user;
-    viewModel.ClaimTypeOptions = this.ClaimTypeOptions;
 
     viewModel.IsCurrentUser = (user.Id == ControllerContext.HttpContext.User.GetUserId());
     viewModel.IsPasswordExpired = user.Secrets?.PasswordExpiryDate < DateTime.UtcNow;
@@ -583,59 +616,87 @@ public class UsersController : Controller
     }
   }
 
-  /// <summary>
-  /// Set the validation dates for the user based on whether they are being approved or verified.
-  /// </summary>
-  /// <param name="viewModel"></param>
-  /// <returns></returns>
-  private async Task SetUserValidationDatetime(ViewModels.Admin.UserEditor viewModel)
+  private void Validate(ViewModels.Admin.UserEditor viewModel)
   {
-    if (viewModel.User.Secrets != null)
+    foreach (var item in viewModel.User.Profile.Select((value, index) => new { Property = value, Index = index }))
     {
-      User existing = await this.UserManager.Get(this.Context.Site, viewModel.User.Id);
-
-      // If the user is being approved, set the approved date to now, otherwise set it to existing.
-      if (viewModel.User.Approved)
+      if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
       {
-        if (existing.Secrets.ApprovedDate == null)
+        if (item.Property.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List)
         {
-          viewModel.User.Secrets.ApprovedDate = DateTime.UtcNow;
+          // If the property is a list, is required and is not a valid list, user can't select a value.
         }
         else
         {
-          viewModel.User.Secrets.ApprovedDate = existing.Secrets.ApprovedDate;
+          ControllerContext.ModelState.AddModelError<ViewModels.Admin.UserEditor>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
         }
       }
       else
       {
-        // if the user is not being approved, clear the approved date.
-        if (existing.Secrets.ApprovedDate != null)
+        switch (item.Property.UserProfileProperty.DataType)
         {
-          viewModel.User.Secrets.ApprovedDate = null;
-        }
-      }
+          case UserProfileProperty.DataTypes.Text:
+          case UserProfileProperty.DataTypes.Multiline:
+            break;
 
-      // If the user is being verified, set the verified date to now, otherwise set to existing.
-      if (viewModel.User.Verified)
-      {
-        if (existing.Secrets.VerifiedDate == null)
-        {
-          viewModel.User.Secrets.VerifiedDate = DateTime.UtcNow;
+          case UserProfileProperty.DataTypes.Date:
+            // Invalid date/datetime inputs should be filtered by the browser and should not hit these errors at all.
+            // https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)
+            if (!string.IsNullOrEmpty(item.Property.Value) && !DateOnly.TryParse(item.Property.Value, out _))
+            {
+              ControllerContext.ModelState.AddModelError<ViewModels.Admin.UserEditor>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} must be a date.");
+            }
+            break;
+
+          case UserProfileProperty.DataTypes.Datetime:
+            if (!string.IsNullOrEmpty(item.Property.Value) && !DateTime.TryParse(item.Property.Value, out _))
+            {
+              ControllerContext.ModelState.AddModelError<ViewModels.Admin.UserEditor>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} must be a datetime.");
+            }
+            break;
+
+          case UserProfileProperty.DataTypes.List:
+            break;
+
+          case UserProfileProperty.DataTypes.Checkbox:
+            break;
+
+          case UserProfileProperty.DataTypes.Integer:
+            if (item.Property.UserProfileProperty.IsRequired && !int.TryParse(item.Property.Value, out _))
+            {
+              ControllerContext.ModelState.AddModelError<ViewModels.Admin.UserEditor>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} must be an integer.");
+            }
+            break;
         }
-        else
+
+        if (!string.IsNullOrEmpty(item.Property.Value))
         {
-          viewModel.User.Secrets.VerifiedDate = existing.Secrets.VerifiedDate;
-        }
-      }
-      else
-      {
-        // if verification not set, clear the date.
-        if (existing.Secrets.VerifiedDate != null)
-        {
-          viewModel.User.Secrets.VerifiedDate = null;
+          if (item.Property.UserProfileProperty.MaxLength > 0 && item.Property.Value.Length > item.Property.UserProfileProperty.MaxLength)
+          {
+            ControllerContext.ModelState.AddModelError<ViewModels.Admin.UserEditor>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} no more than {item.Property.UserProfileProperty.MaxLength} characters.");
+          }
+
+          if (!string.IsNullOrEmpty(item.Property.UserProfileProperty.ValidationExpression))
+          {
+            try
+            {
+              // Wrap the validation expression with ^(?: and )$ to ensure it matches the entire string. This is to make 
+              // it consistent with the HTML input element pattern attribute.
+              string expression = $"^(?:{item.Property.UserProfileProperty.ValidationExpression})$";
+              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, expression))
+              {
+                ModelState.AddModelError<ViewModels.Admin.UserEditor>(model => model.User.Profile[item.Index], $"The format of {item.Property.UserProfileProperty.Name} is not valid.");
+              }
+            }
+            catch (Exception ex)
+            {
+              Logger.LogError(ex, "The validation regular expression for '{property}' is invalid.", item.Property.UserProfileProperty.Name);
+            }
+          }
         }
       }
     }
   }
+
 
 }

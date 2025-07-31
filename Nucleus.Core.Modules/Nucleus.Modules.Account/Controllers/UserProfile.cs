@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
@@ -12,13 +10,10 @@ using Nucleus.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Microsoft.AspNetCore.Authentication;
-using System.Security.Claims;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using System.Collections;
 
 namespace Nucleus.Modules.Account.Controllers;
 
@@ -30,18 +25,16 @@ public class UserProfileController : Controller
   private IUserManager UserManager { get; }
   private ISessionManager SessionManager { get; }
   private IPageManager PageManager { get; }
-  private ClaimTypeOptions ClaimTypeOptions { get; }
   private IListManager ListManager { get; }
   private ISiteManager SiteManager { get; }
 
-  public UserProfileController(Context context, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, IOptions<ClaimTypeOptions> claimTypeOptions, ILogger<LoginController> Logger)
+  public UserProfileController(Context context, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, ILogger<LoginController> Logger)
   {
     this.Context = context;
     this.Logger = Logger;
     this.UserManager = userManager;
     this.SessionManager = sessionManager;
     this.PageManager = pageManager;
-    this.ClaimTypeOptions = claimTypeOptions.Value;
     this.ListManager = listManager;
     this.SiteManager = siteManager;
   }
@@ -70,7 +63,8 @@ public class UserProfileController : Controller
       profileValue.UserProfileProperty = await this.SiteManager.GetUserProfileProperty(profileValue.UserProfileProperty.Id);
     }
 
-    Validate(viewModel);
+    // validate user input.
+    viewModel.Validate(this.ModelState, this.Logger);
 
     if (!ControllerContext.ModelState.IsValid)
     {
@@ -125,7 +119,6 @@ public class UserProfileController : Controller
       return View("UserProfile", new ViewModels.UserProfile()
       {
         User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
-        ClaimTypeOptions = this.ClaimTypeOptions,
         ReturnUrl = returnUrl
       });
     }
@@ -142,7 +135,14 @@ public class UserProfileController : Controller
     {
       if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
       {
-        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
+        if (item.Property.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List)
+        {
+          // If the property is a list, is required and is not a valid list, user can't select a value.
+        }
+        else
+        {
+          ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
+        }
       }
       else
       {
@@ -193,7 +193,10 @@ public class UserProfileController : Controller
           {
             try
             {
-              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, item.Property.UserProfileProperty.ValidationExpression))
+              // Wrap the validation expression with ^(?: and )$ to ensure it matches the entire string. This is to make 
+              // it consistent with the HTML input element pattern attribute.
+              string expression = $"^(?:{item.Property.UserProfileProperty.ValidationExpression})$";
+              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, expression))
               {
                 ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"The format of {item.Property.UserProfileProperty.Name} is not valid.");
               }
@@ -213,7 +216,6 @@ public class UserProfileController : Controller
     ViewModels.UserProfile viewModel = new()
     {
       User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
-      ClaimTypeOptions = this.ClaimTypeOptions,
       ReturnUrl = returnUrl
     };
 

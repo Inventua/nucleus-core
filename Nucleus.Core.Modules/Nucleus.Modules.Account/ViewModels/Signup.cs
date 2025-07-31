@@ -9,13 +9,12 @@ using Nucleus.Modules.Account.Models;
 
 namespace Nucleus.Modules.Account.ViewModels;
 
-public class Signup : SignupSettings
+public class Signup : SignupSettings, IUserProfileViewModel
 {
   public Boolean ShowForm { get; set; }
   public string ReturnUrl { get; set; }
 
   public Nucleus.Abstractions.Models.User User { get; set; }
-  public ClaimTypeOptions ClaimTypeOptions { get; set; }
 
   public string NewPassword { get; set; }
   public string ConfirmPassword { get; set; }

@@ -43,7 +43,7 @@
         "include": [ "MySql" ],
         "operation": {
           "sql": {
-            "sql": "UPDATE `UserSecrets` SET `ApprovedDate` = COALESCE(`Users`.`DateChanged`, `Users`.`DateAdded`) FROM `UserSecrets` INNER JOIN `Users` ON `Users`.`Id` = `UserSecrets`.`UserId` WHERE `ApprovedDate` IS NULL AND `Approved` = 1;"
+            "sql": "UPDATE `UserSecrets` JOIN `Users` ON `Users`.`Id` = `UserSecrets`.`UserId` SET `ApprovedDate` = COALESCE(`Users`.`DateChanged`, `Users`.`DateAdded`) WHERE `UserSecrets`.`ApprovedDate` IS NULL AND `Approved` = 1;"
           }
         }
       }
@@ -53,7 +53,7 @@
         "include": [ "PostgreSQL" ],
         "operation": {
           "sql": {
-            "sql": "UPDATE \"UserSecrets\" SET \"ApprovedDate\" = COALESCE(\"Users\".\"DateChanged\", \"Users\".\"DateAdded\") FROM \"UserSecrets\" INNER JOIN \"Users\" ON \"Users\".\"Id\" = \"UserSecrets\".\"UserId\" WHERE \"ApprovedDate\" IS NULL AND \"Approved\" = TRUE;"
+            "sql": "UPDATE \"UserSecrets\" SET \"ApprovedDate\" = COALESCE(\"Users\".\"DateChanged\", \"Users\".\"DateAdded\") FROM \"UserSecrets\" AS \"Secrets\" INNER JOIN \"Users\" ON \"Users\".\"Id\" = \"Secrets\".\"UserId\" WHERE \"Secrets\".\"ApprovedDate\" IS NULL AND \"Approved\" = TRUE;"
           }
         }
       }
@@ -83,7 +83,7 @@
         "include": [ "MySql" ],
         "operation": {
           "sql": {
-            "sql": "UPDATE `UserSecrets` SET `VerifiedDate` = COALESCE(`Users`.`DateChanged`, `Users`.`DateAdded`) FROM `UserSecrets` INNER JOIN `Users` ON `Users`.`Id` = `UserSecrets`.`UserId` WHERE `VerifiedDate` IS NULL AND `Verified` = 1;"
+            "sql": "UPDATE `UserSecrets` JOIN `Users` ON `Users`.`Id` = `UserSecrets`.`UserId` SET `VerifiedDate` = COALESCE(`Users`.`DateChanged`, `Users`.`DateAdded`) WHERE `UserSecrets`.`VerifiedDate` IS NULL AND `Verified` = 1;"
           }
         }
       }
@@ -93,7 +93,7 @@
         "include": [ "PostgreSQL" ],
         "operation": {
           "sql": {
-            "sql": "UPDATE \"UserSecrets\" SET \"VerifiedDate\" = COALESCE(\"Users\".\"DateChanged\", \"Users\".\"DateAdded\") FROM \"UserSecrets\" INNER JOIN \"Users\" ON \"Users\".\"Id\" = \"UserSecrets\".\"UserId\" WHERE \"VerifiedDate\" IS NULL AND \"Verified\" = TRUE;"
+            "sql": "UPDATE \"UserSecrets\" SET \"VerifiedDate\" = COALESCE(\"Users\".\"DateChanged\", \"Users\".\"DateAdded\") FROM \"UserSecrets\" AS \"Secrets\" INNER JOIN \"Users\" ON \"Users\".\"Id\" = \"Secrets\".\"UserId\" WHERE \"Secrets\".\"VerifiedDate\" IS NULL AND \"Verified\" = TRUE;"
           }
         }
       }

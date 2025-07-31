@@ -322,6 +322,7 @@ a *
     that from happening  */
 .modal-header
 {
+  -webkit-user-select: none;  /* safari (even latest version 26) does not support user-select without prefix */
 	user-select: none; 
 }
 

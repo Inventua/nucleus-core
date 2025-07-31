@@ -5,12 +5,12 @@
 @Html.AddStyle("~#/viewer.css")
 @Html.AddScript("~#/carousel.js")
 <div id="carousel-@Model.Module.Id" class="carousel slide carousel-dark multi-content-carousel@(Model.LayoutSettings.ShowControls ? " multi-content-carousel-show-controls" : "")" data-bs-ride="carousel" data-bs-interval="@Model.LayoutSettings.Interval">
-	@if (Model.LayoutSettings.ShowIndicators)
-	{
-		<div class="carousel-indicators">
-			@for (int count = 0; count < Model.Contents.Count; count++)
+  @if (Model.LayoutSettings.ShowIndicators)
+  {
+    <div class="carousel-indicators">
+      @foreach (var item in Model.Contents.Select((value, index) => new { value, index }))
 			{
-				<button type="button" data-bs-target="#carousel-@Model.Module.Id" data-bs-slide-to="@count" class="@(Model.Contents[count] == Model.Contents.First() ? "active" : "")" aria-current="@(Model.Contents[count] == Model.Contents.First() ? "true" : "false")" aria-label="@Model.Contents[count].Title"></button>
+				<button type="button" data-bs-target="#carousel-@Model.Module.Id" data-bs-slide-to="@item.index" class="@(item.value == Model.Contents.First() ? "active" : "")" aria-current="@(item.value == Model.Contents.First() ? "true" : "false")" aria-label="@item.value.Title"></button>
 			}
 		</div>
 	}
@@ -20,9 +20,9 @@
 			<div class="carousel-item @(content == Model.Contents.First() ? "active" : "")">
 				@if (!String.IsNullOrEmpty(content.Title))
 				{
-          <h3 inline-edit-route="@Url.NucleusAction("UpdateTitle", "MultiContent", "MultiContent", new { @id = content.Id } )">@content.Title</h3>
+          <h3 inline-edit-route="@Url.NucleusAction("UpdateTitle", "MultiContentSettings", "MultiContent", new { @id = content.Id } )">@content.Title</h3>
 				}
-        <div inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "MultiContent", "MultiContent", new { @id = content.Id } )">
+        <div inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "MultiContentSettings", "MultiContent", new { @id = content.Id } )">
 					@Html.Raw(content.ToHtml())
 				</div>
 			</div>

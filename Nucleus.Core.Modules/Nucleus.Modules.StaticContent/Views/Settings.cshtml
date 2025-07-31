@@ -15,9 +15,13 @@
 				@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.DefaultFile?.Parent })
 			</div>
 		</SettingsControl>
+    
 		<SettingsControl caption="Add Copy Buttons?" class="inner-inline" rendermode="LabelLast" helptext="Specifies whether to automatically add a 'copy' button to <code> elements.">
 			@Html.CheckBoxFor(model => model.AddCopyButtons, new { @class = "ToggleSwitch" })
 		</SettingsControl>
+    <SettingsControl caption="Enable Token Replacement?" rendermode="LabelLast" class="inner-inline" helptext="Enables run-time token replacement for content.">
+      @Html.CheckBoxFor(model => model.TokenReplacementEnabled, new { @class = "ToggleSwitch" })
+    </SettingsControl>    
 	</fieldset>
 
 	<div class="nucleus-form-buttonrow">

@@ -4,7 +4,7 @@
 @using Nucleus.ViewFeatures
 @Html.AddScript(AddScriptHtmlHelper.WellKnownScripts.NUCLEUS_MONACO_EDITOR)
 <h1 class="nucleus-modal-caption">Text/Html Content</h1>
-@using (Html.BeginNucleusForm("Change", "TextHtml", FormMethod.Post, null))
+@using (Html.BeginNucleusForm("Change", "TextHtmlSettings", FormMethod.Post, null))
 {
 	@Html.HiddenFor(model => model.Content.Id)
   <SettingsControl caption="Title" helptext="Module Title.  This value may be shown on screen.">
@@ -15,17 +15,23 @@
   @Html.HiddenFor(model => model.Content.ContentType)
 
 	<div class="nucleus-form-buttonrow">
-    <input type="submit" value="Save Changes" class="btn btn-primary" formaction="@Url.NucleusAction("Save", "TextHtml", "TextHtml")" />
-    
+    <div class="flex-1">
+      <input type="submit" value="Save Changes" class="btn btn-primary" formaction="@Url.NucleusAction("Save", "TextHtmlSettings", "TextHtml")" />
+    </div>
+
+    <SettingsControl caption="Enable Token Replacement?" rendermode="LabelLast" class="inner-inline ms-auto me-4 align-self-end" helptext="Enables run-time token replacement for content.">
+      @Html.CheckBoxFor(model => model.TokenReplacementEnabled, new { @class = "ToggleSwitch" })
+    </SettingsControl>
+
     <div class="ms-auto dropdown">
       <a class="btn btn-secondary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
         @Model.ContentTypeFriendlyName()
       </a>
 
       <ul class="dropdown-menu">
-        <li><button type="submit" formaction="@Url.NucleusAction("ChangeFormat", "TextHtml", "TextHtml", new {format="text/html"})" class="dropdown-item">Html</button></li>
-        <li><button type="submit" formaction="@Url.NucleusAction("ChangeFormat", "TextHtml", "TextHtml", new {format="text/markdown"})" class="dropdown-item">Markdown</button></li>
-        <li><button type="submit" formaction="@Url.NucleusAction("ChangeFormat", "TextHtml", "TextHtml", new {format="text/plain"})" data-confirm="If you convert to plain text, content formatting will be lost. Do you want to proceed?" class="dropdown-item">Plain Text</button></li>
+        <li><button type="submit" formaction="@Url.NucleusAction("ChangeFormat", "TextHtmlSettings", "TextHtml", new {format="text/html"})" class="dropdown-item">Html</button></li>
+        <li><button type="submit" formaction="@Url.NucleusAction("ChangeFormat", "TextHtmlSettings", "TextHtml", new {format="text/markdown"})" class="dropdown-item">Markdown</button></li>
+          <li><button type="submit" formaction="@Url.NucleusAction("ChangeFormat", "TextHtmlSettings", "TextHtml", new {format="text/plain"})" data-confirm="If you convert to plain text, content formatting will be lost. Do you want to proceed?" class="dropdown-item">Plain Text</button></li>
       </ul>
     </div>
 	</div>

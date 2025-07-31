@@ -1,4 +1,5 @@
 ﻿@model Nucleus.Modules.AcceptTerms.ViewModels.Viewer
+@inject Nucleus.Abstractions.Conversion.ITokenReplacementHandler TokenReplacementHandler
 @using (Html.BeginNucleusForm("SaveUserAcceptedTerms", "AcceptTerms", FormMethod.Post, new { @enctype = "multipart/form-data" }))
 {
 	<div class="modal accept-terms-modal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -8,7 +9,7 @@
 					<h5 class="modal-title">@Model.Title</h5>
 				</div>
 				<div class="modal-body">
-					@(new Microsoft.AspNetCore.Html.HtmlString(@Model.AgreementBody?.ToHtml()))
+          @Html.Raw(Model.TokenReplacementEnabled ? TokenReplacementHandler.ReplaceTokens(@Model.AgreementBody?.ToHtml()) : @Model.AgreementBody?.ToHtml())					
 				</div>
 				<div class="modal-footer">
 					@Html.SubmitButton("", @Model.AcceptText, @Url.NucleusAction("SaveUserAcceptedTerms", "AcceptTerms", "AcceptTerms"), new { @class="btn btn-primary",  @aria_label = @Model.AcceptText, @data_target = "form.parent()" })

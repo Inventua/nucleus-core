@@ -10,33 +10,40 @@ namespace Nucleus.Modules.AcceptTerms.Models
 {
   public class Settings
   {
-    private const string MODULESETTING_TITLE = "acceptterms:title";
-    private const string MODULESETTING_AGREEMENT_BODY = "acceptterms:agreementbody";
-    private const string MODULESETTING_ACCEPTTEXT = "acceptterms:accepttext";
-    private const string MODULESETTING_CANCELTEXT = "acceptterms:canceltext";
-    private const string MODULESETTING_EFFECTIVEDATE = "acceptterms:effectivedate";
+    private class ModuleSettingsKeys
+    {
+      public const string SETTING_TITLE = "acceptterms:title";
+      public const string SETTING_AGREEMENT_BODY = "acceptterms:agreementbody";
+      public const string SETTING_ACCEPTTEXT = "acceptterms:accepttext";
+      public const string SETTING_CANCELTEXT = "acceptterms:canceltext";
+      public const string SETTING_EFFECTIVEDATE = "acceptterms:effectivedate";
+      public const string SETTINGS_TOKEN_REPLACEMENT_ENABLED = "acceptterms:token-replacement-enabled";
+    }
 
     public string Title { get; set; }
 
     public Content AgreementBody { get; set; }
 
-    public string AcceptText { get; set; }
+    public string AcceptText { get; set; } = "Accept";
 
-    public string CancelText { get; set; }
+    public string CancelText { get; set; } = "Cancel";
+
+    public bool TokenReplacementEnabled { get; set; } = false;
 
     public DateTime? EffectiveDate { get; set; }
 
     public void GetSettings(PageModule module, TimeZoneInfo userTimeZoneInfo)
     {
-      this.Title = module.ModuleSettings.Get(MODULESETTING_TITLE, "");
-      this.AcceptText = module.ModuleSettings.Get(MODULESETTING_ACCEPTTEXT, "Accept");
-      this.CancelText = module.ModuleSettings.Get(MODULESETTING_CANCELTEXT, "Cancel");
+      this.Title = module.ModuleSettings.Get(ModuleSettingsKeys.SETTING_TITLE, this.Title);
+      this.AcceptText = module.ModuleSettings.Get(ModuleSettingsKeys.SETTING_ACCEPTTEXT, this.AcceptText);
+      this.CancelText = module.ModuleSettings.Get(ModuleSettingsKeys.SETTING_CANCELTEXT, this.CancelText);
+      this.TokenReplacementEnabled = module.ModuleSettings.Get(ModuleSettingsKeys.SETTINGS_TOKEN_REPLACEMENT_ENABLED, this.TokenReplacementEnabled);
 
-      DateTime? effectiveDateUtc = module.ModuleSettings.Get(MODULESETTING_EFFECTIVEDATE, (DateTime?)null);
+      DateTime? effectiveDateUtc = module.ModuleSettings.Get(ModuleSettingsKeys.SETTING_EFFECTIVEDATE, (DateTime?)null);
      
       if (effectiveDateUtc.HasValue)
       {
-        this.EffectiveDate = System.TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(effectiveDateUtc.Value, DateTimeKind.Utc), userTimeZoneInfo);
+        this.EffectiveDate = System.TimeZoneInfo.ConvertTimeFromUtc(effectiveDateUtc.Value, userTimeZoneInfo);
       }
       else
       {
@@ -48,10 +55,11 @@ namespace Nucleus.Modules.AcceptTerms.Models
     {
       DateTime? effectiveDateUtc = (this.EffectiveDate.HasValue ? System.TimeZoneInfo.ConvertTimeToUtc(this.EffectiveDate.Value, userTimeZoneInfo) : (DateTime?)null);
 
-      module.ModuleSettings.Set(Models.Settings.MODULESETTING_TITLE, this.Title);
-      module.ModuleSettings.Set(Models.Settings.MODULESETTING_ACCEPTTEXT, this.AcceptText);
-      module.ModuleSettings.Set(Models.Settings.MODULESETTING_CANCELTEXT, this.CancelText);
-      module.ModuleSettings.Set(Models.Settings.MODULESETTING_EFFECTIVEDATE, effectiveDateUtc);
+      module.ModuleSettings.Set(ModuleSettingsKeys.SETTING_TITLE, this.Title);
+      module.ModuleSettings.Set(ModuleSettingsKeys.SETTING_ACCEPTTEXT, this.AcceptText);
+      module.ModuleSettings.Set(ModuleSettingsKeys.SETTING_CANCELTEXT, this.CancelText);
+      module.ModuleSettings.Set(ModuleSettingsKeys.SETTING_EFFECTIVEDATE, effectiveDateUtc);
+      module.ModuleSettings.Set(ModuleSettingsKeys.SETTINGS_TOKEN_REPLACEMENT_ENABLED, this.TokenReplacementEnabled);
     }
   }
 }

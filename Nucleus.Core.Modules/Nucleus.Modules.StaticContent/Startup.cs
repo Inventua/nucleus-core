@@ -45,7 +45,7 @@ public class FileEventHandler : Nucleus.Abstractions.EventHandlers.IScopedSystem
     {
       Models.Settings settings = new();
 
-      settings.ReadSettings(module);
+      settings.GetSettings(module);
 
       if (settings.DefaultFileId == file.Id)
       {

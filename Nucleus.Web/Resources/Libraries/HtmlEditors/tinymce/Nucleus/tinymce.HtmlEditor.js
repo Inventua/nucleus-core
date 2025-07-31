@@ -72,6 +72,7 @@
       styleSheets.push(theme === 'dark' ? "dark" : "default");
 
       var htmlEditor = tinymce.init({
+        license_key: 'gpl',
         target: value,
         document_base_url: document.baseURI,
         convert_urls: false,

@@ -7,7 +7,7 @@
 		@foreach (var content in Model.Contents)
 		{
       <button id="tabpanel-@content.Id" class="nav-link @(content == Model.Contents.First() ? "active" : "")" aria-selected="@(content == Model.Contents.First() ? "true" : "false")" aria-current="page" data-bs-toggle="tab" data-bs-target="#tab-@content.Id" role="tab" type="button" aria-controls="tab-@content.Id">
-        <span inline-edit-route="@Url.NucleusAction("UpdateTitle", "MultiContent", "MultiContent", new { @id = content.Id } )">@(!String.IsNullOrEmpty(content.Title) ? content.Title : "No title")</span>      
+        <span inline-edit-route="@Url.NucleusAction("UpdateTitle", "MultiContentSettings", "MultiContent", new { @id = content.Id } )">@(!String.IsNullOrEmpty(content.Title) ? content.Title : "No title")</span>
       </button>
 		}
 	</div>
@@ -15,7 +15,7 @@
 	<div class="tab-content">
 		@foreach (var content in Model.Contents)
 		{
-      <div id="tab-@content.Id" role="tabpanel" aria-labelledby="tabpanel-@content.Id" inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "MultiContent", "MultiContent", new { @id = content.Id } )" class="tab-pane fade @(content == Model.Contents.First() ? "show active" : "")">
+      <div id="tab-@content.Id" role="tabpanel" aria-labelledby="tabpanel-@content.Id" inline-edit-mode="Html" inline-edit-route="@Url.NucleusAction("UpdateContent", "MultiContentSettings", "MultiContent", new { @id = content.Id } )" class="tab-pane fade @(content == Model.Contents.First() ? "show active" : "")">
 				@Html.Raw(content.ToHtml())
 			</div>
 		}

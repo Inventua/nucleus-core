@@ -14,6 +14,7 @@
         <helpUrl>https://www.nucleus-cms.com/documentation/modules/multi-content/</helpUrl>
         <extension>MultiContent</extension>
         <viewController>MultiContent</viewController>
+        <settingsController>MultiContentSettings</settingsController>
         <viewAction>Index</viewAction>
         <editAction>Settings</editAction>
         <categories>Content</categories>

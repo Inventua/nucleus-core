@@ -94,22 +94,24 @@ namespace Nucleus.Modules.MultiContent.ViewModels
 		public string AlertStyle { get; set; }
 		public string[] AlertStyles = { "Primary", "Secondary", "Success", "Danger", "Warning", "Info", "Light", "Dark" };
 
-		// tabs and pills styles
-		public OrientationStyles Orientation { get; set; }
-		public AlignmentStyles Alignment { get; set; }
-		public Boolean Fill { get; set; }
+    // tabs and pills styles
+    public OrientationStyles Orientation { get; set; } = OrientationStyles.Horizontal;
+
+    public AlignmentStyles Alignment { get; set; } = AlignmentStyles.Left;
+
+    public Boolean Fill { get; set; }
 		public Boolean Justify { get; set; }
 
-		public Icons Icon { get; set; }
+    public Icons Icon { get; set; } = Icons.Default;
 
     // grid styles
-    public LineWidths PaddingSize { get; set; }
+    public LineWidths PaddingSize { get; set; } = LineWidths.Width_Default;
 
-    public LineWidths BorderSize { get; set; }
+    public LineWidths BorderSize { get; set; } = LineWidths.Width_Default;
 
-    public BorderStyles BorderStyle { get; set; }
+    public BorderStyles BorderStyle { get; set; } = BorderStyles.Border_Default;
 
-    public ColumnStyles Columns { get; set; }
+    public ColumnStyles Columns { get; set; } = ColumnStyles.Columns_Auto;
 
   }
 }

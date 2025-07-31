@@ -3,7 +3,7 @@ using Nucleus.Abstractions.Models;
 
 namespace Nucleus.Modules.TextHtml.ViewModels;
 
-public class Settings
+public class Settings : Models.Settings
 {
   public Guid ModuleId { get; set; }
   public string Title { get; set; }

@@ -30,10 +30,8 @@ public static class RenderPageContentHtmlHelper
   /// </example>
   public static async Task<IHtmlContent> RenderPaneAsync(this IHtmlHelper htmlHelper, string paneName)
   {
-    IModuleContentRenderer renderer = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<IModuleContentRenderer>();
-    Context context = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<Context>();
-
-    return await renderer.RenderPaneAsync(htmlHelper.ViewContext, context, paneName);
+    IModuleContentRenderer renderer = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<IModuleContentRenderer>();    
+    return await renderer.RenderPaneAsync(htmlHelper.ViewContext, paneName);
   }
 
   /// <summary>
@@ -60,9 +58,7 @@ public static class RenderPageContentHtmlHelper
   public static async Task<IHtmlContent> RenderEditorAsync(this IHtmlHelper htmlHelper, PageModule moduleInfo, Boolean renderContainer)
   {
     IModuleContentRenderer renderer = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<IModuleContentRenderer>();
-    Context context = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<Context>();
-
-    return await renderer.RenderModuleEditor(htmlHelper.ViewContext, context.Site, context.Page, moduleInfo, context.LocalPath, renderContainer);
+    return await renderer.RenderModuleEditor(htmlHelper.ViewContext, moduleInfo, renderContainer);
   }
 
   /// <summary>
@@ -74,9 +70,7 @@ public static class RenderPageContentHtmlHelper
   public static async Task<IHtmlContent> RenderControlPanelExtensionAsync(this IHtmlHelper htmlHelper, ControlPanelExtensionDefinition controlPanelExtension)
   {
     IModuleContentRenderer renderer = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<IModuleContentRenderer>();
-    Context context = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<Context>();
-
-    return await renderer.RenderControlPanelExtension(htmlHelper.ViewContext, context.Site, controlPanelExtension);
+    return await renderer.RenderControlPanelExtension(htmlHelper.ViewContext, controlPanelExtension);
   }
 
 }

@@ -1,4 +1,5 @@
 ﻿@model Nucleus.Modules.StaticContent.ViewModels.Viewer
+@inject Nucleus.Abstractions.Conversion.ITokenReplacementHandler TokenReplacementService
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Modules.StaticContent
 @Html.AddStyle("~#/viewer.css")
@@ -6,6 +7,4 @@
 {
   @Html.AddScript("~#/viewer.js")
 }
-<div class="StaticContent">
-@Model.Content
-</div>
+<div class="StaticContent">@Html.Raw(Model.TokenReplacementEnabled ? TokenReplacementService.ReplaceTokens(Model.Content) : Model.Content)</div>

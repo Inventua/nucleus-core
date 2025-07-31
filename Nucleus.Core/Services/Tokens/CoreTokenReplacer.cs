@@ -163,7 +163,7 @@ public class CoreTokenReplacer : ITokenReplacer
   /// </remarks>
   public string ReplaceToken(string token, string format, string defaultValue)
   {
-    if (string.IsNullOrEmpty(token)  && TOKEN_REPLACEMENTS.TryGetValue(token, out var replacementFunc))
+    if (!string.IsNullOrEmpty(token) && TOKEN_REPLACEMENTS.TryGetValue(token, out var replacementFunc))
     {
       return replacementFunc(this.Data, token, format, defaultValue); 
     }

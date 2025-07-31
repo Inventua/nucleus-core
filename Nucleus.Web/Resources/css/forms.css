@@ -244,7 +244,14 @@ textarea:invalid
   {
     appearance: none;
   }
-/********************/
+
+.settings-control input[type=datetime-local], 
+.settings-control input[type=date],
+.settings-control input[type=number],
+.settings-control input[type=tel]
+{
+  width: var(--nucleus-input-width-compact);
+}
 
 .settings-control input[type=checkbox]
 {

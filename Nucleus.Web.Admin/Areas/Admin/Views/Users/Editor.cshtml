@@ -87,7 +87,7 @@
                 <div class="alert alert-info d-flex align-items-center gap-1">
                   <span>
                     <p>This user does not have a password.</p>
-                    <small>If the user always logs in using an external authentication provider like SAML or OAuth, it can can be valid to have no password in Nucleus.</small>
+                    <small>If the user always logs in using an external authentication provider like SAML or OAuth, it can be valid to have no password in Nucleus.</small>
                   </span>
                   <button type="submit" class="btn btn-info ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
                 </div>
@@ -124,50 +124,52 @@
                 </div>
               }
               <div class="nucleus-flex-fields align-items-start alert alert-primary">
-                <label class="flex-1">
-                  Last Login Date:
-                  @if (Model.User.Secrets.LastLoginDate.HasValue)
-                  {
-                    <span>@Model.User.Secrets.LastLoginDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
-                  }
-                  else
-                  {
-                    <span>Never</span>
-                  }
-
-                </label>
-
-                <label class="flex-1">
-                  Last Password Changed Date:
-                  @if (Model.User.Secrets.LastPasswordChangedDate.HasValue)
-                  {
-                    <span>@Model.User.Secrets.LastPasswordChangedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
-                  }
-                  else
-                  {
-                    <span>Never</span>
-                  }
-                </label>
-                @if (Model.User.Approved)
-                {
+                <div class="nucleus-flex-fields align-items-start">
                   <label class="flex-1">
-                    Approved Date:
-                    @if (Model.User.Secrets.ApprovedDate.HasValue)
+                    Last Login Date:
+                    @if (Model.User.Secrets.LastLoginDate.HasValue)
                     {
-                      <span>@Model.User.Secrets.ApprovedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                      <span>@Model.User.Secrets.LastLoginDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                    }
+                    else
+                    {
+                      <span>Never</span>
                     }
                   </label>
-                }
-                @if (Model.User.Verified)
-                {
                   <label class="flex-1">
-                    Verified Date:
-                    @if (Model.User.Secrets.VerifiedDate.HasValue)
+                    Last Password Changed Date:
+                    @if (Model.User.Secrets.LastPasswordChangedDate.HasValue)
                     {
-                      <span>@Model.User.Secrets.VerifiedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                      <span>@Model.User.Secrets.LastPasswordChangedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                    }
+                    else
+                    {
+                      <span>Never</span>
                     }
                   </label>
-                }
+                </div>
+                <div class="nucleus-flex-fields align-items-start">
+                  @if (Model.User.Approved)
+                  {
+                    <label class="flex-1">
+                      Approved Date:
+                      @if (Model.User.Secrets.ApprovedDate.HasValue)
+                      {
+                        <span>@Model.User.Secrets.ApprovedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                      }
+                    </label>
+                  }
+                  @if (Model.User.Verified)
+                  {
+                    <label class="flex-1">
+                      Verified Date:
+                      @if (Model.User.Secrets.VerifiedDate.HasValue)
+                      {
+                        <span>@Model.User.Secrets.VerifiedDate.Value.FormatDate(this.Context.Request.GetUserTimeZone(), true)</span>
+                      }
+                    </label>
+                  }
+                </div>
               </div>
             }
           </div>
@@ -179,31 +181,34 @@
     <TabPanel id="user-profile">
       <fieldset role="group" aria-labelledby="heading">
         <h2>Profile</h2>
-
+        @{
+          var category = "";
+          Nucleus.Abstractions.Models.List propertyList = null;
+        }
         @for (int profileValueCount = 0; profileValueCount < Model.User.Profile.Count; profileValueCount++)
         {
-          <div class="settings-control" title="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText">
-            <label>
-              <span>@Model.User.Profile[profileValueCount].UserProfileProperty.Name</span>
-              @{
-                Dictionary<string, object> parameters = new();
-                parameters.Add("maxlength", 512);
-                ClaimTypeOption claimTypeOption = Model.User.Profile[profileValueCount].UserProfileProperty.ClaimTypeOption(Model.ClaimTypeOptions);
-                if (!String.IsNullOrEmpty(claimTypeOption.InputType))
-                {
-                  parameters.Add("type", claimTypeOption.InputType);
-                }
-                if (!String.IsNullOrEmpty(claimTypeOption.Pattern))
-                {
-                  parameters.Add("pattern", claimTypeOption.Pattern);
-                }
-              }
-              @Html.TextBoxFor(model => model.User.Profile[profileValueCount].Value, parameters)
-            </label>
-            @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Id)
+          @* <div class="settings-control" title="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText">
+
+              @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Id)
             @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Name)
             @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.TypeUri)
-          </div>
+          </div> *@
+          if (Model.User.Profile[profileValueCount].UserProfileProperty.IsVisible)
+          {
+            if (Model.User.Profile[profileValueCount].UserProfileProperty.Category != category)
+            {
+              category = Model.User.Profile[profileValueCount].UserProfileProperty.Category;
+              <h4>@category</h4>
+            }
+            if (Model.User.Profile[profileValueCount].UserProfileProperty.DataType == Nucleus.Abstractions.Models.UserProfileProperty.DataTypes.List)
+            {
+              if (Model.ValuesList.TryGetValue(Model.User.Profile[profileValueCount].UserProfileProperty.Id, out Nucleus.Abstractions.Models.List list))
+              {
+                propertyList = list;
+              }
+            }
+            @Html.UserProfileSettingsControl(model => model.User.Profile[profileValueCount], propertyList, Nucleus.ViewFeatures.TagHelpers.SettingsControlTagHelper.RenderModes.LabelFirst, null)
+          }
         }
       </fieldset>
     </TabPanel>

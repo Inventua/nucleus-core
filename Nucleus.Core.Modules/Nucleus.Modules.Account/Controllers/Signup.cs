@@ -21,13 +21,12 @@ public class SignupController : Controller
   private Context Context { get; }
   private ILogger<LoginController> Logger { get; }
   private IUserManager UserManager { get; }
-  private ClaimTypeOptions ClaimTypeOptions { get; }
   private ISessionManager SessionManager { get; }
   private IHttpClientFactory HttpClientFactory { get; }
   private IListManager ListManager { get; }
   private ISiteManager SiteManager { get; }
 
-  public SignupController(Context context, ILogger<LoginController> Logger, IUserManager userManager, IHttpClientFactory httpClientFactory, ISessionManager sessionManager, IListManager listManager, ISiteManager siteManager, IOptions<ClaimTypeOptions> claimTypeOptions)
+  public SignupController(Context context, ILogger<LoginController> Logger, IUserManager userManager, IHttpClientFactory httpClientFactory, ISessionManager sessionManager, IListManager listManager, ISiteManager siteManager)
   {
     this.Context = context;
     this.Logger = Logger;
@@ -36,7 +35,6 @@ public class SignupController : Controller
     this.SessionManager = sessionManager;
     this.ListManager = listManager;
     this.SiteManager = siteManager;
-    this.ClaimTypeOptions = claimTypeOptions.Value;
   }
 
   [HttpGet]
@@ -75,7 +73,13 @@ public class SignupController : Controller
       }
     }
 
-    await Validate(viewModel);
+    // repopulate user profile properties from the database.
+    foreach (UserProfileValue profileValue in viewModel.User.Profile)
+    {
+      profileValue.UserProfileProperty = await this.SiteManager.GetUserProfileProperty(profileValue.UserProfileProperty.Id);
+    }
+
+    viewModel.Validate(this.ModelState, this.Logger);
 
     if (!this.ModelState.IsValid)
     {
@@ -162,6 +166,7 @@ public class SignupController : Controller
 
   private async Task Validate(ViewModels.Signup viewModel)
   {
+
     // repopulate user profile properties from the database.
     foreach (UserProfileValue profileValue in viewModel.User.Profile)
     {
@@ -172,7 +177,14 @@ public class SignupController : Controller
     {
       if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
       {
-        ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
+        if (item.Property.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List)
+        {
+          // If the property is a list, is required and is not a valid list, user can't select a value.
+        }
+        else
+        {
+          ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
+        }
       }
       else
       {
@@ -187,14 +199,14 @@ public class SignupController : Controller
             // https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)
             if (!string.IsNullOrEmpty(item.Property.Value) && !DateOnly.TryParse(item.Property.Value, out _))
             {
-              ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a date.");
+              ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a date.");
             }
             break;
 
           case UserProfileProperty.DataTypes.Datetime:
             if (!string.IsNullOrEmpty(item.Property.Value) && !DateTime.TryParse(item.Property.Value, out _))
             {
-              ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a datetime.");
+              ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a datetime.");
             }
             break;
 
@@ -207,7 +219,7 @@ public class SignupController : Controller
           case UserProfileProperty.DataTypes.Integer:
             if (item.Property.UserProfileProperty.IsRequired && !int.TryParse(item.Property.Value, out _))
             {
-              ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be an integer.");
+              ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be an integer.");
             }
             break;
         }
@@ -216,17 +228,21 @@ public class SignupController : Controller
         {
           if (item.Property.UserProfileProperty.MaxLength > 0 && item.Property.Value.Length > item.Property.UserProfileProperty.MaxLength)
           {
-            ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} no more than {item.Property.UserProfileProperty.MaxLength} characters.");
+            ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} no more than {item.Property.UserProfileProperty.MaxLength} characters.");
           }
 
           if (!string.IsNullOrEmpty(item.Property.UserProfileProperty.ValidationExpression))
           {
             try
             {
-              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, item.Property.UserProfileProperty.ValidationExpression))
+              // Wrap the validation expression with ^(?: and )$ to ensure it matches the entire string. This is to make 
+              // it consistent with the HTML input element pattern attribute.
+              string expression = $"^(?:{item.Property.UserProfileProperty.ValidationExpression})$";
+              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, expression))
               {
-                ModelState.AddModelError<ViewModels.UserProfile>(model => model.User.Profile[item.Index], $"The format of {item.Property.UserProfileProperty.Name} is not valid.");
+                ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"The format of {item.Property.UserProfileProperty.Name} is not valid.");
               }
+
             }
             catch (Exception ex)
             {
@@ -247,8 +263,7 @@ public class SignupController : Controller
     {
       ShowForm = true,
       ReturnUrl = returnUrl,
-      User = await this.UserManager.CreateNew(this.Context.Site),
-      ClaimTypeOptions = this.ClaimTypeOptions
+      User = await this.UserManager.CreateNew(this.Context.Site)
     };
 
     if (viewModel.User.Profile.Where(propertyValue => propertyValue.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List).Any())

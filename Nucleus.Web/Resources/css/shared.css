@@ -43,6 +43,8 @@
   --footer-margin: 1rem 0 0 0;
 
   --tab-content-border: 1px solid var(--nucleus-default-border-color);
+
+  --nucleus-input-width-compact: 16rem;
 }
 
 html, body

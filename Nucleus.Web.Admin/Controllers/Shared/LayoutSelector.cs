@@ -1,29 +1,27 @@
-﻿using System.IO;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.FileProviders;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
-using Nucleus.Web.ViewModels.Admin;
+using Nucleus.Web.Admin.ViewModels;
 
-namespace Nucleus.Web.Controllers.Shared;
+namespace Nucleus.Web.Admin.Controllers.Shared;
 
 public class LayoutSelector
 {
-  public static async Task<ViewModels.Admin.LayoutSelector> BuildLayoutSelectorViewModel(IWebHostEnvironment env, ILayoutManager layoutManager, Guid? selectedLayoutId)
+  public static async Task<ViewModels.LayoutSelector> BuildLayoutSelectorViewModel(IWebHostEnvironment env, ILayoutManager layoutManager, Guid? selectedLayoutId)
   {
-    ViewModels.Admin.LayoutSelector viewModel = new();
+    ViewModels.LayoutSelector viewModel = new();
 
     IList<LayoutDefinition> availableLayouts = await layoutManager.List();
 
     viewModel.SelectedLayoutId = selectedLayoutId;
     viewModel.Layouts = availableLayouts
-      .Select(layout => layout.Copy<ViewModels.Admin.LayoutSelector.LayoutInformation>())
+      .Select(layout => layout.Copy<ViewModels.LayoutSelector.LayoutInformation>())
       .ToList();
 
-    foreach (ViewModels.Admin.LayoutSelector.LayoutInformation layout in viewModel.Layouts)
+    foreach (ViewModels.LayoutSelector.LayoutInformation layout in viewModel.Layouts)
     {
       string basePath = System.IO.Path.Join(System.IO.Path.GetDirectoryName(layout.RelativePath), System.IO.Path.GetFileNameWithoutExtension(layout.RelativePath));
       string descriptionFileRelativePath = FindLayoutDescriptionFile(env, basePath);

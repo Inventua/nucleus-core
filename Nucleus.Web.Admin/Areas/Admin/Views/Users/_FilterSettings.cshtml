@@ -1,15 +1,15 @@
-﻿@model Nucleus.Web.ViewModels.Admin.UserIndex
+﻿@model Nucleus.Web.Admin.ViewModels.UserIndex
 <fieldset aria-label="Filtering and Sorting">
   <div class="d-flex">
     <h3 class="d-inline-block mt-0">Filter Users</h3>
     <button type="button" class="btn-close ms-auto" data-bs-toggle="collapse" data-bs-target=".user-filter-options" aria-label="Close"></button>
   </div>
   <SettingsControl caption="Approved" helptext="User approved flag filter.">
-    @Html.DropDownListFor(model => model.FilterSelections.Approved, Html.GetEnumSelectList<Nucleus.Web.ViewModels.Admin.UserFilterOptions.ApprovedFilter>(), new { @class = "flex-grow-1" })
+    @Html.DropDownListFor(model => model.FilterSelections.Approved, Html.GetEnumSelectList<Nucleus.Web.Admin.ViewModels.UserFilterOptions.ApprovedFilter>(), new { @class = "flex-grow-1" })
   </SettingsControl>
 
   <SettingsControl caption="Verified" helptext="User verified flag filter.">
-    @Html.DropDownListFor(model => model.FilterSelections.Verified, Html.GetEnumSelectList<Nucleus.Web.ViewModels.Admin.UserFilterOptions.VerifiedFilter>(), new { @class = "flex-grow-1" })
+    @Html.DropDownListFor(model => model.FilterSelections.Verified, Html.GetEnumSelectList<Nucleus.Web.Admin.ViewModels.UserFilterOptions.VerifiedFilter>(), new { @class = "flex-grow-1" })
   </SettingsControl>
 
   <SettingsControl caption="Role" helptext="Specify a role to filter by.">

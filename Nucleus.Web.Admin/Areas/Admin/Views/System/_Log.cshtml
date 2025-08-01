@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.SystemIndex.LogSettingsViewModel
+﻿@model Nucleus.Web.Admin.ViewModels.SystemIndex.LogSettingsViewModel
 @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.LogContent, propertyName = "LogContent", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })
 <div class="overflow-auto">
   <table class="table font-monospace table-sticky-headers">

@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.ManageIcon
+﻿@model Nucleus.Web.Admin.ViewModels.ManageIcon
 <li class="@Model.ClassName">
   <button title="@Model.Title" type="button" data-target=".nucleus-adminpage" data-href="@Url.Content(@Model.Url)" accesskey="@Model.AccessKey" class="track-nav nucleus-show-progress nucleus-show-progress-inside">
     @if (Model.Glyph?.Length == 1 || Model.Glyph?.StartsWith("&#x") == true)

@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.SystemIndex.LogSettingsViewModel
+﻿@model Nucleus.Web.Admin.ViewModels.SystemIndex.LogSettingsViewModel
 <div class="d-flex gap-2 m-1">
 	@Html.DropDownListFor(model => model.LogFile, new SelectList(Model.LogFiles, "Filename", "Title"), "(select)", new { @class = "LogFile mb-1 flex-grow-1 h-100" })
 	@if (Model.HasLoggingConfiguration)

@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.RoleEditor
+﻿@model Nucleus.Web.Admin.ViewModels.RoleEditor
 @using (Html.BeginAreaForm("ListUsersInRole", "Roles", "Admin", FormMethod.Post, new { @data_target = ".nucleus-role-users", @autocomplete = "off" }))
 {
 	@Html.HiddenFor(model => model.Role.Id)

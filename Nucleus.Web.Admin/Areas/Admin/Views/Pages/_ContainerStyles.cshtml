@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.PageModuleCommonSettingsEditor
+﻿@model Nucleus.Web.Admin.ViewModels.PageModuleCommonSettingsEditor
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
@@ -34,7 +34,7 @@
           @if (styleProperty.Value.Syntax == "<color>")
           {
             List<string> colorselector_classes = new() { "container-style-colorselector", "collapse" };
-            if (Model.ModuleContainerStyles[styleProperty.Index].SelectedValue == Nucleus.Web.Controllers.Admin.PagesController.CUSTOM_CONTAINER_STYLE_VALUE)
+            if (Model.ModuleContainerStyles[styleProperty.Index].SelectedValue == Nucleus.Web.Admin.Controllers.PagesController.CUSTOM_CONTAINER_STYLE_VALUE)
             {
               colorselector_classes.Add("show");
             }

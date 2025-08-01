@@ -4,7 +4,7 @@ Welcome to Nucleus. Nucleus is a free, open-source web application framework and
 
 Getting Started
 ---------------
-To get started with Nucleus, please refer to our setup guide available athttps://www.nucleus-cms.com/getting-started/
+To get started with Nucleus, please refer to our setup guide available at https://www.nucleus-cms.com/getting-started/
 
 Platform-specific guides:
 -------------------------

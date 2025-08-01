@@ -1,0 +1,20 @@
+﻿FROM ubuntu:24.10
+LABEL maintainer=support@inventua.com
+
+ADD Nucleus.[version].Install-linux_[platform].zip /home/ubuntu
+ADD nucleus-install.sh /home/ubuntu
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+# install Nucleus
+WORKDIR /home/ubuntu
+RUN bash nucleus-install.sh --auto-install true --usesystemd false
+RUN rm -rf /home/ubuntu/Nucleus.[version].Install-linux_[platform].zip
+RUN rm /home/ubuntu/nucleus-install.sh
+
+# open ports
+EXPOSE 5000
+
+# run nucleus
+WORKDIR /home/nucleus/app
+CMD ["dotnet", "bin/Nucleus.Web.dll"]

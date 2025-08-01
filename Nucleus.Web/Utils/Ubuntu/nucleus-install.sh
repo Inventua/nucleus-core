@@ -1,9 +1,9 @@
 #! /bin/bash
-SHELL_SCRIPT_VERSION="2025.00"
+SHELL_SCRIPT_VERSION="2025.08"
 
 # Declare the options
-SHORT_OPTIONS=a:,o:,z:,t:,u:,d:,h
-LONG_OPTIONS=auto-install:,output:,zipfile:,target-directory:,createuser:,createdirectories:,help
+SHORT_OPTIONS=a:,o:,z:,t:,u:,d:,s:,h
+LONG_OPTIONS=auto-install:,output:,zipfile:,target-directory:,createuser:,createdirectories:,usesystemd:,help
 
 # Option default values
 CREATE_DIRECTORIES=true
@@ -22,6 +22,7 @@ INSTALL_ZIPFILE=""
 INSTALL_TYPE=""
 UNZIP_PACKAGE="unzip"
 TARGET_DIRECTORY="/home/nucleus"
+USE_SYSTEMD=true
 
 printf "Nucleus installer shell script version %s. \n\n" "$SHELL_SCRIPT_VERSION"
 
@@ -46,7 +47,8 @@ function usage()
   printf "                                        and '%s' directories.\n" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_DATA]}"
   printf "                                        This also prevents the commands which set the correct owner\n"
   printf "                                        and permissions to directories.\n"
-  #printf "  -o, --output [verbose|brief|none]     Verbose mode."
+  printf "  -s, --usesystemd [true|false]         Configure systemd to run Nucleus.\n"
+  printf "                                        You would generally only specify false if you are installing in Docker\n" 
   printf "  -h, --help                            Print this Help.\n\n"
   printf "The installation script can be executed without any options. It will install with the following\n"
   printf "defaults:\n"
@@ -147,6 +149,8 @@ do
       INSTALL_ZIPFILE="$2"    ; shift 2  ;;
     -t | --target-directory)
       TARGET_DIRECTORY="$2"   ; shift 2  ;;
+    -s | --usesystemd)
+      USE_SYSTEMD="$2"   ; shift 2  ;;
     -o | --output)
       OUTPUT="$2"             ; shift 2  ;;
     -h | --help)
@@ -243,7 +247,10 @@ if [ "$AUTO_INSTALL" == false ]; then
   printf "  - Install the %s package if it is not already installed.\n" "$UNZIP_PACKAGE"
   printf "  - %s Nucleus version %s.\n" "$INSTALL_MESSAGE" "$VERSION"
   printf "  - Set file and directory owner and permissions.\n"
-  printf "  - Configure Nucleus to automatically run as a service.\n\n"
+  
+  if [ "$USE_SYSTEMD" == true]; then
+    printf "  - Configure Nucleus to automatically run as a service.\n\n"
+  fi
 
   read -r -p "Do you want to continue (Y/n)? " INSTALL_RESPONSE
   if [[ ! "$INSTALL_RESPONSE" =~ ^([yY][eE][sS]|[yY])$ ]]; then
@@ -262,7 +269,9 @@ if [ "$CREATE_USER" == true ]; then
     printf "Creating %s user...\n" "$SERVICE_ACCOUNT"
     useradd -r "$SERVICE_ACCOUNT" -d "$TARGET_DIRECTORY" -c "Service account for Nucleus" -s "/usr/sbin/nologin"
     # Add the current user (admin) to the group to allow them to traverse/read nucleus folders. $USER is a linux environment variable.
-    usermod -a -G "$SERVICE_ACCOUNT" "$USER"
+    if [ "$USER" != ""]; then
+      usermod -a -G "$SERVICE_ACCOUNT" "$USER"
+    fi
   fi
 else
   if ! user_exists ; then
@@ -375,14 +384,16 @@ chmod -R g+rw "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/databaseSettings.
 chmod -R g+rwx "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/Extensions" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/Setup"
 
 # Copy the service unit file to system directory
-printf "Configuring the Nucleus service.\n"
-if [ ! -f "/etc/systemd/system/nucleus.service" ]; then
-  cp "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/Utils/Ubuntu/nucleus.service" "/etc/systemd/system"
-fi
+if [ "$USE_SYSTEMD" == true ]; then
+  printf "Configuring the Nucleus service.\n"
+  if [ ! -f "/etc/systemd/system/nucleus.service" ]; then
+    cp "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/Utils/Ubuntu/nucleus.service" "/etc/systemd/system"
+  fi
 
-# Run the service
-systemctl daemon-reload
-systemctl enable --now nucleus
+  # Run the service
+  systemctl daemon-reload
+  systemctl enable --now nucleus
+fi
 
 # Finish installation message.
 printf "Installation successful. \n"

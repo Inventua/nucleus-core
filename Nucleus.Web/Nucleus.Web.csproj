@@ -227,6 +227,11 @@
 		<None Include="Setup\install-log.config">
 		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</None>
+		<None Include="Utils\Docker\DockerFile.cs">
+		  <DesignTime>True</DesignTime>
+		  <AutoGen>True</AutoGen>
+		  <DependentUpon>dockerfile.template</DependentUpon>
+		</None>
 		<None Include="web.template.config" />
 	</ItemGroup>
 
@@ -288,6 +293,16 @@
 		<Content Update="_ViewStart.cshtml">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Update="Utils\Docker\dockerfile.template">
+	    <Generator></Generator>
+	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
 	</ItemGroup>
   	
   <Target Name="PreBuild" BeforeTargets="PreBuildEvent" Condition="Exists('iis-dev')">

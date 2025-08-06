@@ -1,5 +1,5 @@
 ## Maps Module
-The maps modules displays a static map determined by the latitude and longitude.
+The maps module displays a static map determined by the latitude and longitude.
 
 Some settings are provider-specific.
 

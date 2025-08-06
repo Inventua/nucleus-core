@@ -74,6 +74,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Content Managers", "Content
 		Documentation\Content Managers\Page-Editor.png = Documentation\Content Managers\Page-Editor.png
 		Documentation\Content Managers\PageManagement.md = Documentation\Content Managers\PageManagement.md
 		Documentation\Content Managers\PageManagement.png = Documentation\Content Managers\PageManagement.png
+		Documentation\Content Managers\Tokens.md = Documentation\Content Managers\Tokens.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Developers", "Developers", "{3542AB19-07D1-46AE-8CC8-295F847A9741}"
@@ -137,6 +138,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Release Notes", "Release No
 		Documentation\Release Notes\Release-Notes-1.x.x.x.md = Documentation\Release Notes\Release-Notes-1.x.x.x.md
 		Documentation\Release Notes\Release-Notes-2.x.x.x.md = Documentation\Release Notes\Release-Notes-2.x.x.x.md
 		Documentation\Release Notes\Release-Notes-3.x.x.x.md = Documentation\Release Notes\Release-Notes-3.x.x.x.md
+		Documentation\Release Notes\Release-Notes-4.x.x.x.md = Documentation\Release Notes\Release-Notes-4.x.x.x.md
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nucleus.SAML.Client", "Nucleus.Special.Modules\Nucleus.SAML.Client\Nucleus.SAML.Client.csproj", "{9D9097B2-1F66-48BA-95AD-310F246EE6C7}"
@@ -195,8 +197,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Configuration", "Configurat
 		Documentation\Configuration\Extensions-Install.png = Documentation\Configuration\Extensions-Install.png
 		Documentation\Configuration\Extensions-Usage.png = Documentation\Configuration\Extensions-Usage.png
 		Documentation\Configuration\Extensions.md = Documentation\Configuration\Extensions.md
-		Documentation\Configuration\Lists.md = Documentation\Configuration\Lists.md
 		Documentation\Configuration\Extensions.png = Documentation\Configuration\Extensions.png
+		Documentation\Configuration\Lists.md = Documentation\Configuration\Lists.md
 		Documentation\Configuration\log-settings.png = Documentation\Configuration\log-settings.png
 		Documentation\Configuration\Logging.md = Documentation\Configuration\Logging.md
 		Documentation\Configuration\Mail-Templates.md = Documentation\Configuration\Mail-Templates.md

@@ -1,0 +1,24 @@
+{
+	"schemaName": "Nucleus.Modules.Links",
+	"version": "01.00.02",
+	"operations": [
+		{
+			"dropIndex": {
+				"name": "IX_LinkUrls_LinkId",
+				"table": "LinkUrls"
+			}
+		},
+		{
+			"dropIndex": {
+				"name": "IX_LinkFiles_LinkId",
+				"table": "LinkFiles"
+			}
+		},
+    {
+			"dropIndex": {
+				"name": "IX_LinkPages_LinkId",
+				"table": "LinkPages"
+			}
+		}
+	]
+}

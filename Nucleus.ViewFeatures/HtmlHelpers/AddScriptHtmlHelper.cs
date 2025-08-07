@@ -66,6 +66,7 @@ public static class AddScriptHtmlHelper
     /// <summary>
     /// Blazor server (blazor.server.js)
     /// </summary>
+    [Obsolete("Use BLAZOR_WEB instead. The Blazor server script (blazor-server.js) was deprecated by Microsoft in .NET 8 and its functionality is provided by blazor-web.js.")]
     BLAZOR_SERVER = 90,
 
     /// <summary>

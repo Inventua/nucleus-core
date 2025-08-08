@@ -45,6 +45,20 @@ public class SendImmediateForumEmailsScheduledTask : IScheduledTask
     this.Logger = logger;    
   }
 
+  public ScheduledTask CreateDefault()
+  {
+    return new()
+    {
+      InstanceType = ScheduledTask.InstanceTypes.PerInstance,
+      Interval = 10,
+      IntervalType = ScheduledTask.Intervals.Minutes,
+      Enabled = true,
+      Name = "Send Forum Emails - Immediate",
+      TypeName = this.GetType().ShortTypeName(),
+      KeepHistoryCount = 10
+    };
+  }
+
   public async Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
   {
     await SendMessages(progress, cancellationToken);

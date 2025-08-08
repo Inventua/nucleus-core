@@ -154,7 +154,7 @@ namespace Nucleus.Core.Managers
     /// Remove old history records.
     /// </summary>
     /// <param name="scheduledTask"></param>
-    public async Task TruncateHistory(ScheduledTask scheduledTask)
+    public async Task<int> TruncateHistory(ScheduledTask scheduledTask)
     {
       // the task scheduler runs operations in parallel, and thus can call SaveHistory/TruncateHistory in parallel.  We have to serialize calls to
       // SaveScheduledTaskHistory and TruncateScheduledTaskHistory so that entity framework does not throw exceptions as a result of trying to save a
@@ -164,7 +164,7 @@ namespace Nucleus.Core.Managers
       {
         using (IScheduledTaskDataProvider provider = this.DataProviderFactory.CreateProvider<IScheduledTaskDataProvider>())
         {
-          await provider.TruncateScheduledTaskHistory(scheduledTask.Id, scheduledTask.KeepHistoryCount);
+          return await provider.TruncateScheduledTaskHistory(scheduledTask.Id, scheduledTask.KeepHistoryCount);
         }
       }
       finally

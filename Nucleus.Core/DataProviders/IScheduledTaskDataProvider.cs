@@ -23,7 +23,7 @@ namespace Nucleus.Core.DataProviders
 		abstract Task SaveScheduledTaskHistory(ScheduledTaskHistory history);
 		abstract Task<List<ScheduledTaskHistory>> ListScheduledTaskHistory(Guid scheduledTaskId);
 		abstract Task DeleteScheduledTaskHistory(ScheduledTaskHistory history);
-    abstract Task TruncateScheduledTaskHistory(Guid scheduledTaskId, int keepHistoryCount);
+    abstract Task<int> TruncateScheduledTaskHistory(Guid scheduledTaskId, int keepHistoryCount);
    
   }
 }

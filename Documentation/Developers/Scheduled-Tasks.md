@@ -14,6 +14,9 @@ You should include a [DisplayName](https://docs.microsoft.com/en-us/dotnet/api/s
 scheduled task class in order to display a friendly name in the Nucleus control panel.  The convention for friendly names is 
 extension-name: task-name.  For example: ==Forums: Send Notification Emails==.
 
+You can optionally implement the ISheduledTask.CreateDefault method to create a default schedule for your scheduled task.  If you do not implement this method, the site 
+administrator must create a schedule for your task in the [Scheduled Tasks Manager](/manage/task-scheduler/). 
+
 #### Sample Scheduled Task
 ```
 using System;

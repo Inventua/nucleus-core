@@ -10,6 +10,7 @@ using Nucleus.Extensions.Logging;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models.TaskScheduler;
 using Nucleus.Abstractions.Managers;
+using Nucleus.Extensions;
 
 namespace Nucleus.Core.ScheduledTasks
 {
@@ -17,16 +18,29 @@ namespace Nucleus.Core.ScheduledTasks
 	public class CollectCacheScheduledTask : IScheduledTask
 	{
 		private ICacheManager CacheManager { get; }
-
-		public CollectCacheScheduledTask(ICacheManager cacheManager)
+   
+    public CollectCacheScheduledTask(ICacheManager cacheManager)
 		{
 			this.CacheManager = cacheManager;
-		}
+    }
+
+    public ScheduledTask CreateDefault()
+    {
+      return new() 
+      {
+        InstanceType = ScheduledTask.InstanceTypes.PerServer,
+        Interval = 10,
+        IntervalType = ScheduledTask.Intervals.Minutes,
+        Enabled = true,
+        Name = "Collect Cache",
+        TypeName = this.GetType().ShortTypeName(),
+        KeepHistoryCount = 10         
+      };
+    }
 
 		public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
 		{
-			//return Task.Run(()=> CollectCache(progress));
-			return Task.Run(() => CollectCache(progress));
+			return Task.Run(() => CollectCache(progress), cancellationToken);
 		}
 		
 		private void CollectCache(IProgress<ScheduledTaskProgress> progress)

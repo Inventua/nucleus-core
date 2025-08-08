@@ -65,7 +65,7 @@ namespace Nucleus.Abstractions.Managers
 		/// Remove all expired sessions.
 		/// </summary>
 		/// <returns></returns>
-		public Task DeleteExpiredSessions();
+		public Task<int> DeleteExpiredSessions();
 
 		/// <summary>
 		/// Return a count of active user sessions.

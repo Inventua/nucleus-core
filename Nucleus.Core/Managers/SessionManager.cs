@@ -96,11 +96,11 @@ public class SessionManager : ISessionManager
     }
   }
 
-  public async Task DeleteExpiredSessions()
+  public async Task<int> DeleteExpiredSessions()
   {
     using (ISessionDataProvider provider = this.DataProviderFactory.CreateProvider<ISessionDataProvider>())
     {
-      await provider.DeleteExpiredSessions();
+      return await provider.DeleteExpiredSessions();
     }
   }
 

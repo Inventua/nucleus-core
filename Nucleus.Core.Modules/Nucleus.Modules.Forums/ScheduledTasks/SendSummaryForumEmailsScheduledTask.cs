@@ -45,6 +45,20 @@ public class SendSummaryForumEmailsScheduledTask : IScheduledTask
     this.Logger = logger;
   }
 
+  public ScheduledTask CreateDefault()
+  {
+    return new()
+    {
+      InstanceType = ScheduledTask.InstanceTypes.PerInstance,
+      Interval = 24,
+      IntervalType = ScheduledTask.Intervals.Hours,
+      Enabled = true,
+      Name = "Send Forum Emails - Summary",
+      TypeName = this.GetType().ShortTypeName(),
+      KeepHistoryCount = 10
+    };
+  }
+
   public async Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
   {
     await SendMessages(progress, cancellationToken);

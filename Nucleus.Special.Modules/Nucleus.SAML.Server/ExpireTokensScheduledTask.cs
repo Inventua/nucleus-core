@@ -10,6 +10,7 @@ using Nucleus.Extensions.Logging;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models.TaskScheduler;
 using Nucleus.Abstractions.Managers;
+using Nucleus.Extensions;
 
 namespace Nucleus.SAML.Server
 {
@@ -23,7 +24,21 @@ namespace Nucleus.SAML.Server
 			this.ClientAppTokenManager = clientAppTokenManager;
 		}
 
-		public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
+    public ScheduledTask CreateDefault()
+    {
+      return new()
+      {
+        InstanceType = ScheduledTask.InstanceTypes.PerInstance,
+        Interval = 1,
+        IntervalType = ScheduledTask.Intervals.Hours,
+        Enabled = true,
+        Name = "Remove Expired SAML tokens",
+        TypeName = this.GetType().ShortTypeName(),
+        KeepHistoryCount = 10
+      };
+    }
+
+    public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
 		{
 			return Task.Run(()=> ExpireTokens(progress));
 		}

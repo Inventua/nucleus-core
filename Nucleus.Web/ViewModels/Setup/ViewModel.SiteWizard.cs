@@ -13,7 +13,7 @@ namespace Nucleus.Web.ViewModels.Setup
     // database settings
     public Boolean IsDatabaseConfigured { get; set; }
     public IEnumerable<string> DatabaseProviders { get; set; } = [];
-    public string DatabaseProvider { get; set; } = "SqlServer";
+    public string DatabaseProvider { get; set; }
     public string DatabaseServer { get; set; }
 
     public IEnumerable<string> Databases { get; set; } = [REFRESH_DATABASES];

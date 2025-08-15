@@ -14,12 +14,13 @@
 
       if (isAdminMode)
       {
-        plugins = 'link lists table'
-        toolbar = 'code_monaco | undo redo | styles | table | bold italic strikethrough | link pages unlink | images | alignleft aligncenter alignright | bullist numlist | hr | removeformat';
+        plugins = 'link lists table flexbox'
+        toolbar = 'code_monaco | undo redo | styles | table | flexbox | bold italic strikethrough | link pages unlink | images | alignleft aligncenter alignright | bullist numlist | hr | removeformat';
         external_plugins = {
           pages: '../Nucleus/tinymce.pages.min.js',
           images: '../Nucleus/tinymce.images.min.js',
-          code_monaco: '../Nucleus/tinymce.code.min.js'
+          code_monaco: '../Nucleus/tinymce.code.min.js',
+          flexbox: '../Nucleus/tinymce.flexbox.min.js',
         };
       }
       else

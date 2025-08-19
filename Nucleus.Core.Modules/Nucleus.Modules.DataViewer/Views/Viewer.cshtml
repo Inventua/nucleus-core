@@ -1,0 +1,34 @@
+﻿@model Nucleus.Modules.DataViewer.ViewModels.Viewer
+@using Nucleus.Abstractions
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.Modules.DataViewer.ViewModels
+@Html.AddStyle("~#/viewer.css")
+@if (!String.IsNullOrEmpty(Model.Message))
+{
+  <div class="alert alert-info">@Model.Message</div>
+}
+@if (Model.Results != null && Model.Results.Rows.Count() > 0)
+{
+  <table class="table">
+    <thead>
+      <tr>
+        @foreach (var column in Model.Results.Keys)
+        {
+          <th>@column</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var row in Model.Results.Rows)
+      {
+        <tr>
+          @foreach (var value in row.Values)
+          {
+            <td>@value</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

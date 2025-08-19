@@ -1,0 +1,12 @@
+﻿@model Nucleus.Modules.DataViewer.DataSources.WebApi.WebApiDataSourceSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@* <a class="nucleus-help-url" href="https://www.nucleus-cms.com/mail-providers/sendgrid/">&#xe887;</a> *@
+<SettingsControl caption="EndPoint" helptext="Http endpoint (url) to call.">
+  @Html.TextBoxFor(model => model.Endpoint)
+</SettingsControl>
+<SettingsControl caption="Http Method" helptext="Http Method.">
+  @Html.DropDownListFor(model => model.Method, new SelectList(Model.Methods))
+</SettingsControl>
+<SettingsControl caption="Path" helptext="JsonPath expression.">
+  @Html.TextBoxFor(model => model.Path)
+</SettingsControl>

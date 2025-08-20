@@ -312,7 +312,7 @@ public class SiteWizardController : Controller
       return BadRequest();
     }
 
-    if (viewModel.SelectedFileSystems?.Count > 0)
+    if (viewModel.SelectedFileSystems == null || viewModel.SelectedFileSystems.Count == 0)
     {
       ModelState.AddModelError($"{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType)}.{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType.ProviderType)}", "Please select at least one file system provider.");
     }
@@ -325,7 +325,7 @@ public class SiteWizardController : Controller
     {
       if (!selectedFileSystem.IsRemoved)
       {
-        // we don't need to check the return value, AreFileSystemValuesValid populates ModelState with errors
+        // we don't need to check the return value, ValidateFileSystemValues() populates ModelState with errors
         ValidateFileSystemValues(selectedFileSystem, fileSystemIndex);
       }
       fileSystemIndex++;
@@ -599,14 +599,14 @@ public class SiteWizardController : Controller
     if (flags.HasFlag(ReadFlags.FileSystems))
     {
       // file systems
-      if (viewModel.SelectedFileSystems?.Count > 0)
+      if (viewModel.SelectedFileSystems == null || viewModel.SelectedFileSystems.Count == 0)
       {
         ReadConfiguredFileSystems(viewModel);
       }
 
       RepopulateFileSystemProperties(viewModel);
 
-      if (flags.HasFlag(ReadFlags.All) && viewModel.SelectedFileSystems?.Count > 0)
+      if (flags.HasFlag(ReadFlags.All) && (viewModel.SelectedFileSystems == null || viewModel.SelectedFileSystems.Count == 0))
       {
         // if there are no file systems selected and ReadFlags.All (meaning that this is the first call to BuildViewModel), add a default
         // file system.

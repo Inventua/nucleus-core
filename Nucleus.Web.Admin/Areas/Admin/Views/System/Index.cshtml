@@ -74,6 +74,15 @@
               <th scope="row">Memory Used</th>
               <td>@Model.MemoryUsedPercentage.ToString("0.00")% [@(((long?)Model.MemoryUsedBytes).FormatFileSize())]</td>
             </tr>
+          }          
+          @if (Model.DatabaseConnections.Any(db => db.DatabaseInformation.Any(entry => entry.Key.Contains("Error", StringComparison.OrdinalIgnoreCase))))
+          {
+            <tr>
+              <th scope="row">Database Warnings</th>
+              <td>
+                <span class="text-danger fw-bold">There are @(Model.DatabaseConnections.Sum(db => db.DatabaseInformation.Count(entry => entry.Key.Contains("Error", StringComparison.OrdinalIgnoreCase)))) warnings in the Database tab.</span>
+              </td>
+            </tr>
           }
         </tbody>
       </table>

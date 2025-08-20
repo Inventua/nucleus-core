@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.Models.Configuration;
-using Nucleus.Extensions;
 using Nucleus.Data.Common;
+using Nucleus.Extensions;
 
 namespace Nucleus.Data.PostgreSql
 {
@@ -43,7 +37,7 @@ namespace Nucleus.Data.PostgreSql
 		public IServiceCollection AddDataProvider<TDataProvider>(IServiceCollection services, DatabaseConnectionOption options, string schemaName) 
 			where TDataProvider : Nucleus.Data.Common.DataProvider
 		{
-			return AddPostgreSql<TDataProvider>(services, options, schemaName);
+			return AddPostgreSql<TDataProvider>(services);
 		}
 
 		/// <summary>
@@ -53,10 +47,8 @@ namespace Nucleus.Data.PostgreSql
 		/// </summary>
 		/// <typeparam name="TDataProvider"></typeparam>
 		/// <param name="services"></param>
-		/// <param name="options"></param>
-		/// <param name="schemaName"></param>
 		/// <returns></returns>
-		static private IServiceCollection AddPostgreSql<TDataProvider>(IServiceCollection services, DatabaseConnectionOption options, string schemaName)
+		static private IServiceCollection AddPostgreSql<TDataProvider>(IServiceCollection services)
 			where TDataProvider : Nucleus.Data.Common.DataProvider
 		{			
 			services.AddTransient<Nucleus.Data.Common.DataProviderMigration<TDataProvider>, Nucleus.Data.PostgreSql.PostgreSqlDataProviderMigration<TDataProvider>>();
@@ -64,16 +56,22 @@ namespace Nucleus.Data.PostgreSql
 			return services;
 		}
 
+    /// <inheritDoc />
+    public System.Data.Common.DbConnection CreateConnection(string connectionString)
+    {
+      return new Npgsql.NpgsqlConnection(connectionString);
+    }
+
     /// <summary>
     /// Test the database connection string.
     /// </summary>
     /// <param name="connectionString"></param>
     public void TestConnection(string connectionString)
     {
-      System.Data.Common.DbConnection connection = new Npgsql.NpgsqlConnection(connectionString);
+      using System.Data.Common.DbConnection connection = CreateConnection(connectionString);
       connection.Open();
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
       command.CommandText = "SELECT 1;";
 
       command.ExecuteNonQuery();
@@ -88,15 +86,15 @@ namespace Nucleus.Data.PostgreSql
     /// <returns></returns>
     public IEnumerable<string> ListDatabases(string connectionString)
     {
-      List<string> results = new();
+      List<string> results = [];
 
-      System.Data.Common.DbConnection connection = new Npgsql.NpgsqlConnection(connectionString);
+      using System.Data.Common.DbConnection connection = CreateConnection(connectionString);
       connection.Open();
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
       command.CommandText = "SELECT datname AS Name FROM pg_database WHERE datName NOT IN ('postgres', 'template0', 'template1')";
 
-      System.Data.Common.DbDataReader reader = command.ExecuteReader();
+      using System.Data.Common.DbDataReader reader = command.ExecuteReader();
 
       try
       {
@@ -125,22 +123,22 @@ namespace Nucleus.Data.PostgreSql
     /// </summary>
     public Dictionary<string, string> GetDatabaseInformation(DatabaseConnectionOption options, string schemaName)
 		{
-			Dictionary<string, string> results = new();
+			Dictionary<string, string> results = [];
 
-			System.Data.Common.DbConnection connection = new Npgsql.NpgsqlConnection(options.ConnectionString);
+			using System.Data.Common.DbConnection connection = CreateConnection(options.ConnectionString);
 			connection.Open();
 
 			results.Add("Database", connection.Database);
 			results.Add("Version", ExecuteScalar(connection, "SHOW server_version"));
-			results.Add("Size", Convert.ToInt64(ExecuteScalar(connection, "SELECT pg_database_size(@dbname)", new System.Data.Common.DbParameter[] { new Npgsql.NpgsqlParameter("@dbname", connection.Database) })).FormatFileSize());
+			results.Add("Size", Convert.ToInt64(ExecuteScalar(connection, "SELECT pg_database_size(@dbname)", [new Npgsql.NpgsqlParameter("@dbname", connection.Database)])).FormatFileSize());
 			results.Add("Software", ExecuteScalar(connection, "SELECT version()"));
 
       if (Convert.ToInt32(ExecuteScalar(connection, "SELECT COUNT(*) FROM pg_tables WHERE tablename='Schema'"))>0)
       {
-        string schemaVersion = ExecuteScalar(connection, $"SELECT SchemaVersion FROM Schema WHERE SchemaName=@schemaName;", new System.Data.Common.DbParameter[] { new Npgsql.NpgsqlParameter("@schemaName", schemaName) });
+        string schemaVersion = ExecuteScalar(connection, $"SELECT \"SchemaVersion\" FROM \"Schema\" WHERE \"SchemaName\" = @schemaName;", [new Npgsql.NpgsqlParameter("@schemaName", schemaName)]);
         if (String.IsNullOrEmpty(schemaVersion) && schemaName == "*")
         {
-          schemaVersion = ExecuteScalar(connection, $"SELECT SchemaVersion FROM Schema WHERE SchemaName=@schemaName;", new System.Data.Common.DbParameter[] { new Npgsql.NpgsqlParameter("@schemaName", "Nucleus.Core") });
+          schemaVersion = ExecuteScalar(connection, $"SELECT \"SchemaVersion\" FROM \"Schema\" WHERE \"SchemaName\" = @schemaName;", [new Npgsql.NpgsqlParameter("@schemaName", "Nucleus.Core")]);
         }
         results.Add("Schema Version", schemaVersion);
       }
@@ -151,16 +149,16 @@ namespace Nucleus.Data.PostgreSql
 		}
 
 
-		private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql)
+		private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql)
 		{
-			return ExecuteScalar(connection, sql, new System.Data.Common.DbParameter[] { });
+			return ExecuteScalar(connection, sql, []);
 		}
 
-		private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
+		private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
 		{
 			object? result;
 
-			System.Data.Common.DbCommand command = connection.CreateCommand();
+			using System.Data.Common.DbCommand command = connection.CreateCommand();
 
 			command.CommandText = sql;
 			command.Parameters.AddRange(parameters);
@@ -173,28 +171,23 @@ namespace Nucleus.Data.PostgreSql
 		}
 
 
-    private int ExecuteScalarInt(System.Data.Common.DbConnection connection, string sql)
+    private static int ExecuteScalarInt(System.Data.Common.DbConnection connection, string sql)
     {
-      return ExecuteScalarInt(connection, sql, new System.Data.Common.DbParameter[] { });
+      return ExecuteScalarInt(connection, sql, []);
     }
 
-    private int ExecuteScalarInt(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
+    private static int ExecuteScalarInt(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
     {
       object? result;
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
 
       command.CommandText = sql;
       command.Parameters.AddRange(parameters);
 
       result = command.ExecuteScalar();
 
-#pragma warning disable CS8603 // Possible null reference return.
       return result == null ? 0 : Convert.ToInt32(result);
-#pragma warning restore CS8603 // Possible null reference return.
     }
-
-
-
   }
 }

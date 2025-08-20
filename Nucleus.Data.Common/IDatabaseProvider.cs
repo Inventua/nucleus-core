@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.Models.Configuration;
-using Microsoft.Extensions.Configuration;
 
 namespace Nucleus.Data.Common
 {
@@ -43,6 +38,18 @@ namespace Nucleus.Data.Common
 		/// <param name="schemaName"></param>
 		/// <returns></returns>
 		public Dictionary<string, string> GetDatabaseInformation(DatabaseConnectionOption options, string schemaName);
+
+    /// <summary>
+    /// Get a database connection for the specified connection string.  
+    /// </summary>
+    /// <param name="connectionString"></param>
+    /// <returns></returns>
+    /// <remarks>
+    /// This method is used for special cases, where the caller needs a database connection that is not managed by 
+    /// Entity Framework, such as for low-level database operations or cases where the caller needs to use System.Data 
+    /// methods without results being bound to entities (classes).
+    /// </remarks>
+    public System.Data.Common.DbConnection CreateConnection(string connectionString);
 
     /// <summary>
     /// Return a list of available databases.  This method is used by the setup wizard.

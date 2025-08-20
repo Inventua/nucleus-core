@@ -13,7 +13,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
 {
   private HttpClient HttpClient { get; }
 
-  private static Func<HttpRequestMessage, HttpRequestMessage> NullCallback = (HttpRequestMessage msg) => { return msg; };
+  private readonly static Func<HttpRequestMessage, HttpRequestMessage> NullCallback = (HttpRequestMessage msg) => { return msg; };
 
   public RestApiClient(HttpClient httpClient)
   {
@@ -58,7 +58,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
       throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
     }
 
-    return JsonConvert.DeserializeObject<T>(await response.Content.ReadAsStringAsync());    
+    return JsonConvert.DeserializeObject<T>(await response.Content.ReadAsStringAsync(cancellationToken));    
   }
 
   public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
@@ -133,7 +133,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
       throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
     }
 
-    return await response.Content.ReadAsStreamAsync();
+    return await response.Content.ReadAsStreamAsync(cancellationToken);
   }
 
   public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
@@ -174,7 +174,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
       throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
     }
 
-    return await response.Content.ReadAsStringAsync();
+    return await response.Content.ReadAsStringAsync(cancellationToken);
   }
 
 
@@ -212,7 +212,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return apiMethod;
   }
 
-  private static HttpContent BuildJsonContent(object content)
+  private static StringContent BuildJsonContent(object content)
   {
     // JsonContent.Create does not set the content-length header
     // return content == null ? null : JsonContent.Create(content);

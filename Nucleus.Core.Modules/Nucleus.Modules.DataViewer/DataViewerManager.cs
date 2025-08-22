@@ -1,0 +1,133 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using DocumentFormat.OpenXml.Office.CustomUI;
+using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
+using Nucleus.Data.Common;
+using Nucleus.Modules.DataViewer.DataProviders;
+using Nucleus.Modules.DataViewer.Models;
+
+namespace Nucleus.Modules.DataViewer;
+
+public class DataViewerManager
+{
+
+  private IDataProviderFactory DataProviderFactory { get; }
+  private ICacheManager CacheManager { get; }
+
+  public DataViewerManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager)
+  {
+    this.CacheManager = cacheManager;
+    this.DataProviderFactory = dataProviderFactory;
+  }
+
+  public async Task SaveColumns(PageModule module, List<Column> columns)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      foreach (Column column in columns)
+      {
+        await dataProvider.SaveColumn(module, column);
+      }
+    }
+  }
+
+  public async Task<List<Column>> ListColumns(PageModule module)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      List<Column> result = await dataProvider.ListColumns(module);
+
+      foreach (var (index, column) in result.Index())
+      {
+        column.SortOrder = (index + 1) * 10;
+      }
+
+      return result;
+    }
+  }
+
+  /// <summary>
+  /// Copy saved settings for columns in <paramref name="savedColumns"/> to the columns list in <paramref name="detectedColumns"/>.
+  /// </summary>
+  /// <param name="savedColumns"></param>
+  /// <param name="detectedColumns"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// Any columns in <paramref name="savedColumns"/> that do not have a matching key in <paramref name="detectedColumns"/> will not 
+  /// be returned. 
+  /// Detected columns are treated as the authoritative source because they are derived from the returned data. Also we must
+  /// maintain the original sort order of the detected columns, so that the values in <see cref="Models.Results.Results"/> match 
+  /// the order of the columns. The order within the columns list is not the rendering order - we use the SortOrder property in 
+  /// views to determine that.
+  /// </remarks>
+  public List<Models.Column> MergeColumns(List<Models.Column> savedColumns, List<Models.Column> detectedColumns)
+  {
+    if (savedColumns != null)
+    {
+      foreach (Models.Column savedColumn in savedColumns)
+      {
+        Models.Column existingColumn = detectedColumns
+          .Where(existing => existing.Key == savedColumn.Key)
+          .FirstOrDefault();
+
+        if (existingColumn != null)
+        {
+          // copy column settings
+          existingColumn.IsVisible = savedColumn.IsVisible;
+          existingColumn.Heading = savedColumn.Heading;
+          existingColumn.Format = savedColumn.Format;
+          existingColumn.CssClass = savedColumn.CssClass;
+          existingColumn.Alignment = savedColumn.Alignment;
+          existingColumn.SortOrder = savedColumn.SortOrder;
+        }
+      }
+    }
+
+    detectedColumns.ForEach(Column =>
+    {
+      // ensure all columns have an initial sort order
+      if (Column.SortOrder == 0)
+      {
+        Column.SortOrder = (detectedColumns.IndexOf(Column)+1) * 10;
+      }
+    });
+
+    return detectedColumns;
+  }
+
+  public async Task SaveParameters(PageModule module, List<Parameter> parameters)
+  {    
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      foreach (Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
+      {
+        await dataProvider.SaveParameter(module, parameter);
+      }
+      foreach (Parameter parameter in parameters.Where(parm => parm.IsDeleted))
+      {
+        await dataProvider.DeleteParameter(module, parameter);
+      }
+    }
+  }
+
+  public async Task<List<Parameter>> ListParameters(PageModule module)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      List<Parameter> result = await dataProvider.ListParameters(module);
+
+      return result;
+    }
+  }
+
+  public async Task DeleteParameter(PageModule module, Parameter parameter)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      await dataProvider.DeleteParameter(module, parameter);
+    }
+  }
+
+}

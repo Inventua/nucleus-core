@@ -2,13 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
-using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Modules.DataViewer.DataSources;
@@ -22,14 +19,14 @@ namespace Nucleus.Modules.DataViewer.Controllers;
 public class DataViewerViewerController : Controller
 {
   private Context Context { get; }
-  private IPageModuleManager PageModuleManager { get; }
+  private DataViewerManager DataViewerManager { get; }
   private IEnumerable<IDataSource> DataSources { get; }
   private ILogger Logger { get; }
 
-  public DataViewerViewerController(Context Context, IPageModuleManager pageModuleManager, IEnumerable<IDataSource> dataSources, ILogger<DataViewerViewerController> logger)
+  public DataViewerViewerController(Context Context, DataViewerManager dataViewerManager, IEnumerable<IDataSource> dataSources, ILogger<DataViewerViewerController> logger)
   {
     this.Context = Context;
-    this.PageModuleManager = pageModuleManager;
+    this.DataViewerManager = dataViewerManager;
     this.DataSources = dataSources;
     this.Logger = logger;
   }
@@ -46,6 +43,7 @@ public class DataViewerViewerController : Controller
 
     viewModel.GetSettings(this.Context.Module);
 
+
     IDataSource dataSource = this.DataSources
       .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
       .FirstOrDefault();
@@ -54,9 +52,20 @@ public class DataViewerViewerController : Controller
     {
       dataSource.GetSettings(this.Context.Module);
 
+      // get parameters
+      Dictionary<string, object> parameterValues = [];
+
+      List<Parameter> parameters = (await this.DataViewerManager.ListParameters(this.Context.Module));
+
+      foreach (Parameter parameter in parameters)
+      {
+        parameterValues.Add(parameter.Key, parameter.GetValue());
+      }
+
       try
       {
-        viewModel.Results = await dataSource.Execute(null);
+        viewModel.Results = await dataSource.Execute(parameterValues);
+        viewModel.Results.Columns = this.DataViewerManager.MergeColumns(await this.DataViewerManager.ListColumns(this.Context.Module), viewModel.Results.Columns);
       }
       catch (Exception ex)
       {

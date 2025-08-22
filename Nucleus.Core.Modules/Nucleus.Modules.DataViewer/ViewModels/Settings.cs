@@ -21,6 +21,10 @@ public class Settings : Models.Settings
 
   public ViewDataDictionary SettingsViewData { get; set; }
 
+  public List<Models.Parameter> Parameters { get; set; } 
+
+  public List<Models.Column> Columns { get; set; }
+
   public class AvailableDataSourceType
   {
     public string Name { get; set; }

@@ -14,7 +14,9 @@ public interface IDataSource
 
   public IDataSourceSettings GetSettings(PageModule module);
 
+  public void UseSettings(IDataSourceSettings settings);
+
   public void SetSettings(PageModule module, IDataSourceSettings settings);
 
-  public Task<Models.Results> Execute(object content);
+  public Task<Models.Results> Execute(Dictionary<string, object> parameters);
 }

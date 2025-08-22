@@ -1,11 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Nucleus.Modules.DataViewer.DataSources;
 
-namespace Nucleus.Modules.DataViewer.DataSources;
-
-public class IDataSourceSettings
+public interface IDataSourceSettings
 {
 }

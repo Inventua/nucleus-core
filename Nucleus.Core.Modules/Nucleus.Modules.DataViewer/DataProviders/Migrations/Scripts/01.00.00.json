@@ -1,0 +1,176 @@
+{
+	"schemaName": "Nucleus.Modules.DataViewer",
+	"version": "01.00.00",
+  "operations": [
+    {
+      "createTable": {
+        "name": "DataViewerColumns",
+        "columns": [
+          {
+            "name": "ModuleId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "Key",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "Heading",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": true
+          },
+          {
+            "name": "IsVisible",
+            "clrType": "boolean",
+            "isnullable": false
+          },
+          {
+            "name": "Format",
+            "clrType": "string",
+            "maxLength": 64,
+            "isnullable": true
+          },
+          {
+            "name": "CssClass",
+            "clrType": "string",
+            "maxLength": 64,
+            "isnullable": true
+          },
+          {
+            "name": "Alignment",
+            "clrType": "int",
+            "isnullable": false
+          },
+          {
+            "name": "SortOrder",
+            "clrType": "int",
+            "isnullable": true
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_DataViewerColumns",
+          "isclustered": true,
+          "columns": [ "ModuleId", "Key" ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_DataViewerColumns_ModuleId",
+            "Columns": [ "ModuleId" ],
+            "PrincipalTable": "PageModules",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Cascade"
+          }
+        ]
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_DataViewerColumns_ModuleId",
+        "table": "DataViewerColumns",
+        "isunique": false,
+        "columns": [ "ModuleId" ]
+      }
+    },
+    {
+      "createTable": {
+        "name": "DataViewerParameters",
+        "columns": [
+          {
+            "name": "ModuleId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "Key",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "Value",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": true
+          },
+          {
+            "name": "DefaultValue",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": true
+          },
+          {
+            "name": "Type",
+            "clrType": "int",
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_DataViewerParameters",
+          "isclustered": true,
+          "columns": [ "ModuleId", "Key" ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_DataViewerParameters_ModuleId",
+            "columns": [ "ModuleId" ],
+            "PrincipalTable": "PageModules",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Cascade"
+          }
+        ]
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_DataViewerParameters_ModuleId",
+        "table": "DataViewerParameters",
+        "isunique": false,
+        "columns": [ "ModuleId" ]
+      }
+    }
+  ]
+}

@@ -4,24 +4,149 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 @Html.AddStyle("~#/settings.css")
-<h1 class="nucleus-modal-caption">Settings</h1>
-@using (Html.BeginNucleusForm("SelectDataSourceType", "DataViewerSettings", "DataViewer", FormMethod.Post, new { @enctype = "multipart/form-data" }))
-{
-  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
-		<div class="nucleus-flex-fields">
-			<SettingsControl caption="Data Source Type" helptext="Select the type of data source to query.">
-        @Html.DropDownListFor(model => model.DataSourceType, new SelectList(Model.DataSourceTypes, "ClassTypeName", "Name"), "(not selected)", new { @data_autopostbackevent = "change" })
-			</SettingsControl>
-			
-		</div>
+@Html.AddScript("~#/settings.js")
+<div class="d-flex flex-column flex-1 overflow-auto nucleus-dataviewer-settings">
+  <h1 class="nucleus-modal-caption">Settings</h1>
 
-    @if (!String.IsNullOrEmpty(Model.SettingsPath))
-    {
-      @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
-    }
-	</fieldset>
+  @using (Html.BeginNucleusForm("SelectDataSourceType", "DataViewerSettings", "DataViewer", FormMethod.Post, new { @class = "d-flex flex-column flex-1 overflow-auto", @enctype = "multipart/form-data" }))
+  {
+    <Tab>
+      <TabItem target="#dataviewer-datasource" caption="Data Source" active="true"></TabItem>
+      <TabItem target="#dataviewer-parameters" caption="Parameters"></TabItem>
+      <TabItem target="#dataviewer-columns" caption="Columns"></TabItem>
+    </Tab>
 
-	<div class="nucleus-form-buttonrow">
-    @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "DataViewerSettings", "DataViewer"), new { })
-	</div>
-}
+    <TabContent>
+      <TabPanel id="dataviewer-datasource" active="true">
+        <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+          <div class="nucleus-flex-fields">
+            <SettingsControl caption="Data Source Type" helptext="Select the type of data source to query.">
+              @Html.DropDownListFor(model => model.DataSourceType, new SelectList(Model.DataSourceTypes, "ClassTypeName", "Name"), "(not selected)", new { @data_autopostbackevent = "change" })
+            </SettingsControl>
+          </div>
+
+          @if (!String.IsNullOrEmpty(Model.SettingsPath))
+          {
+            @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
+          }
+        </fieldset>
+      </TabPanel>
+      <TabPanel id="dataviewer-parameters">
+        <button type="submit" class="btn btn-success me-auto" formaction="@Url.NucleusAction("AddParameter", "DataViewerSettings", "DataViewer")">Add</button>
+        @if (Model.Parameters != null && Model.Parameters.Count != 0)
+        {
+          <div class="flex-1 overflow-auto">
+            <table class="table table-sm table-sticky-headers">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Value</th>
+                  <th>Default</th>
+                  <th>Type</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach (var item in Model.Parameters.Select((parameter, index) => new { parameter, index }))
+                {
+                  <tr>
+                    <td>
+                      @if (String.IsNullOrEmpty(item.parameter.Key))
+                      {
+                        @Html.TextBoxFor(Model => Model.Parameters[item.index].Key)
+                      }
+                      else
+                      {
+                        @Html.HiddenFor(Model => Model.Parameters[item.index].Key)
+                        <span>@Model.Parameters[item.index].Key</span>
+                      }
+                    </td>
+                    <td>
+                      @Html.TextBoxFor(Model => Model.Parameters[item.index].Value)
+                    </td>
+                    <td>
+                      @Html.TextBoxFor(Model => Model.Parameters[item.index].DefaultValue)
+                    </td>
+                    <td>
+                      @Html.DropDownListFor(Model => Model.Parameters[item.index].Type, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.Models.Parameter.ParameterTypes>())
+                    </td>
+                    <td class="nucleus-small-cell">
+                      <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-parameter" title="Delete" data-confirm="Delete this parameter?">&#xe14c;</button>
+                      @Html.HiddenFor(Model => Model.Parameters[item.index].IsDeleted, new { @class = "is-deleted" })
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </TabPanel>
+      <TabPanel id="dataviewer-columns">
+        <button type="submit" class="btn btn-success me-auto" formaction="@Url.NucleusAction("RefreshColumns", "DataViewerSettings", "DataViewer")">Refresh</button>
+        @if (Model.Columns != null && Model.Columns.Count != 0)
+        {
+          <div class="flex-1 overflow-auto">
+            <table class="table table-sm table-sticky-headers">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th colspan="2">Key</th>
+                  <th>Heading</th>
+                  <th>Alignment</th>
+                  <th>Format</th>
+                  <th>Css Class</th>
+                  <th colspan="2"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach (var item in Model.Columns.Select((column, index) => new { column, index }))
+                {
+                  <tr>
+                    <td>
+                      @Html.CheckBoxFor(Model => Model.Columns[item.index].IsVisible)
+                    </td>
+                    <td>
+                      @Html.HiddenFor(Model => Model.Columns[item.index].Key)
+                      <span>@item.column.Key</span>
+                    </td>
+                    <td>
+                      <button class="btn btn-secondary btn-sm copy-key" type="button" data-defaultheader="@item.column.GetDefaultHeading()"> > </button>
+                    </td>
+                    <td>                      
+                      @Html.TextBoxFor(Model => Model.Columns[item.index].Heading, new { @class = "heading"})
+                    </td>
+                    <td>
+                      @Html.DropDownListFor(Model => Model.Columns[item.index].Alignment, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.Models.Column.Alignments>())
+                    </td>
+                    <td>
+                      @Html.TextBoxFor(Model => Model.Columns[item.index].Format)
+                    </td>
+                    <td>
+                      @Html.TextBoxFor(Model => Model.Columns[item.index].CssClass)
+                    </td>
+                    <td class="nucleus-small-cell">
+                      @if (item.index != 0)
+                      {
+                        <button type="button" class="nucleus-material-icon btn btn-outline-secondary sort-move-up" title="Move Up">&#xe5d8;</button>
+                      }
+                    </td>
+                    <td class="nucleus-small-cell">
+                      @if (item.index < Model.Columns.Count - 1)
+                      {
+                        <button type="submit" class="nucleus-material-icon btn btn-outline-secondary sort-move-down" title="Move Down">&#xe5db;</button>
+                      }
+                      @Html.HiddenFor(Model => Model.Columns[item.index].SortOrder, new { @class = "sort-order" })
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </TabPanel>
+    </TabContent>
+    <div class="nucleus-form-buttonrow">
+      @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "DataViewerSettings", "DataViewer"), new { })
+    </div>
+  }
+</div>

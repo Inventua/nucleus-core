@@ -1,12 +1,19 @@
 ﻿@model Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings
 @addTagHelper "*, Nucleus.ViewFeatures"
 @* <a class="nucleus-help-url" href="https://www.nucleus-cms.com/mail-providers/sendgrid/">&#xe887;</a> *@
-<SettingsControl caption="Database Type" helptext="Http Method.">
-  @Html.DropDownListFor(model => model.DatabaseTypeKey, new SelectList(Model.DatabaseTypeKeys))
+<SettingsControl caption="Connection" helptext="Connection.">
+  @Html.DropDownListFor(model => model.Connection, new SelectList(Model.AvailableDatabaseConnections, "Key", "Value"))
 </SettingsControl>
-<SettingsControl caption="Connection String" helptext="SQL connection string.">
-  @Html.TextAreaFor(model => model.ConnectionString)
-</SettingsControl>
+
+<div class="custom-connection-info">
+  <SettingsControl caption="Database Type" helptext="Http Method.">
+    @Html.DropDownListFor(model => model.DatabaseTypeKey, new SelectList(Model.DatabaseTypeKeys))
+  </SettingsControl>
+
+  <SettingsControl caption="Connection String" helptext="SQL connection string.">
+    @Html.TextAreaFor(model => model.ConnectionString)
+  </SettingsControl>
+</div>
 
 <SettingsControl caption="Command Type" helptext="Command type.">
   @Html.DropDownListFor(model => model.CommandType, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CommandTypes>())
@@ -14,3 +21,17 @@
 <SettingsControl caption="Command Text" helptext="SQL Query.">
   @Html.TextAreaFor(model => model.CommandText)
 </SettingsControl>
+
+<script>
+  jQuery(function () 
+  {
+    // initialize connection string visibility
+    jQuery('.custom-connection-info').toggle(jQuery(this).val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
+
+    jQuery("#@Html.IdFor(model => model.Connection)").on('change', function()
+    {
+      // show connection string control if the selected connection is "Custom"
+      jQuery('.custom-connection-info').toggle(jQuery(this).val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
+    });
+  });
+</script>

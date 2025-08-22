@@ -25,6 +25,13 @@ public class WebApiDataSourceSettings : IDataSourceSettings
     this.Path = module.ModuleSettings.Get(SettingKeys.WEBAPI_PATH, this.Path);
   }
 
+  public void UseSettings(WebApiDataSourceSettings settings)
+  {
+    this.Endpoint = settings.Endpoint;
+    this.Method = settings.Method;
+    this.Path = settings.Path;
+  }
+
   public void SetSettings(PageModule module)
   {
     module.ModuleSettings.Set(SettingKeys.WEBAPI_ENDPOINT, this.Endpoint);

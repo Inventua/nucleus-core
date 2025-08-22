@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json;
 
 namespace Nucleus.Core.Services;
@@ -195,16 +198,37 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return request;
   }
 
-  private static string BuildQueryString(string apiMethod, object content)
+  private static string BuildQueryString(string apiMethod, object query)
   {
-    if (content != null)
+    if (query != null)
     {
-      Microsoft.AspNetCore.Http.Extensions.QueryBuilder builder = new
-      (
-        content.GetType()
-          .GetProperties()
-          .Select(x => new KeyValuePair<string, string>(x.Name, x.GetValue(content, null).ToString()))
-      );
+      Microsoft.AspNetCore.Http.Extensions.QueryBuilder builder;
+
+      if (query is string stringQuery)
+      {
+        if (!stringQuery.StartsWith('?'))
+        {
+          stringQuery = '?' + stringQuery;
+        }
+        return stringQuery.ToString();
+      }
+      else if (query is Dictionary<string, string> stringDictionary)
+      {
+        builder = new(stringDictionary);        
+      }
+      else if (query is Dictionary<string, StringValues> valuesDictionary)
+      {
+        builder = new(valuesDictionary);
+      }
+      else
+      {
+        builder = new
+        (
+          query.GetType()
+            .GetProperties()
+            .Select(x => new KeyValuePair<string, string>(x.Name, x.GetValue(query, null).ToString()))
+        );
+      }
 
       apiMethod += builder.ToQueryString();
     }

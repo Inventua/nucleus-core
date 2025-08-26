@@ -46,10 +46,16 @@ namespace Nucleus.ViewFeatures.ViewModels
 		/// </summary>
 		public string ExtensionName { get; set; }
 
-		/// <summary>
-		/// Specifies whether uploads are enabled.
+    /// <summary>
+		/// Target (data-target) where new content will be rendered.
 		/// </summary>
-		public Boolean Enabled { get; set; }
+		public string Target { get; set; }
+
+
+    /// <summary>
+    /// Specifies whether uploads are enabled.
+    /// </summary>
+    public Boolean Enabled { get; set; }
 
 		/// <summary>
 		/// File filter.

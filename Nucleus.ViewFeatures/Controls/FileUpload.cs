@@ -57,7 +57,7 @@ public class FileUpload : ViewComponent
   /// <remarks>
   /// The control checks user permissions and folder capabilities before enabling file uploads.
   /// </remarks>
-  public async Task<IViewComponentResult> InvokeAsync(Folder folder, string filter, string controllerName, string actionName, string controlName,  string text, string cssClass)
+  public async Task<IViewComponentResult> InvokeAsync(Folder folder, string filter, string controllerName, string actionName, string controlName, string target, string text, string cssClass)
   {
     ViewModels.FileUpload viewModel = new()
     {
@@ -68,6 +68,7 @@ public class FileUpload : ViewComponent
       ControllerName = String.IsNullOrEmpty(controllerName) ? (string)this.ViewContext.RouteData.Values["controller"] : controllerName,
       AreaName = (string)this.ViewContext.RouteData.Values["area"],
       ExtensionName = (string)this.ViewContext.RouteData.Values["extension"],
+      Target = target,
       Filter = filter
     };
 

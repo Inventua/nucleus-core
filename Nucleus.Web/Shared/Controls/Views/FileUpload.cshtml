@@ -1,7 +1,7 @@
 ﻿@model Nucleus.ViewFeatures.ViewModels.FileUpload
 @if (Model.Enabled)
 {  
-  @Html.UploadButton(Model.ControlName, Model.Text, Model.Filter, false, @Url.NucleusAction(@Model.ActionName, @Model.ControllerName, @Model.AreaName, @Model.ExtensionName), "", Model.CssClass)
+  @Html.UploadButton(Model.ControlName, Model.Text, Model.Filter, false, @Url.NucleusAction(@Model.ActionName, @Model.ControllerName, @Model.AreaName, @Model.ExtensionName), Model.Target, Model.CssClass)
 	<ProgressBar caption="Uploading file ..." class="upload-progress"></ProgressBar>
 }
 else

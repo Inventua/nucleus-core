@@ -58,17 +58,19 @@ public class FileSelector : ViewComponent
   /// This method prepares the view model, handles file and folder selection logic, applies permission checks,
   /// and returns the view for rendering.
   /// </remarks>
-  public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string controllerName, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
+  public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string controllerName, string selectActionName, string target, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
   {
     ViewModels.FileSelector viewModel = new()
     {
       AreaName = (string)this.ViewContext.RouteData.Values["area"],
       ControllerName = String.IsNullOrEmpty(controllerName) ? (string)this.ViewContext.RouteData.Values["controller"] : controllerName,
       ExtensionName = (string)this.ViewContext.RouteData.Values["extension"],
+      Target = target,
       SelectedFile = file,
       Providers = this.FileSystemManager.ListProviders(),
       PropertyName = propertyName ?? "SelectedFile",
       ShowSelectAnother = showSelectAnother,
+      SelectActionName = selectActionName ?? null,
       SelectAnotherActionName = selectAnotherActionName ?? "SelectAnother",
       NoFilesMessage = noFilesMessage ?? "(no files)",
       ShowImagePreview = showImagePreview,

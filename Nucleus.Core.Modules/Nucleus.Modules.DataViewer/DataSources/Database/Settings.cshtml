@@ -1,6 +1,6 @@
 ﻿@model Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings
 @addTagHelper "*, Nucleus.ViewFeatures"
-@* <a class="nucleus-help-url" href="https://www.nucleus-cms.com/mail-providers/sendgrid/">&#xe887;</a> *@
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a> 
 <SettingsControl caption="Connection" helptext="Connection.">
   @Html.DropDownListFor(model => model.Connection, new SelectList(Model.AvailableDatabaseConnections, "Key", "Value"))
 </SettingsControl>
@@ -26,7 +26,7 @@
   jQuery(function () 
   {
     // initialize connection string visibility
-    jQuery('.custom-connection-info').toggle(jQuery(this).val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
+    jQuery('.custom-connection-info').toggle(jQuery('#@Html.IdFor(model => model.Connection)').val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
 
     jQuery("#@Html.IdFor(model => model.Connection)").on('change', function()
     {

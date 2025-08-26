@@ -85,7 +85,7 @@ public class DataViewerManager
       }
     }
 
-    detectedColumns.ForEach(Column =>
+    detectedColumns?.ForEach(Column =>
     {
       // ensure all columns have an initial sort order
       if (Column.SortOrder == 0)

@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Nucleus.Abstractions.Models;
@@ -15,6 +17,7 @@ public class Settings : Models.Settings
 {
   public List<AvailableDataSourceType> DataSourceTypes { get; set; }
 
+  //[BindProperty(BinderType = typeof(DataSourceSettingsModelBinder))]
   public IDataSourceSettings DataSourceSettings { get; set; }
 
   public string SettingsPath { get; set; }

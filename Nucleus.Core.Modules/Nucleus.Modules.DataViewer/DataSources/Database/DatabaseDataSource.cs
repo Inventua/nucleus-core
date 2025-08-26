@@ -34,21 +34,23 @@ public class DatabaseDataSource : IDataSource
 
   public string SettingsPath => "/Extensions/DataViewer/DataSources/Database/Settings.cshtml";
 
-  public IDataSourceSettings GetSettings(PageModule module)
+  public Task<IDataSourceSettings> GetSettings(PageModule module)
   {
     DatabaseDataSourceSettings settings = this.Settings;
     settings.GetSettings(module);
-    return settings;
+    return Task.FromResult(settings as IDataSourceSettings);
   }
 
-  public void UseSettings(IDataSourceSettings settings)
+  public Task UseSettings(IDataSourceSettings settings)
   {
     this.Settings = settings as DatabaseDataSourceSettings;
+    return Task.CompletedTask;
   }
 
-  public void SetSettings(PageModule module, IDataSourceSettings settings)
+  public Task SetSettings(PageModule module, IDataSourceSettings settings)
   {
     (settings as DatabaseDataSourceSettings)?.SetSettings(module);
+    return Task.CompletedTask;
   }
 
   public async Task<Models.Results> Execute(Dictionary<string,object> parameters)
@@ -57,7 +59,7 @@ public class DatabaseDataSource : IDataSource
     string connectionString;
     Nucleus.Data.Common.IDatabaseProvider provider;
 
-    if (String.IsNullOrEmpty(this.Settings.Connection))
+    if (this.Settings.Connection == DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY)
     { 
       provider = CreateProviderFromDatabaseTypeKey(this.Settings.DatabaseTypeKey);
 
@@ -123,7 +125,7 @@ public class DatabaseDataSource : IDataSource
     return results;
   }
 
-  private static IEnumerable<IEnumerable<object>> AsEnumerable(IDataReader reader)
+  private static IEnumerable<IEnumerable<object>> AsEnumerable(System.Data.Common.DbDataReader reader)
   {
     while (reader.Read())
     {

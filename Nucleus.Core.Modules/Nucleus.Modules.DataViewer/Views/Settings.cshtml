@@ -21,14 +21,16 @@
         <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
           <div class="nucleus-flex-fields">
             <SettingsControl caption="Data Source Type" helptext="Select the type of data source to query.">
-              @Html.DropDownListFor(model => model.DataSourceType, new SelectList(Model.DataSourceTypes, "ClassTypeName", "Name"), "(not selected)", new { @data_autopostbackevent = "change" })
+              @Html.DropDownListFor(model => model.DataSourceType, new SelectList(Model.DataSourceTypes, "ClassTypeName", "Name"), "(not selected)", new { @data_autopostbackevent = "change", @data_target = ".nucleus-dataviewer-settings.parent()", @formAction = Url.NucleusAction("SelectDataSourceType", "DataViewerSettings", "DataViewer") })
             </SettingsControl>
           </div>
 
+          <div class="dataviewer-datasource-settings">
           @if (!String.IsNullOrEmpty(Model.SettingsPath))
           {
             @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
           }
+          </div>
         </fieldset>
       </TabPanel>
       <TabPanel id="dataviewer-parameters">

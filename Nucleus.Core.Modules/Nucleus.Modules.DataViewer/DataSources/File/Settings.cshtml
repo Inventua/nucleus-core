@@ -1,0 +1,29 @@
+﻿@model Nucleus.Modules.DataViewer.DataSources.File.FileDataSourceSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a>
+<SettingsControl caption="File" helptext="File">
+  <div class="nucleus-flex-fields nucleus-fileselector">
+    @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new
+      {
+        file = Model.SelectedFile,
+        controller = "FileSettingsDataSource",
+        propertyName = "SelectedFile"
+      })
+  </div>
+  <div class="nucleus-flex-fields nucleus-fileselector mt-2">
+    @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new 
+    { 
+      folder = Model.SelectedFile?.Parent,
+      controller = "FileSettingsDataSource"
+    })
+  </div>
+</SettingsControl>
+<script>
+  jQuery(function ()
+  {
+    jQuery('.nucleus-dataviewer-settings form')
+      .attr('data-target', '.dataviewer-datasource-settings')
+      .attr('action', '@Url.NucleusAction("Select", "FileSettingsDataSource", "DataViewer")');
+  });
+</script>

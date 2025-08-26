@@ -24,21 +24,23 @@ public class WebApiDataSource : IDataSource
 
   public string SettingsPath => "/Extensions/DataViewer/DataSources/WebApi/Settings.cshtml";
 
-  public IDataSourceSettings GetSettings(PageModule module)
+  public Task<IDataSourceSettings> GetSettings(PageModule module)
   {
     WebApiDataSourceSettings settings = this.Settings;
     settings.GetSettings(module);
-    return settings;
+    return Task.FromResult(settings as IDataSourceSettings);
   }
 
-  public void UseSettings(IDataSourceSettings settings)
+  public Task UseSettings(IDataSourceSettings settings)
   {
     this.Settings = settings as WebApiDataSourceSettings;
+    return Task.CompletedTask;
   }
 
-  public void SetSettings(PageModule module, IDataSourceSettings settings)
+  public Task SetSettings(PageModule module, IDataSourceSettings settings)
   {
     (settings as WebApiDataSourceSettings)?.SetSettings(module);
+    return Task.CompletedTask;
   }
 
   public async Task<Models.Results> Execute(Dictionary<string, object> parameters)

@@ -12,11 +12,11 @@ public interface IDataSource
 {
   public string SettingsPath { get; }
 
-  public IDataSourceSettings GetSettings(PageModule module);
+  public Task<IDataSourceSettings> GetSettings(PageModule module);
 
-  public void UseSettings(IDataSourceSettings settings);
+  public Task UseSettings(IDataSourceSettings settings);
 
-  public void SetSettings(PageModule module, IDataSourceSettings settings);
+  public Task SetSettings(PageModule module, IDataSourceSettings settings);
 
   public Task<Models.Results> Execute(Dictionary<string, object> parameters);
 }

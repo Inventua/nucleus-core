@@ -1,21 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.DependencyInjection;
-using Nucleus.Data.Common;
 using Nucleus.Data.EntityFramework;
+using Nucleus.Modules.DataViewer.DataProviders;
 using Nucleus.Modules.DataViewer.DataSources;
 using Nucleus.Modules.DataViewer.DataSources.Database;
+using Nucleus.Modules.DataViewer.DataSources.File;
 using Nucleus.Modules.DataViewer.DataSources.WebApi;
-using Nucleus.Modules.DataViewer.DataProviders;
 
 [assembly: HostingStartup(typeof(Nucleus.Modules.DataViewer.Startup))]
 
 namespace Nucleus.Modules.DataViewer;
+
 public class Startup : IHostingStartup
 {
   public void Configure(IWebHostBuilder builder)
@@ -31,7 +27,13 @@ public class Startup : IHostingStartup
       services.AddTransient<IDataSource, DatabaseDataSource>();
       services.AddTransient<DatabaseDataSourceSettings>();
 
+      services.AddTransient<IDataSource, FileDataSource>();
+      services.AddTransient<FileDataSourceSettings>();
 
+      services.AddControllers(options =>
+      {
+        options.ModelBinderProviders.Add(new DataSourceSettingsBinderProvider());
+      });
     });
   }
 }

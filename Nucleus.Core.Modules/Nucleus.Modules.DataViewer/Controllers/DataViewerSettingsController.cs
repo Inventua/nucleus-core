@@ -16,8 +16,7 @@ namespace Nucleus.Modules.DataViewer.Controllers;
 [Extension("DataViewer")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
 public class DataViewerSettingsController : Controller
-{
-  private Context Context { get; }
+{  private Context Context { get; }
   private IPageModuleManager PageModuleManager { get; }
   private IEnumerable<IDataSource> DataSources { get; }
 
@@ -54,7 +53,7 @@ public class DataViewerSettingsController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> RefreshColumns(ViewModels.Settings viewModel, [FromForm] Dictionary<string, string> dataSourceSettings)
+  public async Task<ActionResult> RefreshColumns(ViewModels.Settings viewModel)
   {
     IDataSource dataSource = this.DataSources
       .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
@@ -62,8 +61,7 @@ public class DataViewerSettingsController : Controller
 
     if (dataSource != null)
     {
-      PopulateSettings(viewModel, dataSourceSettings);
-      dataSource.UseSettings(viewModel.DataSourceSettings);
+      await dataSource.UseSettings(viewModel.DataSourceSettings);
 
       List<Models.Parameter> parameters = await this.DataViewerManager.ListParameters(this.Context.Module);
       Dictionary<string, object> parameterValues = [];
@@ -102,7 +100,7 @@ public class DataViewerSettingsController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> SaveSettings(ViewModels.Settings viewModel, [FromForm] Dictionary<string, string> dataSourceSettings)
+  public async Task<ActionResult> SaveSettings(ViewModels.Settings viewModel)
   {
     viewModel.SetSettings(this.Context.Module);
 
@@ -110,7 +108,6 @@ public class DataViewerSettingsController : Controller
       .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
       .FirstOrDefault();
 
-    PopulateSettings(viewModel, dataSourceSettings);
     dataSource?.SetSettings(this.Context.Module, viewModel.DataSourceSettings);
 
     await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
@@ -126,36 +123,6 @@ public class DataViewerSettingsController : Controller
     }
 
     return Ok();
-  }
-
-  private void PopulateSettings(ViewModels.Settings viewModel, Dictionary<string, string> settings)
-  {
-    IDataSource dataSource = this.DataSources
-      .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
-      .FirstOrDefault();
-
-    if (dataSource != null)
-    {
-      IDataSourceSettings dataSourceSettings = dataSource.GetSettings(this.Context.Module);
-
-      foreach (KeyValuePair<string, string> value in settings)
-      {
-        System.Reflection.PropertyInfo prop = dataSourceSettings.GetType().GetProperty(value.Key);
-        if (prop != null)
-        {
-          if (prop.PropertyType.IsEnum)
-          {
-            prop.SetValue(dataSourceSettings, System.Enum.Parse(prop.PropertyType, value.Value));
-          }
-          else
-          {
-            prop.SetValue(dataSourceSettings, Convert.ChangeType(value.Value, prop.PropertyType));
-          }
-        }
-      }
-
-      viewModel.DataSourceSettings = dataSourceSettings;
-    }
   }
 
   private async Task<ViewModels.Settings> BuildSettingsViewModel(ViewModels.Settings viewModel)
@@ -187,10 +154,8 @@ public class DataViewerSettingsController : Controller
 
     if (dataSource != null)
     {
-      viewModel.DataSourceSettings = dataSource.GetSettings(this.Context.Module);
-
+      viewModel.DataSourceSettings = await dataSource.GetSettings(this.Context.Module);
       viewModel.SettingsPath = dataSource.SettingsPath;
-      viewModel.DataSourceSettings = dataSource.GetSettings(this.Context.Module);
     }
 
     return viewModel;

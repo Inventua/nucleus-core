@@ -8,7 +8,7 @@
 {
   <div class="alert alert-info">@Model.Message</div>
 }
-@if (Model.Results != null && Model.Results.Rows.Count() > 0)
+@if (Model.Results != null && Model.Results?.Rows?.Count() > 0)
 {
   <table class="table table-sm table-sticky-headers">
     <thead>

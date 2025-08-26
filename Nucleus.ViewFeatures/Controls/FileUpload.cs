@@ -46,6 +46,7 @@ public class FileUpload : ViewComponent
   /// </summary>
   /// <param name="folder">The target <see cref="Folder"/> where files will be uploaded.</param>
   /// <param name="filter">A string that defines the file types the file input should accept. This is used as the value of the accept attribute on the rendered upload control. <seealso href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file#accept">Accept attribute</seealso></param>
+  /// <param name="controllerName">The name of the controller which handles uploads</param>
   /// <param name="actionName">The name of the controller action to handle the upload. Defaults to "UploadFile".</param>
   /// <param name="controlName">The HTML control name. Defaults to "mediaFile".</param>
   /// <param name="text">The button text. Defaults to "Upload File".</param>
@@ -56,7 +57,7 @@ public class FileUpload : ViewComponent
   /// <remarks>
   /// The control checks user permissions and folder capabilities before enabling file uploads.
   /// </remarks>
-  public async Task<IViewComponentResult> InvokeAsync(Folder folder, string filter, string actionName, string controlName, string text, string cssClass)
+  public async Task<IViewComponentResult> InvokeAsync(Folder folder, string filter, string controllerName, string actionName, string controlName,  string text, string cssClass)
   {
     ViewModels.FileUpload viewModel = new()
     {
@@ -64,7 +65,7 @@ public class FileUpload : ViewComponent
       Text = text ?? "Upload File",
       CssClass = cssClass ?? "btn btn-secondary btn-sm ms-auto align-items-center",
       ActionName = actionName ?? "UploadFile",
-      ControllerName = (string)this.ViewContext.RouteData.Values["controller"],
+      ControllerName = String.IsNullOrEmpty(controllerName) ? (string)this.ViewContext.RouteData.Values["controller"] : controllerName,
       AreaName = (string)this.ViewContext.RouteData.Values["area"],
       ExtensionName = (string)this.ViewContext.RouteData.Values["extension"],
       Filter = filter

@@ -46,6 +46,7 @@ public class FileSelector : ViewComponent
   /// <param name="file">The currently selected file, or <c>null</c> if no file is selected.</param>
   /// <param name="pattern">A regular expression pattern to filter file names (optional).</param>
   /// <param name="propertyName">The name of the property to bind the selected file to (defaults to "SelectedFile").</param>
+  /// <param name="controllerName">The name of the controller which handles the select another action.</param>
   /// <param name="selectAnotherActionName">The name of the action to invoke when selecting another file (defaults to "SelectAnother").</param>
   /// <param name="showSelectAnother">Whether to show the "Select Another" button (defaults to <c>true</c>).</param>
   /// <param name="noFilesMessage">The message to display when no files are available (defaults to "(no files)").</param>
@@ -57,12 +58,12 @@ public class FileSelector : ViewComponent
   /// This method prepares the view model, handles file and folder selection logic, applies permission checks,
   /// and returns the view for rendering.
   /// </remarks>
-  public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
+  public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string controllerName, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
   {
     ViewModels.FileSelector viewModel = new()
     {
       AreaName = (string)this.ViewContext.RouteData.Values["area"],
-      ControllerName = (string)this.ViewContext.RouteData.Values["controller"],
+      ControllerName = String.IsNullOrEmpty(controllerName) ? (string)this.ViewContext.RouteData.Values["controller"] : controllerName,
       ExtensionName = (string)this.ViewContext.RouteData.Values["extension"],
       SelectedFile = file,
       Providers = this.FileSystemManager.ListProviders(),

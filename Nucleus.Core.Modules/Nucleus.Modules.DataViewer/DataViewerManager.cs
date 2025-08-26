@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DocumentFormat.OpenXml.Office.CustomUI;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Data.Common;
@@ -26,9 +25,13 @@ public class DataViewerManager
   {
     using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
     {
-      foreach (Column column in columns)
+      foreach (Column column in columns.Where(col => !col.IsDeleted))
       {
         await dataProvider.SaveColumn(module, column);
+      }
+      foreach (Column column in columns.Where(col => col.IsDeleted))
+      {
+        await dataProvider.DeleteColumn(module, column);
       }
     }
   }

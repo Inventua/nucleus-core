@@ -86,6 +86,7 @@ public class DataViewerSettingsController : Controller
       }
     }
 
+    ModelState.Clear();
     return View("Settings", await BuildSettingsViewModel(viewModel));
   }
 
@@ -157,6 +158,8 @@ public class DataViewerSettingsController : Controller
       viewModel.DataSourceSettings = await dataSource.GetSettings(this.Context.Module);
       viewModel.SettingsPath = dataSource.SettingsPath;
     }
+
+    viewModel.DataSourceSettingsType = viewModel.DataSourceSettings?.GetType().ShortTypeName();
 
     return viewModel;
   }

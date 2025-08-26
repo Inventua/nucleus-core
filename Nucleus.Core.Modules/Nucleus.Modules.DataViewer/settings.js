@@ -17,6 +17,16 @@
     thisRow.hide();
   });
 
+  jQuery('.nucleus-dataviewer-settings .btn-delete-column').off('click.delete');
+  jQuery('.nucleus-dataviewer-settings .btn-delete-column').on('click.delete', function ()
+  {
+    var thisRow = jQuery(this).parents('tr');
+    isDeletedCtl = thisRow.find('.is-deleted');
+    isDeletedCtl.val(true);
+
+    thisRow.hide();
+  });
+
   jQuery('.nucleus-dataviewer-settings .sort-move-up').off('click.sort');
   jQuery('.nucleus-dataviewer-settings .sort-move-up').on('click.sort', function (event)
   {

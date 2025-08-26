@@ -17,7 +17,8 @@ public class Settings : Models.Settings
 {
   public List<AvailableDataSourceType> DataSourceTypes { get; set; }
 
-  //[BindProperty(BinderType = typeof(DataSourceSettingsModelBinder))]
+  public string DataSourceSettingsType { get; set; }
+
   public IDataSourceSettings DataSourceSettings { get; set; }
 
   public string SettingsPath { get; set; }

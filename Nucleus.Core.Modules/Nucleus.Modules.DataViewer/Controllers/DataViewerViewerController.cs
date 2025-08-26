@@ -43,14 +43,13 @@ public class DataViewerViewerController : Controller
 
     viewModel.GetSettings(this.Context.Module);
 
-
     IDataSource dataSource = this.DataSources
       .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
       .FirstOrDefault();
 
     if (dataSource != null) 
     {
-      dataSource.GetSettings(this.Context.Module);
+      await dataSource.GetSettings(this.Context.Module);
 
       // get parameters
       Dictionary<string, object> parameterValues = [];
@@ -77,8 +76,6 @@ public class DataViewerViewerController : Controller
       }
     }
     
-
-
     return viewModel;
   }
 }

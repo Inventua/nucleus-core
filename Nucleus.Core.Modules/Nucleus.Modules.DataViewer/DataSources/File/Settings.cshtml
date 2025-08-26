@@ -7,23 +7,23 @@
     @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new
       {
         file = Model.SelectedFile,
-        controller = "FileSettingsDataSource",
-        propertyName = "SelectedFile"
+        controllerName = "FileSettingsDataSource",
+        propertyName = "SelectedFile",
+        pattern = "(.csv|.json|.xml|.xlsx)",
+        target = ".dataviewer-datasource-settings",
+        selectActionName = "Select"
       })
   </div>
   <div class="nucleus-flex-fields nucleus-fileselector mt-2">
     @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new 
     { 
       folder = Model.SelectedFile?.Parent,
-      controller = "FileSettingsDataSource"
+      controllerName = "FileSettingsDataSource",
+      filter = "text/csv,text/xml,application/xml,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      target = ".dataviewer-datasource-settings"
     })
   </div>
 </SettingsControl>
-<script>
-  jQuery(function ()
-  {
-    jQuery('.nucleus-dataviewer-settings form')
-      .attr('data-target', '.dataviewer-datasource-settings')
-      .attr('action', '@Url.NucleusAction("Select", "FileSettingsDataSource", "DataViewer")');
-  });
-</script>
+<SettingsControl caption="Path" helptext="Path expression. For Json files this is a JSONPath, for XML files it is an XPath.">
+  @Html.TextBoxFor(model => model.Path)
+</SettingsControl>

@@ -33,6 +33,8 @@ public class Column
 
   public int SortOrder { get; set; }
 
+  public bool IsDeleted { get; set; } = false;
+
   public string BuildCssClass()
   {
     List<string> result = [];

@@ -67,22 +67,31 @@ public class WebApiDataSource : IDataSource
 
     if (!string.IsNullOrEmpty(result))
     {
-      Newtonsoft.Json.Linq.JToken document = JToken.Parse(result);
-            
-      IEnumerable<Newtonsoft.Json.Linq.JToken> dataSource =
-        string.IsNullOrEmpty(this.Settings.Path) ?
-          document :
-          document.SelectTokens(this.Settings.Path);
-
-      if (dataSource != null)
-      {
-        // get headings
-        results.Columns = GetColumns(dataSource);
-
-        // get values 
-        results.Rows = dataSource.Select(inputRow => GetRow(inputRow)).ToList();
-      }
+      return ParseJson(this.Settings.Path, result);
     }    
+
+    return results;
+  }
+
+  internal static Models.Results ParseJson(string path, string content)
+  {
+    Models.Results results = new();
+
+    Newtonsoft.Json.Linq.JToken document = JToken.Parse(content);
+
+    IEnumerable<Newtonsoft.Json.Linq.JToken> dataSource =
+      string.IsNullOrEmpty(path) ?
+        document :
+        document.SelectTokens(path);
+
+    if (dataSource != null)
+    {
+      // get headings
+      results.Columns = GetColumns(dataSource);
+
+      // get values 
+      results.Rows = dataSource.Select(inputRow => GetRow(results.Columns, inputRow)).ToList();
+    }
 
     return results;
   }
@@ -106,14 +115,36 @@ public class WebApiDataSource : IDataSource
       .ToList();
   }
 
-  private static Models.Row GetRow(JToken source)
+  /// <summary>
+  /// Create a row from the source data. We iterate through columns so that each row has the same number and ordinal position of values, 
+  /// even if some values are null.
+  /// </summary>
+  /// <param name="columns"></param>
+  /// <param name="source"></param>
+  /// <returns></returns>
+  private static Models.Row GetRow(IEnumerable<Models.Column> columns, JToken source)
   {
-    IEnumerable<object> values = source
-      .SelectMany
-      (
-        row => row.Children<Newtonsoft.Json.Linq.JToken>()
-          .Select(child => GetValue(child))
-      );
+    List<object> values = [];
+
+    foreach (Models.Column column in columns)
+    {
+      JToken propValue = source.Children<Newtonsoft.Json.Linq.JToken>()
+        .Where(child => (child is Newtonsoft.Json.Linq.JProperty prop) && prop.Name == column.Key)
+        .FirstOrDefault();
+
+      values.Add(GetValue(propValue.First));
+      //(
+      //  row => row.Children<Newtonsoft.Json.Linq.JToken>()
+      //    .Select(child => GetValue(child))
+      //);
+    }
+
+      //IEnumerable<object> values = source
+      //.SelectMany
+      //(
+      //  row => row.Children<Newtonsoft.Json.Linq.JToken>()
+      //    .Select(child => GetValue(child))
+      //);
 
     return new() { Values = values.ToList() };
   }

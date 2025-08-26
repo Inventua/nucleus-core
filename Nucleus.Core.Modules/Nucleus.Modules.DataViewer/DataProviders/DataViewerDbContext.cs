@@ -26,6 +26,7 @@ public class DataViewerDbContext : Nucleus.Data.EntityFramework.DbContext
 
     builder.Entity<Column>().ToTable("DataViewerColumns");
     builder.Entity<Column>().HasKey(column => new { column.ModuleId, column.Key });
+    builder.Entity<Column>().Ignore(column => column.IsDeleted);
 
     builder.Entity<Parameter>().ToTable("DataViewerParameters");
     builder.Entity<Parameter>().HasKey(parameter => new { parameter.ModuleId, parameter.Key });

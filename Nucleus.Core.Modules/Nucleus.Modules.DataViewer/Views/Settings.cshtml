@@ -25,11 +25,12 @@
             </SettingsControl>
           </div>
 
+          @Html.HiddenFor(model => model.DataSourceSettingsType)
           <div class="dataviewer-datasource-settings">
-          @if (!String.IsNullOrEmpty(Model.SettingsPath))
-          {
-            @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
-          }
+            @if (!String.IsNullOrEmpty(Model.SettingsPath))
+            {
+              @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
+            }
           </div>
         </fieldset>
       </TabPanel>
@@ -73,7 +74,7 @@
                       @Html.DropDownListFor(Model => Model.Parameters[item.index].Type, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.Models.Parameter.ParameterTypes>())
                     </td>
                     <td class="nucleus-small-cell">
-                      <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-parameter" title="Delete" data-confirm="Delete this parameter?">&#xe14c;</button>
+                      <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-parameter" title="Delete">&#xe14c;</button>
                       @Html.HiddenFor(Model => Model.Parameters[item.index].IsDeleted, new { @class = "is-deleted" })
                     </td>
                   </tr>
@@ -97,7 +98,7 @@
                   <th>Alignment</th>
                   <th>Format</th>
                   <th>Css Class</th>
-                  <th colspan="2"></th>
+                  <th colspan="3"></th>
                 </tr>
               </thead>
               <tbody>
@@ -138,6 +139,10 @@
                         <button type="submit" class="nucleus-material-icon btn btn-outline-secondary sort-move-down" title="Move Down">&#xe5db;</button>
                       }
                       @Html.HiddenFor(Model => Model.Columns[item.index].SortOrder, new { @class = "sort-order" })
+                    </td>
+                    <td class="nucleus-small-cell">
+                      <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-column" title="Delete">&#xe14c;</button>
+                      @Html.HiddenFor(Model => Model.Columns[item.index].IsDeleted, new { @class = "is-deleted" })
                     </td>
                   </tr>
                 }

@@ -33,11 +33,11 @@ public class FileSettingsDataSourceController : Controller
   [HttpPost]
   public async Task<ActionResult> Select(ViewModels.Settings viewModel)
   {
-    //await DataViewerSettingsController.PopulateSettings(this.Context.Module, this.DataSources, viewModel, dataSourceSettings);
     FileDataSourceSettings settings = viewModel.DataSourceSettings as FileDataSourceSettings;
    
     settings.SelectedFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, settings.SelectedFile);
 
+    ModelState.Clear();
     ViewData.TemplateInfo.HtmlFieldPrefix = "DataSourceSettings";
     return View(FileDataSource.SETTINGS_VIEW, settings);
   }
@@ -45,11 +45,11 @@ public class FileSettingsDataSourceController : Controller
   [HttpPost]
   public ActionResult SelectAnother(ViewModels.Settings viewModel)
   {
-    //await DataViewerSettingsController.PopulateSettings(this.Context.Module, this.DataSources, viewModel, dataSourceSettings);
     FileDataSourceSettings settings = viewModel.DataSourceSettings as FileDataSourceSettings;
 
     settings.SelectedFile.ClearSelection();
 
+    ModelState.Clear();
     ViewData.TemplateInfo.HtmlFieldPrefix = "DataSourceSettings";
     return View(FileDataSource.SETTINGS_VIEW, settings);
   }
@@ -59,7 +59,6 @@ public class FileSettingsDataSourceController : Controller
   {
     if (mediaFile != null)
     {
-      //await DataViewerSettingsController.PopulateSettings(this.Context.Module, this.DataSources, viewModel, dataSourceSettings);
       FileDataSourceSettings settings = viewModel.DataSourceSettings as FileDataSourceSettings;
 
       settings.SelectedFile.Parent = await this.FileSystemManager.GetFolder(this.Context.Site, settings.SelectedFile.Parent.Id);
@@ -68,6 +67,7 @@ public class FileSettingsDataSourceController : Controller
         settings.SelectedFile = await this.FileSystemManager.SaveFile(this.Context.Site, settings.SelectedFile.Provider, settings.SelectedFile.Parent.Path, mediaFile.FileName, fileStream, false);
       }
 
+      ModelState.Clear();
       ViewData.TemplateInfo.HtmlFieldPrefix = "DataSourceSettings";
       return View(FileDataSource.SETTINGS_VIEW, settings);
     }

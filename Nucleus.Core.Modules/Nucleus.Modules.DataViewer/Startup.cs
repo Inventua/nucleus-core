@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Data.EntityFramework;
 using Nucleus.Modules.DataViewer.DataProviders;
@@ -7,6 +6,7 @@ using Nucleus.Modules.DataViewer.DataSources;
 using Nucleus.Modules.DataViewer.DataSources.Database;
 using Nucleus.Modules.DataViewer.DataSources.File;
 using Nucleus.Modules.DataViewer.DataSources.WebApi;
+using Nucleus.ViewFeatures.ModelBinding;
 
 [assembly: HostingStartup(typeof(Nucleus.Modules.DataViewer.Startup))]
 
@@ -32,7 +32,8 @@ public class Startup : IHostingStartup
 
       services.AddControllers(options =>
       {
-        options.ModelBinderProviders.Add(new DataSourceSettingsBinderProvider());
+        // we must insert our Model Binder Provider first in the list so that it gets called before the default providers
+        options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<IDataSourceSettings>(nameof(ViewModels.Settings.DataSourceSettingsType)));
       });
     });
   }

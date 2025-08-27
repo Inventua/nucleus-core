@@ -40,32 +40,34 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
 
   public async Task SaveColumn(PageModule pageModule, Column column)
   {
-    
-      Action raiseEvent;
+    Action raiseEvent;
 
-      Boolean isNew = ! await this.Context.Columns
-        .Where(existing => existing.Key == column.Key && existing.ModuleId == pageModule.Id)
-        .AnyAsync();
+    Boolean isNew = !await this.Context.Columns
+      .Where(existing => existing.Key == column.Key && existing.ModuleId == pageModule.Id)
+      .AnyAsync();
 
-      column.ModuleId = pageModule.Id;
-      this.Context.Attach(column);
+    column.ModuleId = pageModule.Id;
+    this.Context.Attach(column);
 
-      if (isNew)
+    if (isNew)
+    {
+      if (column.SortOrder == 0)
       {
         column.SortOrder = await GetTopSortOrder(pageModule.Id) + 10;
-        this.Context.Entry(column).State = EntityState.Added;
-        raiseEvent = new(() => { this.EventManager.RaiseEvent<Column, Create>(column); });
       }
-      else
-      {
-        this.Context.Entry(column).State = EntityState.Modified;
-        raiseEvent = new(() => { this.EventManager.RaiseEvent<Column, Update>(column); });
-      }
+      this.Context.Entry(column).State = EntityState.Added;
+      raiseEvent = new(() => { this.EventManager.RaiseEvent<Column, Create>(column); });
+    }
+    else
+    {
+      this.Context.Entry(column).State = EntityState.Modified;
+      raiseEvent = new(() => { this.EventManager.RaiseEvent<Column, Update>(column); });
+    }
 
-      await this.Context.SaveChangesAsync<Column>();
+    await this.Context.SaveChangesAsync<Column>();
 
-      raiseEvent.Invoke();
-    
+    raiseEvent.Invoke();
+
   }
 
   public async Task DeleteColumn(PageModule pageModule, Column column)
@@ -99,30 +101,30 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
 
   public async Task SaveParameter(PageModule pageModule, Parameter parameter)
   {
-      Action raiseEvent;
+    Action raiseEvent;
 
-      Boolean isNew = !await this.Context.Parameters
-        .Where(existing => existing.Key == parameter.Key && existing.ModuleId == pageModule.Id)
-        .AnyAsync();
+    Boolean isNew = !await this.Context.Parameters
+      .Where(existing => existing.Key == parameter.Key && existing.ModuleId == pageModule.Id)
+      .AnyAsync();
 
-      parameter.ModuleId = pageModule.Id;
-      this.Context.Attach(parameter);
+    parameter.ModuleId = pageModule.Id;
+    this.Context.Attach(parameter);
 
-      if (isNew)
-      {
-        this.Context.Entry(parameter).State = EntityState.Added;
-        raiseEvent = new(() => { this.EventManager.RaiseEvent<Parameter, Create>(parameter); });
-      }
-      else
-      {
-        this.Context.Entry(parameter).State = EntityState.Modified;
-        raiseEvent = new(() => { this.EventManager.RaiseEvent<Parameter, Update>(parameter); });
-      }
+    if (isNew)
+    {
+      this.Context.Entry(parameter).State = EntityState.Added;
+      raiseEvent = new(() => { this.EventManager.RaiseEvent<Parameter, Create>(parameter); });
+    }
+    else
+    {
+      this.Context.Entry(parameter).State = EntityState.Modified;
+      raiseEvent = new(() => { this.EventManager.RaiseEvent<Parameter, Update>(parameter); });
+    }
 
-      await this.Context.SaveChangesAsync<Parameter>();
+    await this.Context.SaveChangesAsync<Parameter>();
 
-      raiseEvent.Invoke();
-  
+    raiseEvent.Invoke();
+
   }
 
   public async Task DeleteParameter(PageModule pageModule, Parameter parameter)

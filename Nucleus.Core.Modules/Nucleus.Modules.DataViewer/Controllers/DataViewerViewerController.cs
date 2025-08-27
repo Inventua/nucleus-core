@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models;
@@ -18,13 +20,15 @@ namespace Nucleus.Modules.DataViewer.Controllers;
 [Extension("DataViewer")]
 public class DataViewerViewerController : Controller
 {
+  private IWebHostEnvironment WebHostEnvironment { get; }
   private Context Context { get; }
   private DataViewerManager DataViewerManager { get; }
   private IEnumerable<IDataSource> DataSources { get; }
   private ILogger Logger { get; }
 
-  public DataViewerViewerController(Context Context, DataViewerManager dataViewerManager, IEnumerable<IDataSource> dataSources, ILogger<DataViewerViewerController> logger)
+  public DataViewerViewerController(IWebHostEnvironment webHostEnvironment, Context Context, DataViewerManager dataViewerManager, IEnumerable<IDataSource> dataSources, ILogger<DataViewerViewerController> logger)
   {
+    this.WebHostEnvironment = webHostEnvironment;
     this.Context = Context;
     this.DataViewerManager = dataViewerManager;
     this.DataSources = dataSources;
@@ -50,6 +54,17 @@ public class DataViewerViewerController : Controller
     if (dataSource != null) 
     {
       await dataSource.GetSettings(this.Context.Module);
+
+      string layoutPath = $"ViewerLayouts/{viewModel.Layout}.cshtml";
+
+      // Check that the selected Viewer Layout file exists, if not, use the default (Table.cshtml)
+      IFileInfo layoutFile = this.WebHostEnvironment.ContentRootFileProvider.GetFileInfo($"{DataViewerManager.DOCUMENT_VIEWER_PATH}{layoutPath}");
+      if (!layoutFile.Exists)
+      {
+        layoutPath = $"ViewerLayouts/Table.cshtml";
+      }
+
+      viewModel.Layout = layoutPath;
 
       // get parameters
       Dictionary<string, object> parameterValues = [];

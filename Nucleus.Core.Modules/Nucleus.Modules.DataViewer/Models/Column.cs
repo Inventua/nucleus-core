@@ -64,11 +64,17 @@ public class Column
   {
     // look for lowercase to uppercase transistions and add a space
     string defaultHeading = Regex.Replace(this.Key, "([a-z])([A-Z])", "$1 $2");
-      //.Select((character, index) => index > 0 && char.IsUpper(character) ? " " + character : character.ToString())
-      //.Aggregate(new StringBuilder(), (builder, character) => builder.Append(character))
-      //.ToString();
 
     // convert to title case
     return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(defaultHeading.Replace("_", " ").Replace("-", " "));
+  }
+
+  public string GetSuggestionsList()
+  {
+    if (this.Key.Contains("mail", StringComparison.OrdinalIgnoreCase))
+    {
+      return "column-email-formats";
+    }
+    return "column-general-formats";
   }
 }

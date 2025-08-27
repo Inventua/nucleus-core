@@ -1,1 +1,22 @@
-﻿
+﻿.data-viewer.data-viewer-tiles
+{
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	grid-auto-rows: 1fr;
+	row-gap: var(--nucleus-default-gap-vertical);
+  column-gap: var(--nucleus-default-gap-horizontal);
+}
+
+.data-viewer.data-viewer-tiles .data-viewer-row
+{
+	padding: var(--nucleus-default-gap-vertical) var(--nucleus-default-gap-horizontal);
+	border: solid 1px var(--nucleus-default-border-color);
+}
+
+.data-viewer.data-viewer-tiles .data-viewer-info-row
+{
+  display: grid;
+	grid-template-columns: 1fr 4fr;	
+	row-gap: var(--nucleus-default-gap-vertical);
+  column-gap: var(--nucleus-default-gap-horizontal);
+}

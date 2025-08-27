@@ -21,6 +21,8 @@ public class Settings : Models.Settings
 
   public IDataSourceSettings DataSourceSettings { get; set; }
 
+  public List<string> Layouts { get; set; } 
+
   public string SettingsPath { get; set; }
 
   public ViewDataDictionary SettingsViewData { get; set; }

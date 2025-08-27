@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
@@ -16,7 +18,9 @@ namespace Nucleus.Modules.DataViewer.Controllers;
 [Extension("DataViewer")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
 public class DataViewerSettingsController : Controller
-{  private Context Context { get; }
+{  
+  private Context Context { get; }
+  private IWebHostEnvironment WebHostEnvironment { get; }
   private IPageModuleManager PageModuleManager { get; }
   private IEnumerable<IDataSource> DataSources { get; }
 
@@ -25,8 +29,9 @@ public class DataViewerSettingsController : Controller
 
   private ILogger Logger { get; }
 
-  public DataViewerSettingsController(Context Context, IPageModuleManager pageModuleManager, IEnumerable<IDataSource> dataSources, DataViewerManager dataViewerManager, ILogger<DataViewerSettingsController> logger)
+  public DataViewerSettingsController(IWebHostEnvironment webHostEnvironment, Context Context, IPageModuleManager pageModuleManager, IEnumerable<IDataSource> dataSources, DataViewerManager dataViewerManager, ILogger<DataViewerSettingsController> logger)
   {
+    this.WebHostEnvironment = webHostEnvironment;
     this.Context = Context;
     this.PageModuleManager = pageModuleManager;
     this.DataViewerManager = dataViewerManager;
@@ -138,6 +143,17 @@ public class DataViewerSettingsController : Controller
       viewModel.Parameters = (await this.DataViewerManager.ListParameters(this.Context.Module))
         .Append(new())
         .ToList();
+    }
+
+    viewModel.Layouts = [];
+
+    // List viewer layouts.  These can be embedded, or shipped in the install set.  The special NucleusModuleEmbedViewerLayouts target in
+    // module.build.targets embeds the files (they are also compiled at build time).
+    foreach (IFileInfo file in this.WebHostEnvironment.ContentRootFileProvider.GetDirectoryContents($"{DataViewerManager.DOCUMENT_VIEWER_PATH}ViewerLayouts/")
+      .Where(fileInfo => System.IO.Path.GetExtension(fileInfo.Name).Equals(".cshtml", StringComparison.OrdinalIgnoreCase))
+      .OrderBy(fileInfo => fileInfo.Name))
+    {
+      viewModel.Layouts.Add(System.IO.Path.GetFileNameWithoutExtension(file.Name));
     }
 
     viewModel.DataSourceTypes = this.DataSources.Select(source => new ViewModels.Settings.AvailableDataSourceType

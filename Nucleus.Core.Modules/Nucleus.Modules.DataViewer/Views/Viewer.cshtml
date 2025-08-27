@@ -8,27 +8,4 @@
 {
   <div class="alert alert-info">@Model.Message</div>
 }
-@if (Model.Results != null && Model.Results?.Rows?.Count() > 0)
-{
-  <table class="table table-sm table-sticky-headers">
-    <thead>
-      <tr>
-        @foreach (var column in Model.Results.Columns.Where(column => column.IsVisible).OrderBy(column => column.SortOrder))
-        {
-          <th class="@column.BuildCssClass()">@(column.Heading == null ? column.Key : column.Heading)</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @foreach (var row in Model.Results.Rows)
-      {
-        <tr>
-          @foreach (var column in Model.Results.Columns.Where(column => column.IsVisible).OrderBy(column => column.SortOrder))
-          {
-            <td class="@column.BuildCssClass()">@Html.Raw(Model.Results.GetValue(column.Key, row))</td>
-          }
-        </tr>
-      }
-    </tbody>
-  </table>
-}
+@await Html.PartialAsync(@Model.Layout, Model)

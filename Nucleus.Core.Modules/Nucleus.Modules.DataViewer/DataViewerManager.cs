@@ -15,6 +15,16 @@ public class DataViewerManager
   private IDataProviderFactory DataProviderFactory { get; }
   private ICacheManager CacheManager { get; }
 
+
+  /// <summary>
+  /// Path to the Documents Viewer Layouts folder.
+  /// </summary>
+  /// <remarks>
+  /// New Viewer Layouts can be added in this folder by this or other extensions.
+  /// </remarks>
+  internal const string DOCUMENT_VIEWER_PATH = "Extensions/DataViewer/Views/";
+
+
   public DataViewerManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager)
   {
     this.CacheManager = cacheManager;

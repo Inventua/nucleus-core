@@ -1,0 +1,22 @@
+﻿@model Nucleus.Modules.DataViewer.ViewModels.Viewer
+@using Nucleus.Abstractions
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.Modules.DataViewer.ViewModels
+@if (Model.Results != null && Model.Results?.Rows?.Count() > 0)
+{
+  <div class="data-viewer data-viewer-tiles">
+  @foreach (var row in Model.Results.Rows)
+  {
+    <div class="data-viewer-row">
+      @foreach (var column in Model.Results.Columns.Where(column => column.IsVisible).OrderBy(column => column.SortOrder))
+      {
+        <div class="data-viewer-info-row">
+          <div class="@column.BuildCssClass()">@(column.Heading == null ? column.Key : column.Heading)</div>
+          <div class="@column.BuildCssClass()">@Html.Raw(Model.Results.GetValue(column.Key, row))</div>
+        </div>
+      }
+    </div>
+  }
+  </div>
+}

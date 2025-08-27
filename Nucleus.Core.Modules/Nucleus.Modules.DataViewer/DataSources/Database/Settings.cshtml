@@ -2,7 +2,7 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a> 
 <SettingsControl caption="Connection" helptext="Connection.">
-  @Html.DropDownListFor(model => model.Connection, new SelectList(Model.AvailableDatabaseConnections, "Key", "Value"))
+  @Html.DropDownListFor(model => model.Connection, new SelectList(Model.GetAvailableDatabaseConnections(this.ViewContext.HttpContext), "Key", "Value"))
 </SettingsControl>
 
 <div class="custom-connection-info">
@@ -18,6 +18,7 @@
 <SettingsControl caption="Command Type" helptext="Command type.">
   @Html.DropDownListFor(model => model.CommandType, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CommandTypes>())
 </SettingsControl>
+
 <SettingsControl caption="Command Text" helptext="SQL Query.">
   @Html.TextAreaFor(model => model.CommandText)
 </SettingsControl>

@@ -10,13 +10,15 @@ public class WebApiDataSourceSettings : IDataSourceSettings
     public const string WEBAPI_ENDPOINT = "webapi:endpoint";
     public const string WEBAPI_METHOD = "webapi:method";
     public const string WEBAPI_PATH = "webapi:path";
+    public const string WEBAPI_AUTHENTICATION = "webapi:authentication";
   }
 
   public string Endpoint { get; set; }
   public string Method { get; set; } = "GET";
   public string Path { get; set; } = "$.*";
+  public string Authentication { get; set; }
 
-  public readonly string[] Methods = [ "GET", "POST"];
+  public readonly string[] Methods = [ "GET" ];
 
   public void GetSettings(PageModule module)
   {

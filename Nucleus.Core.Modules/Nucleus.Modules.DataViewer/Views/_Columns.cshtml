@@ -1,0 +1,85 @@
+﻿@model Nucleus.Modules.DataViewer.ViewModels.Settings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+@if (Model.Columns != null && Model.Columns.Count != 0)
+{
+  <div class="flex-1 overflow-auto">
+    <table class="table table-sm table-sticky-headers">
+      <thead>
+        <tr>
+          <th colspan="3">Column</th>
+          <th>Heading</th>
+          <th>Alignment</th>
+          <th>Format</th>
+          <th>Css Class</th>
+          <th colspan="3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var item in Model.Columns.Select((column, index) => new { column, index }))
+        {
+          <tr class="@( Model.Columns[item.index].IsDeleted ? "collapse hide" : "")">
+            <td>
+              @Html.CheckBoxFor(Model => Model.Columns[item.index].IsVisible)
+            </td>
+            <td>
+              @Html.HiddenFor(Model => Model.Columns[item.index].Key)
+              <span>@item.column.Key</span>
+            </td>
+            <td>
+              <button class="btn btn-secondary btn-sm copy-key" type="button" data-defaultheader="@item.column.GetDefaultHeading()"> > </button>
+            </td>
+            <td>
+              @Html.TextBoxFor(Model => Model.Columns[item.index].Heading, new { @class = "heading" })
+            </td>
+            <td>
+              @Html.DropDownListFor(Model => Model.Columns[item.index].Alignment, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.Models.Column.Alignments>())
+            </td>
+            <td>
+              @Html.TextBoxFor(Model => Model.Columns[item.index].Format, new { @list = item.column.GetSuggestionsList() })
+            </td>
+            <td>
+              @Html.TextBoxFor(Model => Model.Columns[item.index].CssClass)
+            </td>
+            <td class="nucleus-small-cell">
+              <button type="button" class="nucleus-material-icon btn btn-outline-secondary sort-move-up" title="Move Up">&#xe5d8;</button>
+            </td>
+            <td class="nucleus-small-cell">
+              <button type="submit" class="nucleus-material-icon btn btn-outline-secondary sort-move-down" title="Move Down">&#xe5db;</button>
+              @Html.HiddenFor(Model => Model.Columns[item.index].SortOrder, new { @class = "sort-order" })
+            </td>
+            <td class="nucleus-small-cell">
+              <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-column" title="Delete">&#xe14c;</button>
+              @Html.HiddenFor(Model => Model.Columns[item.index].IsDeleted, new { @class = "is-deleted" })
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<datalist id="column-email-formats"></datalist>
+
+<datalist id="column-general-formats">
+  <option value="000000">Number: Left-padded, 6 digits.</option>
+  <option value="%">Number: Percent.</option>
+  <option value="0.00">Number: Two decimal places.</option>
+
+  <option value="d">Date: Short Date. [6/15/2009]</option>
+  <option value="D">Date: Long Date. [Monday, June 15, 2009]</option>
+  <option value="F">Date: Full Date and time. [Monday, June 15, 2009 1:45:30 PM]</option>
+  <option value="MMM yyyy">Date: Long Month, year.</option>
+</datalist>
+
+@* 
+  We must populate the formats data list using script because we can't include HTML in the option value attribute in normal markup - if we 
+  HTML-encode the value, the encoded value is what is "literally" used when the user clicks the data list item/brwosers do not decode the value.
+*@
+<script>
+  if (jQuery('#column-email-formats option').length === 0)
+  {
+    jQuery('#column-email-formats').append(jQuery('<option>', { value: '<a href="mailto:{0}";>{0}</a>', text: 'Display an email mailto: link.' }));
+  }
+</script>

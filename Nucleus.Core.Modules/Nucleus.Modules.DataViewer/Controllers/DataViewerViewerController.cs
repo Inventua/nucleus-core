@@ -71,7 +71,7 @@ public class DataViewerViewerController : Controller
 
       List<Parameter> parameters = (await this.DataViewerManager.ListParameters(this.Context.Module));
 
-      foreach (Parameter parameter in parameters)
+      foreach (Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
       {
         parameterValues.Add(parameter.Key, parameter.GetValue());
       }
@@ -79,11 +79,11 @@ public class DataViewerViewerController : Controller
       try
       {
         viewModel.Results = await dataSource.Execute(parameterValues);
-        viewModel.Results.Columns = this.DataViewerManager.MergeColumns(await this.DataViewerManager.ListColumns(this.Context.Module), viewModel.Results.Columns);
+        viewModel.Results.Columns = this.DataViewerManager.MergeColumns(await this.DataViewerManager.ListColumns(this.Context.Module), viewModel.Results.Columns, false);
       }
       catch (Exception ex)
       {
-        this.Logger.LogError(ex, "Error executing data source '{DataSourceType}' for module '{ModuleId}' at '{url}'.", viewModel.DataSourceType, this.Context.Module.Id, Request);
+        this.Logger.LogError(ex, "Error executing data source '{DataSourceType}' at '{url}'.", viewModel.DataSourceType, Request.Path);
         if (User.IsSiteAdmin(this.Context.Site))
         {
           viewModel.Message = ex.Message;

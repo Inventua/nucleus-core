@@ -5,7 +5,7 @@
 @using Nucleus.Modules.DataViewer.ViewModels
 @if (Model.Results != null && Model.Results?.Rows?.Count() > 0)
 {
-  <table class="table table-sm table-sticky-headers">
+  <table class="table table-sm table-sticky-headers table-striped">
     <thead>
       <tr>
         @foreach (var column in Model.Results.Columns.Where(column => column.IsVisible).OrderBy(column => column.SortOrder))

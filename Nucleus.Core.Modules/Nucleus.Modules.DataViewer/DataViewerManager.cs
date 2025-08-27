@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Data.Common;
@@ -66,6 +67,7 @@ public class DataViewerManager
   /// </summary>
   /// <param name="savedColumns"></param>
   /// <param name="detectedColumns"></param>
+  /// <param name="keepMissingColumns">Specifies whether to keep columns from savedColumns that are not present in detectedColumns. This option is used when refreshing the columns list in the settings UI.</param>
   /// <returns></returns>
   /// <remarks>
   /// Any columns in <paramref name="savedColumns"/> that do not have a matching key in <paramref name="detectedColumns"/> will not 
@@ -75,7 +77,7 @@ public class DataViewerManager
   /// the order of the columns. The order within the columns list is not the rendering order - we use the SortOrder property in 
   /// views to determine that.
   /// </remarks>
-  public List<Models.Column> MergeColumns(List<Models.Column> savedColumns, List<Models.Column> detectedColumns)
+  public List<Models.Column> MergeColumns(List<Models.Column> savedColumns, List<Models.Column> detectedColumns, bool keepMissingColumns)
   {
     if (savedColumns != null)
     {
@@ -95,6 +97,10 @@ public class DataViewerManager
           existingColumn.Alignment = savedColumn.Alignment;
           existingColumn.SortOrder = savedColumn.SortOrder;
         }
+        else if (keepMissingColumns)
+        {
+          detectedColumns.Add(savedColumn);
+        }
       }
     }
 
@@ -103,7 +109,7 @@ public class DataViewerManager
       // ensure all columns have an initial sort order
       if (Column.SortOrder == 0)
       {
-        Column.SortOrder = (detectedColumns.IndexOf(Column)+1) * 10;
+        Column.SortOrder = (detectedColumns.IndexOf(Column) + 1) * 10;
       }
     });
 

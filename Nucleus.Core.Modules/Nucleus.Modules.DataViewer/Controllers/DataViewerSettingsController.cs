@@ -71,7 +71,7 @@ public class DataViewerSettingsController : Controller
       List<Models.Parameter> parameters = await this.DataViewerManager.ListParameters(this.Context.Module);
       Dictionary<string, object> parameterValues = [];
 
-      foreach (Models.Parameter parameter in parameters)
+      foreach (Models.Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
       {
         parameterValues.Add(parameter.Key, parameter.GetValue());
       }
@@ -82,7 +82,8 @@ public class DataViewerSettingsController : Controller
           this.DataViewerManager.MergeColumns
           (
             viewModel.Columns, 
-            (await dataSource.Execute(parameterValues))?.Columns
+            (await dataSource.Execute(parameterValues))?.Columns,
+            true
           );
       }
       catch (Exception ex)
@@ -92,7 +93,8 @@ public class DataViewerSettingsController : Controller
     }
 
     ModelState.Clear();
-    return View("Settings", await BuildSettingsViewModel(viewModel));
+
+    return View("_Columns", await BuildSettingsViewModel(viewModel));
   }
 
   [HttpPost]

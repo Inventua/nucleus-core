@@ -6,6 +6,7 @@ using Nucleus.Modules.DataViewer.DataSources;
 using Nucleus.Modules.DataViewer.DataSources.Database;
 using Nucleus.Modules.DataViewer.DataSources.File;
 using Nucleus.Modules.DataViewer.DataSources.WebApi;
+using Nucleus.Modules.DataViewer.Parsers;
 using Nucleus.ViewFeatures.ModelBinding;
 
 [assembly: HostingStartup(typeof(Nucleus.Modules.DataViewer.Startup))]
@@ -29,6 +30,13 @@ public class Startup : IHostingStartup
 
       services.AddTransient<IDataSource, FileDataSource>();
       services.AddTransient<FileDataSourceSettings>();
+
+      services.AddSingleton<IParser, CsvParser>();
+      services.AddSingleton<IParser, ExcelParser>();
+      services.AddSingleton<IParser, JsonParser>();
+      services.AddSingleton<IParser, XmlParser>();
+
+      services.AddSingleton<ParserFactory>();
 
       services.AddControllers(options =>
       {

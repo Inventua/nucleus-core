@@ -49,7 +49,7 @@ public class DatabaseDataSourceSettings : IDataSourceSettings
 
     return databaseOptions.Value.Connections
       .Select(connection => new KeyValuePair<string, string>($"Connection:{connection.Key}", connection.Key))
-      .Append(new KeyValuePair<string, string>(CUSTOM_CONNECTION_KEY, CUSTOM_CONNECTION_KEY));
+      .Prepend(new KeyValuePair<string, string>(CUSTOM_CONNECTION_KEY, $"[{CUSTOM_CONNECTION_KEY}]"));
   }
 
   public string Connection { get; set; }

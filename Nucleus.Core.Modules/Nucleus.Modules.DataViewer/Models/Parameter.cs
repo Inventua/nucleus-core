@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Nucleus.Modules.DataViewer.Models;
 public class Parameter
@@ -30,24 +31,29 @@ public class Parameter
   public ParameterTypes Type { get; set; } = ParameterTypes.String; 
 
   public Guid ModuleId { get; set; }
-
   public bool IsDeleted { get; set; } = false;
 
-  public object GetValue()
+  public object GetValue(Nucleus.Abstractions.Conversion.ITokenReplacementHandler tokenReplacementHandler)
   {
-    object derivedValue=null;
+    object derivedValue = null;
+    
+    object value = tokenReplacementHandler.ReplaceTokens(this.Value);
 
-    switch(this.Value)
+    switch(value)
     {
       case "":
         derivedValue = this.DefaultValue;
         break;
-
+              
       default:
-        derivedValue = this.Value;
+        derivedValue = value;
         break;
     }
 
+    if (derivedValue?.ToString() == "null")
+    {
+      derivedValue = null;
+    }
 
     return ConvertValue(derivedValue==null ? this.DefaultValue : derivedValue);
   }

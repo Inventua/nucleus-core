@@ -13,7 +13,6 @@ using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Modules.DataViewer.DataSources;
 
-
 namespace Nucleus.Modules.DataViewer.Controllers;
 [Extension("DataViewer")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
@@ -23,18 +22,19 @@ public class DataViewerSettingsController : Controller
   private IWebHostEnvironment WebHostEnvironment { get; }
   private IPageModuleManager PageModuleManager { get; }
   private IEnumerable<IDataSource> DataSources { get; }
-
+  private Nucleus.Abstractions.Conversion.ITokenReplacementHandler TokenReplacementHandler { get; }
 
   private DataViewerManager DataViewerManager { get; }
 
   private ILogger Logger { get; }
 
-  public DataViewerSettingsController(IWebHostEnvironment webHostEnvironment, Context Context, IPageModuleManager pageModuleManager, IEnumerable<IDataSource> dataSources, DataViewerManager dataViewerManager, ILogger<DataViewerSettingsController> logger)
+  public DataViewerSettingsController(IWebHostEnvironment webHostEnvironment, Context Context, IPageModuleManager pageModuleManager, Nucleus.Abstractions.Conversion.ITokenReplacementHandler tokenReplacementHandler, IEnumerable<IDataSource> dataSources, DataViewerManager dataViewerManager, ILogger<DataViewerSettingsController> logger)
   {
     this.WebHostEnvironment = webHostEnvironment;
     this.Context = Context;
     this.PageModuleManager = pageModuleManager;
     this.DataViewerManager = dataViewerManager;
+    this.TokenReplacementHandler = tokenReplacementHandler;
     this.DataSources = dataSources;
     this.Logger = logger;
   }
@@ -73,7 +73,7 @@ public class DataViewerSettingsController : Controller
 
       foreach (Models.Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
       {
-        parameterValues.Add(parameter.Key, parameter.GetValue());
+        parameterValues.Add(parameter.Key, parameter.GetValue(this.TokenReplacementHandler));
       }
 
       try
@@ -98,13 +98,13 @@ public class DataViewerSettingsController : Controller
   }
 
   [HttpPost]
-  public ActionResult AddParameter(ViewModels.Settings viewModel)
+  public async Task<ActionResult> AddParameter(ViewModels.Settings viewModel)
   {
     viewModel.Parameters = viewModel.Parameters
       .Append(new())
       .ToList();
 
-    return View("Settings", viewModel);
+    return View("_Parameters", await BuildSettingsViewModel(viewModel));
   }
 
   [HttpPost]

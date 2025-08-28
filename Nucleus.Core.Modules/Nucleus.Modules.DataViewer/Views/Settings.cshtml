@@ -25,7 +25,7 @@
           </SettingsControl>
 
           @Html.HiddenFor(model => model.DataSourceSettingsType)
-          <div class="dataviewer-datasource-settings">
+          <div class="d-flex flex-1 flex-column dataviewer-datasource-settings">
             @if (!String.IsNullOrEmpty(Model.SettingsPath))
             {
               @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
@@ -34,54 +34,10 @@
         </fieldset>
       </TabPanel>
       <TabPanel id="dataviewer-parameters">
-        <button type="submit" class="btn btn-success me-auto" formaction="@Url.NucleusAction("AddParameter", "DataViewerSettings", "DataViewer")">Add</button>
-        @if (Model.Parameters != null && Model.Parameters.Count != 0)
-        {
-          <div class="flex-1 overflow-auto">
-            <table class="table table-sm table-sticky-headers">
-              <thead>
-                <tr>
-                  <th>Key</th>
-                  <th>Value</th>
-                  <th>Default</th>
-                  <th>Type</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach (var item in Model.Parameters.Select((parameter, index) => new { parameter, index }))
-                {
-                  <tr>
-                    <td>
-                      @if (String.IsNullOrEmpty(item.parameter.Key))
-                      {
-                        @Html.TextBoxFor(Model => Model.Parameters[item.index].Key)
-                      }
-                      else
-                      {
-                        @Html.HiddenFor(Model => Model.Parameters[item.index].Key)
-                        <span>@Model.Parameters[item.index].Key</span>
-                      }
-                    </td>
-                    <td>
-                      @Html.TextBoxFor(Model => Model.Parameters[item.index].Value)
-                    </td>
-                    <td>
-                      @Html.TextBoxFor(Model => Model.Parameters[item.index].DefaultValue)
-                    </td>
-                    <td>
-                      @Html.DropDownListFor(Model => Model.Parameters[item.index].Type, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.Models.Parameter.ParameterTypes>())
-                    </td>
-                    <td class="nucleus-small-cell">
-                      <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-parameter" title="Delete">&#xe14c;</button>
-                      @Html.HiddenFor(Model => Model.Parameters[item.index].IsDeleted, new { @class = "is-deleted" })
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
+        <button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-parameters" formaction="@Url.NucleusAction("AddParameter", "DataViewerSettings", "DataViewer")">Add</button>
+        <div class="flex-1 overflow-auto data-viewer-parameters">
+          @await Html.PartialAsync("_Parameters.cshtml", Model)
+        </div>        
       </TabPanel>
       <TabPanel id="dataviewer-columns">
         <SettingsControl caption="Layout" helptext="Display layout.">
@@ -90,7 +46,7 @@
 
         <button type="submit" class="btn btn-success btn-sm me-auto my-2" data-target=".data-viewer-columns" formaction="@Url.NucleusAction("RefreshColumns", "DataViewerSettings", "DataViewer")">Refresh Columns</button>
 
-        <div class="data-viewer-columns">
+        <div class="flex-1 overflow-auto data-viewer-columns">
           @await Html.PartialAsync("_Columns.cshtml", Model)
         </div>
       </TabPanel>

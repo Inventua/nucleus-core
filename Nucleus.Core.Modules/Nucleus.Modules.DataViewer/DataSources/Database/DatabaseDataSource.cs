@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -16,20 +17,14 @@ namespace Nucleus.Modules.DataViewer.DataSources.Database;
 [DisplayName("Database")]
 public class DatabaseDataSource : IDataSource
 {
-  private IHttpContextAccessor HttpContextAccessor { get; }
-
   private IOptions<Nucleus.Abstractions.Models.Configuration.DatabaseOptions> DatabaseOptions { get; }
 
   private DatabaseDataSourceSettings Settings { get; set; }
 
-  private ILoggerFactory LoggerFactory { get; }
-
-  public DatabaseDataSource(IHttpContextAccessor httpContextAccessor, IOptions<Nucleus.Abstractions.Models.Configuration.DatabaseOptions> databaseOptions, DatabaseDataSourceSettings settings, ILoggerFactory loggerFactory)
+  public DatabaseDataSource(IOptions<Nucleus.Abstractions.Models.Configuration.DatabaseOptions> databaseOptions, DatabaseDataSourceSettings settings)
   {
-    this.HttpContextAccessor = httpContextAccessor;
     this.Settings = settings;
     this.DatabaseOptions = databaseOptions;
-    this.LoggerFactory = loggerFactory;
   }
 
   public string SettingsPath => "/Extensions/DataViewer/DataSources/Database/Settings.cshtml";
@@ -53,14 +48,26 @@ public class DatabaseDataSource : IDataSource
     return Task.CompletedTask;
   }
 
-  public async Task<Models.Results> Execute(Dictionary<string,object> parameters)
+  public async Task<Models.Results> Execute(Dictionary<string, object> parameters)
   {
     Models.Results results = new();
     string connectionString;
     Nucleus.Data.Common.IDatabaseProvider provider;
 
+    if (this.Settings.CommandType == CommandType.Text)
+    {
+      if (!ValidateSql(this.Settings.CommandText, out string cleanedSql))
+      {
+        throw new InvalidOperationException("The SQL query contains potentially dangerous operations.");
+      }
+      else
+      {
+        this.Settings.CommandText = cleanedSql;
+      }
+    }
+
     if (this.Settings.Connection == DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY)
-    { 
+    {
       provider = CreateProviderFromDatabaseTypeKey(this.Settings.DatabaseTypeKey);
 
       if (provider == null)
@@ -68,8 +75,8 @@ public class DatabaseDataSource : IDataSource
         // module is not configured
         return null;
       }
-        connectionString = this.Settings.ConnectionString;
-      }
+      connectionString = this.Settings.ConnectionString;
+    }
     else
     {
       // use a connection from the database configuration
@@ -94,11 +101,11 @@ public class DatabaseDataSource : IDataSource
         command.CommandType = this.Settings.CommandType;
         command.CommandText = this.Settings.CommandText;
 
-        foreach(var item in parameters)
+        foreach (var item in parameters)
         {
           System.Data.Common.DbParameter parameter = command.CreateParameter();
           parameter.ParameterName = item.Key;
-          parameter.Value = item.Value ?? DBNull.Value; 
+          parameter.Value = item.Value ?? DBNull.Value;
           command.Parameters.Add(parameter);
         }
 
@@ -148,6 +155,64 @@ public class DatabaseDataSource : IDataSource
 
     return null;
   }
+
+
+  private Boolean ValidateSql(string sql, out string cleanedSql)
+  {
+    if (string.IsNullOrWhiteSpace(sql))
+    {
+      cleanedSql = "";
+      return false;
+    }
+
+    // Remove comments and trim whitespace
+    cleanedSql = Regex.Replace(sql, @"/\*.*?\*/|--.*", "", RegexOptions.Singleline);
+    cleanedSql = cleanedSql.Trim();
+
+    // Check for SELECT at the beginning (case-insensitive)
+    if (!cleanedSql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+    {
+      return false;
+    }
+
+    // Check for multiple statements (semicolons)
+    if (cleanedSql.Contains(";") && cleanedSql.LastIndexOf(';') != cleanedSql.Length - 1)
+    {
+      // Allow a trailing semicolon, but not multiple within the statement
+      return false;
+    }
+
+    List<string> DANGEROUS_SQL_KEYWORDS =
+    [
+      "INSERT",
+      "UPDATE",
+      "DELETE",
+      "DROP",
+      "ALTER",
+      "TRUNCATE",
+      "EXEC",
+      "EXECUTE",
+      "MERGE",
+      "CALL",
+      "CREATE",
+      "REPLACE"
+    ];
+    
+    // Basic check for dangerous keywords
+    string[] words = cleanedSql
+      .Split(new char[] { ' ', '\r', '\n', '\t', '(', ')' }, StringSplitOptions.RemoveEmptyEntries)
+      .Select(word => word.Trim().ToUpperInvariant())
+      .ToArray();
+
+    if (words.Any(word => DANGEROUS_SQL_KEYWORDS.Contains(word)))
+    {
+      return false;
+    }
+
+    return true;
+  }
+
+
 
   private static IEnumerable<Type> GetDatabaseProviders()
   {

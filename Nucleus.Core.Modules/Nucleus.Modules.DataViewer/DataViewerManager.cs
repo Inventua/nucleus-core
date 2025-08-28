@@ -36,13 +36,13 @@ public class DataViewerManager
   {
     using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
     {
-      foreach (Column column in columns.Where(col => !col.IsDeleted))
-      {
-        await dataProvider.SaveColumn(module, column);
-      }
       foreach (Column column in columns.Where(col => col.IsDeleted))
       {
         await dataProvider.DeleteColumn(module, column);
+      }
+      foreach (Column column in columns.Where(col => !col.IsDeleted))
+      {
+        await dataProvider.SaveColumn(module, column);
       }
     }
   }
@@ -72,13 +72,19 @@ public class DataViewerManager
   /// <remarks>
   /// Any columns in <paramref name="savedColumns"/> that do not have a matching key in <paramref name="detectedColumns"/> will not 
   /// be returned. 
-  /// Detected columns are treated as the authoritative source because they are derived from the returned data. Also we must
-  /// maintain the original sort order of the detected columns, so that the values in <see cref="Models.Results.Results"/> match 
-  /// the order of the columns. The order within the columns list is not the rendering order - we use the SortOrder property in 
-  /// views to determine that.
+  /// - Detected columns are treated as the authoritative source because they are derived from the returned data. 
+  /// - We must maintain the original sort order of the detected columns, so that the values in <see cref="Models.Results.Results"/> match 
+  ///   the order of the columns. 
+  /// - The ordinal order of the returned columns list is not the rendering order - we use the SortOrder property in 
+  ///   Razor views to determine that. It is the order that the values are returned in.
   /// </remarks>
   public List<Models.Column> MergeColumns(List<Models.Column> savedColumns, List<Models.Column> detectedColumns, bool keepMissingColumns)
   {
+    if (detectedColumns == null)
+    {
+      return savedColumns;
+    }
+
     if (savedColumns != null)
     {
       foreach (Models.Column savedColumn in savedColumns)
@@ -120,13 +126,13 @@ public class DataViewerManager
   {    
     using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
     {
-      foreach (Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
-      {
-        await dataProvider.SaveParameter(module, parameter);
-      }
       foreach (Parameter parameter in parameters.Where(parm => parm.IsDeleted))
       {
         await dataProvider.DeleteParameter(module, parameter);
+      }
+      foreach (Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
+      {
+        await dataProvider.SaveParameter(module, parameter);
       }
     }
   }

@@ -29,7 +29,7 @@
               <span>@item.column.Key</span>
             </td>
             <td>
-              <button class="btn btn-secondary btn-sm copy-key" type="button" data-defaultheader="@item.column.GetDefaultHeading()"> > </button>
+              <button class="btn btn-secondary btn-sm copy-key" title="Set Heading" type="button" data-defaultheader="@item.column.GetDefaultHeading()"> > </button>
             </td>
             <td>
               @Html.TextBoxFor(Model => Model.Columns[item.index].Heading, new { @class = "heading" })
@@ -80,6 +80,6 @@
 <script>
   if (jQuery('#column-email-formats option').length === 0)
   {
-    jQuery('#column-email-formats').append(jQuery('<option>', { value: '<a href="mailto:{0}";>{0}</a>', text: 'Display an email mailto: link.' }));
+    jQuery('#column-email-formats').append(jQuery('<option>', { value: '<a href="mailto:{0}">{0}</a>', text: 'Display an email mailto: link.' }));
   }
 </script>

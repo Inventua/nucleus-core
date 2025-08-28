@@ -24,14 +24,17 @@ public class DataViewerViewerController : Controller
   private Context Context { get; }
   private DataViewerManager DataViewerManager { get; }
   private IEnumerable<IDataSource> DataSources { get; }
+  private Nucleus.Abstractions.Conversion.ITokenReplacementHandler TokenReplacementHandler { get; }
+
   private ILogger Logger { get; }
 
-  public DataViewerViewerController(IWebHostEnvironment webHostEnvironment, Context Context, DataViewerManager dataViewerManager, IEnumerable<IDataSource> dataSources, ILogger<DataViewerViewerController> logger)
+  public DataViewerViewerController(IWebHostEnvironment webHostEnvironment, Context Context, DataViewerManager dataViewerManager, Nucleus.Abstractions.Conversion.ITokenReplacementHandler tokenReplacementHandler, IEnumerable<IDataSource> dataSources, ILogger<DataViewerViewerController> logger)
   {
     this.WebHostEnvironment = webHostEnvironment;
     this.Context = Context;
     this.DataViewerManager = dataViewerManager;
     this.DataSources = dataSources;
+    this.TokenReplacementHandler = tokenReplacementHandler;
     this.Logger = logger;
   }
 
@@ -73,7 +76,7 @@ public class DataViewerViewerController : Controller
 
       foreach (Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
       {
-        parameterValues.Add(parameter.Key, parameter.GetValue());
+        parameterValues.Add(parameter.Key, parameter.GetValue(this.TokenReplacementHandler));
       }
 
       try

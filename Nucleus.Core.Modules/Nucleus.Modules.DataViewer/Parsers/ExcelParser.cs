@@ -33,7 +33,7 @@ public class ExcelParser : IParser
       workbook.Worksheets.First() : 
       workbook.Worksheets.Where(sheet => sheet.Name.Equals(path, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
 
-    if (worksheet == null)
+    if (worksheet != null)
     {
       results.Columns =
       worksheet.FirstRow().Cells()

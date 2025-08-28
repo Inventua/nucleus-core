@@ -1,8 +1,11 @@
 ﻿@model Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings
 @addTagHelper "*, Nucleus.ViewFeatures"
-<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a> 
+@using Nucleus.ViewFeatures.HtmlHelpers
+@Html.AddScript(AddScriptHtmlHelper.WellKnownScripts.NUCLEUS_MONACO_EDITOR)
+@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_MONACO_EDITOR)
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a>
 <SettingsControl caption="Connection" helptext="Connection.">
-  @Html.DropDownListFor(model => model.Connection, new SelectList(Model.GetAvailableDatabaseConnections(this.ViewContext.HttpContext), "Key", "Value"))
+  @Html.DropDownListFor(model => model.Connection, new SelectList(Model.GetAvailableDatabaseConnections(this.ViewContext.HttpContext), "Key", "Value"), "(select)")
 </SettingsControl>
 
 <div class="custom-connection-info">
@@ -11,7 +14,7 @@
   </SettingsControl>
 
   <SettingsControl caption="Connection String" helptext="SQL connection string.">
-    @Html.TextAreaFor(model => model.ConnectionString)
+    @Html.TextAreaFor(model => model.ConnectionString, new { @class = "font-monospace", @spellcheck = false })
   </SettingsControl>
 </div>
 
@@ -23,8 +26,10 @@
   @Html.TextAreaFor(model => model.CommandText)
 </SettingsControl>
 
+<div id="commandtext-monaco-editor" class="flex-1 border border-dark"></div>
+
 <script>
-  jQuery(function () 
+  jQuery(function ()
   {
     // initialize connection string visibility
     jQuery('.custom-connection-info').toggle(jQuery('#@Html.IdFor(model => model.Connection)').val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
@@ -34,5 +39,8 @@
       // show connection string control if the selected connection is "Custom"
       jQuery('.custom-connection-info').toggle(jQuery(this).val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
     });
+        
+    jQuery('#commandtext-monaco-editor').MonacoEditor({ language: 'sql', linkedElement: '#@(Html.IdFor(model => model.CommandText))', model: null });
+
   });
 </script>

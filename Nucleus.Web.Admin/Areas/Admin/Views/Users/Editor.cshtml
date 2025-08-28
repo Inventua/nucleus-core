@@ -187,12 +187,6 @@
         }
         @for (int profileValueCount = 0; profileValueCount < Model.User.Profile.Count; profileValueCount++)
         {
-          @* <div class="settings-control" title="@Model.User.Profile[profileValueCount].UserProfileProperty.HelpText">
-
-              @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Id)
-            @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.Name)
-            @Html.HiddenFor(model => model.User.Profile[profileValueCount].UserProfileProperty.TypeUri)
-          </div> *@
           if (Model.User.Profile[profileValueCount].UserProfileProperty.IsVisible)
           {
             if (Model.User.Profile[profileValueCount].UserProfileProperty.Category != category)

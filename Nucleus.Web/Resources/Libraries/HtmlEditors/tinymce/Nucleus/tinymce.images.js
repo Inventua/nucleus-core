@@ -1,4 +1,5 @@
-﻿tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (editor, url)
+﻿/*! tinymce.images | Nucleus "insert image" plugin for TinyMCE | (c) Inventua Pty Ltd.  www.nucleus-cms.com */
+tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (editor, url)
 {
 	var buildInsertImageModal = function (targetSelector)
 	{

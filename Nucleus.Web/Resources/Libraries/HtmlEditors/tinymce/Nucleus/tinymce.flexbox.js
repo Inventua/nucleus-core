@@ -1,4 +1,5 @@
-﻿// Register the plugin
+﻿/*! tinymce.flexbox | Flexbox plugin for TinyMCE | www.nucleus-cms.com */
+/*! this code is (mostly) AI generated. No copyright asserted. */
 tinymce.util.Tools.resolve("tinymce.PluginManager").add('flexbox', function (editor)
 {
   function buildPickerHtml()

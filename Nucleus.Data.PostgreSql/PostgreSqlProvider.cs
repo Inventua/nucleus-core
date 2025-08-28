@@ -5,10 +5,10 @@ using Nucleus.Extensions;
 
 namespace Nucleus.Data.PostgreSql
 {
-	/// <summary>
-	/// 
-	/// </summary>
-	public class PostgreSqlProvider : IDatabaseProvider
+  /// <summary>
+  /// Database provider for PostgreSQL.
+  /// </summary>
+  public class PostgreSqlProvider : IDatabaseProvider
 	{
 		private const string DATABASE_PROVIDER_TYPE = "PostgreSql";
 

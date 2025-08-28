@@ -8,7 +8,7 @@ using Nucleus.Data.Common;
 namespace Nucleus.Data.SqlServer
 {
   /// <summary>
-  /// SQL Server database provider for Nucleus.
+  /// SQL Server database provider.
   /// </summary>
   public class SqlServerProvider : IDatabaseProvider
   {

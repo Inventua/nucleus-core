@@ -16,7 +16,7 @@ namespace Nucleus.Data.MySql
 {
 
 	/// <summary>
-	/// 
+	/// Database provider for MySql.
 	/// </summary>
 	public class MySqlProvider : IDatabaseProvider
 	{

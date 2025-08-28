@@ -1,7 +1,7 @@
 # Release Notes
 
 ## Version 4.0.0.0
-12 August 2025
+August 2025
 
 ### Docker Images
 Added pre-built x64 and amd64 docker images. These can be used for easy setup of evaluation, testing and development environments for Nucleus or could 
@@ -62,17 +62,18 @@ the Microsoft ResourceMonitorService, which was deprecated in .NET 9.
 #### General
 Added Help icon to the top-right of the Admin user interface, and to popup dialogs for modules and control panel extensions. 
 Implemented "Dark Mode" for the Admin user interface. Dark Mode/Light mode is toggled using a button at the top of the Admin control panel sidebar.
-Added required field highlighting. Required fields are highlighed with an orange margin on the right-hand side of the input control.
+Added highlighting for required fields. Required fields are highlighed with an orange margin on the right-hand side of the input control.
 
 #### Extensions Manager
-Added the ability to install multiple extensions at once. Users can select multiple extension packages and install them at once, so that they don't have to 
-wait for server restarts in between each update.
+Added the ability to install multiple extensions at once. Users can select multiple extension packages and install them at once, so that they 
+don't have to wait for server restarts in between each update.
 Added extension signature validation and warning messages.
 
 #### Page Editor
 
 ##### Route Validation
-Enhanced validation of page routes by checking that the route path does not clash with any registered endpoints.
+Enhanced validation of page routes by checking that the route path does not clash with any registered endpoints. This helps to avoid page routes 
+being set which clash with fixed API or custom extension routes.
 
 #### User Manager
 
@@ -95,22 +96,28 @@ verification date, in addition to the previously-existing approved and verified 
 An extensible token replacement system has been added, along with a default token replacer which provides token replacement for DateTime, Site, Page, User 
 and Connection values. Token replacement has been implemented in the Text/Html, Static Content, Multi-Content and Accept Terms modules.
 
-#### IndexNow Extension
-The IndexNow Extension for Nucleus is a new extension which automatically submits URLs to search engines using the 
-[IndexNow protocol](https://www.indexnow.org/). Refer to the IndexNow Extension for Nucleus 
-[Documentation](https://www.nucleus-cms.com/other-extensions/indexnow/) for details.
+#### Bing Custom Search Extension
+[Microsoft has retired the Bing Custom Search API service](https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement). Since 
+the Nucleus Bing Custom Search extension relies on this API, and it will no longer function after August 11th, the Bing Custom Search Extension has been removed.
 
-#### Maps Module
+#### IndexNow Extension [New]
+The IndexNow Extension for Nucleus is a new extension which automatically submits URLs to search engines using the 
+[IndexNow protocol](https://www.indexnow.org/). IndexNow is supported by Microsoft Bing, Naver, Seznam.cz, Yandex, Yep (but not Google). Refer 
+to the IndexNow Extension for Nucleus [Documentation](https://www.nucleus-cms.com/other-extensions/indexnow/) for details.
+
+#### Data Viewer Module [New]
+The Data Viewer module retrieves data from a database, Http request or file and displays it in a 
+table or tile layout. Source data from Http requests and files can be in Json, XML, CSV or Excel format. 
+
+#### Maps Module [New]
 The maps modules displays a static map determined by the latitude and longitude. The Maps module supports both Azure Maps and Google 
 Maps. You can specify the map center point, zoom, width and height, and whether to show a marker on the map. The rendered image can be 
 downloaded and saved to a file provider to reduce the volume of requests made to the APIs and in most cases, improve performance.
 [Documentation](https://www.nucleus-cms.com/documentation/modules/maps/)
 
-#### Load Balancing Module
-
-#### Bing Custom Search Extension
-[Microsoft has retired the Bing Custom Search API service](https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement). Since 
-the Nucleus Bing Custom Search extension relies on this API, and it will no longer function after August 11th, the Bing Custom Search Extension has been removed.
+#### Load Balancing Extension [New]
+The **Load Balancing Extension for Nucleus** monitors changes to module settings and content, and ensures cache consistency across all web 
+servers in a load-balanced environment by broadcasting update notifications to each node in the web farm.
 
 ### Developer Tools
 

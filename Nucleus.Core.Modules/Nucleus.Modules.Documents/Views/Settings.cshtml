@@ -7,9 +7,9 @@
 
 <h1 class="nucleus-modal-caption">Documents Settings</h1>
 
-@using (Html.BeginNucleusForm("SaveSettings", "DocumentsSettings", "Documents", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+@using (Html.BeginNucleusForm("SaveSettings", "DocumentsSettings", "Documents", FormMethod.Post, new { @class = "flex-1 overflow-auto", @enctype = "multipart/form-data" }))
 {
-  <div id="DocumentsSettings" class="DocumentsSettings">
+  <div id="DocumentsSettings" class="flex-1 overflow-auto DocumentsSettings">
 		<Tab>
 			<TabItem target="#document-list" caption="Documents" active="true"></TabItem>
 			<TabItem target="#document-settings" caption="Settings"></TabItem>
@@ -21,7 +21,8 @@
           @Html.SubmitButton("&#xe147", "Add Document", @Url.NucleusAction("Create", "DocumentsSettings", "Documents"), new { @data_target = "#DocumentEditor" })
 				</div>
 
-        <table class="table table-sm table-striped Documents">
+        <div class="flex-1 overflow-auto">
+          <table class="table table-sm table-striped Documents">
           <thead>
 					<tr>
 						<th>Title</th>
@@ -57,7 +58,8 @@
 					}
           </tbody>
         </table>
-			</TabPanel>
+        </div>
+      </TabPanel>
 
 			<TabPanel id="document-settings">
 				<fieldset role="group" aria-labelledby="heading">

@@ -3,3 +3,12 @@
 {
   display: none;
 }
+
+.nucleus-dataviewer-settings .data-viewer-settings-key
+{
+  max-width: 25vw;
+  text-overflow: ellipsis;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+}

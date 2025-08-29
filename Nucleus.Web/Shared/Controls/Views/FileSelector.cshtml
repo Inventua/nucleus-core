@@ -19,7 +19,7 @@
   <div>@Model.SelectedFile.Name</div>
   @if (Model.ShowSelectAnother)
   {
-    <button type="submit" class="btn btn-sm btn-secondary" data-target="@Model.Target" formaction="@Url.NucleusAction(@Model.SelectAnotherActionName, Model.ControllerName, Model.AreaName, Model.ExtensionName)">
+    <button type="submit" class="btn btn-sm btn-secondary ms-auto" data-target="@Model.Target" formaction="@Url.NucleusAction(@Model.SelectAnotherActionName, Model.ControllerName, Model.AreaName, Model.ExtensionName)">
       Select Another File
     </button>
   }

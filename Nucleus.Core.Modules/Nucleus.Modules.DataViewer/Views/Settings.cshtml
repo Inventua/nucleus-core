@@ -35,7 +35,7 @@
       </TabPanel>
       <TabPanel id="dataviewer-parameters">
         <button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-parameters" formaction="@Url.NucleusAction("AddParameter", "DataViewerSettings", "DataViewer")">Add</button>
-        <div class="flex-1 overflow-auto data-viewer-parameters">
+        <div class="d-flex flex-column flex-1 overflow-auto data-viewer-parameters">
           @await Html.PartialAsync("_Parameters.cshtml", Model)
         </div>        
       </TabPanel>
@@ -46,7 +46,7 @@
 
         <button type="submit" class="btn btn-success btn-sm me-auto my-2" data-target=".data-viewer-columns" formaction="@Url.NucleusAction("RefreshColumns", "DataViewerSettings", "DataViewer")">Refresh Columns</button>
 
-        <div class="flex-1 overflow-auto data-viewer-columns">
+        <div class="d-flex flex-column flex-1 overflow-auto data-viewer-columns">
           @await Html.PartialAsync("_Columns.cshtml", Model)
         </div>
       </TabPanel>

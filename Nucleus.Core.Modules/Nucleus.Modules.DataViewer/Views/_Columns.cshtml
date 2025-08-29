@@ -26,7 +26,7 @@
             </td>
             <td>
               @Html.HiddenFor(Model => Model.Columns[item.index].Key)
-              <span>@item.column.Key</span>
+              <span title="@item.column.Key" class="data-viewer-settings-key">@item.column.Key</span>
             </td>
             <td>
               <button class="btn btn-secondary btn-sm copy-key" title="Set Heading" type="button" data-defaultheader="@item.column.GetDefaultHeading()"> > </button>

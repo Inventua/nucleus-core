@@ -24,13 +24,6 @@ public class DatabaseDataSourceSettings : IDataSourceSettings
 
   public const string CUSTOM_CONNECTION_KEY = "Custom";
 
-  //public DatabaseDataSourceSettings(IOptions<Nucleus.Abstractions.Models.Configuration.DatabaseOptions> databaseOptions )
-  //{
-  //  this.AvailableDatabaseConnections = databaseOptions.Value.Connections
-  //    .Select(connection => new KeyValuePair<string, string>($"Connection:{connection.Key}", connection.Key))
-  //    .Append(new KeyValuePair<string, string>(CUSTOM_CONNECTION_KEY, CUSTOM_CONNECTION_KEY));
-  //}
-
   public readonly string[] DatabaseTypeKeys = 
   [  
     "SqlServer",
@@ -40,8 +33,6 @@ public class DatabaseDataSourceSettings : IDataSourceSettings
   ];
 
   public string DatabaseTypeKey { get; set; }
-
-  //public IEnumerable<KeyValuePair<string, string>> AvailableDatabaseConnections { get; set; }
 
   public IEnumerable<KeyValuePair<string, string>> GetAvailableDatabaseConnections(HttpContext context)
   {

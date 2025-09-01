@@ -81,6 +81,7 @@ namespace Nucleus.Core.DataProviders
 
     public DbSet<SearchIndexHistory> SearchIndexHistory { get; set; }
 
+    public DbSet<UserMfaProviderConfiguration> UserMfaProviderConfigurations { get; set; }
 
     public CoreDataProviderDbContext(DbContextConfigurator<CoreDataProvider> dbContextConfigurator, IHttpContextAccessor httpContextAccessor, ILoggerFactory loggerFactory) 
 			: base(dbContextConfigurator, httpContextAccessor, loggerFactory)	{	}

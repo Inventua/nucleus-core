@@ -46,9 +46,12 @@
       <folder name="bin">
         <file name="Nucleus.Modules.Account.dll" />
         <file name="Otp.NET.dll" />
-        <file name="QRCoder.dll" />
+        <file name="QrCodeGenerator.dll"/>        
       </folder>
       <cleanup>
+        <folder name="bin">
+          <file name="QRCoder.dll" />
+        </folder>
         <file name="signup.js" />
         <file name="signup.min.js" />
         <folder name="Views">

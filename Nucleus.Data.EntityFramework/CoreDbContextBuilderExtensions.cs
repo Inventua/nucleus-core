@@ -255,6 +255,23 @@ namespace Nucleus.Data.EntityFramework
       builder.Entity<OrganizationUser>()
         .ToTable("OrganizationUsers")
         .HasKey(new string[] { "OrganizationId", "UserId" });
+      
+      builder.Entity<UserMfaProviderSetting>()
+        .ToTable("UserMfaProviderSettings")
+        .Property<Guid>("UserMfaProviderConfigurationId");
+
+      // configure relationship between UserMfaProviderConfigurations and UserMfaProviderSettings
+      builder.Entity<UserMfaProviderSetting>()
+        .HasOne<UserMfaProviderConfiguration>()
+        .WithMany(config => config.Settings);
+
+      builder.Entity<UserMfaProviderConfiguration>()
+        .ToTable("UserMfaProviderConfigurations")
+        .Property<Guid>("UserId");
+
+      // define two-part primary key for <UserMfaProviderSetting>
+      builder.Entity<UserMfaProviderSetting>()
+        .HasKey(new string[] { "UserMfaProviderConfigurationId", "SettingName" });
 
       return builder;
 		}

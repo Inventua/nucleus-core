@@ -1,0 +1,19 @@
+﻿.authenticator-app-settings svg
+{
+  height: 100%;
+  width: 100%;
+}
+
+.authenticator-app-settings .qrcode-wrapper
+{
+  max-width: 15rem;
+}
+
+/*  Responsive UI  */
+@media screen and (max-width: 980px)
+{
+  .authenticator-app-settings .qrcode-wrapper
+  {
+    margin: auto;
+  }
+}

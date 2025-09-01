@@ -1,4 +1,4 @@
-﻿@model Nucleus.Modules.Account.ViewModels.VerifyOtp
+﻿@* @model Nucleus.Modules.Account.ViewModels.VerifyOtp
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
@@ -25,7 +25,6 @@
   </fieldset>
   <div class="account-buttons-wrapper">
     <div class="mt-2 account-main-buttons">
-      @* <button type="submit" class="btn btn-primary nucleus-login" data-target="form.parent()">Confirm</button> *@
       <a href="@Model.ReturnUrl" class="btn btn-secondary">Cancel</a>
     </div>
   </div>
@@ -51,4 +50,4 @@
       }
     });
   });
-</script>
+</script> *@

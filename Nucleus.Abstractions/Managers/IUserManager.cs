@@ -246,5 +246,45 @@ namespace Nucleus.Abstractions.Managers
 		/// <param name="pagingSettings"></param>
 		/// <returns></returns>
 		public Task<Nucleus.Abstractions.Models.Paging.PagedResult<User>> ListUsersInRole(Role role, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings);
-	}
+
+    /// <summary>
+    /// Retrieve the specified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    public Task<UserMfaProviderConfiguration> GetUserMfaConfiguration(User user, Guid id);
+
+    /// <summary>
+    /// Retrieve the <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/> by provider name.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <param name="providerTypeName"></param>
+    /// <returns></returns>
+    public Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName);
+
+    /// <summary>
+    /// Save the specified <see cref="UserMfaProviderConfiguration"/>.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <param name="userMfaProviderConfiguration"></param>
+    /// <returns></returns>
+    public Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+    /// <summary>
+    /// Delete the specified <see cref="UserMfaProviderConfiguration"/>.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <param name="userMfaProviderConfiguration"></param>
+    /// <returns></returns>
+    public Task DeleteUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+    /// <summary>
+    /// List all <see cref="UserMfaProviderConfiguration"/>s for the specified <see cref="User"/>.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <returns></returns>
+    public Task<List<UserMfaProviderConfiguration>> ListUserMfaConfigurations(User user);
+
+  }
 }

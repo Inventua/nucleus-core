@@ -22,8 +22,8 @@ using Nucleus.Abstractions.Models.Mail.Template;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.Negotiate;
-using OtpNet;
-using QRCoder;
+using Nucleus.Modules.Account.MfaProviders;
+using Nucleus.Abstractions.Authentication;
 
 namespace Nucleus.Modules.Account.Controllers;
 
@@ -39,10 +39,12 @@ public class LoginController : Controller
   private IMailClientFactory MailClientFactory { get; }
   private IMailTemplateManager MailTemplateManager { get; }
   private AuthenticationProtocols AuthenticationProtocols { get; }
+  private IEnumerable<MfaProvider> MfaProviders { get; }
 
-  public LoginController(Context context, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IPageModuleManager pageModuleManager, IOptions<AuthenticationProtocols> authenticationProtocols, ILogger<LoginController> logger)
+  public LoginController(Context context, IEnumerable<MfaProvider> mfaProviders, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IPageModuleManager pageModuleManager, IOptions<AuthenticationProtocols> authenticationProtocols, ILogger<LoginController> logger)
   {
     this.Context = context;
+    this.MfaProviders = mfaProviders;
     this.MailClientFactory = mailClientFactory;
     this.MailTemplateManager = mailTemplateManager;
     this.Logger = logger;
@@ -185,7 +187,7 @@ public class LoginController : Controller
   }
 
   [HttpPost]
-  async public Task<ActionResult> Login(ViewModels.Login viewModel)
+  public async Task<ActionResult> Login(ViewModels.Login viewModel)
   {
     User loginUser;
 
@@ -249,63 +251,40 @@ public class LoginController : Controller
           }
 
           if (!Url.IsLocalUrl(viewModel.ReturnUrl)) viewModel.ReturnUrl = "";
-          
-          if (this.Context.Site.MultifactorAuthenticationOption == Site.MultifactorAuthenticationOptions.Allow && String.IsNullOrEmpty(loginUser.Secrets.EncryptedTotpSecretKey) && !loginUser.IsSystemAdministrator)
-          {
-            UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
 
-            await this.SessionManager.Save(otpSession);
+          //this.Context.Site.MultifactorAuthenticationOption = Site.MultifactorAuthenticationOptions.Allow;
+          ////if (this.Context.Site.MultifactorAuthenticationOption == Site.MultifactorAuthenticationOptions.Allow && String.IsNullOrEmpty(loginUser.Secrets.EncryptedTotpSecretKey) && !loginUser.IsSystemAdministrator)
+          ////{
+          ////  UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
 
-            return View("_VerifyOtp", BuildVerifyOtpViewModel(viewModel, loginUser, otpSession.Id));
-          }
+          ////  await this.SessionManager.Save(otpSession);
+
+          ////  MfaProvider provider = GetMfaProvider(loginUser);
+          ////  return await provider.BeginChallenge(this, viewModel.ReturnUrl, otpSession.Id);
+          ////}
 
           UserSession session = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
           await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
 
           string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
-          //ControllerContext.HttpContext.Response.Headers.Add("X-Location", Url.Content(location));
-          //return StatusCode((int)System.Net.HttpStatusCode.Found);
           return ControllerContext.HttpContext.NucleusRedirect(location);
         }
       }
     }
-
   }
 
-  [HttpPost]
-  public async Task<ActionResult> VerifyOtp(ViewModels.VerifyOtp viewModel)
+  private MfaProvider GetMfaProvider(User loginUser)
   {
-    UserSession session = await this.SessionManager.Get(viewModel.SessionId);
-    if (session == null)
-    {
-      return BadRequest();
-    }
-
-    User loginUser = await this.UserManager.Get(session.UserId);
-    if (loginUser == null)
-    {
-      return BadRequest();
-    }
-
-    MultifactorAuthenticationManager mfaManager = new();
-
-    if (mfaManager.VerifyTOTP(loginUser.UserName, viewModel.OneTimePassword, loginUser.Secrets.EncryptedTotpSecretKey, loginUser.Secrets.TotpDigits, loginUser.Secrets.TotpPeriod, MultifactorAuthenticationManager.PREVIOUS_TIME_STEP_DELAY_DEFAULT, MultifactorAuthenticationManager.FUTURE_TIME_STEP_DELAY_DEFAULT))
-    {
-      this.Logger.LogInformation("User '{userName}' OTP verified. ", loginUser.UserName);
-      await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
-
-      string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
-
-      return ControllerContext.HttpContext.NucleusRedirect(location);
-    }
-    else
-    {
-      this.Logger.LogWarning("User '{userName}' OTP invalid.", loginUser.UserName);
-      await Task.Delay(TimeSpan.FromSeconds(10));
-      return Json(new { Title = "Login", Message = "Invalid one-time password.", Icon = "alert" });
-    }
+    // TODO! Get the MFA provider based on the user's settings, if any.
+    //IMfaProvider mfaProvider = this.MfaProviders.FirstOrDefault(provider => provider.GetType().Name.Equals(loginUser.Secrets.MfaProviderTypeName, StringComparison.OrdinalIgnoreCase));
+    //if (mfaProvider == null)
+    //{
+    //  // default to the first provider
+    //  mfaProvider = this.MfaProviders.FirstOrDefault();
+    //}
+    //return mfaProvider;
+    return this.MfaProviders.FirstOrDefault();
   }
-
 
   [HttpPost]
   public async Task<ActionResult> ResendVerificationCode(ViewModels.Login viewModel)
@@ -375,8 +354,6 @@ public class LoginController : Controller
     {
       return BadRequest();
     }
-
-    //return View("Recover", viewModel);
   }
 
   public async Task<ActionResult> Logout(string returnUrl)
@@ -431,27 +408,4 @@ public class LoginController : Controller
     viewModel.ReturnUrl = returnUrl;
     return viewModel;
   }
-
-  private ViewModels.VerifyOtp BuildVerifyOtpViewModel(ViewModels.Login viewModelLogin, User loginUser, Guid sessionId)
-  {
-    ViewModels.VerifyOtp viewModel = new();
-
-    viewModel.Controller = "Login";
-    viewModel.ReturnUrl = viewModelLogin.ReturnUrl;
-    viewModel.Message = viewModelLogin.Message;
-    viewModel.SessionId = sessionId;
-
-    MultifactorAuthenticationManager mfaManager = new();
-
-    // TODO! When ready, move to another area/function/class etc where these properties are created (hidden from user) using constants?
-    string encryptedTotpSecretKey = String.IsNullOrEmpty(loginUser.Secrets.EncryptedTotpSecretKey) ? OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())) : loginUser.Secrets.EncryptedTotpSecretKey;
-    string totpSecretKeyEncryptionAlgorithm = String.IsNullOrEmpty(loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm) ? "SHA1" : loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm;
-    int totpDigits = (loginUser.Secrets.TotpDigits != 6 || loginUser.Secrets.TotpDigits != 8) ? 6 : loginUser.Secrets.TotpDigits;
-    int totpPeriod = (loginUser.Secrets.TotpPeriod != 30 || loginUser.Secrets.TotpDigits != 60) ? 30 : loginUser.Secrets.TotpPeriod;
-
-    viewModel.QrCodeAsSvg = mfaManager.GenerateUserMFAQRCodeSetup(this.Context.Site.Name, loginUser.UserName, encryptedTotpSecretKey, totpSecretKeyEncryptionAlgorithm, totpDigits, totpPeriod);
-
-    return viewModel;
-  }
-
 }

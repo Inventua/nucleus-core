@@ -55,5 +55,15 @@ namespace Nucleus.Core.DataProviders
 		abstract Task<IList<User>> ListUsersInRole(Guid roleId);
 
 		abstract Task<Nucleus.Abstractions.Models.Paging.PagedResult<User>> ListUsersInRole(Guid roleId, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings);
-	}
+
+    abstract Task<UserMfaProviderConfiguration> GetUserMfaConfiguration(User user, Guid id);
+
+    abstract Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName);
+
+    abstract Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+    abstract Task DeleteUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+    abstract Task<List<UserMfaProviderConfiguration>> ListUserMfaConfigurations(User user);
+  }
 }

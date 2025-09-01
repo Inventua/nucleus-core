@@ -68,7 +68,7 @@ namespace Nucleus.Abstractions.Managers
 		/// Remove old history records.
 		/// </summary>
 		/// <param name="scheduledTask"></param>
-		public Task TruncateHistory(ScheduledTask scheduledTask);
+		public Task<int> TruncateHistory(ScheduledTask scheduledTask);
 
     /// <summary>
     /// Run the task immediately.

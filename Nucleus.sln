@@ -74,6 +74,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Content Managers", "Content
 		Documentation\Content Managers\Page-Editor.png = Documentation\Content Managers\Page-Editor.png
 		Documentation\Content Managers\PageManagement.md = Documentation\Content Managers\PageManagement.md
 		Documentation\Content Managers\PageManagement.png = Documentation\Content Managers\PageManagement.png
+		Documentation\Content Managers\Tokens.md = Documentation\Content Managers\Tokens.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Developers", "Developers", "{3542AB19-07D1-46AE-8CC8-295F847A9741}"
@@ -101,6 +102,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "module-walkthrough", "module-walkthrough", "{430FAE0C-1B4E-4F15-92F7-AD2BE3F8D6D7}"
 	ProjectSection(SolutionItems) = preProject
 		Documentation\Developers\module-walkthrough\add-project.png = Documentation\Developers\module-walkthrough\add-project.png
+		Documentation\Developers\module-walkthrough\blazor.md = Documentation\Developers\module-walkthrough\blazor.md
 		Documentation\Developers\module-walkthrough\configure-project.png = Documentation\Developers\module-walkthrough\configure-project.png
 		Documentation\Developers\module-walkthrough\Develop-Module-Walkthrough.md = Documentation\Developers\module-walkthrough\Develop-Module-Walkthrough.md
 		Documentation\Developers\module-walkthrough\extension-settings.png = Documentation\Developers\module-walkthrough\extension-settings.png
@@ -137,6 +139,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Release Notes", "Release No
 		Documentation\Release Notes\Release-Notes-1.x.x.x.md = Documentation\Release Notes\Release-Notes-1.x.x.x.md
 		Documentation\Release Notes\Release-Notes-2.x.x.x.md = Documentation\Release Notes\Release-Notes-2.x.x.x.md
 		Documentation\Release Notes\Release-Notes-3.x.x.x.md = Documentation\Release Notes\Release-Notes-3.x.x.x.md
+		Documentation\Release Notes\Release-Notes-4.x.x.x.md = Documentation\Release Notes\Release-Notes-4.x.x.x.md
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nucleus.SAML.Client", "Nucleus.Special.Modules\Nucleus.SAML.Client\Nucleus.SAML.Client.csproj", "{9D9097B2-1F66-48BA-95AD-310F246EE6C7}"
@@ -192,8 +195,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Configuration", "Configurat
 		Documentation\Configuration\Api-Keys.md = Documentation\Configuration\Api-Keys.md
 		Documentation\Configuration\Api-Keys.png = Documentation\Configuration\Api-Keys.png
 		Documentation\Configuration\Configuration.md = Documentation\Configuration\Configuration.md
-		Documentation\Configuration\Install-Extensions.md = Documentation\Configuration\Install-Extensions.md
-		Documentation\Configuration\Install-Extensions.png = Documentation\Configuration\Install-Extensions.png
+		Documentation\Configuration\Extensions-Install.png = Documentation\Configuration\Extensions-Install.png
+		Documentation\Configuration\Extensions-Usage.png = Documentation\Configuration\Extensions-Usage.png
+		Documentation\Configuration\Extensions.md = Documentation\Configuration\Extensions.md
+		Documentation\Configuration\Extensions.png = Documentation\Configuration\Extensions.png
 		Documentation\Configuration\Lists.md = Documentation\Configuration\Lists.md
 		Documentation\Configuration\log-settings.png = Documentation\Configuration\log-settings.png
 		Documentation\Configuration\Logging.md = Documentation\Configuration\Logging.md
@@ -247,6 +252,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "controls", "controls", "{02
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Packaging", "Nucleus.Packaging\Nucleus.Packaging.csproj", "{495B43BD-5314-496A-ABDB-80408174BB4F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Modules.DataViewer", "Nucleus.Core.Modules\Nucleus.Modules.DataViewer\Nucleus.Modules.DataViewer.csproj", "{381695A9-FD5A-C0B5-5A9F-7959C771B323}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.AzureSmsCommunications", "Nucleus.Core.Modules\Nucleus.Extensions.AzureSmsCommunications\Nucleus.Extensions.AzureSmsCommunications.csproj", "{FB1E9015-0A20-4976-8257-CF1F6A0F1762}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.TwilioSms", "Nucleus.Core.Modules\Nucleus.Extensions.TwilioSms\Nucleus.Extensions.TwilioSms.csproj", "{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -482,6 +493,18 @@ Global
 		{495B43BD-5314-496A-ABDB-80408174BB4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{495B43BD-5314-496A-ABDB-80408174BB4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{495B43BD-5314-496A-ABDB-80408174BB4F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{381695A9-FD5A-C0B5-5A9F-7959C771B323}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{381695A9-FD5A-C0B5-5A9F-7959C771B323}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{381695A9-FD5A-C0B5-5A9F-7959C771B323}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{381695A9-FD5A-C0B5-5A9F-7959C771B323}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB1E9015-0A20-4976-8257-CF1F6A0F1762}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB1E9015-0A20-4976-8257-CF1F6A0F1762}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB1E9015-0A20-4976-8257-CF1F6A0F1762}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB1E9015-0A20-4976-8257-CF1F6A0F1762}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -540,6 +563,9 @@ Global
 		{4E18E14B-41B8-4C93-BD53-1E69DF2E2E82} = {CD49EF69-179E-461A-9C51-041EA3B901CE}
 		{214EC7E3-BC26-426A-8047-399025328701} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {3542AB19-07D1-46AE-8CC8-295F847A9741}
+		{381695A9-FD5A-C0B5-5A9F-7959C771B323} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
+		{FB1E9015-0A20-4976-8257-CF1F6A0F1762} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
+		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D84CD364-9C8E-400E-84AA-45562061ED44}

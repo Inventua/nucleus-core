@@ -122,6 +122,29 @@ public static class SiteExtensions
   }
 
   /// <summary>
+  /// Return the site's selected Sms client.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <returns>
+  /// The type name of the site's selected Sms client, or null if no client (provider) is selected.
+  /// </returns>
+  public static string GetSmsClientType(this Site site)
+  {
+    if (site.SiteSettings.TryGetValue(Site.SiteMailSettingKeys.SMS_CLIENT_TYPENAME, out string typeName))
+    {
+      if (String.IsNullOrEmpty(typeName))
+      {
+        return null;
+      }
+      else
+      {
+        return typeName;
+      }
+    }
+    return null;
+  }
+
+  /// <summary>
   /// Set the site's selected mail client.
   /// </summary>
   /// <param name="site"></param>
@@ -129,6 +152,16 @@ public static class SiteExtensions
   public static void SetMailClientType(this Site site, string mailClientType)
   {
     site.SiteSettings.TrySetValue(Site.SiteMailSettingKeys.MAIL_CLIENT_TYPENAME, mailClientType);
+  }
+
+  /// <summary>
+  /// Set the site's selected Sms client.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="smsClientType">The .NET type name (class and and assembly) of the Sms client.</param>
+  public static void SetSmsClientType(this Site site, string smsClientType)
+  {
+    site.SiteSettings.TrySetValue(Site.SiteMailSettingKeys.SMS_CLIENT_TYPENAME, smsClientType);
   }
 
   /// <summary>

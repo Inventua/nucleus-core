@@ -6,7 +6,7 @@ using Azure.Communication.Email;
 namespace Nucleus.Extensions.AzureEmailCommunications;
 
 /// <summary>
-/// Settings for the Twilio AzureEmailCommunications service.
+/// Settings for the Azure Email Communications service.
 /// </summary>
 public class AzureEmailCommunicationsOptions : IMailSettings
 {
@@ -23,26 +23,11 @@ public class AzureEmailCommunicationsOptions : IMailSettings
     public const string AZUREEMAILCOMMUNICATIONS_CONNECTIONSTRING = "mail:azureemailcommunications:connection-string";
   }
 
-
-  private string _connectionString;
-  
   /// <summary>
   /// Azure connection string
   /// </summary>
-  public string ConnectionString
-  {
-    get
-    {
-      return _connectionString;
-    }
-    set
-    {
-      if (value != UNCHANGED_CONNECTIONSTRING)
-      {
-        _connectionString = value;
-      }
-    }
-  }
+  public string ConnectionString { get; set; }
+
 
   /// <summary>
   /// Mail sender name (email address)

@@ -1,16 +1,16 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Azure.Communication.Email;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Mail;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Mail;
-using Microsoft.Extensions.Options;
 using Nucleus.Extensions.Razor;
-using Azure.Communication.Email;
 
 namespace Nucleus.Extensions.AzureEmailCommunications;
 
 /// <summary>
-/// Mail client for Twilio AzureEmailCommunications service.
+/// Mail client for AzureEmailCommunications service.
 /// </summary>
 [System.ComponentModel.DisplayName("Azure Email Communications")]
 public class AzureEmailCommunicationsClient : MailClientBase

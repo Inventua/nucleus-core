@@ -7,8 +7,8 @@
 -->
 <Project>
 	<PropertyGroup>
-    <VersionPrefix>3.0.0.5</VersionPrefix>
-		<VersionSuffix>alpha-1.82-7.5</VersionSuffix>
+    <VersionPrefix>3.0.0.6</VersionPrefix>
+		<VersionSuffix>alpha-3</VersionSuffix>
     <Authors>Inventua Pty Ltd</Authors>
 		<Product>Nucleus</Product>
 		<Copyright>© Inventua Pty Ltd</Copyright>

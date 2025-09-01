@@ -10,7 +10,7 @@
 
 <div class="nucleus-flex-fields">
   <SettingsControl caption="Database Type" helptext="Select your database type.">
-    @Html.DropDownListFor(model => model.DatabaseProvider, new SelectList(Model.DatabaseProviders), new { @data_target = "#site-databases", formaction = Url.AreaAction("Select", "SiteWizard", "Setup"), data_autopostbackevent = "change" })
+    @Html.DropDownListFor(model => model.DatabaseProvider, new SelectList(Model.DatabaseProviders), "(select)", new { @data_target = "#site-databases", formaction = Url.AreaAction("Select", "SiteWizard", "Setup"), data_autopostbackevent = "change" })
   </SettingsControl>
 
   @if (Model.DatabaseProvider != "Sqlite")
@@ -72,9 +72,9 @@
   </div>  
 }
 
-<SettingsControl caption="Connection string" helptext="Enter or modify your database connection string.">
+<SettingsControl class="mt-2" caption="Connection string" helptext="Enter or modify your database connection string.">
   @Html.TextAreaFor(model => model.DatabaseConnectionString, new { @rows = "3"})    
-  <button class="copy-connection-string nucleus-material-icon btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy connection string">&#xe14d;</button>    
+  <button class="copy-connection-string nucleus-material-icon outline btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy connection string">&#xe14d;</button>    
 </SettingsControl>
 
 <div class="nucleus-button-panel mt-auto">

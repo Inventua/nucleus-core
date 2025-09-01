@@ -1,20 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Configuration;
-using Nucleus.Abstractions.Models.Configuration;
-using Microsoft.Extensions.Options;
-using Nucleus.Data.Common;
 using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.Extensions.DependencyInjection;
+using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Data.Common;
 
 namespace Nucleus.Data.SqlServer
 {
   /// <summary>
-  /// SQL Server database provider for Nucleus.
+  /// SQL Server database provider.
   /// </summary>
   public class SqlServerProvider : IDatabaseProvider
   {
@@ -45,7 +39,7 @@ namespace Nucleus.Data.SqlServer
     public IServiceCollection AddDataProvider<TDataProvider>(IServiceCollection services, DatabaseConnectionOption options, string schemaName)
       where TDataProvider : Nucleus.Data.Common.DataProvider
     {
-      return AddSqlServer<TDataProvider>(services, options, schemaName);
+      return AddSqlServer<TDataProvider>(services);
     }
 
     /// <summary>
@@ -55,10 +49,8 @@ namespace Nucleus.Data.SqlServer
     /// </summary>
     /// <typeparam name="TDataProvider"></typeparam>
     /// <param name="services"></param>
-    /// <param name="options"></param>
-    /// <param name="schemaName"></param>
     /// <returns></returns>
-    static private IServiceCollection AddSqlServer<TDataProvider>(IServiceCollection services, DatabaseConnectionOption options, string schemaName)
+    static private IServiceCollection AddSqlServer<TDataProvider>(IServiceCollection services)
       where TDataProvider : Nucleus.Data.Common.DataProvider
     {
       services.AddTransient<Nucleus.Data.Common.DataProviderMigration<TDataProvider>, Nucleus.Data.SqlServer.SqlServerDataProviderMigration<TDataProvider>>();
@@ -67,22 +59,29 @@ namespace Nucleus.Data.SqlServer
       return services;
     }
 
+    /// <inheritDoc />
+    public System.Data.Common.DbConnection CreateConnection(string connectionString)
+    {
+      return new Microsoft.Data.SqlClient.SqlConnection(connectionString);
+    }
+
     /// <summary>
     /// Test the database connection.
     /// </summary>
     /// <param name="connectionString"></param>
     public void TestConnection(string connectionString)
     {
-      System.Data.Common.DbConnection connection = new Microsoft.Data.SqlClient.SqlConnection(connectionString);
+      using (System.Data.Common.DbConnection connection = CreateConnection(connectionString))
+      {
+        connection.Open();
 
-      connection.Open();
-
-      System.Data.Common.DbCommand command = connection.CreateCommand();
-      command.CommandText = "SELECT 1";
-
-      command.ExecuteNonQuery();
-
-      connection.Close();
+        using (System.Data.Common.DbCommand command = connection.CreateCommand())
+        {
+          command.CommandText = "SELECT 1";
+          command.ExecuteNonQuery();
+          connection.Close();
+        }
+      }
     }
 
     /// <summary>
@@ -92,15 +91,15 @@ namespace Nucleus.Data.SqlServer
     /// <returns></returns>
     public IEnumerable<string> ListDatabases(string connectionString)
     {
-      List<string> results = new();
+      List<string> results = [];
 
-      System.Data.Common.DbConnection connection = new Microsoft.Data.SqlClient.SqlConnection(connectionString);
+      using System.Data.Common.DbConnection connection = CreateConnection(connectionString);
       connection.Open();
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
       command.CommandText = "SELECT Name FROM sys.databases WHERE state_desc = 'ONLINE' AND name NOT IN('master', 'tempdb', 'model', 'msdb')";
 
-      System.Data.Common.DbDataReader reader = command.ExecuteReader();
+      using System.Data.Common.DbDataReader reader = command.ExecuteReader();
 
       try
       {
@@ -129,9 +128,9 @@ namespace Nucleus.Data.SqlServer
     /// </summary>
     public Dictionary<string, string> GetDatabaseInformation(DatabaseConnectionOption options, string schemaName)
     {
-      Dictionary<string, string> results = new();
+      Dictionary<string, string> results = [];
 
-      System.Data.Common.DbConnection connection = new Microsoft.Data.SqlClient.SqlConnection(options.ConnectionString);
+      System.Data.Common.DbConnection connection = CreateConnection(options.ConnectionString);
       connection.Open();
 
       results.Add("Server", ExecuteScalar(connection, "SELECT SERVERPROPERTY('ServerName')"));
@@ -145,10 +144,10 @@ namespace Nucleus.Data.SqlServer
 
       if (Convert.ToInt32(ExecuteScalar(connection, "SELECT COUNT(*) FROM sys.tables WHERE name='Schema';")) > 0)
       {
-        string schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", new System.Data.Common.DbParameter[] { new SqlParameter("@schemaName", schemaName) });
+        string schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", [new SqlParameter("@schemaName", schemaName)]);
         if (String.IsNullOrEmpty(schemaVersion) && schemaName == "*")
         {
-          schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", new System.Data.Common.DbParameter[] { new SqlParameter("@schemaName", "Nucleus.Core") });
+          schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", [new SqlParameter("@schemaName", "Nucleus.Core")]);
         }
         results.Add("Schema Version", schemaVersion);
       }
@@ -160,11 +159,11 @@ namespace Nucleus.Data.SqlServer
       return results;
     }
 
-    private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql)
+    private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql)
     {
       string result;
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
 
       command.CommandText = sql;
       result = Convert.ToString(command.ExecuteScalar());
@@ -172,12 +171,13 @@ namespace Nucleus.Data.SqlServer
       return result;
     }
 
-    private object ExecuteReader(System.Data.Common.DbConnection connection, string sql, string columnName)
+    private static object ExecuteReader(System.Data.Common.DbConnection connection, string sql, string columnName)
     {
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
 
       command.CommandText = sql;
-      System.Data.Common.DbDataReader reader = command.ExecuteReader();
+
+      using System.Data.Common.DbDataReader reader = command.ExecuteReader();
 
       try
       {
@@ -196,20 +196,18 @@ namespace Nucleus.Data.SqlServer
       }
     }
 
-    private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
+    private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
     {
       object result;
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
 
       command.CommandText = sql;
       command.Parameters.AddRange(parameters);
 
       result = command.ExecuteScalar();
 
-#pragma warning disable CS8603 // Possible null reference return.
       return result == null ? "" : result.ToString();
-#pragma warning restore CS8603 // Possible null reference return.
     }
   }
 }

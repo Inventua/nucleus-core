@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
@@ -8,6 +10,7 @@ using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.TaskScheduler;
+using Nucleus.Extensions;
 using Nucleus.Extensions.Logging;
 
 namespace Nucleus.Core.Services
@@ -22,14 +25,15 @@ namespace Nucleus.Core.Services
     private Timer Timer { get; set; }
     private ILogger<TaskScheduler> Logger { get; }
     private IScheduledTaskManager ScheduledTaskManager { get; }
-    
+
     private IOptions<MachineOptions> MachineOptions { get; }
 
     private IServiceProvider Services { get; }
     public RunningTaskQueue Queue { get; }
     public CancellationTokenSource CancellationTokenSource { get; } = new();
 
-    private DateTime SchedulerStartTime = DateTime.UtcNow;
+    private readonly DateTime SchedulerStartTime = DateTime.UtcNow;
+    private bool disposedValue;
 
     public TaskScheduler(IServiceProvider services, IScheduledTaskManager scheduledTaskManager, RunningTaskQueue queue, IOptions<MachineOptions> machineOptions, ILogger<TaskScheduler> logger)
     {
@@ -45,12 +49,14 @@ namespace Nucleus.Core.Services
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public Task StartAsync(CancellationToken cancellationToken)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
       this.Logger.LogInformation("The task scheduler is starting.");
       this.Timer = new(DoWork, null, TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(60));
 
-      return Task.CompletedTask;
+      await CreateDefaults();
+
+      return;
     }
 
     /// <summary>
@@ -67,10 +73,32 @@ namespace Nucleus.Core.Services
       return Task.CompletedTask;
     }
 
-    public void Dispose()
+    private async Task CreateDefaults()
     {
-      this.Timer?.Dispose();
-      this.Timer = null;
+      try
+      {
+        IEnumerable<ScheduledTask> configuredTasks = await this.ScheduledTaskManager.List();
+        IEnumerable<Type> installedTasks = await this.ScheduledTaskManager.ListBackgroundServices();
+
+        foreach (Type taskType in installedTasks
+          .Where(installedTask => !configuredTasks.Any(configuredTask => configuredTask.TypeName.Equals(installedTask.ShortTypeName()))))
+        {
+          if (this.Services.GetService(taskType) is IScheduledTask installedTask)
+          {
+            this.Logger.LogInformation("Creating default entry for scheduled task '{taskName}'", taskType.GetFriendlyName());
+            ScheduledTask defaultEntry = installedTask.CreateDefault();
+
+            if (defaultEntry != null && !configuredTasks.Any(configuredTask => configuredTask.Name.Equals(defaultEntry.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+              await this.ScheduledTaskManager.Save(defaultEntry);
+            }
+          }
+        }
+      }
+      catch (Exception e)
+      {
+        this.Logger.LogError(e, "Error creating default scheduled tasks.");
+      }
     }
 
     private void DoWork(object state)
@@ -186,7 +214,7 @@ namespace Nucleus.Core.Services
       this.Queue.Remove(runningTask.ScheduledTask);
     }
 
-    private DateTime CalculateInterval(DateTime thisRunDateTime, ScheduledTask.Intervals intervalType, int interval)
+    private static DateTime CalculateInterval(DateTime thisRunDateTime, ScheduledTask.Intervals intervalType, int interval)
     {
       switch (intervalType)
       {
@@ -242,11 +270,13 @@ namespace Nucleus.Core.Services
     {
       using (System.Runtime.Loader.AssemblyLoadContext.ContextualReflectionScope scope = Nucleus.Core.Plugins.AssemblyLoader.EnterExtensionContext(task.TypeName))
       {
-        ScheduledTaskHistory history = new();
-        history.ScheduledTaskId = task.Id;
-        history.Server = this.MachineOptions.Value.MachineName;
-        history.StartDate = DateTime.UtcNow;
-        history.Status = ScheduledTaskProgress.State.None;
+        ScheduledTaskHistory history = new()
+        {
+          ScheduledTaskId = task.Id,
+          Server = this.MachineOptions.Value.MachineName,
+          StartDate = DateTime.UtcNow,
+          Status = ScheduledTaskProgress.State.None
+        };
 
         await this.ScheduledTaskManager.SaveHistory(history);
 
@@ -268,9 +298,7 @@ namespace Nucleus.Core.Services
           return;
         }
 
-        IScheduledTask taskService = service as IScheduledTask;
-
-        if (taskService == null)
+        if (service is not IScheduledTask taskService)
         {
           this.Logger.LogError("Unable to create an instance of '{TypeName}' because it does not implement IScheduledTask", task.TypeName);
           await LogTaskFailed(history);
@@ -314,6 +342,28 @@ namespace Nucleus.Core.Services
           this.Logger.LogInformation("The '{scheduledTaskName}' task failed: {message}.", sender.ScheduledTask.Name, progress.Message);
           break;
       }
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (!disposedValue)
+      {
+        if (disposing)
+        {
+          // dispose managed state (managed objects)
+          this.Timer?.Dispose();
+          this.Timer = null;
+        }
+
+        disposedValue = true;
+      }
+    }
+
+    public void Dispose()
+    {
+      // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
+      Dispose(disposing: true);
+      GC.SuppressFinalize(this);
     }
   }
 }

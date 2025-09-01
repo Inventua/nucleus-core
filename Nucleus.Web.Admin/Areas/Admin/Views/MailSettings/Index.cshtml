@@ -1,50 +1,99 @@
-﻿@model Nucleus.Web.ViewModels.Admin.MailSettings
-<h1 class="nucleus-control-panel-heading">Mail Settings</h1>
+﻿@model Nucleus.Web.Admin.ViewModels.CommunicationSettings
+<h1 class="nucleus-control-panel-heading">Communications Settings</h1>
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/mail-providers/">&#xe887;</a>
 @using (Html.BeginAreaForm("SelectMailClient", "MailSettings", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage", @autocomplete = "off", @enctype = "multipart/form-data" }))
 {
-  <fieldset class="flex-grow-1 mail-provider">
-    <SettingsControl caption="Default Mail Client" helptext="Select the type of mail client that your site uses.">
-      @Html.DropDownListFor(model => model.DefaultMailClientTypeName, new SelectList(Model.AvailableMailClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
-    </SettingsControl>
-    @if (!String.IsNullOrEmpty(Model.SettingsPath))
-    {
-      @await Html.PartialAsync(Model.SettingsPath, Model.Settings, Model.SettingsViewData)
-    }
-  </fieldset>
-  <div class="alert alert-success">
-    <h3>Send Test Message</h3>
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="Email Address" helptext="Enter an email address.">
-        @Html.TextBoxFor(model => model.SendTestMailTo)
-      </SettingsControl>
-      <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestMailSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
-    </div>
-  </div>
+  <Tab>
+    <TabItem target="#mail-settings" caption="Email" active="true"></TabItem>
+    <TabItem target="#sms-settings" caption="SMS"></TabItem>
+  </Tab>
+  <TabContent>
+    <TabPanel id="mail-settings" active="true">
+
+      <fieldset class="flex-grow-1 mail-provider">
+        <SettingsControl caption="Default Mail Client" helptext="Select the type of mail client that your site uses.">
+          @Html.DropDownListFor(model => model.MailSettings.DefaultClientTypeName, new SelectList(Model.MailSettings.AvailableClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
+        </SettingsControl>
+        @Html.HiddenFor(model => model.MailSettings.SettingsClassType)
+        @if (!String.IsNullOrEmpty(Model.MailSettings.SettingsPath))
+        {
+          @await Html.PartialAsync(Model.MailSettings.SettingsPath, Model.MailSettings.Settings, Model.MailSettings.SettingsViewData)
+        }
+      </fieldset>
+      <div class="alert alert-success">
+        <h3>Send Test Message</h3>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Email Address" helptext="Enter an email address.">
+            @Html.TextBoxFor(model => model.MailSettings.SendTestTo)
+          </SettingsControl>
+          <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestMailSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
+        </div>
+      </div>
+    </TabPanel>
+
+    <TabPanel id="sms-settings">
+      <fieldset class="flex-grow-1 sms-provider">
+        <SettingsControl caption="Default Sms Client" helptext="Select the type of sms client that your site uses.">
+          @Html.DropDownListFor(model => model.SmsSettings.DefaultClientTypeName, new SelectList(Model.SmsSettings.AvailableClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
+        </SettingsControl>
+        @Html.HiddenFor(model => model.SmsSettings.SettingsClassType)
+        @if (!String.IsNullOrEmpty(Model.SmsSettings.SettingsPath))
+        {
+          @await Html.PartialAsync(Model.SmsSettings.SettingsPath, Model.SmsSettings.Settings, Model.SmsSettings.SettingsViewData)
+        }
+      </fieldset>
+      <div class="alert alert-success">
+        <h3>Send Test Message</h3>
+        <div class="nucleus-flex-fields">
+          <SettingsControl caption="Sms Number" helptext="Enter a mobile phone number.">
+            @Html.TextBoxFor(model => model.SmsSettings.SendTestTo)
+          </SettingsControl>
+          <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestSmsSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
+        </div>
+      </div>
+
+    </TabPanel>
+  </TabContent>
   <div>
     <button type="submit" class="btn btn-primary nucleus-show-progress nucleus-show-progress-after" formaction="@Url.AreaAction("Save", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Save Changes</button>
   </div>
 }
 <script>
-jQuery(function()
-{
-  let controlPanelHelpLink = jQuery('#nucleus-control-panel-helpbutton');
-  if (controlPanelHelpLink.length !== 0)
+  jQuery(function()
   {
-    // set help icon
-    let helpLink = jQuery('.mail-provider .nucleus-help-url').first();
-      
-    if (helpLink.length !== 0)
+    //alert('1');
+    _setHelpLink();
+    jQuery('button[data-bs-toggle="tab"][data-bs-target="#mail-settings"], button[data-bs-toggle="tab"][data-bs-target="#sms-settings"]')
+      .on('shown.bs.tab', _setHelpLink);
+
+    function _setHelpLink()
     {
-      controlPanelHelpLink.attr('href', helpLink.attr('href'));
-      controlPanelHelpLink.removeClass('collapse');
-      helpLink.remove();
+      var helpLink;
+      let controlPanelHelpLink = jQuery('#nucleus-control-panel-helpbutton');
+      if (controlPanelHelpLink.length !== 0)
+      {
+        // set help icon. this code runs after a user selects an email or SMS provider from the drop-down lists
+        if (jQuery('#mail-settings').is(':visible'))
+        {
+          helpLink = jQuery('.mail-provider .nucleus-help-url').first();
+        }
+        else
+        {
+          helpLink = jQuery('.sms-provider .nucleus-help-url').first();
+        }
+
+        if (helpLink.length !== 0)
+        {
+          controlPanelHelpLink.attr('href', helpLink.attr('href'));
+          controlPanelHelpLink.removeClass('collapse');
+          helpLink.hide();
+        }
+        else
+        {
+          controlPanelHelpLink.attr('href', 'https://www.nucleus-cms.com/mail-providers/');
+          controlPanelHelpLink.removeClass('collapse');
+        }
+      }
     }
-    else
-    {
-      controlPanelHelpLink.attr('href', 'https://www.nucleus-cms.com/mail-providers/');
-      controlPanelHelpLink.removeClass('collapse');
-    }
-  }
-});
+  });
 </script>

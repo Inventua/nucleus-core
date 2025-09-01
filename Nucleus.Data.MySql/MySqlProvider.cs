@@ -10,12 +10,13 @@ using Nucleus.Extensions;
 using Nucleus.Data.Common;
 using Nucleus.Data.EntityFramework;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
 
 namespace Nucleus.Data.MySql
 {
 
 	/// <summary>
-	/// 
+	/// Database provider for MySql.
 	/// </summary>
 	public class MySqlProvider : IDatabaseProvider
 	{
@@ -46,20 +47,18 @@ namespace Nucleus.Data.MySql
 		public IServiceCollection AddDataProvider<TDataProvider>(IServiceCollection services, DatabaseConnectionOption options, string schemaName) 
 			where TDataProvider : Nucleus.Data.Common.DataProvider
 		{
-			return AddMySql<TDataProvider>(services, options, schemaName);
+			return AddMySql<TDataProvider>(services);
 		}
 
-		/// <summary>
-		/// Add MySql data provider objects to the service collection for the data provider specified by TDataProvider if configuration 
-		/// contains an entry specifying that the data provider uses SqlServer.  This overload allows callers to specify their schema name instead 
-		/// if using the default.
-		/// </summary>
-		/// <typeparam name="TDataProvider"></typeparam>
-		/// <param name="services"></param>
-		/// <param name="options"></param>
-		/// <param name="schemaName"></param>
-		/// <returns></returns>
-		private IServiceCollection AddMySql<TDataProvider>(IServiceCollection services, DatabaseConnectionOption options, string schemaName)
+    /// <summary>
+    /// Add MySql data provider objects to the service collection for the data provider specified by TDataProvider if configuration 
+    /// contains an entry specifying that the data provider uses SqlServer.  This overload allows callers to specify their schema name instead 
+    /// if using the default.
+    /// </summary>
+    /// <typeparam name="TDataProvider"></typeparam>
+    /// <param name="services"></param>
+    /// <returns></returns>
+    private static IServiceCollection AddMySql<TDataProvider>(IServiceCollection services)
 			where TDataProvider : Nucleus.Data.Common.DataProvider
 		{
 			// add MySql data provider objects to the services collection.
@@ -68,16 +67,22 @@ namespace Nucleus.Data.MySql
 			return services;		
 		}
 
+    /// <inheritDoc />
+    public System.Data.Common.DbConnection CreateConnection(string connectionString)
+    {
+      return new MySqlConnector.MySqlConnection(connectionString);
+    }
+
     /// <summary>
     /// Test the database connection string.
     /// </summary>
     /// <param name="connectionString"></param>
     public void TestConnection(string connectionString)
     {
-      System.Data.Common.DbConnection connection = new MySqlConnector.MySqlConnection(connectionString);
+      using System.Data.Common.DbConnection connection = CreateConnection(connectionString);
       connection.Open();
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
       command.CommandText = "SELECT 1;";
 
       command.ExecuteNonQuery();
@@ -92,15 +97,15 @@ namespace Nucleus.Data.MySql
     /// <returns></returns>
     public IEnumerable<string> ListDatabases(string connectionString)
     {
-      List<string> results = new();
+      List<string> results = [];
 
-      System.Data.Common.DbConnection connection = new MySqlConnector.MySqlConnection(connectionString);
+      using System.Data.Common.DbConnection connection = CreateConnection(connectionString);
       connection.Open();
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
       command.CommandText = "SELECT schema_name AS Name FROM INFORMATION_SCHEMA.schemata WHERE schema_name NOT IN ('information_schema', 'mysql', 'performance_schema', 'sys');";
 
-      System.Data.Common.DbDataReader reader = command.ExecuteReader();
+      using System.Data.Common.DbDataReader reader = command.ExecuteReader();
 
       try
       {
@@ -129,9 +134,9 @@ namespace Nucleus.Data.MySql
     /// </summary>
     public Dictionary<string, string> GetDatabaseInformation(DatabaseConnectionOption options, string schemaName)
 		{
-			Dictionary<string, string> results = new();
+      Dictionary<string, string> results = [];
 
-			System.Data.Common.DbConnection connection = new MySqlConnector.MySqlConnection(options.ConnectionString);
+			using System.Data.Common.DbConnection connection = CreateConnection(options.ConnectionString);
 			connection.Open();
 
 			results.Add("Server", ExecuteScalar(connection, "SELECT @@hostname;"));
@@ -140,17 +145,17 @@ namespace Nucleus.Data.MySql
 
       if (Convert.ToInt32(ExecuteScalar(connection, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='Schema'")) > 0)
       {
-        string schemaVersion = ExecuteScalar(connection, $"SELECT `SchemaVersion` FROM `Schema` WHERE `SchemaName`=@schemaName;", new System.Data.Common.DbParameter[] { new MySqlConnector.MySqlParameter("@schemaName", schemaName) });
+        string schemaVersion = ExecuteScalar(connection, $"SELECT `SchemaVersion` FROM `Schema` WHERE `SchemaName`=@schemaName;", [new MySqlConnector.MySqlParameter("@schemaName", schemaName)]);
         if (String.IsNullOrEmpty(schemaVersion) && schemaName == "*")
         {
-          schemaVersion = ExecuteScalar(connection, $"SELECT `SchemaVersion` FROM `Schema` WHERE `SchemaName`=@schemaName;", new System.Data.Common.DbParameter[] { new MySqlConnector.MySqlParameter("@schemaName", "Nucleus.Core") });
+          schemaVersion = ExecuteScalar(connection, $"SELECT `SchemaVersion` FROM `Schema` WHERE `SchemaName`=@schemaName;", [new MySqlConnector.MySqlParameter("@schemaName", "Nucleus.Core")]);
         }
         results.Add("Schema Version", schemaVersion);
       }
 
       results.Add("Size", 
 				ExecuteScalar(connection, "SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 1) AS 'database_size' FROM information_schema.tables WHERE table_schema = @dbname;", 
-				new System.Data.Common.DbParameter[] { new MySqlConnector.MySqlParameter("@dbname", connection.Database) }).ToString() + "MB");
+				[new MySqlConnector.MySqlParameter("@dbname", connection.Database)]).ToString() + "MB");
 
 #pragma warning disable CS8604 // Possible null reference argument.
 			results.Add("Software", ExecuteReader(connection, "SHOW VARIABLES where variable_name='version_comment';", "Value").ToString());
@@ -161,16 +166,16 @@ namespace Nucleus.Data.MySql
 			return results;
 		}
 
-		private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql)
+		private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql)
 		{
-			return ExecuteScalar(connection, sql, new System.Data.Common.DbParameter[] { });
+			return ExecuteScalar(connection, sql, []);
 		}
 
-		private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
+		private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
 		{
 			object? result;
 
-			System.Data.Common.DbCommand command = connection.CreateCommand();
+			using System.Data.Common.DbCommand command = connection.CreateCommand();
 
 			command.CommandText = sql;
 			command.Parameters.AddRange(parameters);
@@ -182,12 +187,12 @@ namespace Nucleus.Data.MySql
 #pragma warning restore CS8603 // Possible null reference return.
 		}
 
-		private object ExecuteReader(System.Data.Common.DbConnection connection, string sql, string columnName)
+		private static object ExecuteReader(System.Data.Common.DbConnection connection, string sql, string columnName)
 		{
-			System.Data.Common.DbCommand command = connection.CreateCommand();
+			using System.Data.Common.DbCommand command = connection.CreateCommand();
 
 			command.CommandText = sql;
-			System.Data.Common.DbDataReader reader = command.ExecuteReader();
+			using System.Data.Common.DbDataReader reader = command.ExecuteReader();
 
 			try
 			{

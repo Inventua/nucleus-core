@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json;
 
 namespace Nucleus.Core.Services;
@@ -13,7 +16,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
 {
   private HttpClient HttpClient { get; }
 
-  private static Func<HttpRequestMessage, HttpRequestMessage> NullCallback = (HttpRequestMessage msg) => { return msg; };
+  private readonly static Func<HttpRequestMessage, HttpRequestMessage> NullCallback = (HttpRequestMessage msg) => { return msg; };
 
   public RestApiClient(HttpClient httpClient)
   {
@@ -58,7 +61,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
       throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
     }
 
-    return JsonConvert.DeserializeObject<T>(await response.Content.ReadAsStringAsync());    
+    return JsonConvert.DeserializeObject<T>(await response.Content.ReadAsStringAsync(cancellationToken));    
   }
 
   public async Task<HttpResponseMessage> GetResponse(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
@@ -133,7 +136,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
       throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
     }
 
-    return await response.Content.ReadAsStreamAsync();
+    return await response.Content.ReadAsStreamAsync(cancellationToken);
   }
 
   public async Task<string> GetResponseAsString(string baseUrl, string relativePath, HttpMethod httpMethod, string apiMethod, object content, CancellationToken cancellationToken)
@@ -174,7 +177,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
       throw new HttpRequestException(response.ReasonPhrase, null, response.StatusCode);
     }
 
-    return await response.Content.ReadAsStringAsync();
+    return await response.Content.ReadAsStringAsync(cancellationToken);
   }
 
 
@@ -195,16 +198,37 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return request;
   }
 
-  private static string BuildQueryString(string apiMethod, object content)
+  private static string BuildQueryString(string apiMethod, object query)
   {
-    if (content != null)
+    if (query != null)
     {
-      Microsoft.AspNetCore.Http.Extensions.QueryBuilder builder = new
-      (
-        content.GetType()
-          .GetProperties()
-          .Select(x => new KeyValuePair<string, string>(x.Name, x.GetValue(content, null).ToString()))
-      );
+      Microsoft.AspNetCore.Http.Extensions.QueryBuilder builder;
+
+      if (query is string stringQuery)
+      {
+        if (!stringQuery.StartsWith('?'))
+        {
+          stringQuery = '?' + stringQuery;
+        }
+        return stringQuery.ToString();
+      }
+      else if (query is Dictionary<string, string> stringDictionary)
+      {
+        builder = new(stringDictionary);        
+      }
+      else if (query is Dictionary<string, StringValues> valuesDictionary)
+      {
+        builder = new(valuesDictionary);
+      }
+      else
+      {
+        builder = new
+        (
+          query.GetType()
+            .GetProperties()
+            .Select(x => new KeyValuePair<string, string>(x.Name, x.GetValue(query, null).ToString()))
+        );
+      }
 
       apiMethod += builder.ToQueryString();
     }
@@ -212,7 +236,7 @@ public class RestApiClient : Nucleus.Abstractions.IRestApiClient
     return apiMethod;
   }
 
-  private static HttpContent BuildJsonContent(object content)
+  private static StringContent BuildJsonContent(object content)
   {
     // JsonContent.Create does not set the content-length header
     // return content == null ? null : JsonContent.Create(content);

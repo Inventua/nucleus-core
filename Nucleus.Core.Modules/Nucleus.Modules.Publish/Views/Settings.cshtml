@@ -4,7 +4,7 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 @Html.AddStyle("~#/settings.css")
-@using (Html.BeginNucleusForm("Settings", "Admin", "Publish", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+@using (Html.BeginNucleusForm("Settings", "Admin", "Publish", FormMethod.Post, new { @class = "flex-1 overflow-auto", @enctype = "multipart/form-data" }))
 {
 	<Tab>
 		<TabItem target="#article-list" caption="Articles" active="true"></TabItem>
@@ -20,10 +20,12 @@
 				</button>
 			</div>
 
-			<table class="Articles">
+      <div class="flex-1 overflow-auto articles-list">
+			<table class="table table-sm table-striped table-sticky-headers Articles">
         <thead>
 				<tr>
 					<th>Title</th>
+          <th colspan="2"></th>
 				</tr>
         </thead>
         <tbody>
@@ -41,6 +43,7 @@
 				}
         </tbody>
 			</table>
+      </div>
 		</TabPanel>
 		<TabPanel id="publish-settings">
 			<fieldset role="group" aria-labelledby="heading">

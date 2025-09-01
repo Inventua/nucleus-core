@@ -1,0 +1,20 @@
+[
+  {
+    "outputFileName": "settings.min.js",
+    "inputFiles": [
+      "settings.js"
+    ]
+  },
+  {
+    "outputFileName": "settings.min.css",
+    "inputFiles": [
+      "settings.css"
+    ]
+  },
+  {
+    "outputFileName": "viewer.min.css",
+    "inputFiles": [
+      "viewer.css"
+    ]
+  }
+]

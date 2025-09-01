@@ -48,8 +48,13 @@ namespace Nucleus.Abstractions.Models
       /// <summary>
       /// Selected mail client typename
       /// </summary>
-      public const string MAIL_CLIENT_TYPENAME = "mail:default-mail-client-type";      
-		}
+      public const string MAIL_CLIENT_TYPENAME = "mail:default-mail-client-type";
+
+      /// <summary>
+      /// Selected SMS client typename
+      /// </summary>
+      public const string SMS_CLIENT_TYPENAME = "mail:default-sms-client-type";
+    }
 
 		/// <summary>
 		/// SiteSettings keys for search settings.

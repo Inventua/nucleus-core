@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.MailTemplateIndex
+﻿@model Nucleus.Web.Admin.ViewModels.MailTemplateIndex
 @using (Html.BeginAreaForm("List", "MailTemplates", "Admin", FormMethod.Post, new { @data_target = ".nucleus-index-items", @autocomplete = "off" }))
 {
 	@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.MailTemplates, propertyName = "MailTemplates", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })

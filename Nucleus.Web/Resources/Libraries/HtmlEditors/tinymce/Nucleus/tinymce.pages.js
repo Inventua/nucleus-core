@@ -1,4 +1,5 @@
-﻿tinymce.util.Tools.resolve("tinymce.PluginManager").add("pages", function (editor, url)
+﻿/*! tinymce.pages | Nucleus "insert page" plugin for TinyMCE | (c) Inventua Pty Ltd.  www.nucleus-cms.com */
+tinymce.util.Tools.resolve("tinymce.PluginManager").add("pages", function (editor, url)
 {
 	var buildInsertPageModal = function (targetSelector)
 	{

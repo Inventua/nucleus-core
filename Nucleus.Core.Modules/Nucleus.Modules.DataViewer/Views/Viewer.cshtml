@@ -1,0 +1,11 @@
+﻿@model Nucleus.Modules.DataViewer.ViewModels.Viewer
+@using Nucleus.Abstractions
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.Modules.DataViewer.ViewModels
+@Html.AddStyle("~#/viewer.css")
+@if (!String.IsNullOrEmpty(Model.Message))
+{
+  <div class="alert alert-info">@Model.Message</div>
+}
+@await Html.PartialAsync(@Model.Layout, Model)

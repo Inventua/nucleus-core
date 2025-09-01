@@ -3,7 +3,7 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Modules.Forums.ViewModels
-@using (Html.BeginNucleusForm("SelectGroupAttachmentsFolder", "ForumsAdmin", "Forums", FormMethod.Post, new { @data_target = "form.parent()", @autocomplete = "off" }))
+@using (Html.BeginNucleusForm("SelectGroupAttachmentsFolder", "ForumsAdmin", "Forums", FormMethod.Post, new { @class = "flex-1 overflow-auto", @data_target = "form.parent()", @autocomplete = "off" }))
 {
 	<div class="nucleus-form-tools">
 		<div class="position-absolute m-1 top-0 end-0">
@@ -115,7 +115,7 @@
             <input type="submit" formaction="@Url.NucleusAction("NewForum", "ForumsAdmin", "Forums")" value="Add Forum" data-target="#ForumEditor" class="btn btn-primary" />
           </div>
 
-          <div id="ForumList" class="overflow-auto">
+          <div id="ForumList" class="flex-1 overflow-auto">
             @await Html.PartialAsync("_ForumList.cshtml", Model)
           </div>
         </fieldset>

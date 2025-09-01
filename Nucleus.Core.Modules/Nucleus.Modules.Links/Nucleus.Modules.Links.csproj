@@ -44,6 +44,7 @@
 
   <ItemGroup>
     <Content Include="license.txt" />
+    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.02.json" />
     <EmbeddedResource Include="viewer.css" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />

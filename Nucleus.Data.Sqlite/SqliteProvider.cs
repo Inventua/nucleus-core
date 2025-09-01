@@ -1,15 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Configuration;
 using Nucleus.Abstractions.Models.Configuration;
-using Nucleus.Extensions;
 using Nucleus.Data.Common;
-using Microsoft.Extensions.Options;
-using Microsoft.Data.Sqlite;
+using Nucleus.Extensions;
 
 namespace Nucleus.Data.Sqlite
 {
@@ -66,17 +60,23 @@ namespace Nucleus.Data.Sqlite
 			return services;			
 		}
 
+    /// <inheritDoc />
+    public System.Data.Common.DbConnection CreateConnection(string connectionString)
+    {
+      return new Microsoft.Data.Sqlite.SqliteConnection(FolderOptions.Parse(connectionString));
+    }
+
     /// <summary>
     /// Test the database connection.
     /// </summary>
     /// <param name="connectionString"></param>
     public void TestConnection(string connectionString)
     {
-      System.Data.Common.DbConnection connection = new Microsoft.Data.Sqlite.SqliteConnection(Nucleus.Abstractions.Models.Configuration.FolderOptions.Parse(connectionString));
+      using System.Data.Common.DbConnection connection = CreateConnection(connectionString);
 
       connection.Open();
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
       command.CommandText = "SELECT 1";
 
       command.ExecuteNonQuery();
@@ -92,7 +92,7 @@ namespace Nucleus.Data.Sqlite
     public IEnumerable<string> ListDatabases(string connectionString)
     {
       // Sqlite doesn't have the concept of databases
-      return new string[] { };
+      return [];
     }
 
     /// <summary>
@@ -101,9 +101,9 @@ namespace Nucleus.Data.Sqlite
     /// </summary>
     public Dictionary<string, string> GetDatabaseInformation(DatabaseConnectionOption options, string schemaName)
 		{
-			Dictionary<string, string> results = new();
+			Dictionary<string, string> results = [];
 
-      System.Data.Common.DbConnection connection = new Microsoft.Data.Sqlite.SqliteConnection(Nucleus.Abstractions.Models.Configuration.FolderOptions.Parse(options.ConnectionString));
+      using System.Data.Common.DbConnection connection = CreateConnection(options.ConnectionString);
       
       connection.Open();
 
@@ -116,10 +116,10 @@ namespace Nucleus.Data.Sqlite
 
       if (Convert.ToInt32(ExecuteScalar(connection, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='Schema'")) > 0)
       {
-        string schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", new System.Data.Common.DbParameter[] { new Microsoft.Data.Sqlite.SqliteParameter("@schemaName", schemaName) });
+        string schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", [new Microsoft.Data.Sqlite.SqliteParameter("@schemaName", schemaName)]);
         if (String.IsNullOrEmpty(schemaVersion) && schemaName == "*")
         {
-          schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", new System.Data.Common.DbParameter[] { new Microsoft.Data.Sqlite.SqliteParameter("@schemaName", "Nucleus.Core") });
+          schemaVersion = ExecuteScalar(connection, $"SELECT [SchemaVersion] FROM [Schema] WHERE [SchemaName]=@schemaName;", [new Microsoft.Data.Sqlite.SqliteParameter("@schemaName", "Nucleus.Core")]);
         }
         results.Add("Schema Version", schemaVersion);
       }
@@ -152,7 +152,7 @@ namespace Nucleus.Data.Sqlite
 		{
 			string result;
 
-			System.Data.Common.DbCommand command = connection.CreateCommand();
+			using System.Data.Common.DbCommand command = connection.CreateCommand();
 
 			command.CommandText = sql;
 			result = Convert.ToString(command.ExecuteScalar());
@@ -160,21 +160,18 @@ namespace Nucleus.Data.Sqlite
 			return result;
 		}
 
-    private string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
+    private static string ExecuteScalar(System.Data.Common.DbConnection connection, string sql, System.Data.Common.DbParameter[] parameters)
     {
       object result;
 
-      System.Data.Common.DbCommand command = connection.CreateCommand();
+      using System.Data.Common.DbCommand command = connection.CreateCommand();
 
       command.CommandText = sql;
       command.Parameters.AddRange(parameters);
 
       result = command.ExecuteScalar();
 
-#pragma warning disable CS8603 // Possible null reference return.
       return result == null ? "" : result.ToString();
-#pragma warning restore CS8603 // Possible null reference return.
     }
-
   }
 }

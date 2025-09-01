@@ -60,8 +60,8 @@ body
 }
 
 .nucleus-adminpage .monaco-editor
-{ 
-  position: absolute !important; 
+{
+  position: absolute !important;
 }
 
 /*  styles for elements within an admin page or settings editor popup */
@@ -248,7 +248,7 @@ body
 {
   /* we use min-width and max-width instead of just width because flex can override width, but respects min/max width */
   min-width: var(--control-panel-sidebar-size);
-  max-width: var(--control-panel-sidebar-size);  
+  max-width: var(--control-panel-sidebar-size);
   margin: 0;
   color: white;
   display: flex;
@@ -414,12 +414,12 @@ body
   display: none;
 }
 
-.control-panel-dock-top .dock-left-btn, [data-bs-theme=dark] .theme-light-btn 
+.control-panel-dock-top .dock-left-btn, [data-bs-theme=dark] .theme-light-btn
 {
   display: block;
 }
 
-.control-panel-dock-top .dock-top-btn, [data-bs-theme=dark] .theme-dark-btn 
+.control-panel-dock-top .dock-top-btn, [data-bs-theme=dark] .theme-dark-btn
 {
   display: none;
 }
@@ -437,7 +437,7 @@ body
 ul.nucleus-control-panel-items li
 {
   font-size: 0.75rem;
-  list-style-type: none;  
+  list-style-type: none;
   vertical-align: top;
   position: relative;
 }
@@ -545,20 +545,20 @@ ul.nucleus-control-panel-items button
   gap: 0.25rem;
 }
 
-.nucleus-control-panel-content-header h1
-{
-  flex: 1;
-}
+  .nucleus-control-panel-content-header h1
+  {
+    flex: 1;
+  }
 
-.nucleus-control-panel-content-header .btn
-{
-  text-decoration: none;
-  z-index: 1000;
-  cursor: pointer;
-  font-size: 1.3rem;
-  padding: 0.25rem;
-  border: 0;
-}
+  .nucleus-control-panel-content-header .btn
+  {
+    text-decoration: none;
+    z-index: 1000;
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 0.25rem;
+    border: 0;
+  }
 
 .nucleus-btn-page-back
 {
@@ -628,7 +628,7 @@ ul.nucleus-control-panel-items button
       padding: 4px 8px;
       text-decoration: none;
       margin: 0;
-      color: var(--bs-emphasis-color); 
+      color: var(--bs-emphasis-color);
       display: flex;
     }
 
@@ -658,11 +658,11 @@ ul.nucleus-control-panel-items button
     color: white !important;
   }
 
-  .nucleus-index-items li.selected a .text-success, 
-  .nucleus-index-items li a:hover .text-success, .nucleus-index-items li a:focus .text-success
-  {
-    color: #87F42E!important;
-  }
+    .nucleus-index-items li.selected a .text-success,
+    .nucleus-index-items li a:hover .text-success, .nucleus-index-items li a:focus .text-success
+    {
+      color: #87F42E !important;
+    }
 
   .nucleus-index-items li.selected, .nucleus-index-items li.selected a:hover, .nucleus-index-items li.selected a:focus,
   .nucleus-page-list li.selected, .nucleus-page-list li.selected a:hover, .nucleus-page-list li.selected a:focus
@@ -722,59 +722,59 @@ ul.nucleus-control-panel-items button
   background-color: black;
 }
 
-  .nucleus-page-list > ul
+.nucleus-page-list > ul
+{
+  padding: 0 !important;
+  margin: 0 !important;
+  max-height: 12rem !important;
+  overflow: auto !important;
+  border: solid 1px #333 !important;
+  position: absolute !important;
+  background-color: var(--bs-body-bg) !important;
+  flex-grow: 1 !important;
+  width: 100% !important;
+  z-index: 1 !important;
+}
+
+[data-bs-theme=dark] .nucleus-page-list > ul
+{
+  border: var(--forms-input-border);
+}
+
+.nucleus-page-list .nucleus-page-list-selected
+{
+  border: solid 1px #767676 !important;
+  border-radius: 2px !important;
+  padding: 0 3px !important;
+  flex-grow: 1 !important;
+}
+
+.nucleus-page-list ul ul
+{
+  width: 100% !important;
+}
+
+.nucleus-page-list li
+{
+  opacity: 0.9 !important;
+  cursor: default !important;
+  list-style-type: none !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+}
+
+  .nucleus-page-list li a
   {
-    padding: 0 !important;
-    margin: 0 !important;
-    max-height: 12rem !important;
-    overflow: auto !important;
-    border: solid 1px #333 !important;
-    position: absolute !important;
-    background-color: var(--bs-body-bg)!important;
+    color: inherit !important;
+  }
+
+  .nucleus-page-list li a, .nucleus-page-list li span
+  {
+    padding: 4px !important;
+    font-size: inherit !important;
     flex-grow: 1 !important;
-    width: 100% !important;
-    z-index: 1 !important;
+    text-decoration: none !important;
   }
-
-  [data-bs-theme=dark] .nucleus-page-list > ul
-  {
-    border: var(--forms-input-border);
-  }
-
-  .nucleus-page-list .nucleus-page-list-selected
-  {
-    border: solid 1px #767676 !important;
-    border-radius: 2px !important;
-    padding: 0 3px !important;
-    flex-grow: 1 !important;
-  }
-
-  .nucleus-page-list ul ul
-  {
-    width: 100% !important;
-  }
-
-  .nucleus-page-list li
-  {
-    opacity: 0.9 !important;
-    cursor: default !important;
-    list-style-type: none !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-  }
-
-    .nucleus-page-list li a
-    {
-      color: inherit !important;
-    }
-
-    .nucleus-page-list li a, .nucleus-page-list li span
-    {
-      padding: 4px !important;
-      font-size: inherit !important;
-      flex-grow: 1 !important;
-      text-decoration: none !important;      
-    }
 
 .nucleus-admin-content .nucleus-editor-panel
 {
@@ -843,97 +843,97 @@ ul.nucleus-control-panel-items button
     align-items: stretch;
     transition: background-color ease-in 0.2s, color ease-in 0.2s;
   }
-    
-  
-  [data-bs-theme=dark] .nucleus-admin-content .style-selector > div.content-area button
+
+
+[data-bs-theme=dark] .nucleus-admin-content .style-selector > div.content-area button
+{
+  color: white;
+}
+
+.nucleus-admin-content .style-selector > div.content-area button:hover
+{
+  background-color: #eeeeee;
+}
+
+[data-bs-theme=dark] .nucleus-admin-content .style-selector > div.content-area button:hover
+{
+  background-color: #bbbbbb;
+}
+
+[data-bs-theme=dark] .nucleus-admin-content .style-selector > div.content-area button:hover
+{
+  color: black;
+}
+
+.nucleus-admin-content .style-selector > div.content-area button.selected
+{
+  border-color: #00aeff;
+}
+
+.nucleus-admin-content .style-selector > div.content-area button > h6
+{
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  align-self: stretch;
+}
+
+  .nucleus-admin-content .style-selector > div.content-area button > h6 .extension
   {
-    color: white;
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: normal;
   }
 
-    .nucleus-admin-content .style-selector > div.content-area button:hover
-    {
-      background-color: #eeeeee;
-    }
+.nucleus-admin-content .style-selector > div.content-area button, .nucleus-admin-content .style-selector > div.content-area button div
+{
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
 
-    [data-bs-theme=dark] .nucleus-admin-content .style-selector > div.content-area button:hover
-    {
-      background-color: #bbbbbb; 
-    }
+.nucleus-admin-content .style-selector > div.content-area .description
+{
+  font-size: 0.8rem;
+  scrollbar-width: thin;
+}
 
-    [data-bs-theme=dark] .nucleus-admin-content .style-selector > div.content-area button:hover
-    {
-      color: black;
-    }
-
-    .nucleus-admin-content .style-selector > div.content-area button.selected
-    {
-      border-color: #00aeff;
-    }
-
-    .nucleus-admin-content .style-selector > div.content-area button > h6
-    {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 1.1rem;
-      align-self: stretch;
-    }
-
-      .nucleus-admin-content .style-selector > div.content-area button > h6 .extension
-      {
-        font-size: 0.9rem;
-        font-style: italic;
-        font-weight: normal;
-      }
-
-    .nucleus-admin-content .style-selector > div.content-area button, .nucleus-admin-content .style-selector > div.content-area button div
-    {
-      display: flex;
-      flex-direction: column;
-      overflow: auto;
-    }
-
-  .nucleus-admin-content .style-selector > div.content-area .description
+  .nucleus-admin-content .style-selector > div.content-area .description table,
+  .nucleus-admin-content .style-selector > div.content-area .description table th,
+  .nucleus-admin-content .style-selector > div.content-area .description table td
   {
-    font-size: 0.8rem;
-    scrollbar-width: thin;
+    background-color: transparent;
+    color: inherit;
+    font-size: 0.75rem;
+    padding: 0 0.25rem;
   }
 
-    .nucleus-admin-content .style-selector > div.content-area .description table,
-    .nucleus-admin-content .style-selector > div.content-area .description table th,
-    .nucleus-admin-content .style-selector > div.content-area .description table td
-    {
-      background-color: transparent;
-      color: inherit;
-      font-size: 0.75rem;
-      padding: 0 0.25rem;
-    }
+.nucleus-admin-content .style-selector .thumbnail
+{
+  margin-bottom: auto;
+  border-radius: 0.2rem;
+  height: 5rem;
+  background-color: #eee;
+}
 
-  .nucleus-admin-content .style-selector .thumbnail
-  {
-    margin-bottom: auto;
-    border-radius: 0.2rem;
-    height: 5rem;
-    background-color: #eee;
-  }
+.nucleus-admin-content .style-selector > ul > li .description p
+{
+  margin-bottom: 0.25rem;
+}
 
-  .nucleus-admin-content .style-selector > ul > li .description p
-  {
-    margin-bottom: 0.25rem;
-  }
+.nucleus-admin-content .style-selector > ul > li .description ul
+.nucleus-admin-content .style-selector > ul > li .description ol
+{
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+  margin-bottom: 0.25rem;
+}
 
-  .nucleus-admin-content .style-selector > ul > li .description ul
-  .nucleus-admin-content .style-selector > ul > li .description ol
-  {
-    margin-bottom: 0;
-    padding-left: 1.25rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .nucleus-admin-content .style-selector > ul > li .description ul
-  {
-    list-style-type: disc;
-  }
+.nucleus-admin-content .style-selector > ul > li .description ul
+{
+  list-style-type: disc;
+}
 
 .nucleus-admin-content .nucleus-editor-panel form, .nucleus-admin-content .nucleus-editor-panel form fieldset
 {
@@ -953,9 +953,9 @@ ul.nucleus-control-panel-items button
   width: 14rem;
 }
 
-.nucleus-adminpage .page-index .copy-page-enabled 
+.nucleus-adminpage .page-index .copy-page-enabled
 {
-	min-width: 17rem
+  min-width: 17rem
 }
 
 .nucleus-adminpage .page-index .new-page-from-template select, .nucleus-adminpage .page-index .new-page-from-template select
@@ -1018,7 +1018,7 @@ ul.nucleus-control-panel-items button
   margin: 0;
 }
 
-.nucleus-adminpage .ExtensionInstaller .up-to-date 
+.nucleus-adminpage .ExtensionInstaller .up-to-date
 {
   cursor: default;
   color: green;
@@ -1125,10 +1125,10 @@ ul.nucleus-control-panel-items button
   background-color: black;
 }
 
-  .nucleus-adminpage .ExtensionInstaller .InstalledExtensions > div h3
-  {
-    display: inline-block;
-  }
+.nucleus-adminpage .ExtensionInstaller .InstalledExtensions > div h3
+{
+  display: inline-block;
+}
 
 .nucleus-adminpage .ExtensionInstaller .InstalledExtensions .nucleus-small-cell
 {
@@ -1144,15 +1144,15 @@ ul.nucleus-control-panel-items button
   .nucleus-adminpage .ExtensionInstaller .InstalledExtensions > div > div:first-child > div:first-child
   {
     flex: 1;
-  }  
-
-  .nucleus-adminpage .ExtensionInstaller .nucleus-package-readme div.content,
-  .nucleus-adminpage .ExtensionInstaller .nucleus-package-license div.content
-  {
-    border: solid 1px #bbb;
-    padding: 0.5rem;
-    overflow: auto;
   }
+
+.nucleus-adminpage .ExtensionInstaller .nucleus-package-readme div.content,
+.nucleus-adminpage .ExtensionInstaller .nucleus-package-license div.content
+{
+  border: solid 1px #bbb;
+  padding: 0.5rem;
+  overflow: auto;
+}
 
 .nucleus-adminpage .Restart
 {
@@ -1163,32 +1163,33 @@ ul.nucleus-control-panel-items button
 {
   height: 100%;
 }
-  .nucleus-file-system-manager .top-commandbar
-  {
-    column-gap: 0.5rem;
-  }
 
-  .nucleus-file-system-manager .dropdown-toggle::after
-  {
-    vertical-align: middle;
-  }
+.nucleus-file-system-manager .top-commandbar
+{
+  column-gap: 0.5rem;
+}
 
-  .nucleus-adminpage .nucleus-file-system-manager .files-droptarget.dragging
-  {
-    background-color: #0d6efd!important;
-    color: white;
-  }
+.nucleus-file-system-manager .dropdown-toggle::after
+{
+  vertical-align: middle;
+}
 
-  .nucleus-adminpage .nucleus-file-system-manager form
-  {
-    height: 100%;
-  }
+.nucleus-adminpage .nucleus-file-system-manager .files-droptarget.dragging
+{
+  background-color: #0d6efd !important;
+  color: white;
+}
 
-  .nucleus-adminpage .nucleus-file-system-manager .nucleus-form-buttonrow .nucleus-progress-spinner
-  {
-    position: initial;
-    right: initial;
-  }
+.nucleus-adminpage .nucleus-file-system-manager form
+{
+  height: 100%;
+}
+
+.nucleus-adminpage .nucleus-file-system-manager .nucleus-form-buttonrow .nucleus-progress-spinner
+{
+  position: initial;
+  right: initial;
+}
 
 .nucleus-adminpage .nucleus-file-system-table
 {
@@ -1217,7 +1218,7 @@ ul.nucleus-control-panel-items button
 
   .nucleus-adminpage .nucleus-file-system-table .nucleus-copy-button
   {
-   float: right;
+    float: right;
   }
 
 #system-database .database-connection-error
@@ -1226,6 +1227,8 @@ ul.nucleus-control-panel-items button
   border-radius: 4px;
   background-color: #dc3545 !important;
   color: white;
+  display: inline-block;
+  margin-right: auto;
 }
 
 #system-logs .log-options, #task-logs .log-options
@@ -1236,7 +1239,7 @@ ul.nucleus-control-panel-items button
   border: solid 1px #bbb;
   padding: 0 0.25rem;
   box-shadow: 2px 2px 6px #bbb;
-  background-color: var(--bs-body-bg)!important;
+  background-color: var(--bs-body-bg) !important;
   right: 1rem;
   z-index: 2;
 }
@@ -1257,18 +1260,18 @@ ul.nucleus-control-panel-items button
   position: absolute;
   right: 3rem;
   top: 0.25rem;
-  transition: 0.2s all; 
+  transition: 0.2s all;
   padding: .25rem 0.5rem;
 }
 
-#system-logs .nucleus-copy-button, 
+#system-logs .nucleus-copy-button,
 #task-logs .nucleus-copy-button,
 .modal-content .nucleus-copy-button
 {
   position: absolute;
   right: 1rem;
   top: 0.25rem;
-  transition: 0.2s all; 
+  transition: 0.2s all;
   padding: .25rem 0.5rem;
 }
 
@@ -1321,12 +1324,12 @@ ul.nucleus-control-panel-items button
 
 .LogContent table .nucleus-log-category, .LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath
 {
-  color: #888;  
+  color: #888;
 }
 
 .LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath
 {
-  font-size: 0.85rem; 
+  font-size: 0.85rem;
 }
 
 .nucleus-log-ipaddress:before
@@ -1358,7 +1361,7 @@ ul.nucleus-control-panel-items button
 
 .nucleus-log-ipaddress:before, .nucleus-log-requestpath:before, .modal-body .nucleus-log-level:before, .modal-body .nucleus-log-category:before
 {
-  color: #444;  
+  color: #444;
   min-width: 9rem;
   display: inline-block;
   font-size: 0.85rem;
@@ -1394,7 +1397,7 @@ ul.nucleus-control-panel-items button
 
 .user-filter-options
 {
-  width: 30rem;
+  min-width: 30rem;
   position: absolute;
   top: 2.7rem;
   border: solid 1px #bbb;
@@ -1432,12 +1435,53 @@ ul.nucleus-control-panel-items button
 
   .nucleus-file-system-manager .files-droptarget, .nucleus-file-system-manager .file-size, .nucleus-file-system-manager .file-dimensions
   {
-    display: none!important;
+    display: none !important;
   }
 
   .nucleus-file-system-manager .top-commandbar .d-flex
   {
-    margin: 0!important;
-    flex: 1!important;
-  }  
+    margin: 0 !important;
+    flex: 1 !important;
+  }
+}
+
+@media screen and (max-height: 692px)
+{
+  .nucleus-control-panel-sidebar ul button
+  {
+    padding: 1vh !important;
+  }
+
+  .nucleus-control-panel-sidebar li span.nucleus-index-icon
+  {
+    width: 6vh !important;
+    height: 6vh;
+    font-size: 5vh;
+  }
+
+  ul.nucleus-control-panel-items button
+  {
+    min-height: auto;
+    padding: 0.25rem;
+  }
+
+  .nucleus-control-panel-items span.nucleus-index-icon
+  {
+    height: 5vh;
+    width: 5vh;
+    font-size: 5vh;
+  }
+}
+
+@media screen and (max-height: 400px)
+{
+  .nucleus-control-panel-sidebar li span.nucleus-index-icon
+  {
+    display: none;
+  }
+
+  .nucleus-control-panel-sidebar li span.nucleus-index-label
+  {
+    border: solid 1px #eee;
+  }
 }

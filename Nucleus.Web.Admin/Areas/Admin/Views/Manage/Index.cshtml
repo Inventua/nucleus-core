@@ -1,5 +1,5 @@
-﻿@model Nucleus.Web.ViewModels.Admin.Manage
-@using Nucleus.Web.ViewModels.Admin
+﻿@model Nucleus.Web.Admin.ViewModels.Manage
+@using Nucleus.Web.Admin.ViewModels
 @using Nucleus.ViewFeatures
 @using Nucleus.Extensions;
 @addTagHelper "*, Nucleus.ViewFeatures"
@@ -9,7 +9,7 @@
 	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Role Groups", "Role Groups", "Create and Manage Role Groups.", "~/Admin/RoleGroups/Index", "G", "&#xf233;", "RoleGroupsIcon"))
 	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Roles", "Roles", "Create and Manage Security Roles.", "~/Admin/Roles/Index", "R", "&#xe7ef;", "UsersIcon"))
 	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Site", "Site", "Manage settings for the current site.", "~/Admin/Sites/EditCurrentSite", "S", "&#xe051;", "SiteIcon"))
-  @await Html.PartialAsync("_ManageIcon", new ManageIcon("Mail Settings", "Mail Settings", "Manage mail settings.", "~/Admin/MailSettings/Index", "M", "&#xe158;", "MailSettingsIcon"))
+  @await Html.PartialAsync("_ManageIcon", new ManageIcon("Communications Settings", "Communications Settings", "Manage email and SMS settings.", "~/Admin/MailSettings/Index", "M", "&#xe158;", "MailSettingsIcon"))
 
   @await Html.PartialAsync("_ManageIcon", new ManageIcon("Mail Templates", "Mail Templates", "Manage e-mail templates for the current site.", "~/Admin/MailTemplates/Index", "M", "&#xe0be;", "MailIcon"))
 	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Files", "Files", "Manage file system providers, folders and files.", "~/Admin/FileSystem/Index", "F", "&#xe2c7;", "FilesIcon"))

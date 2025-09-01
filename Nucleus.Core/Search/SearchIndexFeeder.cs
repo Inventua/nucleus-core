@@ -35,6 +35,21 @@ namespace Nucleus.Core.Search
       this.Logger = logger;
     }
 
+    public ScheduledTask CreateDefault()
+    {
+      return new()
+      {
+        InstanceType = ScheduledTask.InstanceTypes.PerInstance,
+        Interval = 7,
+        IntervalType = ScheduledTask.Intervals.Days,
+        Enabled = true,
+        Name = "Search Index Feeder",
+        TypeName = this.GetType().ShortTypeName(),
+        KeepHistoryCount = 10
+      };
+    }
+
+
     public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
     {
       this.Logger.LogInformation("Search Index Feeder Started.");

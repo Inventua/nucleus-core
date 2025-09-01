@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.ApiKeyIndex
+﻿@model Nucleus.Web.Admin.ViewModels.ApiKeyIndex
 @using (Html.BeginAreaForm("List", "ApiKeys", "Admin", FormMethod.Post, new { @data_target = ".nucleus-index-items", @autocomplete = "off" }))
 {
 	@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.ApiKeys, propertyName = "ApiKeys", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })

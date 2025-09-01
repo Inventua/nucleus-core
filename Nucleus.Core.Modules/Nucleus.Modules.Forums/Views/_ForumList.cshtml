@@ -3,7 +3,7 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Modules.Forums.ViewModels
-<table>
+<table class="table table-sm table-sticky-headers">
 	<tbody>
 		@for (int forumCount = 0; forumCount < Model.Group?.Forums.Count; forumCount++)
 		{

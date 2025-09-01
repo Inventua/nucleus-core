@@ -1,3 +1,34 @@
+<#
+  .SYNOPSIS
+    Build Nucleus release packages, Docker images, and Developer Tools.
+  .EXAMPLE
+    .\publish-all.ps1 
+    Build all release artifacts.
+  .EXAMPLE
+    .\publish-all.ps1 -publish docker
+    Build just the Docker images.
+  .EXAMPLE
+    .\publish-all.ps1 -publish devtools 
+    Publish just the developer tools.
+  .DESCRIPTION
+    Builds the Nucleus release packages, Docker images, and Developer Tools.
+  .PARAMETER publish
+    Default: "profiles, docker, devtools"
+#>
+
+
+param (
+    [string]$publish = "profiles, docker, devtools"
+)
+
+[Flags()]
+enum Components
+{
+    profiles = 1
+    docker = 2
+    devtools = 4
+}
+
 function WriteHeading {
     param (
         [string]$value = "",
@@ -7,40 +38,145 @@ function WriteHeading {
     Write-Host $value.PadRight($Host.UI.RawUI.WindowSize.Width, " ")  -ForegroundColor $ForegroundColor -BackgroundColor $BackgroundColor
 }
 
+function GetVersion {
+  param (
+    [string]$path = ""
+  )
+  if (Test-Path -Path $Path\Nucleus.*.zip)
+  {
+    $latestVersion = $null
+
+    Get-ChildItem -Path $Path\Nucleus.*.*.zip | ForEach-Object {
+      if ($_.Name -match "^([A-Za-z_]+)\.(?<Version>[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.(?<Type>[A-Za-z]*)-{0,1}(?<platform>[A-Za-z_0-9]*)\.zip$")
+      {
+        $thisVersion = $matches.Version
+        $InstallType = $matches.Type
+        if (($ZipFile -eq "") -or ($latestVersion -eq $null) -or ([System.Version]$thisVersion -gt $latestVersion))
+        {
+          $ZipFile = $_.Name
+          $latestVersion = [System.Version]$thisVersion            
+        }
+      }
+    }    
+    return $latestVersion
+  }
+}
+
+function BuildDockerImage {
+    param (
+    [string]$platform,
+    [System.Version]$version
+  )
+  
+  # read the dockerfile template
+  $fileContent = Get-Content -Path ($solutionDirectory + "\Nucleus.Web\Utils\Docker\dockerfile.template") -Raw
+
+  # replace The version token in the dockerfile template with the version
+  $dockerBuildPath = (get-item $PSScriptRoot).fullname + "\bin\Docker"
+  
+  $token = "\[version\]"
+  $fileContent = $fileContent -replace $token, $version.ToString()
+
+  $token = "\[platform\]"
+  $fileContent = $fileContent -replace $token, $platform
+
+  if (!(Test-Path -Path $dockerBuildPath -PathType Container)) 
+  {
+    New-Item -Path ($dockerBuildPath + "\bin\Docker") -ItemType "directory"
+  }
+  # write the dockerfile to the build path (bin\Docker)
+  Set-Content -Path ($dockerBuildPath + "\dockerfile") -Value $fileContent
+
+  # copy the install sets and the nucleus-install.sh script to the docker build path
+  Copy-Item -Path "Utils\Ubuntu\nucleus-install.sh" -Destination $dockerBuildPath
+  Copy-Item -Path ("..\..\Publish\Release\Nucleus." + $version.ToString() + ".Install-linux_" + $platform + ".zip") -Destination $dockerBuildPath
+
+  # set the working directory to the docker build path
+  Set-Location -Path $dockerBuildPath
+
+  # create the image and copy it to the release directory
+  $dockerImageFileName = "Nucleus." + $version.ToString() + ".Docker-linux_" + $platform + ".tar"
+  $cmd = "docker build --quiet -f dockerfile --output type=docker,dest=" + $dockerImageFileName + " -t nucleus:" + $version + " ."
+  invoke-Expression ". $cmd"
+  Copy-Item -Path ($dockerBuildPath + "\" + $dockerImageFileName) -Destination "..\..\..\..\Publish\Release\"
+
+  # return to the original script directory
+  Set-Location -Path $PSScriptRoot
+
+  # remove the docker build folder
+  Remove-Item -Path $dockerBuildPath -Force -Recurse -ErrorAction SilentlyContinue
+}
+
+# ----------------------------------------------------------------------------------------------------
+
+# main
 WriteHeading ""
 WriteHeading " Nucleus 'Publish all'" 
 WriteHeading ""
 
+$publisharg = [Components]$publish
+
 $solutionDirectory = (get-item $PSScriptRoot).parent.fullname
 $developerToolsDirectory = ((get-item $PSScriptRoot).parent.parent.fullname + "\Developer Tools")
-Write-Host "`nApplication Solution directory: $solutionDirectory" 
+$version = GetVersion ($solutionDirectory + "\..\Publish\Release")
+Write-Host "`nVersion:                        $version" 
+Write-Host "Application Solution directory: $solutionDirectory" 
 Write-Host "Developer Tools directory:      $developerToolsDirectory" 
 
+Write-Host "Publishing:                     $publisharg" 
+
+# ----------------------------------------------------------------------------------------------------
+
 # build application runtime-specific and portable install sets
-Get-ChildItem "Properties\PublishProfiles" -Filter *.pubxml | 
-Foreach-Object {
-  $profile = $_.Name
+if ($publisharg.HasFlag([Components]::profiles))
+{
+  Write-Host "`nPublishing Profiles..."
+  Get-ChildItem "Properties\PublishProfiles" -Filter *.pubxml | 
+  Foreach-Object {
+    $profile = $_.Name
 
-  Write-Host "`nPublishing $profile"
+    Write-Host "`nPublishing $profile"
 
-  # remove publish folder.  The DeleteExistingFiles property does not work from dotnet publish 
-  Remove-Item "Publish" -Force  -Recurse -ErrorAction SilentlyContinue
+    # remove publish folder.  The DeleteExistingFiles property does not work from dotnet publish 
+    Remove-Item "Publish" -Force -Recurse -ErrorAction SilentlyContinue
 
-  # create install/upgrade set.  -warnAsMessage:NETSDK1198 suppresses NETSDK1198 warning for the Nucleus.WebAssembly project, which is caused by command-line parameters being 
-  # incorrectly propagated by msbuild to "inner" builds
-  $cmd = "dotnet publish -nologo -c Release -verbosity:quiet -warnAsMessage:NETSDK1198 -property:PublishProfile=$profile ""-property:SolutionDir=$solutionDirectory"" Nucleus.Web.csproj"
-  Write-Host $cmd -ForegroundColor DarkGray
-  Invoke-Expression ". $cmd"
+    # create install/upgrade set.  -warnAsMessage:NETSDK1198 suppresses NETSDK1198 warning for the Nucleus.WebAssembly project, which is caused by command-line parameters being 
+    # incorrectly propagated by msbuild to "inner" builds
+    $cmd = "dotnet publish -nologo -c Release -verbosity:quiet -warnAsMessage:NETSDK1198 -property:PublishProfile=$profile ""-property:SolutionDir=$solutionDirectory"" Nucleus.Web.csproj"
+    Write-Host $cmd -ForegroundColor DarkGray
+    Invoke-Expression ". $cmd"
+    Write-Host "Published $profile"
+  }
+  Write-Host "Publish profiles complete."
 }
 
-# build developer Tools
-Write-Host "`nBuilding Developer Tools"
-$developerToolsSolution = $developerToolsDirectory + ("\Nucleus.DeveloperTools.sln")
-$devToolsCmd = "msbuild -nologo /t:Build /p:Configuration=Release -restore -verbosity:quiet ""$developerToolsSolution"""
-Write-Host $devToolsCmd -ForegroundColor DarkGray
-Invoke-Expression ". $devToolsCmd"
+# ----------------------------------------------------------------------------------------------------
+
+if ($publisharg.HasFlag([Components]::docker))
+{
+  # build Docker images
+  Write-Host "`nPublishing Docker Images..."
+  BuildDockerImage -platform "x64" -version $version
+  BuildDockerImage -platform "arm64" -version $version  
+  Write-Host "Publish docker complete."
+}
+
+# ----------------------------------------------------------------------------------------------------
+
+if ($publisharg.HasFlag([Components]::devtools))
+{
+  # build developer Tools
+  Write-Host "`nBuilding Developer Tools..."
+  $developerToolsSolution = $developerToolsDirectory + "\Nucleus.DeveloperTools.sln"
+  $devToolsCmd = "msbuild -nologo /t:Build /p:Configuration=Release -restore -verbosity:quiet ""$developerToolsSolution"""
+  Write-Host $devToolsCmd -ForegroundColor DarkGray
+  Invoke-Expression ". $devToolsCmd"  
+  Write-Host "Publish devtools complete."
+}
+
+# ----------------------------------------------------------------------------------------------------
 
 WriteHeading "`n" white blue
-WriteHeading " 'Publish all' operation complete." white blue
+WriteHeading " Published $publisharg (operation complete)." white blue
 WriteHeading "" white blue
 Write-Host "`n"

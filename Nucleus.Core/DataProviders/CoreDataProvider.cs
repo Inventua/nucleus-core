@@ -1714,9 +1714,9 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
   }
 
-  public async Task DeleteExpiredSessions()
+  public async Task<int> DeleteExpiredSessions()
   {
-    await this.Context.UserSessions
+    return await this.Context.UserSessions
       .Where(session => session.ExpiryDate < DateTime.UtcNow)
       .ExecuteDeleteAsync();
 
@@ -2181,7 +2181,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
   }
 
-  public async Task TruncateScheduledTaskHistory(Guid scheduledTaskId, int keepHistoryCount)
+  public async Task<int> TruncateScheduledTaskHistory(Guid scheduledTaskId, int keepHistoryCount)
   {
     // We have to read items to keep and then delete with not contains() below because MySQL 
     // does not support LIMIT in a subquery, and EF generates SQL with a limit in a subquery when
@@ -2200,7 +2200,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Select(historyItem => historyItem.Id)
       .ToListAsync();
 
-    await this.Context.ScheduledTaskHistory
+    return await this.Context.ScheduledTaskHistory
       .Where(history => history.ScheduledTaskId == scheduledTaskId && !keepHistoryItems.Contains(history.Id))
       .ExecuteDeleteAsync();
 

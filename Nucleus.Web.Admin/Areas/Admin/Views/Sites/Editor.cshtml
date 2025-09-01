@@ -1,10 +1,10 @@
-﻿@model Nucleus.Web.ViewModels.Admin.SiteEditor
+﻿@model Nucleus.Web.Admin.ViewModels.SiteEditor
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
 @using Nucleus.Extensions;
 @using Nucleus.Extensions.Authorization
-@using (Html.BeginAreaForm("Select", "Sites", "Admin", FormMethod.Post, new { @data_target = Model.IsCurrentSiteEditor ? ".nucleus-adminpage" : ".SiteEditor", @autocomplete = "off", @enctype = "multipart/form-data" }))
+@using (Html.BeginAreaForm("Select", "Sites", "Admin", FormMethod.Post, new { @class = "flex-1 overflow-auto", @data_target = Model.IsCurrentSiteEditor ? ".nucleus-adminpage" : ".SiteEditor", @autocomplete = "off", @enctype = "multipart/form-data" }))
 {
   @if (Model.IsCurrentSiteEditor)
   {
@@ -186,7 +186,7 @@
         <div class="nucleus-form-tools">
           <input type="submit" formaction="@Url.AreaAction("AddAlias", "Sites", "Admin")" value="Add Alias" data-target="#nucleus-popupdialog .modal-body" class="btn btn-secondary" />
         </div>
-        <div id="AliasList">
+        <div id="AliasList" class="flex-1 overflow-auto">
           @await Html.PartialAsync("_AliasList.cshtml", Model)
         </div>
       </TabPanel>
@@ -216,7 +216,7 @@
         <div class="nucleus-form-tools">
           <input type="submit" formaction="@Url.AreaAction("AddUserProfileProperty", "Sites", "Admin")" value="Add Property" data-target="#nucleus-popupdialog .modal-body" class="btn btn-secondary" />
         </div>
-        <div id="UserProfilePropertiesList" class="flex-row scrollable">
+        <div id="UserProfilePropertiesList" class="flex-1 overflow-auto">
           @await Html.PartialAsync("_UserProfilePropertiesList.cshtml", Model)
         </div>
 

@@ -4,7 +4,7 @@ The SMTP mail provider sdds support for sending emails using SMTP. In most Nucle
 
 ### Setup
 1. Install the Nucleus [SMTP mail provider extension](/store/home/inventua/smtp-mail).
-2. In Nucleus, after logging on as a system administrator or site administator, click "Manage" and then click "Mail Settings".
+2. In Nucleus, after logging on as a system administrator or site administator, click "Manage" and then click "Communications Settings".
 3. Select "SMTP Mail" from the *Default Mail Client* drop-down list. 
 4. Enter your SMTP mail server settings.
 

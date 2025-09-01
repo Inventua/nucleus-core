@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.SiteGroupIndex
+﻿@model Nucleus.Web.Admin.ViewModels.SiteGroupIndex
 @using (Html.BeginAreaForm("List", "SiteGroups", "Admin", FormMethod.Post, new { @data_target = ".nucleus-index-items", @autocomplete = "off" }))
 {
 	@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.SiteGroups, propertyName = "SiteGroups", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })

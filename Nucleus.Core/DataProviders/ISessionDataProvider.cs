@@ -14,7 +14,7 @@ namespace Nucleus.Core.DataProviders
 		abstract Task SaveUserSession(UserSession session);
 		abstract Task<UserSession> GetUserSession(Guid sessionId);
 		abstract Task DeleteUserSession(UserSession session);
-		abstract Task DeleteExpiredSessions();
+		abstract Task<int> DeleteExpiredSessions();
 		abstract Task<long> CountUsersOnline(Site site);
 	}
 }

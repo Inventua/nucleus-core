@@ -30,13 +30,16 @@ public static class Extensions
     config.GetSection(InstrumentationOptions.Section)
       .Bind(instrumentationOptions, options => options.BindNonPublicProperties = true);
 
-    // resource monitoring (IResourceMonitor) is used by the system information page, and is also used by OpenTelemetry, but does not work 
-    // properly in Ubuntu 24.04.2 because /sys/fs/cgroup/user.slice/memory.current contains 0 shortly after a restart, and 
-    // https://github.com/dotnet/extensions/blob/main/src/Libraries/Microsoft.Extensions.Diagnostics.ResourceMonitoring/Linux/LinuxUtilizationParserCgroupV2.cs 
-    // line 264 throws an exception if the value is 0. Resource monitoring is initialized during .AddResourceMonitoring, so this exception is 
-    // un-catchable and crashes Nucleus during startup.
-    // Therefore, in Ubuntu 24.04.2 instrumentation should not be enabled. But in Windows, we want to add resource monitoring regardless of whether
-    // instrumentation is enabled, so that we can use IResourceMonitor to display memory usage information in the system information page.
+    // The Microsoft (IResourceMonitor) implementation was replaced with our own implementation to provide resource usage information to 
+    // the system information page and for log messages, so the following comments no longer apply.
+
+    //////// resource monitoring (IResourceMonitor) is used by the system information page, and is also used by OpenTelemetry, but does not work 
+    //////// properly in Ubuntu 24.04.2 because /sys/fs/cgroup/user.slice/memory.current contains 0 shortly after a restart, and 
+    //////// https://github.com/dotnet/extensions/blob/main/src/Libraries/Microsoft.Extensions.Diagnostics.ResourceMonitoring/Linux/LinuxUtilizationParserCgroupV2.cs 
+    //////// line 264 throws an exception if the value is 0. Resource monitoring is initialized during .AddResourceMonitoring, so this exception is 
+    //////// un-catchable and crashes Nucleus during startup.
+    //////// Therefore, in Ubuntu 24.04.2 instrumentation should not be enabled. But in Windows, we want to add resource monitoring regardless of whether
+    //////// instrumentation is enabled, so that we can use IResourceMonitor to display memory usage information in the system information page.
 
     // Add Resource Monitoring if we are running in Windows or instrumentation is enabled
     if (instrumentationOptions.Enabled || OperatingSystem.IsWindows())

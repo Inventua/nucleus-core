@@ -27,5 +27,16 @@ namespace Nucleus.Abstractions
 		/// <param name="cancellationToken"></param>
 		/// <returns></returns>
 		public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Create a default ScheduledTask instance for the <see cref="IScheduledTask"/> implementation. This function is called by the Task Scheuduler 
+    /// to create a default database record for the task if there are no entries.
+    /// </summary>
+    /// <remarks>
+    /// The interval, interval type, and instance type should be set to reasonable defaults. The implementation may choose whether to enable the task
+    /// by default or not. 
+    /// </remarks>
+    /// <returns></returns>
+    public ScheduledTask CreateDefault() { return null; }
 	}
 }

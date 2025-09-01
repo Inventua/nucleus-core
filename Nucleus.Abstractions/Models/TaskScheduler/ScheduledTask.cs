@@ -54,7 +54,7 @@ namespace Nucleus.Abstractions.Models.TaskScheduler
       /// Once after every startup
       /// </summary>
       [Display(Name = "After each restart")]
-      Startup
+      Startup = 7
 		}
 
 		/// <summary>

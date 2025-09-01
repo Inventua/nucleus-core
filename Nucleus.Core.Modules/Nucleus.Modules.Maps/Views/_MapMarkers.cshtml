@@ -3,7 +3,7 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
-<div class="map-markers">
+<div class="flex-1 overflow-auto map-markers">
   <div class="nucleus-flex-fields gap-2">
     <SettingsControl caption="Show Legend?" helptext="Specifies whether to display a legend." class="flex-0">
       @Html.CheckBoxFor(model => model.MapSettings.ShowLegend, new { @class = "ToggleSwitch" })
@@ -16,19 +16,8 @@
   <div class="location-picker">
     @await Html.PartialAsync("_LocationPicker.cshtml", Model.MapMarkerGeocodingLocation)
   </div>
-  @* <div class="nucleus-flex-fields">
-    <SettingsControl caption="Latitude" helptext="Latitude map coordinate with a precision up to 6 decimal places. Valid range is between -90 to 90." class="flex-grow-1">
-      @Html.TextBoxFor(model => model.MapMarker.Latitude, new { @inputmode = "decimal", @min = "-90", @max = "90", @class = "marker-coordinate" })
-    </SettingsControl>
-    <SettingsControl caption="Longitude" helptext="Longitude map coordinate with a precision up to 6 decimal places. Valid range is between -180 to 180." class="flex-grow-1">
-      @Html.TextBoxFor(model => model.MapMarker.Longitude, new { @inputmode = "decimal", @min = "-180", @max = "180", @class = "marker-coordinate" })
-    </SettingsControl>
-    <div class="flex-2 d-flex">
-      @Html.SubmitButton("&#xe147", "Add Marker", @Url.NucleusAction("AddMarker", "MapsSettings", "Maps"), new { @class = "ms-auto", @data_target = ".map-markers.parent()" })
-    </div>
-  </div> *@
-  
-  <table class="table table-sm">
+
+  <table class="table table-sticky-headers table-sm">
     <thead>
       <tr>
         <th class="mb-2">
@@ -42,7 +31,7 @@
           </SettingsControl>
         </th>
         <th colspan="5" class="mb-2">
-          <div class ="d-flex mb-2">
+          <div class="d-flex mb-2">
             <button type="submit" class="ms-auto btn btn-sm btn-success" data-target=".map-markers.parent()" formaction="@Url.NucleusAction("AddMarker", "MapsSettings", "Maps")">
               <span class="nucleus-material-icon">&#xe147;</span>
               <span>Add Marker</span>
@@ -73,7 +62,7 @@
             @Html.DropDownListFor(model => model.MapMarkers[mapMarkerCount].Size, Html.GetEnumSelectList<Nucleus.Modules.Maps.Models.MapMarker.MarkerSizes>(), new { @class = "marker-sizes" })
           </td>
           <td class="text-nowrap">
-            @Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Color, new { @class = "align-middle marker-color-picker", @maxlength = "7", @placeholder = "default", @type = "color" }) 
+            @Html.TextBoxFor(model => model.MapMarkers[mapMarkerCount].Color, new { @class = "align-middle marker-color-picker", @maxlength = "7", @placeholder = "default", @type = "color" })
             <span class="align-middle marker-color-label">@Model.MapMarkers[mapMarkerCount].Color</span>
           </td>
           <td class="">
@@ -87,4 +76,5 @@
       }
     </tbody>
   </table>
+
 </div>

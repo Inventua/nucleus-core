@@ -1,0 +1,46 @@
+﻿@model Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@Html.AddScript(AddScriptHtmlHelper.WellKnownScripts.NUCLEUS_MONACO_EDITOR)
+@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_MONACO_EDITOR)
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a>
+<SettingsControl caption="Connection" helptext="Connection.">
+  @Html.DropDownListFor(model => model.Connection, new SelectList(Model.GetAvailableDatabaseConnections(this.ViewContext.HttpContext), "Key", "Value"), "(select)")
+</SettingsControl>
+
+<div class="custom-connection-info">
+  <SettingsControl caption="Database Type" helptext="Http Method.">
+    @Html.DropDownListFor(model => model.DatabaseTypeKey, new SelectList(Model.DatabaseTypeKeys))
+  </SettingsControl>
+
+  <SettingsControl caption="Connection String" helptext="SQL connection string.">
+    @Html.TextAreaFor(model => model.ConnectionString, new { @class = "font-monospace", @spellcheck = false })
+  </SettingsControl>
+</div>
+
+<SettingsControl caption="Command Type" helptext="Command type.">
+  @Html.DropDownListFor(model => model.CommandType, Html.GetEnumSelectList<Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CommandTypes>())
+</SettingsControl>
+
+<SettingsControl caption="Command Text" helptext="SQL Query.">
+  @Html.TextAreaFor(model => model.CommandText)
+</SettingsControl>
+
+<div id="commandtext-monaco-editor" class="flex-1 border border-dark"></div>
+
+<script>
+  jQuery(function ()
+  {
+    // initialize connection string visibility
+    jQuery('.custom-connection-info').toggle(jQuery('#@Html.IdFor(model => model.Connection)').val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
+
+    jQuery("#@Html.IdFor(model => model.Connection)").on('change', function()
+    {
+      // show connection string control if the selected connection is "Custom"
+      jQuery('.custom-connection-info').toggle(jQuery(this).val() === '@Nucleus.Modules.DataViewer.DataSources.Database.DatabaseDataSourceSettings.CUSTOM_CONNECTION_KEY');
+    });
+        
+    jQuery('#commandtext-monaco-editor').MonacoEditor({ language: 'sql', linkedElement: '#@(Html.IdFor(model => model.CommandText))', model: null });
+
+  });
+</script>

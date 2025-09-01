@@ -1,4 +1,4 @@
-﻿@model Nucleus.Web.ViewModels.Admin.ApiKeyEditor
+﻿@model Nucleus.Web.Admin.ViewModels.ApiKeyEditor
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
@@ -9,7 +9,7 @@
 		<h2>API Key</h2>
 		
 		<SettingsControl caption="ID" helptext="Api Key Id (guid).  This is the value used as an access key for API request signing, or as the client_id in an OAuth request.  If you are creating a new Api Key, you can enter this value in order to have it match the value from another environment, but you can't change the Id of an existing key.">
-			<button class="CopyApiKeyId nucleus-material-icon btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy to Clipboard">&#xe14d;</button>
+      <button class="CopyApiKeyId nucleus-material-icon outline btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy to Clipboard">&#xe14d;</button>
 			@if (Model.IsNew)
 			{
 				@Html.TextBoxFor(model => model.ApiKey.Id, new { @maxlength = 36 })
@@ -30,7 +30,7 @@
 		</SettingsControl>
 
 		<SettingsControl caption="Secret" helptext="API Key Secret.  This value is used when encrypting API data.">
-			<button class="CopyApiKeySecret nucleus-material-icon btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy to Clipboard">&#xe14d;</button>
+      <button class="CopyApiKeySecret nucleus-material-icon outline btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy to Clipboard">&#xe14d;</button>
 			@Html.TextAreaFor(model => model.ApiKey.Secret, new { @maxlength = 256 })
 		</SettingsControl>
 

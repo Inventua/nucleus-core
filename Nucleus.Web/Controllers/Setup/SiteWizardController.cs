@@ -312,7 +312,7 @@ public class SiteWizardController : Controller
       return BadRequest();
     }
 
-    if (viewModel.SelectedFileSystems?.Any() != true)
+    if (viewModel.SelectedFileSystems == null || viewModel.SelectedFileSystems.Count == 0)
     {
       ModelState.AddModelError($"{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType)}.{nameof(ViewModels.Setup.SiteWizard.AddFileSystemType.ProviderType)}", "Please select at least one file system provider.");
     }
@@ -325,7 +325,7 @@ public class SiteWizardController : Controller
     {
       if (!selectedFileSystem.IsRemoved)
       {
-        // we don't need to check the return value, AreFileSystemValuesValid populates ModelState with errors
+        // we don't need to check the return value, ValidateFileSystemValues() populates ModelState with errors
         ValidateFileSystemValues(selectedFileSystem, fileSystemIndex);
       }
       fileSystemIndex++;
@@ -388,7 +388,7 @@ public class SiteWizardController : Controller
     }
   }
 
-  private void RepopulateFileSystemProperties(ViewModels.Setup.SiteWizard viewModel)
+  private static void RepopulateFileSystemProperties(ViewModels.Setup.SiteWizard viewModel)
   {
     foreach (var selectedFileSystem in viewModel.SelectedFileSystems)
     {
@@ -599,13 +599,14 @@ public class SiteWizardController : Controller
     if (flags.HasFlag(ReadFlags.FileSystems))
     {
       // file systems
-      if (viewModel.SelectedFileSystems?.Any() != true)
+      if (viewModel.SelectedFileSystems == null || viewModel.SelectedFileSystems.Count == 0)
       {
         ReadConfiguredFileSystems(viewModel);
       }
+
       RepopulateFileSystemProperties(viewModel);
 
-      if (flags.HasFlag(ReadFlags.All) && viewModel.SelectedFileSystems?.Any() != true)
+      if (flags.HasFlag(ReadFlags.All) && (viewModel.SelectedFileSystems == null || viewModel.SelectedFileSystems.Count == 0))
       {
         // if there are no file systems selected and ReadFlags.All (meaning that this is the first call to BuildViewModel), add a default
         // file system.
@@ -915,6 +916,10 @@ public class SiteWizardController : Controller
     }
 
     viewModel.Preflight = results;
+
+    // default the "integrated security" setting to false for non-windows platforms, as setting up Kerberos
+    // in Linux 
+    viewModel.DatabaseUseIntegratedSecurity = OperatingSystem.IsWindows();
 
     return viewModel;
   }

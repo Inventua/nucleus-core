@@ -6,7 +6,7 @@
 @using Nucleus.Extensions
 @* @Html.AddStyle("~#/settings.css") *@
 <h1 class="nucleus-modal-caption">Page Links Settings</h1>
-@using (Html.BeginNucleusForm("SaveSettings", "PageLinksSettings", "PageLinks", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+@using (Html.BeginNucleusForm("SaveSettings", "PageLinksSettings", "PageLinks", FormMethod.Post, new { @class = "flex-1 overflow-auto", @enctype = "multipart/form-data" }))
 {
   <Tab>
     <TabItem target="#pagelink-settings" caption="Settings" active="true"></TabItem>
@@ -36,7 +36,7 @@
           </SettingsControl>
         </div>
 
-        <h3 class="d-block">Headers Included</h3>
+        <h3 class="d-block">Display</h3>
         <div class="nucleus-flex-fields">
           @foreach (var header in Model.IncludeHeaders)
           {
@@ -53,7 +53,7 @@
         @Html.SubmitButton("&#xe147", "Add Page Link", @Url.NucleusAction("AddPageLink", "PageLinksSettings", "PageLinks"), new { @data_target = "#PageLinksList" })
       </div>
 
-      <div id="PageLinksList">
+      <div id="PageLinksList" class="flex-1 overflow-auto">
         @await Html.PartialAsync("_PageLinksList.cshtml", Model)
       </div>
     </TabPanel>

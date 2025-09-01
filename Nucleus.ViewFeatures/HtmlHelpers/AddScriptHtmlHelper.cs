@@ -66,6 +66,7 @@ public static class AddScriptHtmlHelper
     /// <summary>
     /// Blazor server (blazor.server.js)
     /// </summary>
+    [Obsolete("Use BLAZOR_WEB instead. The Blazor server script (blazor-server.js) was deprecated by Microsoft in .NET 8 and its functionality is provided by blazor-web.js.")]
     BLAZOR_SERVER = 90,
 
     /// <summary>
@@ -175,9 +176,11 @@ public static class AddScriptHtmlHelper
         // The Monaco editor uses inline styles extensively, so we have to enable that on Content-Security-Policy
         htmlHelper.AddAllowedSource(AllowedSource.AllowedSourceTypes.StyleSrc, "'unsafe-inline'");
         break;
+#pragma warning disable CS0618 // BLAZOR_SERVER is obsolete, but we still support it for backwards compatibility.
       case WellKnownScripts.BLAZOR_SERVER:
         AddWellKnownScript(htmlHelper, WELLKNOWN_BLAZOR_SERVER);
         break;
+#pragma warning restore CS0618 
       case WellKnownScripts.BLAZOR_WEB:
         AddWellKnownScript(htmlHelper, WELLKNOWN_BLAZOR_WEB);
         break;

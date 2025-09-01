@@ -260,40 +260,6 @@ Password complexity rules are regular expressions.  You can specify multiple pas
 | Pattern                          | (String) Regular expression which passwords must match in order to be valid.  | 
 | Message                          | (String) Error message when the pattern does not match the entered password. | 
 
-### Nucleus:ClaimTypeOptions
-Default available claim types. This setting is used when creating a new site. 
-
-The `Nucleus:ClaimTypeOptions` element contains a "Types" element, which is an array of claim type settings.  
-
-{.table-25-75}
-|                                  |                                                                                      |
-|----------------------------------|--------------------------------------------------------------------------------------|
-| DefaultName                      | (String) Default label caption for the type.  | 
-| Uri                              | (String) Unique identifier for the claim type.  Use a value from [Claims.ClaimTypes](https://docs.microsoft.com/en-us/dotnet/api/system.security.claims.claimtypes) or [OASIS](http://docs.oasis-open.org/imi/identity/v1.0/os/identity-1.0-spec-os.html) if a suitable claim type is present.  If you can't find a standard claim Uri for the property you are adding, you can make up your own. | 
-| InputType                        | (String) If specified, the value specified will be used for the input element [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#input_types) when an input control is rendered. | 
-| IsSiteDefault                    | (Boolean) If set to true, new sites will automatically have a user profile property added for the claim.  Default is false. | 
-
-```
-"Nucleus": 
-{
-  "ClaimTypeOptions":
-  {
-    "Types": 
-    [
-      {
-        "DefaultName": "First Name",
-        "Uri": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname"
-      },
-      {
-        "DefaultName": "Mobile Phone",
-        "Uri": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone",
-        "InputType": "tel",
-        "IsSiteDefault": true
-      }
-    ]
-  }
-}
-```
 
 ### Nucleus:CacheOptions
 Specifies cache capacity and expiry for the named cache.  Once the cache capacity threshold is reached, new cache entries will

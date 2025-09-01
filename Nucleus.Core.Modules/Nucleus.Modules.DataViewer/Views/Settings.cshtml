@@ -1,0 +1,57 @@
+﻿@model Nucleus.Modules.DataViewer.ViewModels.Settings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+@Html.AddStyle("~#/settings.css")
+@Html.AddScript("~#/settings.js")
+<div class="d-flex flex-column flex-1 overflow-auto nucleus-dataviewer-settings">
+  <h1 class="nucleus-modal-caption">Settings</h1>
+
+  @using (Html.BeginNucleusForm("SelectDataSourceType", "DataViewerSettings", "DataViewer", FormMethod.Post, new { @class = "d-flex flex-column flex-1 overflow-auto", @enctype = "multipart/form-data" }))
+  {
+    <Tab>
+      <TabItem target="#dataviewer-datasource" caption="Data Source" active="true"></TabItem>
+      <TabItem target="#dataviewer-parameters" caption="Parameters"></TabItem>
+      <TabItem target="#dataviewer-columns" caption="Layout & Columns"></TabItem>
+    </Tab>
+
+    <TabContent>
+      <TabPanel id="dataviewer-datasource" active="true">
+        <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+
+          <SettingsControl caption="Data Source Type" helptext="Select the type of data source to query.">
+            @Html.DropDownListFor(model => model.DataSourceType, new SelectList(Model.DataSourceTypes, "ClassTypeName", "Name"), "(not selected)", new { @data_autopostbackevent = "change", @data_target = ".nucleus-dataviewer-settings.parent()", @formAction = Url.NucleusAction("SelectDataSourceType", "DataViewerSettings", "DataViewer") })
+          </SettingsControl>
+
+          @Html.HiddenFor(model => model.DataSourceSettingsType)
+          <div class="d-flex flex-1 flex-column dataviewer-datasource-settings">
+            @if (!String.IsNullOrEmpty(Model.SettingsPath))
+            {
+              @await Html.PartialAsync(Model.SettingsPath, Model.DataSourceSettings, Model.SettingsViewData)
+            }
+          </div>
+        </fieldset>
+      </TabPanel>
+      <TabPanel id="dataviewer-parameters">
+        <button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-parameters" formaction="@Url.NucleusAction("AddParameter", "DataViewerSettings", "DataViewer")">Add</button>
+        <div class="d-flex flex-column flex-1 overflow-auto data-viewer-parameters">
+          @await Html.PartialAsync("_Parameters.cshtml", Model)
+        </div>        
+      </TabPanel>
+      <TabPanel id="dataviewer-columns">
+        <SettingsControl caption="Layout" helptext="Display layout.">
+          @Html.DropDownListFor(model => model.Layout, new SelectList(Model.Layouts))
+        </SettingsControl>
+
+        <button type="submit" class="btn btn-success btn-sm me-auto my-2" data-target=".data-viewer-columns" formaction="@Url.NucleusAction("RefreshColumns", "DataViewerSettings", "DataViewer")">Refresh Columns</button>
+
+        <div class="d-flex flex-column flex-1 overflow-auto data-viewer-columns">
+          @await Html.PartialAsync("_Columns.cshtml", Model)
+        </div>
+      </TabPanel>
+    </TabContent>
+    <div class="nucleus-form-buttonrow">
+      @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "DataViewerSettings", "DataViewer"), new { })
+    </div>
+  }

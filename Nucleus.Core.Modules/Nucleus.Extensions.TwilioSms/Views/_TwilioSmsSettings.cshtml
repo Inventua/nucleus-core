@@ -1,0 +1,18 @@
+﻿@model Nucleus.Extensions.TwilioSms.TwilioSmsOptions
+@addTagHelper "*, Nucleus.ViewFeatures"
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/sms-providers/twilio-sms/">&#xe887;</a>
+<SettingsControl caption="Account Sid" helptext="Enter or paste your Twilio SMS Account Sid.">
+  @Html.TextBoxFor(model => model.AccountSid)
+</SettingsControl>
+
+<SettingsControl caption="Auth Token" helptext="Enter or paste your Twilio SMS Auth Token.">
+  @Html.PasswordFor(model => model.AuthToken, new { @value = Nucleus.Extensions.TwilioSms.TwilioSmsOptions.UNCHANGED_AUTH_CODE_UNCHANGED })
+</SettingsControl>
+
+<SettingsControl caption="Sender Sms" helptext="Enter the sender sms address for system SMS messages.">
+  @Html.TextBoxFor(model => model.Sender)
+</SettingsControl>
+
+<div class="alert alert-info">
+  Sender and receiver phone numbers must be in E.164 format. For example, +14155552671.
+</div>

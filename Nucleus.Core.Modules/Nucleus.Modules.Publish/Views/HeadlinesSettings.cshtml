@@ -5,7 +5,7 @@
 @using Nucleus.Modules.Publish.HtmlHelpers
 @using Nucleus.Abstractions.Models
 @Html.AddStyle("~!/../settings.css")
-@using (Html.BeginNucleusForm("Settings", "HeadlinesAdmin", "Publish", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+@using (Html.BeginNucleusForm("Settings", "HeadlinesAdmin", "Publish", FormMethod.Post, new { @class = "flex-1 overflow-auto", @enctype = "multipart/form-data" }))
 {
 	<Tab>
 		<TabItem target="#headlines-settings" caption="Headlines" active="true"></TabItem>

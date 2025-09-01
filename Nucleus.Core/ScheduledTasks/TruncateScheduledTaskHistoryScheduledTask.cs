@@ -8,6 +8,8 @@ using Microsoft.Extensions.Hosting;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models.TaskScheduler;
+using Nucleus.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace Nucleus.Core.ScheduledTasks
 {
@@ -15,24 +17,42 @@ namespace Nucleus.Core.ScheduledTasks
 	public class TruncateScheduledTaskHistoryScheduledTask : IScheduledTask
 	{
 		private IScheduledTaskManager ScheduledTaskManager { get; }
+    private ILogger Logger { get; }
 
-		public TruncateScheduledTaskHistoryScheduledTask(IScheduledTaskManager scheduledTaskManager)
+    public TruncateScheduledTaskHistoryScheduledTask(IScheduledTaskManager scheduledTaskManager, ILogger<TruncateScheduledTaskHistoryScheduledTask> logger)
 		{
 			this.ScheduledTaskManager = scheduledTaskManager;
-		}
+      this.Logger = logger;
+    }
 
-		public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
+    public ScheduledTask CreateDefault()
+    {
+      return new()
+      {
+        InstanceType = ScheduledTask.InstanceTypes.PerServer,
+        Interval = 3,
+        IntervalType = ScheduledTask.Intervals.Days,
+        Enabled = true,
+        Name = "Truncate Scheduled Task History",
+        TypeName = this.GetType().ShortTypeName(),
+        KeepHistoryCount = 10
+      };
+    }
+
+    public Task InvokeAsync(RunningTask task, IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
 		{
-			//return Task.Run(() => TruncateScheduledTaskHistory(progress));
-			return TruncateScheduledTaskHistory(progress);
+			return TruncateScheduledTaskHistory(progress, cancellationToken);
 		}
 
-		private async Task TruncateScheduledTaskHistory(IProgress<ScheduledTaskProgress> progress)
+		private async Task TruncateScheduledTaskHistory(IProgress<ScheduledTaskProgress> progress, CancellationToken cancellationToken)
 		{
 			foreach (ScheduledTask task in await this.ScheduledTaskManager.List())
 			{
-				await this.ScheduledTaskManager.TruncateHistory(task);
-			}
+        cancellationToken.ThrowIfCancellationRequested();
+        int count = await this.ScheduledTaskManager.TruncateHistory(task);
+
+        this.Logger?.LogInformation("Truncated {count} history records for task '{taskName}'.", count, task.Name);        
+      }
 
 			progress.Report(new ScheduledTaskProgress() { Status = ScheduledTaskProgress.State.Succeeded });
 		}

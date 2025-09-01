@@ -1,0 +1,29 @@
+﻿@model Nucleus.Modules.DataViewer.DataSources.File.FileDataSourceSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a>
+<SettingsControl caption="File" helptext="File">
+  <div class="nucleus-flex-fields nucleus-fileselector">
+    @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new
+      {
+        file = Model.SelectedFile,
+        controllerName = "FileSettingsDataSource",
+        propertyName = "SelectedFile",
+        pattern = "(.csv|.json|.xml|.xlsx)",
+        target = ".dataviewer-datasource-settings",
+        selectActionName = "Select"
+      })
+  </div>
+  <div class="nucleus-flex-fields nucleus-fileselector mt-2">
+    @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new 
+    { 
+      folder = Model.SelectedFile?.Parent,
+      controllerName = "FileSettingsDataSource",
+      filter = "text/csv,text/xml,application/xml,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      target = ".dataviewer-datasource-settings"
+    })
+  </div>
+</SettingsControl>
+<SettingsControl caption="Path" helptext="Path expression. For Json files this is a JSONPath, for XML files it is an XPath.">
+  @Html.TextBoxFor(model => model.Path)
+</SettingsControl>

@@ -77,10 +77,6 @@ public class CoreTokenReplacer : ITokenReplacer
         FormatString(data.NucleusContext.Page.DefaultPageRoute()?.Path, format, defaultValue)
     },
     {
-      "Page.LinkUrl", (data, token, format, defaultValue) =>
-        FormatString(data.NucleusContext.Page?.LinkUrl, format, defaultValue)
-    },
-    {
       "Page.Title", (data, token, format, defaultValue) =>
         FormatString(data.NucleusContext.Page?.Title, format, defaultValue)
     },

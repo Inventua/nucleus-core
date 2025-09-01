@@ -148,5 +148,23 @@
     "inputFiles": [
       "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.code.js"
     ]
+  },
+  {
+    "outputFileName": "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.flexbox.min.js",
+    "inputFiles": [
+      "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.flexbox.js"
+    ]
+  },
+  {
+    "outputFileName": "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.padding.min.js",
+    "inputFiles": [
+      "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.padding.js"
+    ]
+  },
+  {
+    "outputFileName": "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.spacing-borders.min.js",
+    "inputFiles": [
+      "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.spacing-borders.js"
+    ]
   }
 ]

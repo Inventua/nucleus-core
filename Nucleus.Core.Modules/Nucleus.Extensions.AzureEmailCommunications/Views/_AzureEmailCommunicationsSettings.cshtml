@@ -8,3 +8,7 @@
 <SettingsControl caption="Sender Email" helptext="Enter the sender email address for system emails.">
   @Html.TextBoxFor(model => model.Sender)
 </SettingsControl>
+
+<div class="alert alert-info">
+  Sender and receiver phone numbers must be in E.164 format. For example, +14155552671.
+</div>

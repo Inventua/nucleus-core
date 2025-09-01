@@ -142,6 +142,8 @@ public static class CoreServiceExtensions
 
     services.AddSingleton<IEventDispatcher, Services.EventDispatcher>();
     services.AddTransient<IMailClientFactory, Mail.MailClientFactory>();
+    services.AddTransient<ISmsClientFactory, Mail.SmsClientFactory>();
+
     services.AddTransient<Abstractions.IPreflight, Nucleus.Core.Services.Preflight>();
     services.AddSingleton<Abstractions.IRestApiClient, Services.RestApiClient>();
     services.AddSingleton<ICacheManager, Managers.CacheManager>();

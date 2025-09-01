@@ -7,7 +7,7 @@ The pickup directory mail provider is part of the SMTP Mail Provider Extension. 
 
 ### Setup
 1. Install the Nucleus [SMTP mail provider extension](/store/home/inventua/smtp-mail).
-2. In Nucleus, after logging on as a system administrator or site administator, click "Manage" and then click "Mail Settings".
+2. In Nucleus, after logging on as a system administrator or site administator, click "Manage" and then click "Communications Settings".
 3. Select "Pickup Directory" from the *Default Mail Client* drop-down list. 
 4. Enter the folder used to store .eml files, and a sender name.
 

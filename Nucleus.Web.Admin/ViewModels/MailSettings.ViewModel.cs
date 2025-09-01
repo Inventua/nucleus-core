@@ -1,23 +1,37 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Nucleus.Abstractions.Models;
+﻿using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using static Nucleus.Web.Admin.ViewModels.ScheduledTaskEditor;
 
 namespace Nucleus.Web.Admin.ViewModels;
 
-public class MailSettings
-{  
-  public string DefaultMailClientTypeName { get; set; }
+public class CommunicationSettings
+{
+  public MailClientSettings MailSettings { get; set; } = new();
+  public SmsClientSettings SmsSettings { get; set; } = new();
 
-  public string SendTestMailTo {  get; set; }
+  public class MailClientSettings : CommunicationsClientSettings<Abstractions.Mail.IMailSettings>
+  {
+  }
 
-  public IEnumerable<ServiceType> AvailableMailClientTypes { get; set; }
+  public class SmsClientSettings : CommunicationsClientSettings<Abstractions.Mail.ISmsSettings>
+  {
+  }
 
-  public Abstractions.Mail.IMailSettings Settings { get; set; }
+  public abstract class CommunicationsClientSettings<T> 
+    where T : Abstractions.Mail.ICommunicationsClientSettings
+  {
+    public T Settings { get; set; }
+  
+    public string DefaultClientTypeName { get; set; }
 
-  public string SettingsPath { get; set; }
+    public string SendTestTo { get; set; }
 
-  public ViewDataDictionary SettingsViewData { get; set; }
+    public IEnumerable<ServiceType> AvailableClientTypes { get; set; }
+
+    public string SettingsPath { get; set; }
+
+    public ViewDataDictionary SettingsViewData { get; set; }
+
+    public string SettingsClassType { get; set; }
+  }
+
 }

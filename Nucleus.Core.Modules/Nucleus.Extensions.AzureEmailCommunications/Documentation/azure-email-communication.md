@@ -25,7 +25,7 @@ need to paste the Connection String into the Azure Email Communications settings
 
 ### Nucleus Setup
 1. Install the Nucleus [Azure Email Communications mail provider extension](/store/home/inventua/azure-mail-communication).
-2. In Nucleus, after logging on as a system administrator or site administator, click "Manage" and then click "Mail Settings".
+2. In Nucleus, after logging on as a system administrator or site administator, click "Manage" and then click "Communications Settings".
 3. Select "Azure Email Communications" from the *Default Mail Client* drop-down list. Paste your connection string and enter your
 sender email address.
 

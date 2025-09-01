@@ -1,0 +1,14 @@
+﻿@model Nucleus.Extensions.AzureSmsCommunications.AzureSmsCommunicationsOptions
+@addTagHelper "*, Nucleus.ViewFeatures"
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/sms-providers/azure-sms-communications/">&#xe887;</a>
+<SettingsControl caption="Connection String" helptext="Enter or paste your Azure Communications service connection string. In Azure Portal, go to the Overview page for your Communication Service, and click Manage Keys to get your connection string.">
+  @Html.PasswordFor(model => model.ConnectionString, new { @value = Nucleus.Extensions.AzureSmsCommunications.AzureSmsCommunicationsOptions.UNCHANGED_CONNECTIONSTRING })
+</SettingsControl>
+
+<SettingsControl caption="Sender Sms" helptext="Enter the sender sms address for system SMS messages.">
+  @Html.TextBoxFor(model => model.Sender)
+</SettingsControl>
+
+<div class="alert alert-info">
+  Sender and receiver phone numbers must be in E.164 format. For example, +14155552671.
+</div>

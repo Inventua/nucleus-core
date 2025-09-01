@@ -47,7 +47,9 @@ public class FileSelector : ViewComponent
   /// <param name="pattern">A regular expression pattern to filter file names (optional).</param>
   /// <param name="propertyName">The name of the property to bind the selected file to (defaults to "SelectedFile").</param>
   /// <param name="controllerName">The name of the controller which handles the select another action.</param>
+  /// <param name="selectActionName">The name of the action to invoke when selecting a provider, folder or file (defaults to null, which causes the current action to be used).</param>
   /// <param name="selectAnotherActionName">The name of the action to invoke when selecting another file (defaults to "SelectAnother").</param>
+  /// <param name="target">The data-target which identifies the section which is updated after selection events.</param>
   /// <param name="showSelectAnother">Whether to show the "Select Another" button (defaults to <c>true</c>).</param>
   /// <param name="noFilesMessage">The message to display when no files are available (defaults to "(no files)").</param>
   /// <param name="showImagePreview">Whether to show an image preview for image files (defaults to <c>false</c>).</param>

@@ -49,6 +49,7 @@ public class FileUpload : ViewComponent
   /// <param name="controllerName">The name of the controller which handles uploads</param>
   /// <param name="actionName">The name of the controller action to handle the upload. Defaults to "UploadFile".</param>
   /// <param name="controlName">The HTML control name. Defaults to "mediaFile".</param>
+  /// <param name="target">The data-target which identifies the section which is updated after selection events.</param>
   /// <param name="text">The button text. Defaults to "Upload File".</param>
   /// <param name="cssClass">The CSS class for the upload button. Defaults to "btn btn-secondary btn-sm ms-auto align-items-center".</param>
   /// <returns>

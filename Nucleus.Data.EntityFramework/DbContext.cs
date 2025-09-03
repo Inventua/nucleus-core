@@ -277,7 +277,7 @@ public abstract class DbContext : Microsoft.EntityFrameworkCore.DbContext
   /// Automatically set properties of entity framework entries before adding or updating the database.
   /// </summary>
   /// <remarks>
-  /// Extensions can override this class to perform their own automatic actions.
+  /// Extensions can override this method to perform their own automatic actions.
   /// </remarks>
   protected virtual void ManageSpecialColumns()
   {

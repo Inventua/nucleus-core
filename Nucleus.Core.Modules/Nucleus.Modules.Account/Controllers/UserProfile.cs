@@ -1,19 +1,19 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Nucleus.Abstractions;
-using Nucleus.Abstractions.Managers;
-using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.Configuration;
-using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Extensions.Logging;
+using Nucleus.Abstractions;
+using Nucleus.Abstractions.Authentication;
+using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
+using Nucleus.Extensions.Logging;
 using Nucleus.ViewFeatures;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Nucleus.Modules.Account.Controllers;
 
@@ -27,21 +27,24 @@ public class UserProfileController : Controller
   private IPageManager PageManager { get; }
   private IListManager ListManager { get; }
   private ISiteManager SiteManager { get; }
+  private IEnumerable<MfaProvider> MfaProviders { get; }
 
-  public UserProfileController(Context context, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, ILogger<LoginController> Logger)
+
+  public UserProfileController(Context context, IEnumerable<MfaProvider> mfaProviders, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, ILogger<LoginController> Logger)
   {
     this.Context = context;
-    this.Logger = Logger;
+    this.MfaProviders = mfaProviders;
     this.UserManager = userManager;
     this.SessionManager = sessionManager;
     this.PageManager = pageManager;
     this.ListManager = listManager;
     this.SiteManager = siteManager;
+    this.Logger = Logger;
   }
 
   [HttpGet]
   public async Task<ActionResult> Index(string returnUrl)
-  { 
+  {
     return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
   }
 
@@ -88,45 +91,141 @@ public class UserProfileController : Controller
       await this.UserManager.Save(this.Context.Site, existing);
     }
 
-
     if (!Url.IsLocalUrl(viewModel.ReturnUrl)) viewModel.ReturnUrl = "";
     string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/") : viewModel.ReturnUrl;
     return ControllerContext.HttpContext.NucleusRedirect(location);
   }
 
-  [HttpPost]
-  public async Task<ActionResult> SetupAuthApp(ViewModels.UserProfile viewModel)
-  {
-    ModelState.Clear();
 
-    return View("_VerifyOtp", await BuildVerifyOtpViewModel(viewModel));
+  [HttpPost]
+  public async Task<ActionResult> AddUserMfaProviderConfiguration(string provider)
+  {
+    MfaProvider mfaProvider = this.GetMfaProvider(provider);
+    if (mfaProvider == null)
+    {
+      return BadRequest("Invalid provider.");
+    }
+
+    User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
+
+    UserMfaProviderConfiguration config = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
+
+    await this.UserManager.SaveUserMfaConfiguration(loginUser, config);
+
+    return await mfaProvider.BeginAddConfiguration(this, this.Context.Site, loginUser, config);
   }
 
   [HttpPost]
-  public async Task<ActionResult> VerifyOtp(ViewModels.VerifyOtp viewModel, string returnUrl)
+  public async Task<ActionResult> ConfirmUserMfaProviderConfiguration([FromForm] string returnUrl, Guid id)
   {
-    User loginUser = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
+    User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
 
+    UserMfaProviderConfiguration config = await this.UserManager.GetUserMfaConfiguration(loginUser, id);
+    if (config == null)
+    {
+      return BadRequest("Invalid provider configuration.");
+    }
+    else
+    {
+      MfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
+      return await mfaProvider.BeginCompleteConfiguration(this, this.Context.Site, loginUser, config);
+    }
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> SaveMfaSettings([FromForm] Guid mfaConfigurationId, [FromForm] string oneTimePassword, [FromForm] string returnUrl)
+  {
+    User loginUser = await this.UserManager.Get(User.GetUserId());
     if (loginUser == null)
     {
       return BadRequest();
     }
 
-    MultifactorAuthenticationManager mfaManager = new();
-
-    if (mfaManager.VerifyTOTP(loginUser.UserName, viewModel.OneTimePassword, loginUser.Secrets.EncryptedTotpSecretKey, loginUser.Secrets.TotpDigits, loginUser.Secrets.TotpPeriod, MultifactorAuthenticationManager.PREVIOUS_TIME_STEP_DELAY_DEFAULT, MultifactorAuthenticationManager.FUTURE_TIME_STEP_DELAY_DEFAULT))
+    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+    if (mfaConfiguration == null)
     {
-      return View("UserProfile", new ViewModels.UserProfile()
-      {
-        User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
-        ReturnUrl = returnUrl
-      });
+      return BadRequest("Invalid provider configuration.");
     }
     else
     {
-      await Task.Delay(TimeSpan.FromSeconds(10));
-      return Json(new { Title = "Login", Message = "Invalid one-time password.", Icon = "alert" });
+      MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+
+      if (await mfaProvider.VerifyResponse(oneTimePassword, mfaConfiguration))
+      {
+        mfaConfiguration.Verified = true;
+        await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+
+        //View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+        return Ok();
+      }
+      else
+      {
+        ModelState.AddModelError("OneTimePassword", "Invalid one time password");
+        return BadRequest(ModelState);
+      }
     }
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> ResetMfaConfiguration(Guid mfaConfigurationId, string returnUrl)
+  {
+    User loginUser = await this.UserManager.Get(User.GetUserId());
+    if (loginUser == null)
+    {
+      return BadRequest();
+    }
+
+    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+    if (mfaConfiguration == null)
+    {
+      return BadRequest("Invalid provider configuration.");
+    }
+    else
+    {
+      MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+
+      // Update the secret key in the existing settings collection
+      mfaConfiguration.Settings
+        .Where(setting => setting.SettingName == MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY)
+        .ToList()
+        .ForEach(setting => setting.SettingValue = OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
+
+      await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+
+      return await mfaProvider.BeginResetConfiguration(this, this.Context.Site, loginUser, mfaConfiguration); 
+    }
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> RemoveMfaConfiguration(Guid mfaConfigurationId, string returnUrl, Boolean refresh)
+  {
+    User loginUser = await this.UserManager.Get(User.GetUserId());
+    if (loginUser == null)
+    {
+      return BadRequest();
+    }
+
+    UserMfaProviderConfiguration userMfaProviderConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+    if (userMfaProviderConfiguration != null)
+    {
+      await this.UserManager.DeleteUserMfaConfiguration(loginUser, userMfaProviderConfiguration);
+    }
+
+    if (refresh)
+    {
+      return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+    }
+    else
+    {
+      return Ok();
+    }
+  }
+
+  private MfaProvider GetMfaProvider(string providerTypeName)
+  {
+    return this.MfaProviders
+      .Where(provider => provider.GetType().ShortTypeName().Equals(providerTypeName))
+      .FirstOrDefault();
   }
 
   private void Validate(ViewModels.UserProfile viewModel)
@@ -222,7 +321,7 @@ public class UserProfileController : Controller
     if (viewModel.User.Profile.Where(propertyValue => propertyValue.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List).Any())
     {
       // Populate all lists.
-      foreach (var item in viewModel.User.Profile.Where(value => value.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List))
+      foreach (UserProfileValue item in viewModel.User.Profile.Where(value => value.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List))
       {
         if (item.UserProfileProperty.ValuesListId != null)
         {
@@ -235,41 +334,16 @@ public class UserProfileController : Controller
       }
     }
 
-    return viewModel;
-  }
+    foreach (MfaProvider provider in this.MfaProviders)
+    {
+      // TODO! set conditions where it's enabled by admin. Get the list of available mfa providers.
+      viewModel.AvailableMfaProviders.Add(new(provider));
+    }
 
-
-  private async Task<ViewModels.VerifyOtp> BuildVerifyOtpViewModel(ViewModels.UserProfile inputViewModel)
-  {
-    ViewModels.VerifyOtp viewModel = new();
-    //ViewModels.VerifyOtp viewModel = new();
-    User loginUser = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
-    UserSession session = await this.SessionManager.CreateNew(this.Context.Site, loginUser, false, ControllerContext.HttpContext.Connection.RemoteIpAddress);
-
-    ////// When ready, move to another area/function/class etc where these properties are created (hidden from user) using constants?
-    ////loginUser.Secrets.EncryptedTotpSecretKey = String.IsNullOrEmpty(loginUser.Secrets.EncryptedTotpSecretKey) ? OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())) : loginUser.Secrets.EncryptedTotpSecretKey;
-    ////loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm = String.IsNullOrEmpty(loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm) ? "SHA1" : loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm;
-    ////loginUser.Secrets.TotpDigits = (loginUser.Secrets.TotpDigits != 6 || loginUser.Secrets.TotpDigits != 8) ? 6 : loginUser.Secrets.TotpDigits;
-    ////loginUser.Secrets.TotpPeriod = (loginUser.Secrets.TotpPeriod != 30 || loginUser.Secrets.TotpDigits != 60) ? 30 : loginUser.Secrets.TotpPeriod;
-
-    viewModel.Controller = "UserProfile";
-
-    viewModel.ReturnUrl = inputViewModel.ReturnUrl;
-    viewModel.Message = "";
-    viewModel.SessionId = session.Id;
-
-
-    MultifactorAuthenticationManager mfaManager = new();
-
-    // TODO! When ready, move to another area/function/class etc where these properties are created (hidden from user) using constants?
-    string encryptedTotpSecretKey = String.IsNullOrEmpty(loginUser.Secrets.EncryptedTotpSecretKey) ? OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())) : loginUser.Secrets.EncryptedTotpSecretKey;
-    string totpSecretKeyEncryptionAlgorithm = String.IsNullOrEmpty(loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm) ? "SHA1" : loginUser.Secrets.TotpSecretKeyEncryptionAlgorithm;
-    int totpDigits = (loginUser.Secrets.TotpDigits != 6 || loginUser.Secrets.TotpDigits != 8) ? 6 : loginUser.Secrets.TotpDigits;
-    int totpPeriod = (loginUser.Secrets.TotpPeriod != 30 || loginUser.Secrets.TotpDigits != 60) ? 30 : loginUser.Secrets.TotpPeriod;
-
-    viewModel.QrCodeAsSvg = mfaManager.GenerateUserMFAQRCodeSetup(this.Context.Site.Name, loginUser.UserName, encryptedTotpSecretKey, totpSecretKeyEncryptionAlgorithm, totpDigits, totpPeriod);
-
-    //viewModel.QrCodeAsSvg = mfaManager.GenerateUserMFAQRCodeSetup(this.Context.Site.Name, loginUser);
+    foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(viewModel.User)))
+    {
+      viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
+    }
 
     return viewModel;
   }

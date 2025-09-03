@@ -2920,5 +2920,75 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   }
   #endregion
 
+  #region "    User Mfa Provider Configuration    "
+  public async Task<UserMfaProviderConfiguration> GetUserMfaConfiguration(User user, Guid id)
+  {
+    return await this.Context.UserMfaProviderConfigurations
+      .Where(config => config.Id == id && EF.Property<Guid>(config, "UserId") == user.Id)
+      .Include(config => config.Settings)
+      .AsNoTracking()
+      .AsSplitQuery()
+      .FirstOrDefaultAsync();
+  }
+
+  public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  {
+    return await this.Context.UserMfaProviderConfigurations
+      .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName)
+      .Include(config => config.Settings)
+      .AsNoTracking()
+      .AsSplitQuery()
+      .FirstOrDefaultAsync();
+  }
+
+  public async Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  {
+    Boolean isNew = !await this.Context.UserMfaProviderConfigurations
+      .Where(existing => existing.Id == userMfaProviderConfiguration.Id)
+      .AnyAsync();
+
+    this.Context.Attach(userMfaProviderConfiguration);
+    this.Context.Entry(userMfaProviderConfiguration).Property("UserId").CurrentValue = user.Id;
+    this.Context.Entry(userMfaProviderConfiguration).State = isNew ? EntityState.Added : EntityState.Modified;
+    await this.Context.SaveChangesAsync();
+
+    if (isNew)
+    {
+      this.EventManager.RaiseEvent<UserMfaProviderConfiguration, Update>(userMfaProviderConfiguration);
+    }
+    else
+    {
+      this.EventManager.RaiseEvent<UserMfaProviderConfiguration, Create>(userMfaProviderConfiguration);
+    }
+
+  }
+
+  public async Task DeleteUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  {
+    UserMfaProviderConfiguration existing = await this.Context.UserMfaProviderConfigurations
+      .Where(existing => existing.Id == userMfaProviderConfiguration.Id && EF.Property<Guid>(existing, "UserId") == user.Id)
+      .FirstOrDefaultAsync();
+
+    if (existing != null)
+    {
+      this.Context.Remove(existing);
+      await this.Context.SaveChangesAsync();
+
+      this.EventManager.RaiseEvent<UserMfaProviderConfiguration, Delete>(userMfaProviderConfiguration);
+    }
+  }
+
+  public async Task<List<UserMfaProviderConfiguration>> ListUserMfaConfigurations(User user)
+  {
+    return await this.Context.UserMfaProviderConfigurations
+      .Where(config => EF.Property<Guid>(config, "UserId") == user.Id)
+      .Include(config => config.Settings)
+      .AsNoTracking()
+      .AsSplitQuery()
+      .ToListAsync();
+  }
+
+
+  #endregion
 }
 

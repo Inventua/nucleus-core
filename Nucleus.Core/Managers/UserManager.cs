@@ -592,7 +592,7 @@ public class UserManager : IUserManager
       this.CacheManager.UserCache().Remove(user.Id);
     }
   }
-    
+
   /// <summary>
   /// Set the approved/verified dates for the user based on whether they are being approved or verified.
   /// </summary>
@@ -660,6 +660,75 @@ public class UserManager : IUserManager
     }
   }
 
+  /// <summary>
+  /// Retrieve the specified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
+  /// </summary>
+  /// <param name="user"></param>
+  /// <param name="id"></param>
+  /// <returns></returns>
+  public async Task<UserMfaProviderConfiguration> GetUserMfaConfiguration(User user, Guid id)
+  {
+    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+    {
+      return await provider.GetUserMfaConfiguration(user, id);
+    }
+  }
+
+  /// <summary>
+  /// Retrieve the specified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
+  /// </summary>
+  /// <param name="user"></param>
+  /// <param name="providerTypeName"></param>
+  /// <returns></returns>
+  public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  {
+    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+    {
+      return await provider.GetUserMfaConfigurationByProviderTypeName(user, providerTypeName);
+    }
+  }
+
+  /// <summary>
+  /// Save the specified <see cref="UserMfaProviderConfiguration"/>.
+  /// </summary>
+  /// <param name="user"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
+  /// <returns></returns>
+  public async Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  {
+    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+    {
+      await provider.SaveUserMfaConfiguration(user, userMfaProviderConfiguration);
+    }
+  }
+
+  /// <summary>
+  /// Delete the specified <see cref="UserMfaProviderConfiguration"/>.
+  /// </summary>
+  /// <param name="user"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
+  /// <returns></returns>
+  public async Task DeleteUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  {
+    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+    {
+      await provider.DeleteUserMfaConfiguration(user, userMfaProviderConfiguration);
+    }
+  }
+
+
+  /// <summary>
+  /// List all <see cref="UserMfaProviderConfiguration"/>s for the specified <see cref="User"/>.
+  /// </summary>
+  /// <param name="user"></param>
+  /// <returns></returns>
+  public async Task<List<UserMfaProviderConfiguration>> ListUserMfaConfigurations(User user)
+  {
+    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+    {
+      return await provider.ListUserMfaConfigurations(user);
+    }
+  }
 
   internal static readonly char[] chars =
           "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
@@ -669,7 +738,7 @@ public class UserManager : IUserManager
   /// </summary>
   /// <param name="size"></param>
   /// <returns></returns>
-  public static string GenerateToken(int size)
+  private static string GenerateToken(int size)
   {
     byte[] data = new byte[4 * size];
     using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
@@ -677,7 +746,7 @@ public class UserManager : IUserManager
       generator.GetBytes(data);
     }
 
-    StringBuilder result = new StringBuilder(size);
+    StringBuilder result = new(size);
     for (int index = 0; index < size; index++)
     {
       var rnd = BitConverter.ToUInt32(data, index * 4);
@@ -688,4 +757,6 @@ public class UserManager : IUserManager
 
     return result.ToString();
   }
+
+
 }

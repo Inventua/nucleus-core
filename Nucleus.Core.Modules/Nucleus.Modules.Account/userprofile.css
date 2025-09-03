@@ -1,0 +1,18 @@
+﻿.user-multifactor-authentication .available-mfa-providers
+{
+  align-items: stretch;
+}
+
+.user-multifactor-authentication .available-mfa-provider
+{
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border: solid 1px var(--nucleus-default-border-color);
+  padding: 0.5rem;
+}
+
+.user-multifactor-authentication .available-mfa-provider h4
+{
+  font-size: 1.2rem;
+}

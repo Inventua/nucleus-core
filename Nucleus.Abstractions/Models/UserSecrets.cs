@@ -105,26 +105,6 @@ public class UserSecrets : ModelBase
   public string Salt { get; set; }
 
   /// <summary>
-  /// Secret key for multifactor authentication using TOTP (RFC6238).
-  /// </summary>
-  public string EncryptedTotpSecretKey { get; set; }
-
-  /// <summary>
-  /// Algorithm used to encrypt the <see cref="EncryptedTotpSecretKey"/>.
-  /// </summary>
-  public string TotpSecretKeyEncryptionAlgorithm { get; set; }
-
-  /// <summary>
-  /// Determines how many numeric characters are in the one-time passcode.
-  /// </summary>
-  public int TotpDigits { get; set; }
-
-  /// <summary>
-  /// Number of seconds that a one-time passcode is valid for.
-  /// </summary>
-  public int TotpPeriod { get; set; }
-
-  /// <summary>
   /// Date/Time when the user was approved.
   /// </summary>
   public DateTime? ApprovedDate { get; set; }

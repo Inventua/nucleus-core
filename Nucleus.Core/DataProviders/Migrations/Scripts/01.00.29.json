@@ -1,0 +1,148 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.29",
+  "operations": [
+    {
+      "createTable": {
+        "name": "UserMfaProviderConfigurations",
+        "columns": [
+          {
+            "name": "Id",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "UserId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "ProviderTypeName",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "Name",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": true
+          },
+          {
+            "name": "Verified",
+            "clrType": "boolean",
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_UserMfaProviderConfigurations",
+          "isclustered": true,
+          "columns": [ "Id" ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_UserMfaProviderConfigurations_UserId",
+            "Columns": [ "UserId" ],
+            "PrincipalTable": "Users",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Cascade"
+          }
+        ]
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_UserMfaProviderConfigurations_UserId",
+        "table": "UserMfaProviderConfigurations",
+        "isunique": false,
+        "columns": [ "UserId" ]
+      }
+    },
+    {
+      "createTable": {
+        "name": "UserMfaProviderSettings",
+        "columns": [
+          {
+            "name": "UserMfaProviderConfigurationId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "SettingName",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "SettingValue",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": true
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_UserMfaProviderSettings",
+          "isclustered": true,
+          "columns": [ "UserMfaProviderConfigurationId", "SettingName" ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_UserMfaProviderSettings_UserMfaProviderConfigurationId",
+            "Columns": [ "UserMfaProviderConfigurationId" ],
+            "PrincipalTable": "UserMfaProviderConfigurations",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Cascade"
+          }
+        ]
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_UserMfaProviderSettings_UserMfaProviderConfigurationId",
+        "table": "UserMfaProviderSettings",
+        "isunique": false,
+        "columns": [ "UserMfaProviderConfigurationId" ]
+      }
+    }
+  ]
+}

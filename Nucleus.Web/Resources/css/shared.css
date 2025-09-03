@@ -389,7 +389,7 @@ table.table-sticky-headers
 {
 	width: 100%;
 	border-spacing: 0;
-	border-collapse: separate;
+	/*border-collapse: separate;*/
 }
 
 table.table-sticky-headers thead th

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Nucleus.Abstractions;
 
 namespace Nucleus.ViewFeatures.HtmlHelpers;
 
@@ -84,6 +83,37 @@ public static class BeginNucleusFormHtmlHelper
 
   /// <summary>
   /// Renders a <![CDATA[<form>]]> start tag to the response. When the user submits the form, the action with name actionName, controllerName
+  /// </summary>
+  /// <param name="html"></param>
+  /// <param name="actionName"></param>
+  /// <param name="controllerName"></param>
+  /// <param name="areaName"></param>
+  /// <param name="extensionName"></param>
+  /// <param name="method"></param>
+  /// <returns></returns>
+  public static MvcForm BeginNucleusForm(this IHtmlHelper html, string actionName, string controllerName, string areaName, string extensionName, FormMethod method)
+  {
+    return BeginNucleusForm(html, actionName, controllerName, areaName, extensionName, null, method, true, null);
+  }
+
+  /// <summary>
+  /// Renders a <![CDATA[<form>]]> start tag to the response. When the user submits the form, the action with name actionName, controllerName
+  /// </summary>
+  /// <param name="html"></param>
+  /// <param name="actionName"></param>
+  /// <param name="controllerName"></param>
+  /// <param name="areaName"></param>
+  /// <param name="extensionName"></param>
+  /// <param name="method"></param>
+  /// <param name="htmlAttributes"></param>
+  /// <returns></returns>
+  public static MvcForm BeginNucleusForm(this IHtmlHelper html, string actionName, string controllerName, string areaName, string extensionName, FormMethod method, object htmlAttributes)
+  {
+    return BeginNucleusForm(html, actionName, controllerName, areaName, extensionName, null, method, true, htmlAttributes);
+  }
+
+  /// <summary>
+  /// Renders a <![CDATA[<form>]]> start tag to the response. When the user submits the form, the action with name actionName, controllerName
   /// and areaName will process the request.
   /// </summary>
   /// <param name="html"></param>
@@ -119,6 +149,8 @@ public static class BeginNucleusFormHtmlHelper
     IDictionary<string, object> attributes = Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.AnonymousObjectToHtmlAttributes(htmlAttributes);
     attributes.Add("novalidate", "true");
 
-    return html.BeginRouteForm(RoutingConstants.EXTENSIONS_ROUTE_NAME, routeValueDict, method, antiforgery, attributes);
+    return html.BeginRouteForm(UrlHelperExtensions.GetRouteName(areaName,extensionName), routeValueDict, method, antiforgery, attributes);
   }
+
+  
 }

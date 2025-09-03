@@ -436,6 +436,11 @@ public class Startup
           name: RoutingConstants.EXTENSIONS_ROUTE_NAME,
           pattern: RoutingConstants.EXTENSIONS_ROUTE_PATH);
 
+        // map routes for extension controllers with areas
+        routes.MapControllerRoute(
+          name: RoutingConstants.EXTENSIONS_AREA_ROUTE_NAME,
+          pattern: RoutingConstants.EXTENSIONS_AREA_ROUTE_PATH);
+
         // we're not currently using this route for anything, but it is reserved for future use as the endpoint for API calls
         routes.MapControllerRoute(
           name: RoutingConstants.API_ROUTE_NAME,

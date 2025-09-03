@@ -62,6 +62,7 @@ namespace Nucleus.Core.Plugins
       if (area != null)
       {
         yield return $"/{FolderOptions.EXTENSIONS_FOLDER}/{extensionFolder}/Areas/{{2}}/Views/{{1}}/{{0}}.cshtml";
+        yield return $"/{FolderOptions.EXTENSIONS_FOLDER}/{extensionFolder}/Areas/{{2}}/Views/{{0}}.cshtml";
         yield return $"/{FolderOptions.EXTENSIONS_FOLDER}/{extensionFolder}/Areas/{{2}}/Views/Shared/{{0}}.cshtml";
       }
     }

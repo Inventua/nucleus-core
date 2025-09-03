@@ -91,6 +91,7 @@ public class TelemetryMiddleware : IMiddleware
               RoutingConstants.API_ROUTE_NAME => TelemetryRouteTypes.Api,
               RoutingConstants.ERROR_ROUTE_NAME => TelemetryRouteTypes.Error_Page,
               RoutingConstants.EXTENSIONS_ROUTE_NAME => TelemetryRouteTypes.Extension,
+              RoutingConstants.EXTENSIONS_AREA_ROUTE_NAME => TelemetryRouteTypes.Extension,
               _ => TelemetryRouteTypes.Unknown
             };
           }

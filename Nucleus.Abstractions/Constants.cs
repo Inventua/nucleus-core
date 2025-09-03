@@ -13,10 +13,16 @@ public static class RoutingConstants
   /// Key for the API route.
   /// </summary>
   public const string API_ROUTE_NAME = "route:module-api";
+  
   /// <summary>
   /// Key for the extensions route.
   /// </summary>
   public const string EXTENSIONS_ROUTE_NAME = "route:extensions";
+
+  /// <summary>
+  /// Key for the extensions route.
+  /// </summary>
+  public const string EXTENSIONS_AREA_ROUTE_NAME = "route:extensions-area";
 
   /// <summary>
   /// Key for the sitemap route.
@@ -92,6 +98,12 @@ public static class RoutingConstants
   /// Extension controllers path pattern
   /// </summary>
   public const string EXTENSIONS_ROUTE_PATH = $"/{RoutingConstants.EXTENSIONS_ROUTE_PATH_PREFIX}/{{extension:exists}}/{{controller}}/{{action=Index}}/{{mid?}}/{{id?}}";
+
+  /// <summary>
+  /// Extension controllers path pattern with area
+  /// </summary>
+  public const string EXTENSIONS_AREA_ROUTE_PATH = $"/{RoutingConstants.EXTENSIONS_ROUTE_PATH_PREFIX}/{{extension:exists}}/{{area}}/{{controller}}/{{action=Index}}/{{mid?}}/{{id?}}";
+
 
   /// <summary>
   /// Area path pattern

@@ -9,7 +9,19 @@ namespace Nucleus.Web.Admin.ViewModels
 {	
 	public class ScheduledTaskIndex
 	{
-		public Nucleus.Abstractions.Models.Paging.PagedResult<ScheduledTask> ScheduledTasks { get; set; } = new() { PageSize = 20 };	
+		public Nucleus.Abstractions.Models.Paging.PagedResult<ScheduledTask> ScheduledTasks { get; set; } = new() { PageSize = 20 };
 
-	}
+    public string FormatInterval(int interval, ScheduledTask.Intervals intervalType)
+    {
+      if (interval == 1 && intervalType.ToString().EndsWith('s'))
+      {
+        return intervalType.ToString()[..^1];
+      }
+      else
+      {
+        return intervalType.ToString();
+      }
+
+    }
+  }
 }

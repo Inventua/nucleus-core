@@ -1,11 +1,33 @@
 ﻿@model Nucleus.Web.Admin.ViewModels.ScheduledTaskIndex
 @using (Html.BeginAreaForm("List", "ScheduledTasks", "Admin", FormMethod.Post, new { @data_target = ".nucleus-index-items", @autocomplete = "off" }))
 {
-	@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.ScheduledTasks, propertyName = "ScheduledTasks", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })
+  @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.ScheduledTasks, propertyName = "ScheduledTasks", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })
 }
 <ul>
-	@foreach (var item in Model.ScheduledTasks.Items)
-	{
-		<li><a href="@Url.Content("~/Admin/ScheduledTasks/Editor")?id=@item.Id" data-target=".ScheduledTaskEditor">@item.Name</a></li>
-	}
+  @foreach (var item in Model.ScheduledTasks.Items)
+  {
+    <li>
+      <a class="d-flex flex-row" href="@Url.Content("~/Admin/ScheduledTasks/Editor")?id=@item.Id" data-target=".ScheduledTaskEditor">
+        <div class="flex-1">
+          @item.Name
+          @if (item.Enabled)
+          {
+            <div class="small">
+              <span>Interval: </span>
+              @if (item.IntervalType != Nucleus.Abstractions.Models.TaskScheduler.ScheduledTask.Intervals.None && item.IntervalType != Nucleus.Abstractions.Models.TaskScheduler.ScheduledTask.Intervals.Startup)
+              {
+                @item.Interval
+              }
+              @Model.FormatInterval(item.Interval, item.IntervalType)            
+            </div>
+          }
+        </div>
+        <div class="nucleus-material-icon fs-5">
+          <div class="@(item.Enabled ? "text-success" : "text-secondary")" title="@(item.Enabled ? "Enabled" : "Disabled")">
+            @Html.Raw(item.Enabled ? "&#xe86c;" : "&#xf236;")
+          </div>
+        </div>      
+      </a>
+    </li>
+  }
 </ul>

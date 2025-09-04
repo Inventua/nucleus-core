@@ -167,7 +167,7 @@
             <div class="nucleus-form-tools">
               <button type="submit" formaction="@Url.AreaAction("AddModule", "Pages", "Admin")" data-target="#nucleus-popupdialog .modal-body" class="btn btn-secondary">Add Module</button>
             </div>
-            <div id="pageeditor_pagemodules">
+            <div id="pageeditor_pagemodules" class="flex-1 overflow-auto">
               @await Html.PartialAsync("_PageModules.cshtml", Model)
             </div>
           </fieldset>

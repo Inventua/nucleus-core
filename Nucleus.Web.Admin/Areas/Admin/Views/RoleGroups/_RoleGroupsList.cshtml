@@ -1,11 +1,19 @@
 ﻿@model Nucleus.Web.Admin.ViewModels.RoleGroupIndex
 @using (Html.BeginAreaForm("List", "RoleGroups", "Admin", FormMethod.Post, new { @data_target = ".nucleus-index-items", @autocomplete = "off" }))
 {
-	@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.RoleGroups, propertyName = "RoleGroups", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })
+  @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.RoleGroups, propertyName = "RoleGroups", renderMode = Nucleus.ViewFeatures.ViewModels.PagingControl.RenderModes.Compact })
 }
 <ul>
-	@foreach (var item in Model.RoleGroups.Items)
-	{
-		<li><a href="@Url.Content("~/Admin/RoleGroups/Editor")?id=@item.Id" data-target=".RoleGroupEditor">@item.Name</a></li>
-	}
+  @foreach (var item in Model.RoleGroups.Items)
+  {
+    <li>
+      <a title="@item.Description" href="@Url.Content("~/Admin/RoleGroups/Editor")?id=@item.Id" data-target=".RoleGroupEditor">
+        <span>@item.Name</span>
+        @if (!String.IsNullOrEmpty(item.Description))
+        {
+          <span class="small">@item.Description</span>
+        }
+      </a>
+    </li>
+  }
 </ul>

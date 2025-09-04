@@ -634,7 +634,11 @@ ul.nucleus-control-panel-items button
     list-style-type: none;
     flex-wrap: wrap;
     justify-content: flex-end;
-    align-items: center;
+    align-items: center;    
+  }
+
+  .nucleus-index-items li:not(:last-child)
+  {
     border-bottom: solid 1px #eee;
   }
 

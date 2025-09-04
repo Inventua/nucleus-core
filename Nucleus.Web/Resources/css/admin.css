@@ -305,6 +305,8 @@ body
   font-family: 'Material Icons';
   font-size: 42px;
   line-height: normal;
+  
+  /* visual studio shows warnings for this line, but the errors are incorrect, the syntax is valid */
   font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 44;
 }
 
@@ -468,6 +470,7 @@ ul.nucleus-control-panel-items button
   width: 2.75rem;
   overflow: hidden;
   flex-shrink: 0;
+  /* visual studio shows warnings for this line, but the errors are incorrect, the syntax is valid */
   font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 44;
 }
 
@@ -577,6 +580,14 @@ ul.nucleus-control-panel-items button
   .nucleus-admin-content .nucleus-index-wrapper a
   {
     cursor: default;
+    overflow: hidden;
+  }
+
+  .nucleus-admin-content .nucleus-index-wrapper a > div, .nucleus-admin-content .nucleus-index-wrapper a > span
+  {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
   }
 
 .nucleus-index-items
@@ -584,9 +595,12 @@ ul.nucleus-control-panel-items button
   display: flex;
   flex-direction: column;
   vertical-align: top;
-  flex-grow: 1;
+  /*flex-grow: 1;*/
   flex-shrink: 0;
-  max-width: 20rem;
+  width: clamp(20rem, 20rem, 50vw);
+  min-width: 20rem;
+  max-width: 50vw;
+  resize: horizontal;
   align-self: stretch;
   overflow-y: auto; /* this is required so that the list has a scroll bar when there are too many items to fit on the page */
 }
@@ -621,6 +635,7 @@ ul.nucleus-control-panel-items button
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
+    border-bottom: solid 1px #eee;
   }
 
     .nucleus-index-items li a
@@ -630,6 +645,7 @@ ul.nucleus-control-panel-items button
       margin: 0;
       color: var(--bs-emphasis-color);
       display: flex;
+      flex-direction: column;
     }
 
       .nucleus-index-items li a:first-child, .nucleus-page-list li a:first-child

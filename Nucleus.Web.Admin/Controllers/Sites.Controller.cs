@@ -127,17 +127,18 @@ public class SitesController : Controller
   [HttpGet]
   public async Task<ActionResult> GetChildPages(Guid id)
   {
-    ViewModels.PageIndexPartial viewModel = new();
+    ViewModels.PageIndexPartial viewModel = new()
+    {
+      FromPage = await this.PageManager.Get(id),
 
-    viewModel.FromPage = await this.PageManager.Get(id);
-
-    viewModel.Pages = await this.PageManager.GetAdminMenu
-      (
-        this.Context.Site,
-        await this.PageManager.Get(id),
-        ControllerContext.HttpContext.User,
-        1
-      );
+      Pages = await this.PageManager.GetAdminMenu
+        (
+          this.Context.Site,
+          await this.PageManager.Get(id),
+          ControllerContext.HttpContext.User,
+          1
+        )
+    };
 
     return View("PageMenu", viewModel);
   }
@@ -530,9 +531,10 @@ public class SitesController : Controller
 
   private async Task<ViewModels.SiteIndex> BuildViewModel()
   {
-    ViewModels.SiteIndex viewModel = new();
-
-    viewModel.Sites = await this.SiteManager.List();
+    ViewModels.SiteIndex viewModel = new()
+    {
+      Sites = await this.SiteManager.List()
+    };
 
     return viewModel;
   }
@@ -563,7 +565,8 @@ public class SitesController : Controller
 
     viewModel.IsCurrentSite = (viewModel.Site.Id == this.Context.Site.Id);
 
-    viewModel.MailTemplates = await this.MailTemplateManager.List(viewModel.Site);
+    viewModel.MailTemplates = await this.MailTemplateManager.List(viewModel.Site, typeof(Abstractions.Models.Mail.Template.UserMailTemplateData));
+
     viewModel.Pages = await this.PageManager.List(viewModel.Site);
     viewModel.PageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, 1);
     viewModel.Roles = await this.RoleManager.List(viewModel.Site);
@@ -571,7 +574,7 @@ public class SitesController : Controller
     viewModel.Containers = (await this.ContainerManager.List()).InsertDefaultListItem();
 
     // In version 1, there is no implementation for site groups, and an empty site groups list prevents the site groups drop-down from appearing.
-    viewModel.SiteGroups = new List<SiteGroup>();
+    viewModel.SiteGroups = [];
 
     viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedCssFile);
     viewModel.SelectedIconFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedIconFile);
@@ -587,17 +590,15 @@ public class SitesController : Controller
 
   private async Task<ViewModels.SiteEditor> BuildViewModel(Site site, Boolean isCurrentSiteEditor)
   {
-    ViewModels.SiteEditor viewModel = new();
+    ViewModels.SiteEditor viewModel = new()
+    {
+      Site = site,
+      IsCurrentSiteEditor = isCurrentSiteEditor,
 
-    viewModel.Site = site;
-    viewModel.IsCurrentSiteEditor = isCurrentSiteEditor;
-
-    viewModel.AllowPublicRegistration = site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed);
-    viewModel.RequireApproval = site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval);
-    viewModel.RequireEmailVerification = site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification);
-
-    //viewModel.MailSettings = site.GetSiteSmtpMailSettings();
-    //viewModel.MailSettings.Password = SiteExtensions.UNCHANGED_PASSWORD;
+      AllowPublicRegistration = site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed),
+      RequireApproval = site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval),
+      RequireEmailVerification = site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification)
+    };
 
     viewModel.SiteTemplateSelections = viewModel.Site.GetSiteTemplateSelections();
     viewModel.SitePages = viewModel.Site.GetSitePages();

@@ -71,7 +71,7 @@
         }
         else
         {
-          <SettingsControl caption="Site CSS" helptext="Site CSS.">
+          <SettingsControl caption="Site CSS" helptext="Create, select or edit a CSS stylesheet with styles that are applied to your site.">
             <div class="nucleus-flex-fields nucleus-fileselector">
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedCssFile, PropertyName = "SelectedCssFile", SelectAnotherActionName = "SelectAnotherCssFile", Pattern = "(.css)" })
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.SelectedCssFile?.Parent, actionName = "UploadCssFile", controlName = "CssFile", filter = ".css" })
@@ -94,7 +94,7 @@
             </div>
           }
 
-          <SettingsControl caption="Site Logo" helptext="Site banner logo.">
+          <SettingsControl caption="Site Logo" helptext="Site banner logo. Layouts typically use the '&lt;logo /&gt;' tag to display your site logo.">
             <div class="nucleus-flex-fields nucleus-fileselector">
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedLogoFile, PropertyName = "SelectedLogoFile", SelectAnotherActionName = "SelectAnotherLogo", Pattern = "(.gif|.png|.jpg|.jpeg|.bmp|.webp)" })
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.SelectedLogoFile?.Parent, actionName = "UploadLogo", controlName = "logoFile", filter = "image/*" })
@@ -109,7 +109,7 @@
             </div>
           }
 
-          <SettingsControl caption="Site Icon" helptext="Site icon.">
+          <SettingsControl caption="Site Icon" helptext="The site icon specifies a small image which browsers can use in the adderss bar, tabs and bookmark lists.">
             <div class="nucleus-flex-fields nucleus-fileselector">
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedIconFile, PropertyName = "SelectedIconFile", SelectAnotherActionName = "SelectAnotherIcon", Pattern = "(.gif|.png|.jpg|.jpeg|.ico|.webp)" })
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.SelectedIconFile?.Parent, actionName = "UploadIcon", controlName = "iconFile", filter = "image/*" })
@@ -264,63 +264,13 @@
               @Html.PageListFor(model => model.SitePages.NotFoundPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
 
-            <SettingsControl caption="Error Page" helptext="Error Page.  This page is displayed when an unhandled error occurs.">
+            <SettingsControl caption="Error Page" helptext="Error Page.  This page is displayed when an unhandled error occurs. If you add an 'Error Report' module to the page, error information is displayed.">
               @Html.PageListFor(model => model.SitePages.ErrorPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
           </div>
-
         </fieldset>
       </TabPanel>
     }
-    @* <TabPanel id="site-mailsettings">
-  <fieldset role="group" aria-labelledby="heading">
-  <h2>Email Settings</h2>
-
-  <SettingsControl caption="SMTP Host" helptext="SMTP host name">
-  @Html.TextBoxFor(model => model.MailSettings.HostName)
-  </SettingsControl>
-
-  <div class="nucleus-flex-fields">
-  <SettingsControl caption="SMTP Host" helptext="SMTP host name">
-  @Html.TextBoxFor(model => model.MailSettings.HostName)
-  </SettingsControl>
-
-  <SettingsControl caption="SMTP Port" helptext="SMTP Port">
-  @Html.TextBoxFor(model => model.MailSettings.Port)
-  </SettingsControl>
-  </div>
-
-  <SettingsControl caption="Use SSL?" helptext="Use SSL?" rendermode="LabelLast" class="inner-inline">
-  @Html.CheckBoxFor(model => model.MailSettings.UseSsl, new { @class = "ToggleSwitch" })
-  </SettingsControl>
-
-  <SettingsControl caption="Sender Email" helptext="Sender Email">
-  @Html.TextBoxFor(model => model.MailSettings.Sender)
-  </SettingsControl>
-
-  <div class="nucleus-flex-fields">
-  <SettingsControl caption="User Name" helptext="Username">
-  @Html.TextBoxFor(model => model.MailSettings.UserName)
-  </SettingsControl>
-
-  <SettingsControl caption="Password" helptext="Password">
-  @if (Model.Site.Id == Guid.Empty)
-  {
-  @Html.PasswordFor(model => model.MailSettings.Password)
-  }
-  else
-  {
-  @Html.PasswordFor(model => model.MailSettings.Password, new { @value = SiteExtensions.UNCHANGED_PASSWORD })
-  }
-  </SettingsControl>
-  </div>
-
-  <div>
-  <button type="submit" class="btn btn-success nucleus-show-progress nucleus-show-progress-after" formaction="@Url.AreaAction("TestMailSettings", "Sites", "Admin")" data-target=".nucleus-adminpage">Test Mail Settings</button>
-  </div>
-  </fieldset>
-  </TabPanel> *@
-
     <TabPanel id="site-mailtemplates">
       <fieldset role="group" aria-labelledby="heading">
         <h2>Email Templates</h2>

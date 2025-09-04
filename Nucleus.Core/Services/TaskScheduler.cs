@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -52,7 +53,7 @@ namespace Nucleus.Core.Services
     public async Task StartAsync(CancellationToken cancellationToken)
     {
       this.Logger.LogInformation("The task scheduler is starting.");
-      this.Timer = new(DoWork, null, TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(60));
+      this.Timer = new(DoWork, null, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(60));
 
       await CreateDefaults();
 
@@ -160,7 +161,17 @@ namespace Nucleus.Core.Services
 
     private static Boolean IsTaskEnabled(ScheduledTask task)
     {
-      return task.Enabled && task.Interval > 0 && task.IntervalType != ScheduledTask.Intervals.None;
+      if (!task.Enabled) return false;
+      
+      switch(task.IntervalType)
+      {
+        case ScheduledTask.Intervals.None:
+          return false;
+        case ScheduledTask.Intervals.Startup:
+          return true;
+        default:
+          return task.Interval > 0;
+      }
     }
 
     /// <summary>

@@ -54,9 +54,16 @@ public class IndexNowBroadcaster
   {
     Site site = await this.SiteManager.Get(page.SiteId);
 
-    IndexNowNotification notification = BuildNotification(site, page);
+    try
+    {
+      IndexNowNotification notification = BuildNotification(site, page);
 
-    QueueNotification(notification);
+      QueueNotification(notification);
+    }
+    catch (Exception ex)
+    {
+      Logger.LogError(ex, "Sending notification for site '{siteId}/{siteName}', 'page {pageId}/{pageName}'.", site.Id, site.Name, page.Id, page.Name);
+    }
   }
 
   public async Task Send(PageModule module)
@@ -64,22 +71,34 @@ public class IndexNowBroadcaster
     Page page = await this.PageManager.Get(module.PageId);
     Site site = await this.SiteManager.Get(page.SiteId);
 
-    IndexNowNotification notification = BuildNotification(site, page);
+    try
+    {
+      IndexNowNotification notification = BuildNotification(site, page);
 
-    QueueNotification(notification);
+      QueueNotification(notification);
+    }
+    catch (Exception ex)
+    {
+      Logger.LogError(ex, "Sending notification for site '{siteId}/{siteName}', page '{pageId}/{pageName}', module '{moduleId}/{title}'.", site.Id, site.Name, page.Id, page.Name, module.Id, module.Title);
+    }
   }
 
   public async Task Send(Content content)
   {
-
     PageModule module = await this.PageModuleManager.Get(content.PageModuleId);
     Page page = await this.PageManager.Get(module.PageId);
     Site site = await this.SiteManager.Get(page.SiteId);
+    
+    try
+    {
+      IndexNowNotification notification = BuildNotification(site, page);
 
-
-    IndexNowNotification notification = BuildNotification(site, page);
-
-    QueueNotification(notification);
+      QueueNotification(notification);
+    }
+    catch (Exception ex)
+    {
+      Logger.LogError(ex, "Sending notification for site '{siteId}/{siteName}', 'page {pageId}/{pageName}, module '{moduleId}/{title}'.", site.Id, site.Name, page.Id, page.Name, module.Id, module.Title);
+    }
   }
 
   private IndexNowNotification BuildNotification(Site site, Page page)
@@ -190,7 +209,7 @@ public class IndexNowBroadcaster
           string.Empty,
           System.Net.Http.HttpMethod.Post,
           string.Empty,
-          notification, 
+          notification,
           cancellationTokenSource.Token
         );
 

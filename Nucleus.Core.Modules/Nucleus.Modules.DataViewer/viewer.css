@@ -1,4 +1,4 @@
-﻿.data-viewer.data-viewer-tiles
+﻿div.data-viewer
 {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
@@ -7,13 +7,28 @@
   column-gap: var(--nucleus-default-gap-horizontal);
 }
 
-.data-viewer.data-viewer-tiles .data-viewer-row
+.data-viewer.data-viewer-2-column
+{
+	grid-template-columns: repeat(2, 1fr);
+}
+
+.data-viewer.data-viewer-3-column
+{
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.data-viewer.data-viewer-4-column
+{
+	grid-template-columns: repeat(4, 1fr);
+}
+
+.data-viewer .data-viewer-row
 {
 	padding: var(--nucleus-default-gap-vertical) var(--nucleus-default-gap-horizontal);
 	border: solid 1px var(--nucleus-default-border-color);
 }
 
-.data-viewer.data-viewer-tiles .data-viewer-info-row
+.data-viewer .data-viewer-info-row
 {
   display: grid;
 	grid-template-columns: 1fr 4fr;	

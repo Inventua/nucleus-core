@@ -6,6 +6,10 @@
 <ul>
 	@foreach (var item in Model.SiteGroups.Items)
 	{
-		<li><a href="@Url.Content("~/Admin/SiteGroups/Editor")?id=@item.Id" data-target=".SiteGroupEditor">@item.Name</a></li>
+		<li>
+      <button type="button" class="item-selector" data-href="@Url.Content("~/Admin/SiteGroups/Editor")?id=@item.Id" data-target=".SiteGroupEditor">
+        @item.Name
+      </button>
+    </li>
 	}
 </ul>

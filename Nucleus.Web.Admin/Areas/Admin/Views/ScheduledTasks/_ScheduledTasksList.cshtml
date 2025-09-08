@@ -7,27 +7,33 @@
   @foreach (var item in Model.ScheduledTasks.Items)
   {
     <li>
-      <a class="d-flex flex-row" href="@Url.Content("~/Admin/ScheduledTasks/Editor")?id=@item.Id" data-target=".ScheduledTaskEditor">
+      <button type="button" class="item-selector flex-row" formaction="@Url.Content("~/Admin/ScheduledTasks/Editor")?id=@item.Id" data-target=".ScheduledTaskEditor">
         <div class="flex-1">
           @item.Name
           @if (item.Enabled)
           {
-            <div class="small">
-              <span>Interval: </span>
-              @if (item.IntervalType != Nucleus.Abstractions.Models.TaskScheduler.ScheduledTask.Intervals.None && item.IntervalType != Nucleus.Abstractions.Models.TaskScheduler.ScheduledTask.Intervals.Startup)
+            <div class="small">              
+              @if (item.IntervalType == Nucleus.Abstractions.Models.TaskScheduler.ScheduledTask.Intervals.None)
               {
-                @item.Interval
+                <span>This task does not run automatically</span>
               }
-              @Model.FormatInterval(item.Interval, item.IntervalType)            
+              else if (item.IntervalType == Nucleus.Abstractions.Models.TaskScheduler.ScheduledTask.Intervals.Startup)
+              {
+                <span>Runs once after each application restart</span>
+              }
+              else
+              {
+                <span>Runs every</span> @Model.FormatInterval(item.Interval, item.IntervalType)
+              }    
             </div>
           }
         </div>
-        <div class="nucleus-material-icon fs-5">
+        <div class="nucleus-material-icon fs-5 mb-auto">
           <div class="@(item.Enabled ? "text-success" : "text-secondary")" title="@(item.Enabled ? "Enabled" : "Disabled")">
             @Html.Raw(item.Enabled ? "&#xe86c;" : "&#xf236;")
           </div>
         </div>      
-      </a>
+      </button>
     </li>
   }
 </ul>

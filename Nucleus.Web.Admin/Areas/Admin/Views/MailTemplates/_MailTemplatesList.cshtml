@@ -6,6 +6,10 @@
 <ul>
 	@foreach (var item in Model.MailTemplates.Items)
 	{
-		<li><a href="@Url.Content("~/Admin/MailTemplates/Editor")?id=@item.Id" data-target=".MailTemplateEditor">@item.Name</a></li>
+		<li>
+      <button type="button" class="item-selector" data-href="@Url.Content("~/Admin/MailTemplates/Editor")?id=@item.Id" data-target=".MailTemplateEditor">
+        @item.Name
+      </button>
+    </li>
 	}
 </ul>

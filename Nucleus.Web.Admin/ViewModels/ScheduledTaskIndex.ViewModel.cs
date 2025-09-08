@@ -15,13 +15,12 @@ namespace Nucleus.Web.Admin.ViewModels
     {
       if (interval == 1 && intervalType.ToString().EndsWith('s'))
       {
-        return intervalType.ToString()[..^1];
+        return $"{interval} {intervalType.ToString()[..^1].ToLower()}";
       }
       else
       {
-        return intervalType.ToString();
+        return $"{interval} {intervalType.ToString().ToLower()}";
       }
-
     }
   }
 }

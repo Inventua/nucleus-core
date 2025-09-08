@@ -16,7 +16,7 @@
     @if (@Model.ClientApp.ApiKey != null)
     {
       <SettingsControl caption="API Key Id" helptext="Copy this Id to send to OAuth clients.">
-        <button class="copy-api-key-id nucleus-material-icon btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy to Clipboard">&#xe14d;</button>
+        <button class="copy-api-key-id nucleus-copy-button nucleus-material-icon outline btn btn-none align-self-end position-absolute fs-small" type="button" title="Copy to Clipboard">&#xe14d;</button>
         <span class="api-key-text fs-6">@Model.ClientApp.ApiKey?.Id</span>
       </SettingsControl>
     }

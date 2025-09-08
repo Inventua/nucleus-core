@@ -2,19 +2,20 @@
 <h1 class="nucleus-control-panel-heading">Sites</h1>
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/manage/site-settings/">&#xe887;</a>
 <div class="nucleus-form-tools">
-	<a href="@Url.Content("~/Admin/Sites/Editor")" class="btn btn-secondary" data-target=".SiteEditor" accesskey="N">New Site</a>
+  <button type="button" formaction="@Url.Content("~/Admin/Sites/Editor")" class="btn btn-secondary" data-target=".SiteEditor" accesskey="N">New Site</button>
 </div>
 <div class="nucleus-index-wrapper">
 	<div class="nucleus-index-items">
 		<ul>
 			@foreach (var item in Model.Sites)
 			{
-        <li><a href="@Url.Content("~/Admin/Sites/Editor")?id=@item.Id" data-target=".SiteEditor">@item.Name</a></li>
+        <li>
+          <button type="button" class="item-selector" data-href="@Url.Content("~/Admin/Sites/Editor")?id=@item.Id" data-target=".SiteEditor">
+            @item.Name
+          </button>
+        </li>
 			}
 		</ul>
 	</div>
-
-	<div class="SiteEditor nucleus-editor-panel">
-
-	</div>
+	<div class="SiteEditor nucleus-editor-panel"></div>
 </div>

@@ -19,7 +19,7 @@
         @Html.HiddenFor(model => model.User.Id)
 
         <SettingsControl caption="User Name" helptext="Unique login name used to log in to the site.">
-          @Html.TextBoxFor(model => model.User.UserName, new { @maxlength = 256, @required = "true" })
+          @Html.TextBoxFor(model => model.User.UserName, new { @maxlength = 256, @spellcheck = false, @required = "true" })
         </SettingsControl>
 
         @*only show password field for a new user*@
@@ -70,7 +70,7 @@
             {
               <div class="alert alert-info d-flex align-items-center gap-1">
                 <span>This user's password has expired.</span>
-                <button type="submit" class="btn btn-primary ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
+                <button type="submit" class="btn btn-primary btn-sm ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
               </div>
             }
             else
@@ -79,7 +79,7 @@
               {
                 <div class="alert alert-success d-flex align-items-center gap-1">
                   <span>This user's password is valid.</span>
-                  <button type="submit" class="btn btn-success ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
+                  <button type="submit" class="btn btn-success btn-sm ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
                 </div>
               }
               else
@@ -89,7 +89,7 @@
                     <p>This user does not have a password.</p>
                     <small>If the user always logs in using an external authentication provider like SAML or OAuth, it can be valid to have no password in Nucleus.</small>
                   </span>
-                  <button type="submit" class="btn btn-info ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
+                  <button type="submit" class="btn btn-info btn-sm ms-auto text-nowrap" formaction="@Url.AreaAction("SendPasswordReset", "Users", "Admin")">Send Password Reset Message</button>
                 </div>
               }
             }
@@ -98,7 +98,7 @@
             {
               <div class="alert alert-info d-flex align-items-center gap-1">
                 <span>This user's account has not been verified.</span>
-                <button type="submit" class="btn btn-info ms-auto text-nowrap" formaction="@Url.AreaAction("SendVerification", "Users", "Admin")">Send Verification Message</button>
+                <button type="submit" class="btn btn-info btn-sm ms-auto text-nowrap" formaction="@Url.AreaAction("SendVerification", "Users", "Admin")">Send Verification Message</button>
               </div>
             }
 
@@ -120,12 +120,12 @@
                       <text>The lockout will automatically end at <text>@Model.LockoutResetDate.FormatDate(this.Context.Request.GetUserTimeZone(), true)</text>.</text>
                     }
                   </span>
-                  <button type="submit" class="btn btn-primary ms-auto text-nowrap" data-target=".UserEditor" formaction="@Url.AreaAction("UnlockUser", "Users", "Admin")">Unlock Account</button>
+                  <button type="submit" class="btn btn-primary btn-sm ms-auto text-nowrap" data-target=".UserEditor" formaction="@Url.AreaAction("UnlockUser", "Users", "Admin")">Unlock Account</button>
                 </div>
               }
               <div class="nucleus-flex-fields align-items-start alert alert-primary">
-                <div class="nucleus-flex-fields align-items-start">
-                  <label class="flex-1">
+                <div class="nucleus-flex-fields align-items-start mb-auto">
+                  <label class="flex-1 small">
                     Last Login Date:
                     @if (Model.User.Secrets.LastLoginDate.HasValue)
                     {
@@ -136,7 +136,7 @@
                       <span>Never</span>
                     }
                   </label>
-                  <label class="flex-1">
+                  <label class="flex-1 small">
                     Last Password Changed Date:
                     @if (Model.User.Secrets.LastPasswordChangedDate.HasValue)
                     {
@@ -148,10 +148,10 @@
                     }
                   </label>
                 </div>
-                <div class="nucleus-flex-fields align-items-start">
+                <div class="nucleus-flex-fields align-items-start mb-auto">
                   @if (Model.User.Approved)
                   {
-                    <label class="flex-1">
+                    <label class="flex-1 small">
                       Approved Date:
                       @if (Model.User.Secrets.ApprovedDate.HasValue)
                       {
@@ -161,7 +161,7 @@
                   }
                   @if (Model.User.Verified)
                   {
-                    <label class="flex-1">
+                    <label class="flex-1 small">
                       Verified Date:
                       @if (Model.User.Secrets.VerifiedDate.HasValue)
                       {

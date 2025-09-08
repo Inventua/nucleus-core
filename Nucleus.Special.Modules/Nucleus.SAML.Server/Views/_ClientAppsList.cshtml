@@ -8,6 +8,10 @@
 <ul>
 	@foreach (var item in Model.ClientApps.Items)
 	{
-		<li><a href="@Url.NucleusAction("Editor", "SAMLServerAdmin", "SAMLServer")?id=@item.Id" data-target=".ClientAppEditor">@item.Title</a></li>
+		<li>
+      <button type="button" class="item-selector" formaction="@Url.NucleusAction("Editor", "SAMLServerAdmin", "SAMLServer")?id=@item.Id" data-target=".ClientAppEditor">
+        @item.Title
+      </button>
+    </li>
 	}
 </ul>

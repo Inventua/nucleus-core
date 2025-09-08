@@ -4,7 +4,7 @@
   @foreach (var item in Model.Users.Items)
   {
     <li>
-      <a href="@Url.Content("~/Admin/Users/Editor")?id=@item.Id" data-target=".UserEditor" class="d-flex flex-row">
+      <button type="button" data-href="@Url.Content("~/Admin/Users/Editor")?id=@item.Id" data-target=".UserEditor" class="item-selector flex-row">
         <div class="user-details flex-1">
           <div class="fw-bold">@(String.IsNullOrEmpty(item.UserName) ? "Blank User Name" : item.UserName)</div>
           @if (Model.Site.HasProperty(System.Security.Claims.ClaimTypes.GivenName) || Model.Site.HasProperty(System.Security.Claims.ClaimTypes.Surname))
@@ -31,7 +31,7 @@
             <div title="Not Verified">&#xf30e;</div>
           }
         </div>
-      </a>
+      </button>
     </li>
 	}
 </ul>

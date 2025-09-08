@@ -5,7 +5,8 @@ var navstack = [];
 
 function _handleContentLoaded(e, args)
 {
-  var theme = Page.GetCookie('nucleus_control_panel_theme');
+  jQuery('.fade-in').addClass('visible');
+  let theme = Page.GetCookie('nucleus_control_panel_theme');
   if (typeof theme !== 'undefined')
   {
     jQuery('html').attr('data-bs-theme', theme);

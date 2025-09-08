@@ -16,7 +16,7 @@
 				@Html.HiddenFor(model => model.User.Id)
 
 				<SettingsControl caption="User Name" helptext="Unique login name used to log in to the site.">
-          @Html.TextBoxFor(model => model.User.UserName, new { @maxlength = 256, @required = "true" })
+          @Html.TextBoxFor(model => model.User.UserName, new { @maxlength = 256, @spellcheck = false, @required = "true" })
 				</SettingsControl>
 
 				@*only show password field for a new user*@

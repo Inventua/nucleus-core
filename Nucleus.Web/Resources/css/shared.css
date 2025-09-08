@@ -57,18 +57,18 @@ body
 	overflow: auto;
 }
 
-body.control-panel-dock-top.nucleus-admin-frame-expanded 
-{
-  overflow: hidden;
-}
-
 @font-face 
 {
 	font-family: 'Material Icons';
 	font-style: normal;
 	font-weight: 400;
 	src: url(../MaterialSymbolsRounded[FILL,GRAD,opsz,wght].woff2) format('woff2');
-	font-display: auto;
+	font-display: block;
+}
+
+body.control-panel-dock-top.nucleus-admin-frame-expanded 
+{
+  overflow: hidden;
 }
 
 .nucleus-material-icon

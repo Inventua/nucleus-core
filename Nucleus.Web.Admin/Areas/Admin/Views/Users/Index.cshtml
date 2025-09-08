@@ -23,8 +23,10 @@
   }
   <div class="d-flex flex-column flex-1 mt-1">
     <div class="nucleus-form-tools mx-2">
-      <a href="@Url.Content("~/Admin/Users/AddUser")" class="btn btn-secondary" data-target=".UserEditor" accesskey="N">New User</a>
-      <a href="@Url.Content("~/Admin/Users/Export")" class="btn btn-secondary ms-auto" accesskey="X">Export</a>
+      <button type="button" formaction="@Url.Content("~/Admin/Users/AddUser")" class="btn btn-secondary" data-target=".UserEditor" accesskey="N">
+        New User
+      </button>
+      <a href="@Url.Content("~/Admin/Users/Export")" class="btn btn-secondary" accesskey="X">Export</a>
     </div>
     <div class="UserEditor nucleus-editor-panel flex-1 overflow-auto"></div>
   </div>

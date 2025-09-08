@@ -46,7 +46,7 @@
         <button class="btn btn-sm btn-dark nucleus-material-icon theme-light-btn" data-theme="light" title="Light Mode">&#xe518;</button>
         <button class="btn btn-sm btn-dark nucleus-material-icon theme-dark-btn" data-theme="dark" title="Dark Mode">&#xe51c;</button>
       </div>
-      <ul>
+      <ul class="fade-in">
         @if (Model.IsSystemAdministrator)
         {
           @await Html.PartialAsync("_IndexIcon", new Nucleus.Web.Admin.ViewModels.IndexIcon("System", "View system information and logs.", "~/Admin/System/Index", "Y", "&#xe871;", "SystemIcon"))

@@ -6,6 +6,17 @@
 <ul>
 	@foreach (var item in Model.ApiKeys.Items)
 	{
-		<li><a href="@Url.Content("~/Admin/ApiKeys/Editor")?id=@item.Id" data-target=".ApiKeyEditor">@item.Name</a></li>
+		<li>
+      <button type="button" class="item-selector flex-row" formaction="@Url.Content("~/Admin/ApiKeys/Editor")?id=@item.Id" data-target=".ApiKeyEditor">
+        <div class="flex-1">
+          @item.Name
+        </div>
+        <div class="nucleus-material-icon fs-5 mb-auto">
+          <div class="@(item.Enabled ? "text-success" : "text-secondary")" title="@(item.Enabled ? "Enabled" : "Disabled")">
+            @Html.Raw(item.Enabled ? "&#xe86c;" : "&#xf236;")
+          </div>
+        </div>
+      </button>
+    </li>
 	}
 </ul>

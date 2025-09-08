@@ -6,6 +6,10 @@
 <ul>
 	@foreach (var item in Model.Users.Items)
 	{
-		<li><a href="@Url.Content("~/Admin/SystemAdministrators/Editor")?id=@item.Id" data-target=".UserEditor">@item.UserName</a></li>
+    <li>
+      <button type="button" class="item-selector" data-href="@Url.Content("~/Admin/SystemAdministrators/Editor")?id=@item.Id" data-target=".UserEditor">
+        @item.UserName
+      </button>
+    </li>
 	}
 </ul>

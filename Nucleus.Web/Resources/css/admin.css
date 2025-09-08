@@ -11,6 +11,17 @@ body
   height: 100%;
 }
 
+.nucleus-control-panel .fade-in
+{  
+  opacity: 0;
+  transition: opacity .1s ease-out;
+}
+
+.nucleus-control-panel .fade-in.visible
+{
+  opacity: 1;
+}
+
 .control-panel-dock-top .nucleus-control-panel
 {
   flex-direction: column;
@@ -642,7 +653,7 @@ ul.nucleus-control-panel-items button
     border-bottom: solid 1px #eee;
   }
 
-    .nucleus-index-items li a
+    .nucleus-index-items li a, .nucleus-index-items li > button.item-selector
     {
       padding: 4px 8px;
       text-decoration: none;
@@ -652,45 +663,65 @@ ul.nucleus-control-panel-items button
       flex-direction: column;
     }
 
-      .nucleus-index-items li a:first-child, .nucleus-page-list li a:first-child
-      {
-        flex-grow: 1;
-      }
+    .nucleus-index-items li > button.item-selector
+    {
+      text-align: left;
+      flex: 1;
+      background-color: transparent;	
+	    border-radius: 0;
+      border-color: transparent;       
+    }
 
-  .nucleus-index-items ul li a, .nucleus-index-items ul li button.btn.btn-none,
-  .nucleus-page-list ul li a, .nucleus-page-list ul li button.btn.btn-none
+    .nucleus-index-items li > button.item-selector.flex-row
+    {
+      align-items: center;
+    }
+
+    .nucleus-index-items li a:first-child, 
+    .nucleus-page-list li a:first-child,
+    .nucleus-index-items li .item-selector:first-child   
+    {
+      flex-grow: 1;
+    }
+
+  .nucleus-index-items li a, .nucleus-index-items li button.btn.btn-none,
+  .nucleus-index-items li .item-selector,
+  .nucleus-page-list li a, .nucleus-page-list li button.btn.btn-none
   {
     border: solid transparent 2px;
   }
 
-    .nucleus-index-items ul li a:hover, .nucleus-index-items ul li a:focus,
-    .nucleus-index-items ul li button.btn.btn-none:hover, .nucleus-index-items ul li button.btn.btn-none:focus,
-    .nucleus-page-list ul li a:hover, .nucleus-page-list ul li a:focus,
-    .nucleus-page-list ul li button.btn.btn-none:hover, .nucleus-page-list ul li button.btn.btn-none:focus
+    .nucleus-index-items li a:hover, .nucleus-index-items li a:focus,
+    .nucleus-index-items li .item-selector:hover, .nucleus-index-items li .item-selector:focus,
+    .nucleus-index-items li button.btn.btn-none:hover, .nucleus-index-items li button.btn.btn-none:focus,
+    .nucleus-page-list li a:hover, .nucleus-page-list li a:focus,
+    .nucleus-page-list li button.btn.btn-none:hover, .nucleus-page-list li button.btn.btn-none:focus
     {
       border: solid black 2px;
+      border-radius: 0;
+      background-color: #3983a3;
+      color: white !important;
     }
-
-  .nucleus-index-items li a:hover, .nucleus-index-items li a:focus,
-  .nucleus-page-list li a:hover, .nucleus-page-list li a:focus
-  {
-    background-color: #3983a3;
-    color: white !important;
-  }
-
-    .nucleus-index-items li.selected a .text-success,
-    .nucleus-index-items li a:hover .text-success, .nucleus-index-items li a:focus .text-success
+      
+    .nucleus-index-items li.selected .text-success,
+    .nucleus-index-items li:hover .text-success,
+    .nucleus-index-items li:focus .text-success
     {
       color: #87F42E !important;
     }
 
-  .nucleus-index-items li.selected, .nucleus-index-items li.selected a:hover, .nucleus-index-items li.selected a:focus,
-  .nucleus-page-list li.selected, .nucleus-page-list li.selected a:hover, .nucleus-page-list li.selected a:focus
-  {
-    border-radius: 0;
-  }
+    .nucleus-index-items li.selected .text-secondary,
+    .nucleus-index-items li:hover .text-secondary,
+    .nucleus-index-items li:focus .text-secondary
+    {
+      color: #C7D6E2 !important;
+    }
+    
 
-    .nucleus-index-items li.selected > a, .nucleus-index-items li.selected > a:hover, .nucleus-index-items li.selected > a:focus,
+    .nucleus-index-items li.selected > a, 
+    .nucleus-index-items li.selected > a:hover, .nucleus-index-items li.selected > a:focus,
+    .nucleus-index-items li.selected > .item-selector,
+    .nucleus-index-items li.selected > .item-selector:hover, .nucleus-index-items li.selected > .item-selector:focus,
     .nucleus-page-list li.selected > a, .nucleus-page-list li.selected > a:hover, .nucleus-page-list li.selected > a:focus
     {
       background-color: #197ba4;
@@ -709,10 +740,10 @@ ul.nucleus-control-panel-items button
     margin: auto 0 auto auto !important;
   }
 
-  .nucleus-index-items .user-list li
+  /*.nucleus-index-items .user-list li
   {
     border-bottom: 1px dotted #aaa;
-  }
+  }*/
 
     .nucleus-index-items .user-list li > a
     {

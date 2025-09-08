@@ -47,7 +47,7 @@ function _Page()
 
     // Attach the click event for any element with a data-target attribute to _getPartialContent
     jQuery(document).on('click', '[data-target]:not(form, input, button):not([data-method="POST"])', _getPartialContent);
-    jQuery(document).on('click', 'button[type="button"][data-target][data-href]', _getPartialContent);
+    jQuery(document).on('click', 'button[type="button"][data-target][data-href], button[type="button"][data-target][formaction]', _getPartialContent);
 
     // Attach forms with a data-target attribute and forms which contain form-submit controls that have a data-target attribute to _PostPartialContent
     jQuery(document).on('submit', 'form[data-target], form:has(input[type="submit"][data-target], input[type="file"][data-target], button[type="submit"][data-target])', _postPartialContent);
@@ -669,6 +669,10 @@ function _Page()
       {
         url = jQuery(event.currentTarget).attr('data-href');
       }
+      if (jQuery(event.currentTarget).attr('formaction') !== undefined)
+      {
+        url = jQuery(event.currentTarget).attr('formaction');
+      }
       targetSelector = jQuery(event.currentTarget).attr('data-target');
       target = _getTarget(jQuery(event.currentTarget), targetSelector);
     }
@@ -681,6 +685,10 @@ function _Page()
       if (jQuery(event.target).attr('data-href') !== undefined)
       {
         url = jQuery(event.target).attr('data-href');
+      }
+      if (jQuery(event.target).attr('formaction') !== undefined)
+      {
+        url = jQuery(event.target).attr('formaction');
       }
       targetSelector = jQuery(event.target).attr('data-target');
       target = _getTarget(jQuery(event.target), targetSelector);

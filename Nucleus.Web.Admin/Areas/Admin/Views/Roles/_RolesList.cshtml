@@ -7,13 +7,13 @@
 	@foreach (var item in Model.Roles.Items)
 	{
 		<li>
-      <a title="@item.Description" href="@Url.Content("~/Admin/Roles/Editor")?id=@item.Id" data-target=".RoleEditor">
+      <button type="button" title="@item.Description" class="item-selector" data-href="@Url.Content("~/Admin/Roles/Editor")?id=@item.Id" data-target=".RoleEditor">
         <span>@item.Name</span>
         @if (!String.IsNullOrEmpty(item.Description))
         {
           <span class="small">@item.Description</span>
         }
-      </a>      
+      </button>      
     </li>
 	}
 </ul>

@@ -1,15 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
-using Nucleus.Data.Common;
-using Nucleus.Core.DataProviders;
-using Microsoft.Extensions.Options;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.Extensions.Options;
+using Nucleus.Abstractions.EventHandlers;
 using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
+using Nucleus.Core.DataProviders;
+using Nucleus.Data.Common;
 
 namespace Nucleus.Core.Managers;
 
@@ -23,13 +24,15 @@ public class SessionManager : ISessionManager
 {
   private IDataProviderFactory DataProviderFactory { get; }
   private ICacheManager CacheManager { get; }
+  IEventDispatcher EventManager { get; }
 
   private IUserManager UserManager { get; }
   private IOptions<Authentication.AuthenticationOptions> Options { get; }
 
-  public SessionManager(IDataProviderFactory dataProviderFactory, IUserManager userManager, ICacheManager cacheManager, IOptions<Authentication.AuthenticationOptions> options)
+  public SessionManager(IDataProviderFactory dataProviderFactory, IEventDispatcher eventManager, IUserManager userManager, ICacheManager cacheManager, IOptions<Authentication.AuthenticationOptions> options)
   {
     this.DataProviderFactory = dataProviderFactory;
+    this.EventManager = eventManager;
     this.UserManager = userManager;
     this.CacheManager = cacheManager;
     this.Options = options;
@@ -141,6 +144,8 @@ public class SessionManager : ISessionManager
       new ClaimsPrincipal(claimsIdentity),
       BuildAuthenticationProperties(userSession)
     );
+
+    this.EventManager.RaiseEvent<UserSession, Abstractions.EventHandlers.SystemEventTypes.Login>(userSession);
   }
 
   public AuthenticationProperties BuildAuthenticationProperties(UserSession userSession)

@@ -1744,8 +1744,11 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task SaveUserSession(UserSession userSession)
   {
     this.Context.Attach(userSession);
+    Boolean isNew = !this.Context.UserSessions.Where(existing => existing.Id == userSession.Id)
+      .AsNoTracking()
+      .Any();
 
-    if (!this.Context.UserSessions.Where(existing => existing.Id == userSession.Id).Any())
+    if (isNew)
     {
       this.Context.Entry(userSession).State = EntityState.Added;
     }
@@ -1755,6 +1758,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
 
     await this.Context.SaveChangesAsync<UserSession>();
+
+    if (isNew)
+    {
+      this.EventManager.RaiseEvent<UserSession, Create>(userSession);
+    }
+    else
+    {
+      this.EventManager.RaiseEvent<UserSession, Update>(userSession);
+    }
   }
 
   #endregion

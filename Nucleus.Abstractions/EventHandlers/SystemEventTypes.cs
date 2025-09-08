@@ -22,5 +22,9 @@ namespace Nucleus.Abstractions.EventHandlers.SystemEventTypes
 	/// </summary>
 	public class Delete { }
 
-	
+  /// <summary>
+  /// Type representing a Login operation (event).  This class has no methods or properties, it is used as a key for the <see cref="ISystemEventHandler&lt;TModel, TEvent&gt;"/> class.
+  /// </summary>
+  public class Login { }
+
 }

@@ -35,6 +35,10 @@
           @Html.TextBoxFor(model => model.Site.Name, new { @maxlength = 256, @required = "true" })
         </SettingsControl>
 
+        <SettingsControl caption="Site Disabled?" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether the site is available.  Disabled sites cannot be accessed.">
+          @Html.CheckBoxFor(model => model.Site.Disabled, new { @class = "ToggleSwitch" })
+        </SettingsControl>
+
         <div class="nucleus-flex-fields">
           <SettingsControl caption="Default Layout" helptext="Default presentation layout for the site.  Pages which do not specify a layout use the site default.">
             <div class="d-flex gap-1">
@@ -229,43 +233,43 @@
           <h3>User Pages</h3>
           <div class="nucleus-flex-fields">
             <SettingsControl caption="Login Page" helptext="Login Page.  This page should contain a login module.">
-              @Html.PageListFor(model => model.SitePages.LoginPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.LoginPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
 
             <SettingsControl caption="User Registration Page" helptext="User Registration Page.  This page should contain a user registration module, used to sign up new users.">
-              @Html.PageListFor(model => model.SitePages.UserRegisterPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.UserRegisterPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
           </div>
 
           <div class="nucleus-flex-fields">
             <SettingsControl caption="User Profile Page" helptext="User Profile Page.  This page should contain a user profile module, used to manage user properties.">
-              @Html.PageListFor(model => model.SitePages.UserProfilePageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.UserProfilePageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
 
             <SettingsControl caption="User Change Password Page" helptext="User Change Password Page.  This page should contain a change password module, used to change a user's password.">
-              @Html.PageListFor(model => model.SitePages.UserChangePasswordPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.UserChangePasswordPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
           </div>
 
           <h3>Special Use Pages</h3>
           <div class="nucleus-flex-fields">
             <SettingsControl caption="Terms of Use Page" helptext="Terms of Use Page.  This page is the target of the link rendered by the Terms Html helper or Tag helper, if your layout uses one of them.  It can contain any content.">
-              @Html.PageListFor(model => model.SitePages.TermsPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.TermsPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
 
             <SettingsControl caption="Privacy Policy Page" helptext="Privacy Policy Page.  This page is the target of the link rendered by the Privacy Html helper or Tag helper, if your layout uses one of them.  It can contain any content.">
-              @Html.PageListFor(model => model.SitePages.PrivacyPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.PrivacyPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
           </div>
 
           <h3>Error Pages</h3>
           <div class="nucleus-flex-fields">
             <SettingsControl caption="Page not Found (404) page" helptext="Page not Found (404) page.  If a user browses to an Url which does not match a page or other resource, this page is displayed.  If you leave this set to 'none', a HTTP 404 error is returned.">
-              @Html.PageListFor(model => model.SitePages.NotFoundPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.NotFoundPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
 
             <SettingsControl caption="Error Page" helptext="Error Page.  This page is displayed when an unhandled error occurs. If you add an 'Error Report' module to the page, error information is displayed.">
-              @Html.PageListFor(model => model.SitePages.ErrorPageId, Model.PageMenu, Guid.Empty)
+              @Html.PageListFor(model => model.ErrorPageId, Model.PageMenu, Guid.Empty)
             </SettingsControl>
           </div>
         </fieldset>

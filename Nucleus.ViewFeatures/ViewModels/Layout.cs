@@ -42,7 +42,7 @@ namespace Nucleus.ViewFeatures.ViewModels
     public string ControlPanelDockingCssClass { get; set; }
 
     /// <summary>
-    /// 
+    /// Gets the default page URI for the current page.  This is used by the default layout to populate meta-data values.
     /// </summary>
     public string DefaultPageUri { get; set; }
 

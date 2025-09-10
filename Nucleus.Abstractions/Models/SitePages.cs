@@ -14,6 +14,10 @@ public class SitePages
   /// Constructor.
   /// </summary>
   /// <param name="site"></param>
+  /// <remarks>
+  /// Extension developers should generally call <see href="https://www.nucleus-cms.com/api-documentation/Nucleus.Extensions.xml/Nucleus.Extensions.SitePagesExtensions/#GetSitePagesSite"></see> to 
+  /// get an instance of this class rather than calling this constructor directly.
+  /// </remarks>
   public SitePages(Site site)
   {
     this.Site = site;

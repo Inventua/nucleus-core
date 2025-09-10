@@ -13,29 +13,29 @@ namespace Nucleus.Extensions
 	/// </summary>
 	public static class SitePagesExtensions
 	{
-		/// <summary>
-		/// Sets <see cref="Site.SiteSettings"/> based on a <see cref="SitePages"/> object.
-		/// </summary>
-		/// <param name="site"></param>
-		/// <param name="sitePages"></param>
-		public static void SetSitePages(this Site site, SitePages sitePages)
-		{
-			if (sitePages == null) return;
+		/////// <summary>
+		/////// Sets <see cref="Site.SiteSettings"/> based on a <see cref="SitePages"/> object.
+		/////// </summary>
+		/////// <param name="site"></param>
+		/////// <param name="sitePages"></param>
+		////public static void SetSitePages(this Site site, SitePages sitePages)
+		////{
+		////	if (sitePages == null) return;
 
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_ERROR, sitePages.ErrorPageId);
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_LOGIN, sitePages.LoginPageId);
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_NOTFOUND, sitePages.NotFoundPageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_ERROR, sitePages.ErrorPageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_LOGIN, sitePages.LoginPageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_NOTFOUND, sitePages.NotFoundPageId);
 
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_PRIVACY, sitePages.PrivacyPageId);
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERREGISTER, sitePages.UserRegisterPageId);
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_TERMS, sitePages.TermsPageId);
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERPROFILE, sitePages.UserProfilePageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_PRIVACY, sitePages.PrivacyPageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERREGISTER, sitePages.UserRegisterPageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_TERMS, sitePages.TermsPageId);
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERPROFILE, sitePages.UserProfilePageId);
 
-			site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERCHANGEPASSWORD, sitePages.UserChangePasswordPageId);
-		}
+		////	site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERCHANGEPASSWORD, sitePages.UserChangePasswordPageId);
+		////}
 		
 		/// <summary>
-		/// Populate and return a <see cref="SitePages"/> object from <see cref="Site.SiteSettings"/>
+		/// Populate and return a read-only <see cref="SitePages"/> object from <see cref="Site.SiteSettings"/>
 		/// </summary>
 		/// <param name="site"></param>
 		/// <returns></returns>

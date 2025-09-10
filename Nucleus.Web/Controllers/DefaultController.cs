@@ -114,7 +114,21 @@ public class DefaultController : Controller
       // return a "raw" 404 error 
       if (!useSiteErrorPage)
       {
-        return NotFound();
+        // special case: if the site has no pages at all, don't return a 404 if the user is an admin, so they can create a page 
+        if (User.IsSiteAdmin(Context.Site) && !(await this.PageManager.ListSitePages(Context.Site)).Any())
+        {
+          // make a placeholder page
+          Context.Page = new()
+          {
+            Title = "No pages are defined for this site."
+          };
+
+          Context.Page.Routes.Add(new() { Path = Request.Path });
+        }
+        else
+        {
+          return NotFound();
+        }
       }
     }
 
@@ -163,7 +177,7 @@ public class DefaultController : Controller
       CanEdit = httpContext.User.CanEditContent(context.Site, context.Page) && app.ControlPanelUri != "",
       ControlPanelUri = app.ControlPanelUri,
       IsEditing = httpContext.User.IsEditing(httpContext, context.Site, context.Page),
-      DefaultPageUri = url.GetAbsoluteUri(context.Page.DefaultPageRoute().Path).AbsoluteUri      
+      DefaultPageUri = url.GetAbsoluteUri(context.Page.DefaultPageRoute().Path).AbsoluteUri
     };
 
     try

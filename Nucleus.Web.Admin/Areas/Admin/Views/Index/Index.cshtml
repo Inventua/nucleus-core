@@ -53,7 +53,7 @@
         }
         @if (Model.IsSiteAdmin)
         {
-          @await Html.PartialAsync("_IndexIcon", new Nucleus.Web.Admin.ViewModels.IndexIcon("Pages", "Manage your pages.", "~/Admin/Pages/Index" + "?pageId=" + @Model.CurrentPage.Id, "P", "&#xef42;", "PagesIcon"))
+          @await Html.PartialAsync("_IndexIcon", new Nucleus.Web.Admin.ViewModels.IndexIcon("Pages", "Manage your pages.", "~/Admin/Pages/Index" + "?pageId=" + @Model.CurrentPage?.Id, "P", "&#xef42;", "PagesIcon"))
           @await Html.PartialAsync("_IndexIcon", new Nucleus.Web.Admin.ViewModels.IndexIcon("Manage", "Administer site-specific entities and settings.", "~/Admin/Manage/Index", "M", "&#xf02e;", "ManageIcon"))
         }
         @if (Model.IsSystemAdministrator)
@@ -64,7 +64,7 @@
 
         @if (Model.CanEditPage)
         {
-          @await Html.PartialAsync("_IndexIcon", new Nucleus.Web.Admin.ViewModels.IndexIcon("nucleus-edit-page-btn", "Edit Page", "Edit the settings for this page.", "~/Admin/Pages/Editor" + "?id=" + @Model.CurrentPage.Id + "&mode=Single", "E", "&#xef42;", "nucleus-control-panel-sidebar-end"))
+          @await Html.PartialAsync("_IndexIcon", new Nucleus.Web.Admin.ViewModels.IndexIcon("nucleus-edit-page-btn", "Edit Page", "Edit the settings for this page.", "~/Admin/Pages/Editor" + "?id=" + @Model.CurrentPage?.Id + "&mode=Single", "E", "&#xef42;", "nucleus-control-panel-sidebar-end"))
         }
         @if (Model.CanEditContent)
         {

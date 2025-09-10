@@ -472,7 +472,17 @@ public class SitesController : Controller
 
     //viewModel.Site.SetSiteMailSettings(viewModel.MailSettings);
     viewModel.Site.SetSiteMailTemplates(viewModel.SiteTemplateSelections);
-    viewModel.Site.SetSitePages(viewModel.SitePages);
+    //viewModel.Site.SetSitePages(viewModel.SitePages);
+
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_LOGIN, viewModel.LoginPageId);
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERREGISTER, viewModel.UserRegisterPageId);
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERPROFILE, viewModel.UserProfilePageId);
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERCHANGEPASSWORD, viewModel.UserChangePasswordPageId);
+
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_TERMS, viewModel.TermsPageId);
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_PRIVACY, viewModel.PrivacyPageId);
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_ERROR, viewModel.ErrorPageId);
+    viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_NOTFOUND, viewModel.NotFoundPageId);
 
     viewModel.Site.SiteSettings.TrySetValue(Site.SiteFilesKeys.CSSFILE_FILEID, viewModel.SelectedCssFile?.Id);
     viewModel.Site.SiteSettings.TrySetValue(Site.SiteFilesKeys.FAVICON_FILEID, viewModel.SelectedIconFile?.Id);
@@ -601,7 +611,18 @@ public class SitesController : Controller
     };
 
     viewModel.SiteTemplateSelections = viewModel.Site.GetSiteTemplateSelections();
-    viewModel.SitePages = viewModel.Site.GetSitePages();
+
+    //viewModel.SitePages = viewModel.Site.GetSitePages();
+
+    viewModel.LoginPageId = viewModel.Site.GetSitePages().LoginPageId;
+    viewModel.UserRegisterPageId = viewModel.Site.GetSitePages().UserRegisterPageId;
+    viewModel.UserProfilePageId = viewModel.Site.GetSitePages().UserProfilePageId;
+    viewModel.UserChangePasswordPageId = viewModel.Site.GetSitePages().UserChangePasswordPageId;
+
+    viewModel.TermsPageId = viewModel.Site.GetSitePages().TermsPageId;
+    viewModel.PrivacyPageId = viewModel.Site.GetSitePages().PrivacyPageId;
+    viewModel.ErrorPageId = viewModel.Site.GetSitePages().ErrorPageId;
+    viewModel.NotFoundPageId = viewModel.Site.GetSitePages().NotFoundPageId;
 
     if (viewModel.SelectedCssFile == null)
     {
@@ -656,7 +677,7 @@ public class SitesController : Controller
   private async Task MoveCategoryDown(Site site, string category)
   {
     IEnumerable<UserProfileProperty> userProfileProperties = (await this.SiteManager.Get(site.Id)).UserProfileProperties.OrderBy(prop => prop.SortOrder);
-        
+
     // Get the following category that is to be swapped with the original category
     string nextCategory = userProfileProperties
       .Select(prop => prop.Category)
@@ -692,7 +713,7 @@ public class SitesController : Controller
     // Swap the categories.
     sortedUserProfileProperties.AddRange(userProfileProperties.Where(prop => prop.Category == secondCategory));
     sortedUserProfileProperties.AddRange(userProfileProperties.Where(prop => prop.Category == firstCategory));
-    
+
     // Get the remaining categories after the swapped categories.
     sortedUserProfileProperties.AddRange(userProfileProperties.SkipWhile(prop => prop.Category != secondCategory).Where(prop => prop.Category != secondCategory));
 

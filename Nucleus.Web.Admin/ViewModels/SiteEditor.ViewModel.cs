@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
+﻿using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Mail;
-using Nucleus.Abstractions.Models.FileSystem;
 
 namespace Nucleus.Web.Admin.ViewModels;
 
@@ -33,7 +28,7 @@ public class SiteEditor
   public List<SiteGroup> SiteGroups { get; set; }
 
   public SiteTemplateSelections SiteTemplateSelections { get; set; }
-  public SitePages SitePages { get; set; }
+
 
   public PageMenu PageMenu { get; set; }
 
@@ -58,5 +53,48 @@ public class SiteEditor
   /// List of user profile property categories.
   /// </summary>
   public IEnumerable<string> UserProfilePropertyCategories { get; set; } = [];
+
+ 
+
+  /// <summary>
+  /// If set, represents the Id of the login page.
+  /// </summary>
+  public Guid? LoginPageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the user registration page.
+  /// </summary>
+  public Guid? UserRegisterPageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the user profile page.
+  /// </summary>
+  public Guid? UserProfilePageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the user change password page.
+  /// </summary>
+  public Guid? UserChangePasswordPageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the terms page.
+  /// </summary>
+  public Guid? TermsPageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the privacy page.
+  /// </summary>
+  public Guid? PrivacyPageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the error page.
+  /// </summary>
+  public Guid? ErrorPageId { get; set; }
+
+  /// <summary>
+  /// If set, represents the Id of the 404-not found page.
+  /// </summary>
+  public Guid? NotFoundPageId { get; set; }
+
 
 }

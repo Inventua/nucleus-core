@@ -199,13 +199,19 @@ namespace Nucleus.Abstractions.Models
 		[Required]
 		public string Name { get; set; }
 
-		/// <summary>
-		/// Gets or sets the Administrators role.
-		/// </summary>
-		/// <remarks>
-		/// Users in the administrators role can manage pages, roles, permissions and other site-specific settings.
-		/// </remarks>
-		public Role AdministratorsRole { get; set; }
+    /// <summary>
+    /// Gets or sets whether the site is disabled.  Disabled sites cannot be accessed.
+    /// </summary>
+    public Boolean Disabled { get; set; }
+
+
+    /// <summary>
+    /// Gets or sets the Administrators role.
+    /// </summary>
+    /// <remarks>
+    /// Users in the administrators role can manage pages, roles, permissions and other site-specific settings.
+    /// </remarks>
+    public Role AdministratorsRole { get; set; }
 
 		/// <summary>
 		/// Gets or sets the Registered users role.

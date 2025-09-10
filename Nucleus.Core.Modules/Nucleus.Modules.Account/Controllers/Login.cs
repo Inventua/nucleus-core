@@ -170,6 +170,7 @@ public class LoginController : Controller
   }
 
   [HttpGet]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
   public ActionResult Edit()
   {
     return View("Settings", BuildViewModel("", true));

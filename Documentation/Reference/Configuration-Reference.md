@@ -32,9 +32,8 @@ present in your configuration files, but are not documented here.
 {.table-25-75}
 |                                   |                                                                                      |
 |-----------------------------------|--------------------------------------------------------------------------------------|
-| MachineName                       | (string)  Specifies the name used to identify the server in logging filenames, for scheduled task history and in observability/instrumentation. If not set, the value is set to the result of Environment.MachineName, which is the NETBIOS name of the computer in Windows, or the value of the HOSTNAME environment variable in Linux. | 
+| MachineName                       | (string)  Specifies the name used to identify the server in logging filenames, for scheduled task history and in observability/instrumentation. If not set, the value is set to the result of Environment.MachineName, which is the NETBIOS name of the computer in Windows, or the value of the HOSTNAME environment variable in Linux. Using this value to override the machine name is useful in some hosted environments, where the name of the underlying virtual machine may change.  | 
 | EnableResponseCompression:Enabled | (Boolean)  Default is true. | 
-| EnableForwardedHeaders:Enabled    | (Boolean)  Default is true. | 
 | MaxRequestSize                    | (long) Specifies the maximum [MultipartBodyLengthLimit](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.features.formoptions.multipartbodylengthlimit) and [MaxRequestBodySize](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.core.kestrelserverlimits.maxrequestbodysize) in bytes.  This value must be set high enough for the largest file upload that you want to allow.  If not specified, the .net core defaults are used. | 
 
 ```
@@ -51,6 +50,35 @@ present in your configuration files, but are not documented here.
   ...
 }
 ```
+
+### Nucleus:ForwardedHeaders
+Specifies options for the ForwardedHeadersMiddleware. The ForwardedHeadersMiddleware is used to process X-Forwarded-For, X-Forwarded-Proto 
+and other headers, which are commonly added by reverse proxies and load balancers. 
+
+{.table-25-75}
+|                                   |                                                                                      |
+|-----------------------------------|--------------------------------------------------------------------------------------|
+| Enabled                           | (Boolean)  Default is true. | 
+| KnownProxies                      | (list of string) Specifies A list of reverse proxy servers which are trusted to send forwarded headers. | 
+| KnownNetworks                     | (list of KnownNetwork) Specifies A list of reverse proxy networks which are trusted to send forwarded headers.  Each KnownNetwork entry contains a prefix and a prefix length. The prefix is in IP address format, and the prefix length is a subnet, in CIDR notation.  |
+
+```
+"Nucleus": 
+{
+  "ForwardedHeaders": {
+      "Enabled": true,
+      "KnownNetworks": [
+        {
+          "prefix": "192.168.1.0",
+          "prefixlength": 24
+        }
+      ],
+      "KnownProxies": [ "192.168.1.1" ]
+    }
+  ...
+}
+```
+
 
 ### Nucleus:FolderOptions
 
@@ -146,7 +174,7 @@ Each scripts section has properties:
 | Path                             | (String) Application-relative path to the script or javascript file.  Start with a `~` to represent the application root. | 
 
 ### Nucleus:FileSystems
-The FileSystems section controls static file validation and file system providers settings. File system providers are initially configured by the 
+The FileSystems section controls static file validation and file system provider's settings. File system providers are initially configured by the 
 [Setup Wizard](/getting-started/#setup-wizard).
 
 #### Nucleus:FileSystems:AllowedFileTypes
@@ -190,6 +218,12 @@ file types.
 Specifies one or more file system providers.  The configuration section for each file provider has a key, name and provider type (class name).
 You can specify multiple file providers, and the user can choose from a list in the user interface.  The "Name" property is shown 
 to the user.  Each entry has a key which uniquely identifies the provider entry.
+
+> The [Setup Wizard](https://www.nucleus-cms.com/getting-started/#setup-wizard) automatically creates File System provider entries and is 
+the easiest way to set up your file systems.
+
+> The default file system provider is the Local File System provider, which stores files on the local file system.  Other file system providers
+are available as extensions, including providers for Amazon S3 and Azure Blob Storage. 
 
 The `Nucleus:FileSystems:Providers` element is an array of file system provider type elements.  
 

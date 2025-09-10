@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -38,7 +40,6 @@ public class Startup
   private const string CONFIG_FILE_EXTENSION = ".json";
 
   private const string SETTING_RESPONSECOMPRESSION_ENABLED = "Nucleus:ResponseCompression:Enabled";
-  private const string SETTING_FORWARDEDHEADERS_ENABLED = "Nucleus:ForwardedHeaders:Enabled";
 
   private IConfiguration Configuration { get; }
   private IWebHostEnvironment Environment { get; }
@@ -215,12 +216,52 @@ public class Startup
         });
       };
 
-      if (this.Configuration.GetValue<Boolean>(SETTING_FORWARDEDHEADERS_ENABLED))
+      // Configure Forwarded Headers middleware, if enabled 
+      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeaders = new();
+      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeaders, options => options.BindNonPublicProperties = true);
+
+      if (forwardedHeaders?.Enabled == true)
       {
         services.Logger().LogInformation("Adding Forwarded Headers");
         services.Configure<ForwardedHeadersOptions>(options =>
         {
           options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.All;
+
+          if (forwardedHeaders.KnownProxies != null)
+          {
+            foreach (string knownProxy in forwardedHeaders.KnownProxies)
+            {
+              if (IPAddress.TryParse(knownProxy, out IPAddress proxyAddress))
+              {
+                options.KnownProxies.Add(proxyAddress);
+              }
+              else
+              {
+                services.Logger().LogCritical("ForwardedHeaders:KnownProxies entry '{knownProxy}' is not a valid IP address, ignored.", knownProxy);
+              }
+            }
+          }
+
+          if (forwardedHeaders.KnownNetworks != null)
+          {
+            foreach (Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.KnownNetwork knownNetwork in forwardedHeaders.KnownNetworks)
+            {
+              if (IPAddress.TryParse(knownNetwork.Prefix, out IPAddress knownNetworkAddress))
+              {
+                options.KnownNetworks.Add(new(knownNetworkAddress, knownNetwork.PrefixLength));
+              }
+              else
+              {
+                services.Logger().LogCritical("ForwardedHeaders:KnownNetworks entry '{knownNetwork}' is not a valid IP address, ignored.", knownNetwork.Prefix);
+              }
+            }
+          }
+
+          if (forwardedHeaders.KnownProxies.Count == 0 && forwardedHeaders.KnownNetworks.Count == 0)
+          {
+            services.Logger().LogWarning("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. Forwarded headers which are received from servers that are not in the KnownNetworks or KnownProxies list are 'unknown', and the forwarded headers are ignored.");
+          }
+
         });
       }
 
@@ -353,7 +394,7 @@ public class Startup
 
       app.UseExceptionHandler($"/{RoutingConstants.ERROR_ROUTE_PATH}");
 
-      if (this.Configuration.GetValue<Boolean>(SETTING_FORWARDEDHEADERS_ENABLED))
+      if (this.Configuration.GetValue<Boolean>($"{Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section}:{nameof(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Enabled)}"))
       {
         app.UseForwardedHeaders();
       }

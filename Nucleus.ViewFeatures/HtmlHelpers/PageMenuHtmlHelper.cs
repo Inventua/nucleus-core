@@ -35,9 +35,8 @@ namespace Nucleus.ViewFeatures.HtmlHelpers
 
 			if (AddChildren(urlHelper, outputBuilder, pages, selectedPageId, maxLevels, 0, htmlAttributes))
 			{
-				return outputBuilder;
 			}
-			return null;
+		  return outputBuilder;
 		}
 
 		/// <summary>

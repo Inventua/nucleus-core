@@ -60,17 +60,24 @@ public class SessionManager : ISessionManager
   /// <summary>
   /// Retrieve an existing <see cref="UserSession"/> from the database.
   /// </summary>
-  /// <param name="id"></param>
+  /// <param name="site"></param>
+  /// <param name="sessionId"></param>
   /// <returns></returns>
-  public async Task<UserSession> Get(Guid id)
+  public async Task<UserSession> Get(Site site, Guid sessionId)
   {
-    return await this.CacheManager.SessionCache().GetAsync(id, async id =>
+    string cacheKey = GetCacheKey(site.Id, sessionId);
+    return await this.CacheManager.SessionCache().GetAsync(cacheKey, async id =>
     {
       using (ISessionDataProvider provider = this.DataProviderFactory.CreateProvider<ISessionDataProvider>())
       {
-        return await provider.GetUserSession(id);
+        return await provider.GetUserSession(site, sessionId);
       }
     });
+  }
+
+  private string GetCacheKey(Guid siteId, Guid sessionId)
+  {
+    return $"{siteId}-{sessionId}";
   }
 
   /// <summary>
@@ -79,11 +86,13 @@ public class SessionManager : ISessionManager
   /// <param name="userSession"></param>
   public async Task Delete(UserSession userSession)
   {
+    string cacheKey = GetCacheKey(userSession.SiteId, userSession.Id);
     using (ISessionDataProvider provider = this.DataProviderFactory.CreateProvider<ISessionDataProvider>())
     {
       await provider.DeleteUserSession(userSession);
     }
-    this.CacheManager.SessionCache().Remove(userSession.Id);
+
+    this.CacheManager.SessionCache().Remove(cacheKey);
   }
 
   /// <summary>

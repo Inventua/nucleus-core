@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Nucleus.Abstractions.Models.Configuration;
 
+/// <summary>
+/// Configuration settings for forwarded headers middleware.
+/// </summary>
 public class ForwardedHeaders
 {
 
@@ -18,7 +18,6 @@ public class ForwardedHeaders
   /// Specifies whether forwarded headers middleware is enabled.
   /// </summary>
   public Boolean Enabled { get; private set; }
-
 
   /// <summary>
   /// Address ranges (address and subnet, in CIDR notation) of known proxies to accept forwarded headers from.

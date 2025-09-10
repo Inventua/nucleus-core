@@ -2,7 +2,7 @@
 <h1 class="nucleus-control-panel-heading">Sites</h1>
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/manage/site-settings/">&#xe887;</a>
 <div class="nucleus-form-tools">
-  <button type="button" formaction="@Url.Content("~/Admin/Sites/Editor")" class="btn btn-secondary" data-target=".SiteEditor" accesskey="N">New Site</button>
+  <button type="button" formaction="@Url.AreaAction("AddSite", "Sites", "Admin")" class="btn btn-secondary" data-target=".SiteEditor" accesskey="N">New Site</button>
 </div>
 <div class="nucleus-index-wrapper">
 	<div class="nucleus-index-items">
@@ -10,8 +10,15 @@
 			@foreach (var item in Model.Sites)
 			{
         <li>
-          <button type="button" class="item-selector" data-href="@Url.Content("~/Admin/Sites/Editor")?id=@item.Id" data-target=".SiteEditor">
-            @item.Name
+          <button type="button" class="item-selector flex-row" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @item.Id })" data-target=".SiteEditor">
+            <div class="flex-1">
+              @item.Name
+            </div>
+            <div class="nucleus-material-icon fs-5 mb-auto">
+              <div class="@(item.Disabled ? "text-secondary" : "text-success")" title="@(item.Disabled ? "Disabled" : "Enabled")">
+                @Html.Raw(item.Disabled ? "&#xf236;" : "&#xe86c;")
+              </div>
+            </div>
           </button>
         </li>
 			}

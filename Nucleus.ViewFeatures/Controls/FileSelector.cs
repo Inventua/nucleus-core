@@ -43,6 +43,7 @@ public class FileSelector : ViewComponent
   /// <summary>
   /// Renders the file selector control.
   /// </summary>
+  /// <param name="site">The site to display files for. If not specfied, uses the current site.</param>
   /// <param name="file">The currently selected file, or <c>null</c> if no file is selected.</param>
   /// <param name="pattern">A regular expression pattern to filter file names (optional).</param>
   /// <param name="propertyName">The name of the property to bind the selected file to (defaults to "SelectedFile").</param>
@@ -60,8 +61,10 @@ public class FileSelector : ViewComponent
   /// This method prepares the view model, handles file and folder selection logic, applies permission checks,
   /// and returns the view for rendering.
   /// </remarks>
-  public async Task<IViewComponentResult> InvokeAsync(File file, string pattern, string propertyName, string controllerName, string selectActionName, string target, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
+  public async Task<IViewComponentResult> InvokeAsync(Site site, File file, string pattern, string propertyName, string controllerName, string selectActionName, string target, string selectAnotherActionName, Boolean showSelectAnother = true, string noFilesMessage = "(no files)", Boolean showImagePreview = false)
   {
+    if (site == null) site = this.Context.Site;
+
     ViewModels.FileSelector viewModel = new()
     {
       AreaName = (string)this.ViewContext.RouteData.Values["area"],
@@ -88,7 +91,7 @@ public class FileSelector : ViewComponent
       {
         if (viewModel.SelectedFile.Id != Guid.Empty)
         {
-          viewModel.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedFile.Id);
+          viewModel.SelectedFile = await this.FileSystemManager.GetFile(site, viewModel.SelectedFile.Id);
         }
         else
         {
@@ -119,16 +122,16 @@ public class FileSelector : ViewComponent
     // Populate the folders list with "children" of the currently selected folder
     if (viewModel.SelectedFile?.Parent != null && viewModel.SelectedFile.Parent.Id != Guid.Empty)
     {
-      viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, viewModel.SelectedFile.Parent.Id, HttpContext.User, pattern);
+      viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(site, viewModel.SelectedFile.Parent.Id, HttpContext.User, pattern);
     }
     else
     {
       // handle default (top) folder 
-      Folder selectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFile.Provider, viewModel.SelectedFile.Parent?.Path ?? "");
+      Folder selectedFolder = await this.FileSystemManager.GetFolder(site, viewModel.SelectedFile.Provider, viewModel.SelectedFile.Parent?.Path ?? "");
 
-      if (HttpContext.User.HasBrowsePermission(this.Context.Site, selectedFolder))
+      if (HttpContext.User.HasBrowsePermission(site, selectedFolder))
       {
-        viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, selectedFolder.Id, HttpContext.User, pattern);
+        viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(site, selectedFolder.Id, HttpContext.User, pattern);
       }
     }
 
@@ -154,9 +157,9 @@ public class FileSelector : ViewComponent
     // Add a "up one level" folder to the folders list, unless we are already at the top level
     if (!String.IsNullOrEmpty(viewModel.SelectedFolder.Path))
     {
-      Folder parentFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Parent.Id);
+      Folder parentFolder = await this.FileSystemManager.GetFolder(site, viewModel.SelectedFolder.Parent.Id);
 
-      if (HttpContext.User.HasBrowsePermission(this.Context.Site, parentFolder))
+      if (HttpContext.User.HasBrowsePermission(site, parentFolder))
       {
         viewModel.SelectedFolder.Folders.Insert(0, new Folder()
         {
@@ -173,7 +176,7 @@ public class FileSelector : ViewComponent
     if (!String.IsNullOrEmpty(viewModel.SelectedFile.Path))
     {
       // fully populate the SelectedFile property from the file system
-      viewModel.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedFile.Id);
+      viewModel.SelectedFile = await this.FileSystemManager.GetFile(site, viewModel.SelectedFile.Id);
 
       // if the user has selected a different provider or folder, set the currenly selected file path to empty
       if (viewModel.SelectedFile.Parent.Provider != viewModel.SelectedFolder.Provider || viewModel.SelectedFile.Parent.Path != viewModel.SelectedFolder.Path)

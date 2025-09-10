@@ -6,6 +6,7 @@ using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Abstractions.FileSystemProviders;
 using DocumentFormat.OpenXml.EMMA;
 using Microsoft.AspNetCore.Mvc;
+using Nucleus.Abstractions.Models;
 
 namespace Nucleus.ViewFeatures.ViewModels;
 

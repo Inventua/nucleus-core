@@ -15,6 +15,8 @@ using Nucleus.Data.Common;
 using Nucleus.Abstractions.Mail;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Nucleus.Web.Admin.Controllers;
 
@@ -112,29 +114,38 @@ public class SitesController : Controller
   {
     ViewModels.SiteEditor viewModel;
 
-    viewModel = await BuildViewModel(id == Guid.Empty ? await this.SiteManager.CreateNew() : await this.SiteManager.Get(id), false);
+    viewModel = await BuildViewModel(await this.SiteManager.Get(id), false);
 
     return View("Editor", viewModel);
   }
 
-  [HttpPost]
+  [HttpGet]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
   public async Task<ActionResult> AddSite()
   {
-    return View("Editor", await BuildViewModel(new Site(), false));
+    return View("Editor", await BuildViewModel(new Site() 
+    {
+      AdministratorsRole = new() { Name  = "Administrators" },
+      RegisteredUsersRole = new() { Name = "Registered Users" },
+      AllUsersRole = new() { Name = "All Users" },
+      AnonymousUsersRole= new() { Name = "Anonymous Users" }      
+    }, false));
   }
 
   [HttpGet]
   public async Task<ActionResult> GetChildPages(Guid id)
   {
+    Page page = await this.PageManager.Get(id);
+    Site site = await this.SiteManager.Get(page.SiteId);
+
     ViewModels.PageIndexPartial viewModel = new()
     {
-      FromPage = await this.PageManager.Get(id),
+      FromPage = page,
 
       Pages = await this.PageManager.GetAdminMenu
         (
-          this.Context.Site,
-          await this.PageManager.Get(id),
+          site,
+          page,
           ControllerContext.HttpContext.User,
           1
         )
@@ -152,6 +163,21 @@ public class SitesController : Controller
     return File(export, "text/xml", $"site-{site.Name}.xml");
   }
 
+  [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
+  public async Task<ActionResult> DisableSite(ViewModels.SiteEditor viewModel)
+  {
+    await this.SiteManager.Disable(viewModel.Site);
+    return View("Index", await BuildViewModel());
+  }
+
+  [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
+  public async Task<ActionResult> EnableSite(ViewModels.SiteEditor viewModel)
+  {
+    await this.SiteManager.Enable(viewModel.Site);
+    return View("Index", await BuildViewModel());
+  }
 
   [HttpPost]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
@@ -183,6 +209,20 @@ public class SitesController : Controller
   [HttpPost]
   public async Task<ActionResult> SaveAlias(ViewModels.SiteEditor viewModel)
   {
+    ModelState.Remove<ViewModels.SiteEditor>(model => model.Site.Name);
+    
+    // if the user included "http://" or "https://" in the alias, remove it.
+    if (viewModel.Alias.Alias.Contains(Uri.SchemeDelimiter))
+    {
+      viewModel.Alias.Alias = viewModel.Alias.Alias.Substring(viewModel.Alias.Alias.IndexOf(Uri.SchemeDelimiter) + Uri.SchemeDelimiter.Length);
+    }
+
+    if (!System.Uri.TryCreate($"https://{viewModel.Alias.Alias}", UriKind.Absolute, out _))
+    {
+      ModelState.AddModelError<ViewModels.SiteEditor>(model => model.Alias.Alias, "The site alias is not valid.");
+      return BadRequest(ModelState);
+    }
+
     await this.SiteManager.SaveAlias(viewModel.Site, viewModel.Alias);
     viewModel = await BuildAliasViewModel(viewModel);
 
@@ -301,10 +341,10 @@ public class SitesController : Controller
   {
     if (logoFile != null)
     {
-      viewModel.SelectedLogoFile.Parent = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedLogoFile.Parent.Id);
+      viewModel.SelectedLogoFile.Parent = await this.FileSystemManager.GetFolder(viewModel.Site, viewModel.SelectedLogoFile.Parent.Id);
       using (System.IO.Stream fileStream = logoFile.OpenReadStream())
       {
-        viewModel.SelectedLogoFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedLogoFile.Provider, viewModel.SelectedLogoFile.Parent.Path, logoFile.FileName, fileStream, false);
+        viewModel.SelectedLogoFile = await this.FileSystemManager.SaveFile(viewModel.Site, viewModel.SelectedLogoFile.Provider, viewModel.SelectedLogoFile.Parent.Path, logoFile.FileName, fileStream, false);
       }
     }
     else
@@ -320,10 +360,10 @@ public class SitesController : Controller
   {
     if (cssFile != null)
     {
-      viewModel.SelectedCssFile.Parent = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedCssFile.Parent.Id);
+      viewModel.SelectedCssFile.Parent = await this.FileSystemManager.GetFolder(viewModel.Site, viewModel.SelectedCssFile.Parent.Id);
       using (System.IO.Stream fileStream = cssFile.OpenReadStream())
       {
-        viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path ?? "/", cssFile.FileName, fileStream, true);
+        viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(viewModel.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path ?? "/", cssFile.FileName, fileStream, true);
       }
     }
     else
@@ -339,10 +379,10 @@ public class SitesController : Controller
   {
     if (iconFile != null)
     {
-      viewModel.SelectedIconFile.Parent = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedIconFile.Parent.Id);
+      viewModel.SelectedIconFile.Parent = await this.FileSystemManager.GetFolder(viewModel.Site, viewModel.SelectedIconFile.Parent.Id);
       using (System.IO.Stream fileStream = iconFile.OpenReadStream())
       {
-        viewModel.SelectedIconFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedIconFile.Provider, viewModel.SelectedIconFile.Parent.Path, iconFile.FileName, fileStream, false);
+        viewModel.SelectedIconFile = await this.FileSystemManager.SaveFile(viewModel.Site, viewModel.SelectedIconFile.Provider, viewModel.SelectedIconFile.Parent.Path, iconFile.FileName, fileStream, false);
       }
     }
     else
@@ -371,8 +411,8 @@ public class SitesController : Controller
       content.Write(defaultCss, 0, defaultCss.Length);
     }
 
-    viewModel.SelectedCssFile.Parent = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedCssFile.Parent.Id);
-    viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path ?? "", "site.css", content, false);
+    viewModel.SelectedCssFile.Parent = await this.FileSystemManager.GetFolder(viewModel.Site, viewModel.SelectedCssFile.Parent.Id);
+    viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(viewModel.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path ?? "", "site.css", content, false);
 
     content.Close();
 
@@ -382,7 +422,7 @@ public class SitesController : Controller
   [HttpPost]
   public async Task<ActionResult> EditSiteCss(ViewModels.SiteEditor viewModel)
   {
-    using (System.IO.Stream cssContent = await this.FileSystemManager.GetFileContents(this.Context.Site, viewModel.SelectedCssFile))
+    using (System.IO.Stream cssContent = await this.FileSystemManager.GetFileContents(viewModel.Site, viewModel.SelectedCssFile))
     {
       System.IO.StreamReader reader = new(cssContent);
 
@@ -401,8 +441,8 @@ public class SitesController : Controller
     System.IO.MemoryStream content = new();
     content.Write(editedCss, 0, editedCss.Length);
 
-    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedCssFile);
-    viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path, viewModel.SelectedCssFile.Name, content, true);
+    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedCssFile);
+    viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(viewModel.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path, viewModel.SelectedCssFile.Name, content, true);
 
     content.Close();
 
@@ -575,25 +615,35 @@ public class SitesController : Controller
 
     viewModel.IsCurrentSite = (viewModel.Site.Id == this.Context.Site.Id);
 
+    try
+    {
+      await this.FileSystemManager.GetFolder(viewModel.Site, this.FileSystemManager.ListProviders().First().Key, "");
+    }
+    catch (FileNotFoundException)
+    {
+      // create home directory if it doesn't exist
+      await this.FileSystemManager.CreateFolder(viewModel.Site, this.FileSystemManager.ListProviders().First().Key, "", "");
+    }
+
     viewModel.MailTemplates = await this.MailTemplateManager.List(viewModel.Site, typeof(Abstractions.Models.Mail.Template.UserMailTemplateData));
 
     viewModel.Pages = await this.PageManager.List(viewModel.Site);
-    viewModel.PageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, 1);
+    viewModel.PageMenu = await this.PageManager.GetAdminMenu(viewModel.Site, null, this.ControllerContext.HttpContext.User, 1);
     viewModel.Roles = await this.RoleManager.List(viewModel.Site);
     viewModel.Layouts = (await this.LayoutManager.List()).InsertDefaultListItem();
     viewModel.Containers = (await this.ContainerManager.List()).InsertDefaultListItem();
 
-    // In version 1, there is no implementation for site groups, and an empty site groups list prevents the site groups drop-down from appearing.
+    // there is no implementation for site groups, and an empty site groups list prevents the site groups drop-down from appearing.
     viewModel.SiteGroups = [];
 
-    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedCssFile);
-    viewModel.SelectedIconFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedIconFile);
-    viewModel.SelectedLogoFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedLogoFile);
+    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedCssFile);
+    viewModel.SelectedIconFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedIconFile);
+    viewModel.SelectedLogoFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedLogoFile);
 
-    viewModel.DataTypeValueLists = await this.ListManager.List(this.Context.Site);
-    viewModel.UserProfilePropertyCategories = viewModel.Site.UserProfileProperties
+    viewModel.DataTypeValueLists = await this.ListManager.List(viewModel.Site);
+    viewModel.UserProfilePropertyCategories = viewModel.Site.UserProfileProperties?
       .Select(profileProperty => profileProperty.Category)
-      .Distinct();
+      .Distinct() ?? [];
 
     return viewModel;
   }
@@ -665,11 +715,6 @@ public class SitesController : Controller
         }
       }
     }
-
-    ////if (viewModel.Property != null && viewModel?.Property.DataType == UserProfileProperty.DataTypes.List)
-    ////{
-    ////  viewModel.DataTypeValueLists = await this.ListManager.List(this.Context.Site);
-    ////}
 
     return await BuildViewModel(viewModel);
   }

@@ -12,7 +12,7 @@ public class Settings
     public const string MODULESETTING_USESSL = "indexnow:use-ssl";
   }
 
-  public string ServiceUrl { get; set; } = "https://api.indexnow.org/indexnow";
+  public string ServiceUrl { get; set; }
   public string ApiKey { get; set; }
   public Boolean UseSsl { get; set; } = true;
 

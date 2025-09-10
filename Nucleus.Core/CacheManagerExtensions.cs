@@ -23,7 +23,7 @@ namespace Nucleus.Core
 		public static CacheCollection<Guid, RoleGroup> RoleGroupCache(this ICacheManager cacheManager) { return cacheManager.Get<Guid, RoleGroup>(); }
 
 		public static CacheCollection<Guid, Role> RoleCache(this ICacheManager cacheManager) { return cacheManager.Get<Guid, Role>(); }
-		public static CacheCollection<Guid, UserSession> SessionCache(this ICacheManager cacheManager) { return cacheManager.Get<Guid, UserSession>(); }
+		public static CacheCollection<string, UserSession> SessionCache(this ICacheManager cacheManager) { return cacheManager.Get<string, UserSession>(); }
 
 		public static CacheCollection<Guid, Site> SiteCache(this ICacheManager cacheManager) { return cacheManager.Get<Guid, Site>(); }
 		public static CacheCollection<string, Guid> SiteDetectCache(this ICacheManager cacheManager) { return cacheManager.Get<string, Guid>(); }

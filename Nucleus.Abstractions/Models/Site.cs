@@ -200,10 +200,9 @@ namespace Nucleus.Abstractions.Models
 		public string Name { get; set; }
 
     /// <summary>
-    /// Gets or sets whether the site is disabled.  Disabled sites cannot be accessed.
+    /// Gets whether the site is disabled.  Disabled sites cannot be accessed.
     /// </summary>
-    public Boolean Disabled { get; set; }
-
+    public Boolean Disabled { get; private set; }
 
     /// <summary>
     /// Gets or sets the Administrators role.
@@ -293,7 +292,7 @@ namespace Nucleus.Abstractions.Models
 		/// <summary>
 		/// Name/value pairs of site settings.
 		/// </summary>
-		public List<SiteSetting> SiteSettings { get; set; } = new();
+		public List<SiteSetting> SiteSettings { get; set; } = [];
 
     /// <summary>
     /// 

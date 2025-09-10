@@ -145,6 +145,36 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
   }
 
+  public async Task DisableSite(Site site)
+  {
+    Site existing = await this.Context.Sites
+      .Where(current => current.Id == site.Id)
+      .FirstOrDefaultAsync();
+        
+    if (existing != null)
+    {
+      this.Context.Entry(existing).Property("Disabled").CurrentValue = true;
+      await this.Context.SaveChangesAsync<Site>();
+
+      this.EventManager.RaiseEvent<Site, Update>(existing);
+    }
+  }
+
+  public async Task EnableSite(Site site)
+  {
+    Site existing = await this.Context.Sites
+      .Where(current => current.Id == site.Id)
+      .FirstOrDefaultAsync();
+
+    if (existing != null)
+    {
+      this.Context.Entry(existing).Property("Disabled").CurrentValue = false;
+      await this.Context.SaveChangesAsync<Site>();
+
+      this.EventManager.RaiseEvent<Site, Update>(existing);
+    }
+  }
+
   public async Task<Guid> DetectSite(string requestUri, string pathBase)
   {
     string siteAlias = requestUri + pathBase;
@@ -205,10 +235,13 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   /// <param name="site"></param>
   public async Task SaveSite(Site site)
   {
-    Boolean isNew = !this.Context.Sites.Where(existing => existing.Id == site.Id).Any();
+    Site existing = await this.Context.Sites.Where(existing => existing.Id == site.Id)
+      .AsNoTracking()
+      .FirstOrDefaultAsync();
+
     Action raiseEvent;
 
-    if (isNew)
+    if (existing == null)
     {
       Site newSite = this.Context.AttachClone(site);
       this.Context.Entry(newSite).State = EntityState.Added;
@@ -228,8 +261,11 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       this.Context.Attach(site);
 
-      // We have to handle default site alias manually, because it is .Ignored in Nucleus.Data.EntityFramework.CoreDbContextBuilderExtensions
+      // We have to handle default site alias manually, because it is set to Ignored in Nucleus.Data.EntityFramework.CoreDbContextBuilderExtensions
       this.Context.Entry(site).Property<Guid?>("DefaultSiteAliasId").CurrentValue = site.DefaultSiteAlias?.Id;
+
+      // preserve disabled property. Enabling/disabling a site must be done using EnableSite/DisableSite methods.
+      this.Context.Entry(site).Property("Disabled").CurrentValue = existing.Disabled;
 
       this.Context.Entry(site).State = EntityState.Modified;
       await this.Context.SaveChangesAsync<Site>();
@@ -1691,10 +1727,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   #region "    Session    "
 
-  public async Task<UserSession> GetUserSession(Guid userSessionId)
+  public async Task<UserSession> GetUserSession(Site site, Guid userSessionId)
   {
     return await this.Context.UserSessions
-      .Where(session => session.Id == userSessionId)
+      .Where(session => session.Id == userSessionId && session.SiteId == site.Id)
       .AsNoTracking()
       .FirstOrDefaultAsync();
   }
@@ -1719,19 +1755,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     return await this.Context.UserSessions
       .Where(session => session.ExpiryDate < DateTime.UtcNow)
       .ExecuteDeleteAsync();
-
-    ////List<UserSession> sessions = await this.Context.UserSessions.Where(session => session.ExpiryDate < DateTime.UtcNow).ToListAsync();
-    ////this.Context.RemoveRange(sessions);
-
-    ////try
-    ////{
-    ////  await this.Context.SaveChangesAsync();
-    ////}
-    ////catch (DbUpdateConcurrencyException)
-    ////{
-    ////  // DeleteUserSession can also delete sessions.  DeleteExpiredSessions runs in a scheduled task (so can happen any time).  Ignore 
-    ////  // DbUpdateConcurrencyException error thrown if the record is already deleted.
-    ////}
   }
 
   public async Task<long> CountUsersOnline(Site site)

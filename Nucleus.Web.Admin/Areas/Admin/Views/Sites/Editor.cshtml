@@ -30,13 +30,14 @@
         <h2>General</h2>
         @Html.HiddenFor(model => model.Site.Id)
         @Html.HiddenFor(model => model.IsCurrentSiteEditor)
-
+        @if (Model.Site.Disabled)
+        {
+          <div class="alert alert-warning">
+            This site is disabled. You can re-enable it by clicking the "Enable Site" button.
+          </div>
+        }
         <SettingsControl caption="Name" helptext="Site name.  This value can be displayed on-screen, depending on the selected layout.">
           @Html.TextBoxFor(model => model.Site.Name, new { @maxlength = 256, @required = "true" })
-        </SettingsControl>
-
-        <SettingsControl caption="Site Disabled?" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether the site is available.  Disabled sites cannot be accessed.">
-          @Html.CheckBoxFor(model => model.Site.Disabled, new { @class = "ToggleSwitch" })
         </SettingsControl>
 
         <div class="nucleus-flex-fields">
@@ -77,8 +78,8 @@
         {
           <SettingsControl caption="Site CSS" helptext="Create, select or edit a CSS stylesheet with styles that are applied to your site.">
             <div class="nucleus-flex-fields nucleus-fileselector">
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedCssFile, PropertyName = "SelectedCssFile", SelectAnotherActionName = "SelectAnotherCssFile", Pattern = "(.css)" })
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.SelectedCssFile?.Parent, actionName = "UploadCssFile", controlName = "CssFile", filter = ".css" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { Site = Model.Site, file = Model.SelectedCssFile, PropertyName = "SelectedCssFile", SelectAnotherActionName = "SelectAnotherCssFile", Pattern = "(.css)" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { Site = Model.Site, folder = Model.SelectedCssFile?.Parent, actionName = "UploadCssFile", controlName = "CssFile", filter = ".css" })
               @if (Model.SelectedCssFile == null || Model.SelectedCssFile.Id == Guid.Empty)
               {
                 <button type="submit" class="btn btn-success btn-sm" formaction="@Url.AreaAction("CreateSiteCss", "Sites", "Admin")">Create</button>
@@ -100,8 +101,8 @@
 
           <SettingsControl caption="Site Logo" helptext="Site banner logo. Layouts typically use the '&lt;logo /&gt;' tag to display your site logo.">
             <div class="nucleus-flex-fields nucleus-fileselector">
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedLogoFile, PropertyName = "SelectedLogoFile", SelectAnotherActionName = "SelectAnotherLogo", Pattern = "(.gif|.png|.jpg|.jpeg|.bmp|.webp)" })
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.SelectedLogoFile?.Parent, actionName = "UploadLogo", controlName = "logoFile", filter = "image/*" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { Site = Model.Site, file = Model.SelectedLogoFile, PropertyName = "SelectedLogoFile", SelectAnotherActionName = "SelectAnotherLogo", Pattern = "(.gif|.png|.jpg|.jpeg|.bmp|.webp)" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { fSite = Model.Site, older = Model.SelectedLogoFile?.Parent, actionName = "UploadLogo", controlName = "logoFile", filter = "image/*" })
             </div>
           </SettingsControl>
 
@@ -115,8 +116,8 @@
 
           <SettingsControl caption="Site Icon" helptext="The site icon specifies a small image which browsers can use in the adderss bar, tabs and bookmark lists.">
             <div class="nucleus-flex-fields nucleus-fileselector">
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedIconFile, PropertyName = "SelectedIconFile", SelectAnotherActionName = "SelectAnotherIcon", Pattern = "(.gif|.png|.jpg|.jpeg|.ico|.webp)" })
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.SelectedIconFile?.Parent, actionName = "UploadIcon", controlName = "iconFile", filter = "image/*" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { Site = Model.Site, file = Model.SelectedIconFile, PropertyName = "SelectedIconFile", SelectAnotherActionName = "SelectAnotherIcon", Pattern = "(.gif|.png|.jpg|.jpeg|.ico|.webp)" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { Site = Model.Site, folder = Model.SelectedIconFile?.Parent, actionName = "UploadIcon", controlName = "iconFile", filter = "image/*" })
             </div>
           </SettingsControl>
 
@@ -301,28 +302,35 @@
   <Modal id="site-css-editor-dialog" title="Site CSS"></Modal>
 
   <div class="nucleus-button-panel">
-    <input type="submit" class="btn btn-primary nucleus-dialogresult" value="Save Changes" formaction="@Url.AreaAction("Save", "Sites", "Admin")" data-target=".nucleus-adminpage" />
+    <button type="submit" class="btn btn-primary nucleus-dialogresult" formaction="@Url.AreaAction("Save", "Sites", "Admin")" data-target=".nucleus-adminpage">Save Changes</button>
 
     @if (Model.Site.Id != Guid.Empty)
     {
-      if (!Model.IsCurrentSite)
-      {
-        <input type="submit" class="btn btn-danger" value="Delete Site" formaction="@Url.AreaAction("DeleteSite", "Sites", "Admin")" data-target=".nucleus-adminpage" data-confirm="This will delete all pages, roles, role groups and users which belong to this site.  Delete this site?" />
-      }
+      <div class="ms-auto">
+        @if (!Model.IsCurrentSite && User.IsSystemAdministrator())
+        {
+          @if (Model.Site.Disabled)
+          {
+            <button type="submit" class="btn btn-success" formaction="@Url.AreaAction("EnableSite", "Sites", "Admin")" data-target=".nucleus-adminpage">Enable Site</button>
+          }
+          else
+          {
+            <button type="submit" class="btn btn-danger" formaction="@Url.AreaAction("DisableSite", "Sites", "Admin")" data-target=".nucleus-adminpage" data-confirm="This action will make the site inaccessible until it is re-enabled. Do you want to disable this site?">Disable Site</button>
+          }
+          <button type="submit" class="btn btn-danger" formaction="@Url.AreaAction("DeleteSite", "Sites", "Admin")" data-target=".nucleus-adminpage" data-confirm="This will delete the site as well as all pages, roles, role groups, users and settings which belong to this site.  Delete this site?">Delete Site</button>
+        }
 
-      @Html.LinkButton("", "Export Site", @Url.AreaAction("ExportSite", "Sites", "Admin") + "?siteId=" + @Model.Site.Id, new { @class = "btn btn-secondary" })
-      ;
+        @Html.LinkButton("", "Export Site", @Url.AreaAction("ExportSite", "Sites", "Admin") + "?siteId=" + @Model.Site.Id, new { @class = "btn btn-secondary ms-auto" })
+      </div>
     }
   </div>
-
-
 }
 
 <script>
   $(document).ready(function ()
   {
     EnableRegistrationControls(jQuery('.allow-registration').is(':checked'));
-    EnableEditHomeDirectoryControls(jQuery('.allow-edit-home-directory').is(':disabled'));
+    EnableEditHomeDirectoryControls(jQuery('.allow-edit-home-directory').length === 0 || jQuery('.allow-edit-home-directory').is(':disabled'));
 
     // Read the child pages of the item containing the "+" button
     jQuery('#site-sitepages').on('click', '.nucleus-get-childpages', function (e)

@@ -9,6 +9,7 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.Models.Configuration;
+using System.Reflection;
 
 namespace Nucleus.Core.Layout
 {
@@ -61,7 +62,7 @@ namespace Nucleus.Core.Layout
       Context nucleusContext = context.RequestServices.GetService<Context>();
       Application nucleusApplication = context.RequestServices.GetService<Application>();
 
-      if (Guid.TryParse(context.Request.Query["pageid"], out Guid pageId))
+      if (Guid.TryParse(context.Request.Query["pageid"], out Guid pageId) && pageId != Guid.Empty)
       {
         Logger.LogTrace("Request for page id '{pageid}'.", pageId);
         nucleusContext.Page = await this.PageManager.Get(pageId);
@@ -79,10 +80,13 @@ namespace Nucleus.Core.Layout
             nucleusContext.Site = await this.SiteManager.Get(nucleusContext.Page);
           }
 
-          // When HandleLinkType returns false, it means we should not continue because we are redirecting to another page
-          if (!await HandleLinkType(context, nucleusContext))
+          if (!nucleusContext.Site.Disabled)
           {
-            return;
+            // When HandleLinkType returns false, it means we should not continue because we are redirecting to another page
+            if (!await HandleLinkType(context, nucleusContext))
+            {
+              return;
+            }
           }
         }
         else
@@ -109,7 +113,7 @@ namespace Nucleus.Core.Layout
             Logger.LogTrace("Using default site.");
             nucleusContext.Site = await this.SiteManager.Get("", "");
 
-            if (nucleusContext.Site != null)
+            if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
             {
               // Add "default" site to the site alias table 
               SiteAlias alias = new() { Alias = $"{context.Request.Host}{context.Request.PathBase}" };
@@ -124,7 +128,7 @@ namespace Nucleus.Core.Layout
             }
           }
 
-          if (nucleusContext.Site != null)
+          if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
           {
             string requestedPath = System.Web.HttpUtility.UrlDecode(context.Request.Path);
             Logger.LogTrace("Using site '{siteid}'.", nucleusContext.Site.Id);
@@ -171,6 +175,14 @@ namespace Nucleus.Core.Layout
             }
           }
         }
+      }
+
+      if (nucleusContext.Site?.Disabled == true)
+      {
+        // site is disabled
+        Logger.LogTrace("Site '{0}' is disabled.", nucleusContext.Site?.Name);
+        context.Response.StatusCode = (int)System.Net.HttpStatusCode.NotFound;
+        return;
       }
 
       await next(context);

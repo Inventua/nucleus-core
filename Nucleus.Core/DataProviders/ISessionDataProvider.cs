@@ -12,7 +12,7 @@ namespace Nucleus.Core.DataProviders
 	internal interface ISessionDataProvider : IDisposable
 	{
 		abstract Task SaveUserSession(UserSession session);
-		abstract Task<UserSession> GetUserSession(Guid sessionId);
+		abstract Task<UserSession> GetUserSession(Site site, Guid sessionId);
 		abstract Task DeleteUserSession(UserSession session);
 		abstract Task<int> DeleteExpiredSessions();
 		abstract Task<long> CountUsersOnline(Site site);

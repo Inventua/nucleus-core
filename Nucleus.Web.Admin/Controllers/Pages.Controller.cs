@@ -203,6 +203,14 @@ public class PagesController : Controller
     Page page = await this.PageManager.CreateNew(this.Context.Site);
     page.ParentId = sourcePage?.ParentId;
 
+    int pageCount = (await this.PageManager.ListSitePages(this.Context.Site)).Count;
+
+    if (pageCount == 0 && page.Routes.Count == 1)
+    {
+      // if this is the first page, default the route to "/"
+      page.Routes.First().Path = "/";
+    }
+
     viewModel = await BuildPageEditorViewModel(page, null, true);
 
     viewModel.PageEditorMode = mode;

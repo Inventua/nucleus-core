@@ -43,6 +43,7 @@ public class FolderSelector : ViewComponent
   /// <summary>
   /// Renders the folder selector control.
   /// </summary>
+  /// <param name="site">The site to show folders for. If not specifed, the current site is used.</param>
   /// <param name="model">The <see cref="Folder"/> object representing the currently selected folder.</param>
   /// <param name="propertyName">The name of the view model property to bind the selected folder to. Defaults to "SelectedFolder".</param>
   /// <param name="pattern">A regular expression pattern used to filter folder contents (files and subfolders).</param>
@@ -53,8 +54,10 @@ public class FolderSelector : ViewComponent
   /// The control retrieves the selected folder and its children, and prepares a view model
   /// for rendering. It supports navigation (including "up one level"), provider switching, and ensures model state consistency.
   /// </remarks>
-  public async Task<IViewComponentResult> InvokeAsync(Folder model, string propertyName, string pattern)
+  public async Task<IViewComponentResult> InvokeAsync(Site site, Folder model, string propertyName, string pattern)
   {
+    if (site == null) site = this.Context.Site;
+
     ViewModels.FolderSelector viewModel = new()
     {
       AreaName = (string)this.ViewContext.RouteData.Values["area"],
@@ -69,12 +72,12 @@ public class FolderSelector : ViewComponent
     {
       if (viewModel.SelectedFolder.Id != Guid.Empty)
       {
-        Folder folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Id);
+        Folder folder = await this.FileSystemManager.GetFolder(site, viewModel.SelectedFolder.Id);
 
         // handle provider change
         if (folder.Provider != viewModel.SelectedFolder.Provider)
         {
-          folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Provider, "");
+          folder = await this.FileSystemManager.GetFolder(site, viewModel.SelectedFolder.Provider, "");
         }
 
         viewModel.SelectedFolder = folder;
@@ -99,7 +102,7 @@ public class FolderSelector : ViewComponent
 
     if (viewModel.SelectedFolder.Id == Guid.Empty)
     {
-      viewModel.SelectedFolder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedFolder.Provider, viewModel.SelectedFolder.Path);
+      viewModel.SelectedFolder = await this.FileSystemManager.GetFolder(site, viewModel.SelectedFolder.Provider, viewModel.SelectedFolder.Path);
     }
 
     // Populate the folders list with children of the currently selected folder.
@@ -107,7 +110,7 @@ public class FolderSelector : ViewComponent
     {
       if (viewModel.SelectedFolder.Id != Guid.Empty)
       {
-        viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(this.Context.Site, viewModel.SelectedFolder.Id, HttpContext.User, pattern);
+        viewModel.SelectedFolder = await this.FileSystemManager.ListFolder(site, viewModel.SelectedFolder.Id, HttpContext.User, pattern);
         viewModel.SelectedFolder.SortFolders(folder => folder.Name, false);
       }
     }

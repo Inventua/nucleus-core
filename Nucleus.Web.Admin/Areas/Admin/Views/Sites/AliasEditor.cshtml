@@ -15,9 +15,22 @@
 	<SettingsControl caption="Alias" helptext="A site alias is the DNS domain for the site (not including the schema - http:// or https://), but including any non-default port and virtual directory path.  It is used to identify the site being accessed.">
       @Html.TextBoxFor(model => model.Alias.Alias, new { @maxlength = 256, @required = "true" })
 	</SettingsControl>
+
+  <div class="mt-2 alert alert-info">
+      A site alias should contain a host name and may also include a "path base" and port. Path base is set by Internet Information Services
+      (to the virtual directory name configrued in IIS manager) and may also be set by reverse proxies when they send a X-Forwarded-Prefix header,
+      and <a href="https://www.nucleus-cms.com/configuration-reference/#nucleusforwardedheaders" target="_blank">Forwarded Headers</a> are enabled.
+      Examples of valid site aliases are:
+      <ul>
+        <li>www.example.com</li>
+        <li>www.example.com:8080</li>
+        <li>example.com/blog</li>
+        <li>example.com:8080/blog</li>
+      </ul>
+  </div>
 </fieldset>		
 
 	<div class="nucleus-button-panel">
-		<input type="submit" class="btn btn-primary" value="Save Changes" data-target = "#AliasList" />
+    <button type="submit" class="btn btn-primary" data-target="#AliasList">Save Changes</button>
 	</div>
 }

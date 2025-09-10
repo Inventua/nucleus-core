@@ -1,0 +1,44 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.30",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "Sites",
+        "name": "Disabled",
+        "clrType": "boolean",
+        "defaultValueSql": "0"
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "SqlServer", "Sqlite" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE [Sites] SET [Disabled] = 0 WHERE [Disabled] IS NULL;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE `Sites` SET `Disabled` = 0 WHERE `Disabled` IS NULL;"
+          }
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "PostgreSQL" ],
+        "operation": {
+          "sql": {
+            "sql": "UPDATE \"Sites\" SET \"Disabled\" = 0 WHERE \"Disabled\" IS NULL;"
+          }
+        }
+      }
+    }
+  ]
+}

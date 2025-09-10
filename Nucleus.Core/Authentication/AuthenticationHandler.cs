@@ -59,7 +59,7 @@ namespace Nucleus.Core.Authentication
     /// </remarks>
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-      string sessionId = this.Context.Request.Cookies[this.Options.CookieName];
+      string sessionId = this.Context.Request.Cookies[GetCookieName()];
 
       if (String.IsNullOrEmpty(sessionId))
       {
@@ -82,6 +82,11 @@ namespace Nucleus.Core.Authentication
       }
     }
 
+    private string GetCookieName()
+    {
+      return $"{this.Options.CookieName}-{this.CurrentContext.Site.Id:N}";
+    }
+
     private async Task<AuthenticateResult> HandleUserRequest(string sessionId)
     {
       List<Claim> claims = new();
@@ -93,8 +98,8 @@ namespace Nucleus.Core.Authentication
       Logger.LogTrace("Reading session {sessionId}.", sessionId);
 
       try
-      {
-        userSession = await this.SessionManager.Get(Guid.Parse(sessionId));
+      {        
+        userSession = await this.SessionManager.Get(this.CurrentContext.Site, Guid.Parse(sessionId));
       }
       catch (Exception e)
       {
@@ -158,7 +163,7 @@ namespace Nucleus.Core.Authentication
       if (userSession == null)
       {
         // remove expired cookie
-        this.Context.Response.Cookies.Delete(this.Options.CookieName);
+        this.Context.Response.Cookies.Delete(GetCookieName());
 
         // invalid session ID, treat the user as not logged in
         return await HandleUnauthenticatedRequest();
@@ -449,7 +454,7 @@ namespace Nucleus.Core.Authentication
         Secure = this.Context.Request.IsHttps         
       };
 
-      this.Context.Response.Cookies.Append(this.Options.CookieName, sessionId, options);
+      this.Context.Response.Cookies.Append(GetCookieName(), sessionId, options);
     }
 
     /// <summary>
@@ -472,13 +477,13 @@ namespace Nucleus.Core.Authentication
     /// <returns></returns>
     protected override async Task HandleSignOutAsync(AuthenticationProperties properties)
     {
-      string sessionId = this.Context.Request.Cookies[this.Options.CookieName];
+      string sessionId = this.Context.Request.Cookies[GetCookieName()];
 
       if (!String.IsNullOrEmpty(sessionId))
       {
         Logger.LogTrace("Logging out: Removing session '{sessionId}'.", sessionId);
 
-        UserSession userSession = await this.SessionManager.Get(Guid.Parse(sessionId));
+        UserSession userSession = await this.SessionManager.Get(this.CurrentContext.Site, Guid.Parse(sessionId));
 
         if (userSession != null)
         {
@@ -486,7 +491,7 @@ namespace Nucleus.Core.Authentication
         }
       }
 
-      this.Context.Response.Cookies.Delete(this.Options.CookieName);
+      this.Context.Response.Cookies.Delete(GetCookieName());
     }
   }
 }

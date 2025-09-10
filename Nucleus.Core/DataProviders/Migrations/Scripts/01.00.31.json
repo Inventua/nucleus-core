@@ -1,0 +1,34 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.31",
+  "operations": [
+    {
+      "dropIndex": {
+        "name": "IX_Folders_Path",
+        "table": "Folders"
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_Folders_Path",
+        "table": "Folders",
+        "columns": [ "SiteId", "Provider", "Path" ],
+        "IsUnique": true
+      }
+    },
+    {
+      "dropIndex": {
+        "name": "IX_Files_Path",
+        "table": "Files"
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_Files_Path",
+        "table": "Files",
+        "columns": [ "SiteId", "Provider", "Path" ],
+        "IsUnique": true
+      }
+    }
+  ]
+}

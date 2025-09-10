@@ -54,12 +54,24 @@ namespace Nucleus.Abstractions.Managers
 		/// <param name="site"></param>
 		public Task Delete(Site site);
 
-		/// <summary>
-		/// Get the specified <see cref="SiteAlias"/> from the database.
+    /// <summary>
+		/// Mark the specified <see cref="Site"/> as disabled.
 		/// </summary>
-		/// <param name="id"></param>
-		/// <returns></returns>
-		public Task<SiteAlias> GetAlias(Guid id);
+		/// <param name="site"></param>
+		public Task Disable(Site site);
+
+    /// <summary>
+		/// Remove the disabled flag from the specified <see cref="Site"/>.
+		/// </summary>
+		/// <param name="site"></param>
+		public Task Enable(Site site);
+
+    /// <summary>
+    /// Get the specified <see cref="SiteAlias"/> from the database.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    public Task<SiteAlias> GetAlias(Guid id);
 
 		/// <summary>
 		/// Returns an existing <see cref="UserProfileProperty"/>

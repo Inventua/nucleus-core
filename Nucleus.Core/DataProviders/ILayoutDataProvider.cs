@@ -32,7 +32,8 @@ internal interface ILayoutDataProvider : IDisposable//, IDataProvider<ILayoutDat
   abstract Task<List<UserProfileProperty>> ListSiteUserProfileProperties(Guid siteId);
 
   abstract Task DeleteSite(Site site);
-
+  abstract Task DisableSite(Site site);
+  abstract Task EnableSite(Site site);
 
   // page methods
   abstract Task<List<Page>> ListPages(Guid siteId);

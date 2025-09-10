@@ -74,7 +74,7 @@ namespace Nucleus.Core.Search
       Dictionary<Site, List<ISearchIndexManager>> sites = new();
       //List<Site> sites = new();
 
-      foreach (Site baseSite in await this.SiteManager.List())
+      foreach (Site baseSite in (await this.SiteManager.List()).Where(site => !site.Disabled))
       {
         List<ISearchIndexManager> activeSearchIndexManagers = new();
 

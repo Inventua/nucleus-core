@@ -26,12 +26,13 @@ namespace Nucleus.Abstractions.Managers
 		/// </remarks>
 		public Task<UserSession> CreateNew(Site site, User user, Boolean rememberMe, System.Net.IPAddress remoteIpAddress);
 
-		/// <summary>
-		/// Retrieve an existing <see cref="UserSession"/> from the database.
-		/// </summary>
-		/// <param name="id"></param>
-		/// <returns></returns>
-		public Task<UserSession> Get(Guid id);
+    /// <summary>
+    /// Retrieve an existing <see cref="UserSession"/> from the database.
+    /// </summary>
+    /// <param name="site"></param>
+    /// <param name="sessionId"></param>
+    /// <returns></returns>
+    public Task<UserSession> Get(Site site, Guid sessionId);
 
 		/// <summary>
 		/// Delete the specified <see cref="UserSession"/> from the database.

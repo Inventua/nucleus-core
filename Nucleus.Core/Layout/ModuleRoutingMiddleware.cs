@@ -86,6 +86,13 @@ public class ModuleRoutingMiddleware : Microsoft.AspNetCore.Http.IMiddleware
               nucleusContext.Module = moduleInfo;
               nucleusContext.Page = page;
               nucleusContext.Site = site;
+
+              if (site.Disabled)
+              {
+                Logger.LogTrace("Site '{0}' is disabled.", site.Name);
+                context.Response.StatusCode = (int)System.Net.HttpStatusCode.NotFound;
+                return;
+              }
             }
             else
             {

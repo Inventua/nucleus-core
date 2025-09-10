@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
@@ -78,7 +79,7 @@ public class TelemetryMonitor : IHostedService
   /// <returns></returns>
   private async IAsyncEnumerable<Measurement<long>> ReportUsersOnline()
   {   
-    foreach (Site site in await this.SiteManager.List())
+    foreach (Site site in (await this.SiteManager.List()).Where(site => !site.Disabled))
     {
       yield return new Measurement<long>(await this.SessionManager.CountUsersOnline(site), new List<KeyValuePair<string, object>>()
       {

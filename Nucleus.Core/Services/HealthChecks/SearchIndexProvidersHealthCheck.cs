@@ -35,7 +35,7 @@ public class SearchProvidersHealthCheck : IHealthCheck
   {
     Dictionary<string, object> searchProviderCheckResults = new();
 
-    foreach (Site site in await this.SiteManager.List())
+    foreach (Site site in (await this.SiteManager.List()).Where(site => !site.Disabled))
     {
       Site fullSite = await this.SiteManager.Get(site.Id);
 

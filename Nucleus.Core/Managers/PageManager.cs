@@ -732,7 +732,7 @@ public partial class PageManager : IPageManager
     string key;
     if (user.IsSystemAdministrator())
     {
-      key = $"system-administrator:{ignoreSettings}:{(parentPage == null ? Guid.Empty : parentPage.Id)}";
+      key = $"system-administrator:{site.Id}:{ignoreSettings}:{(parentPage == null ? Guid.Empty : parentPage.Id)}";
     }
     else if (user.IsSiteAdmin(site))
     {

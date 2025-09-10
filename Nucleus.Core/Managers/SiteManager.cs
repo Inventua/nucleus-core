@@ -113,6 +113,32 @@ public partial class SiteManager : ISiteManager
   }
 
   /// <summary>
+  /// Mark the specified <see cref="Site"/> as disabled.
+  /// </summary>
+  /// <param name="site"></param>
+  public async Task Disable(Site site)
+  {
+    using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
+    {
+      await provider.DisableSite(site);
+      this.CacheManager.SiteCache().Remove(site.Id);      
+    }
+  }
+
+  /// <summary>
+  /// Remove the disabled flag from the specified <see cref="Site"/>.
+  /// </summary>
+  /// <param name="site"></param>
+  public async Task Enable(Site site)
+  {
+    using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
+    {
+      await provider.EnableSite(site);
+      this.CacheManager.SiteCache().Remove(site.Id);
+    }
+  }
+
+  /// <summary>
   /// Delete the specified <see cref="Site"/> from the database.
   /// </summary>
   /// <param name="site"></param>
@@ -262,10 +288,13 @@ public partial class SiteManager : ISiteManager
   }
 
   /// <summary>
-  /// Count the System Administrator <see cref="User"/>s.
+  /// Count the number of <see cref="Site"/>s.
   /// </summary>
   /// <param name="site"></param>
   /// <returns></returns>
+  /// <remarks>
+  /// This function is generally used to detect a new installation of Nucleus, to display the setup wizard.
+  /// </remarks>
   public async Task<long> Count()
   {
     if (_siteCount < 0)
@@ -583,12 +612,12 @@ public partial class SiteManager : ISiteManager
       foreach (Page page in template.Pages)
       {
         await provider.SavePage(template.Site, page);
-        await this.PermissionsManager.SavePermissions(page.Id, page.Permissions, new List<Permission>());
+        await this.PermissionsManager.SavePermissions(page.Id, page.Permissions, []);
 
         foreach (PageModule module in page.Modules)
         {
           await provider.SavePageModule(page.Id, module);
-          await this.PermissionsManager.SavePermissions(module.Id, module.Permissions, new List<Permission>());
+          await this.PermissionsManager.SavePermissions(module.Id, module.Permissions, []);
         }
       }
     }

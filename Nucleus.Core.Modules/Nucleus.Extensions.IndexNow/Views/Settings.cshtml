@@ -8,8 +8,8 @@
 @using (Html.BeginNucleusForm("SaveSettings", "Settings", "IndexNow", FormMethod.Post, new { @enctype = "multipart/form-data" }))
 {
   <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
-    <SettingsControl caption="Service Url" helptext="Enter the Url for a IndexNow service. A list is available at https://www.indexnow.org/faq.">
-      @Html.TextBoxFor(model => model.ServiceUrl, new { @required = "true" })
+    <SettingsControl caption="Service Url" helptext="Enter the Url for an IndexNow service. A list is available at https://www.indexnow.org/faq. Any valid IndexNow service will work: All IndexNow services send notifications to all of the others.">
+      @Html.TextBoxFor(model => model.ServiceUrl, new { @required = "true", @list = "default-service-uris" })
     </SettingsControl>
     <SettingsControl caption="API Key" helptext="Enter your API key. Use https://www.bing.com/indexnow/getstarted#implementation to generate a key.">
       @Html.TextBoxFor(model => model.ApiKey, new { @required = "true" })
@@ -23,3 +23,12 @@
     @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "Settings", "IndexNow"), new { })
   </div>
 }
+<datalist id="default-service-uris">
+  <option value="https://api.indexnow.org/indexnow">IndexNow</option>
+  <option value="https://indexnow.amazonbot.amazon/indexnow">Amazon</option>
+  <option value="https://www.bing.com/indexnow">Bing</option>
+  <option value="https://searchadvisor.naver.com/indexnow">Naver</option>
+  <option value="https://search.seznam.cz/indexnow">Seznam.cz</option>
+  <option value="https://yandex.com/indexnow">Yandex</option>
+  <option value="https://indexnow.yep.com/indexnow">Yep</option>
+</datalist>

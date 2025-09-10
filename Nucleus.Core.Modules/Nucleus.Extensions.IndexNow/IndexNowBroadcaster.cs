@@ -57,8 +57,10 @@ public class IndexNowBroadcaster
     try
     {
       IndexNowNotification notification = BuildNotification(site, page);
-
-      QueueNotification(notification);
+      if (notification != null)
+      {
+        QueueNotification(notification);
+      }
     }
     catch (Exception ex)
     {
@@ -74,8 +76,10 @@ public class IndexNowBroadcaster
     try
     {
       IndexNowNotification notification = BuildNotification(site, page);
-
-      QueueNotification(notification);
+      if (notification != null)
+      {
+        QueueNotification(notification);
+      }
     }
     catch (Exception ex)
     {
@@ -93,7 +97,10 @@ public class IndexNowBroadcaster
     {
       IndexNowNotification notification = BuildNotification(site, page);
 
-      QueueNotification(notification);
+      if (notification != null)
+      {
+        QueueNotification(notification);
+      }
     }
     catch (Exception ex)
     {
@@ -105,6 +112,12 @@ public class IndexNowBroadcaster
   {
     Models.Settings settings = new();
     settings.GetSettings(site);
+
+    if (String.IsNullOrEmpty(settings.ServiceUrl) && String.IsNullOrEmpty(settings.ApiKey))
+    {
+      // IndexNow is not configured for this site, so we do nothing (not an error condition)
+      return null;
+    }
 
     // validate service Url    
     if (String.IsNullOrEmpty(settings.ServiceUrl))

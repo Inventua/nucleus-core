@@ -153,6 +153,11 @@ public class AccountController : Controller
   [HttpGet]
   public ActionResult EditPassword(string returnUrl)
   {
+    if (User.IsAnonymous())
+    {
+      return Unauthorized();
+    }
+
     return View("ChangePassword", new ViewModels.User.AccountPassword() { ReturnUrl = returnUrl });
   }
 
@@ -162,6 +167,11 @@ public class AccountController : Controller
     User loginUser;
     List<Claim> claims = new();
 
+    if (User.IsAnonymous())
+    {
+      return Unauthorized();
+    }
+
     if (!ControllerContext.ModelState.IsValid)
     {
       return BadRequest(ControllerContext.ModelState);
@@ -169,7 +179,7 @@ public class AccountController : Controller
 
     if (viewModel.ConfirmPassword != viewModel.NewPassword)
     {
-      return Json(new { Title = "Login", Message = "Your new password and confirm password values do not match" });
+      return Json(new { Title = "Login", Message = "Your new password and confirm password values do not match", icon="alert" });
     }
 
     if (User.IsSystemAdministrator())
@@ -216,44 +226,4 @@ public class AccountController : Controller
       }
     }
   }
-
-  //[HttpGet]
-  //public async Task<ActionResult> EditAccountSettings(string returnUrl)
-  //{
-  //	return View("AccountSettings", new ViewModels.User.AccountSettings() 
-  //	{
-  //		User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()), 
-  //		ClaimTypeOptions = this.ClaimTypeOptions,
-  //		ReturnUrl = returnUrl
-  //	});
-  //}
-
-  //[HttpPost]
-  //public async Task<ActionResult> SaveAccountSettings(ViewModels.User.AccountSettings viewModel)
-  //{
-  //	if (!ControllerContext.ModelState.IsValid)
-  //	{
-  //		return BadRequest(ControllerContext.ModelState);
-  //	}
-
-  //	if (viewModel.User.Id != ControllerContext.HttpContext.User.GetUserId())
-  //	{
-  //		return BadRequest();
-  //	}
-
-  //	User existing = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
-  //	existing.Profile = viewModel.User.Profile;
-
-  //	if (existing.IsSystemAdministrator)
-  //	{
-  //		await this.UserManager.SaveSystemAdministrator(existing);
-  //	}
-  //	else
-  //	{
-  //		await this.UserManager.Save(this.Context.Site, existing);
-  //	}
-
-  //    if (!Url.IsLocalUrl(viewModel.ReturnUrl)) viewModel.ReturnUrl = "";
-  //    return Redirect(Url.Content(String.IsNullOrEmpty(viewModel.ReturnUrl) ? "~/" : viewModel.ReturnUrl));
-  //}
 }

@@ -108,12 +108,16 @@ internal static class Account
         accountProfileLinkBuilder.InnerHtml.Append("Account Settings");
 
         PageRoute accountSettingsPageRoute = await GetPageRoute(sitePages.UserProfilePageId, pageManager);
-        string path = accountSettingsPageRoute == null ? urlHelper.AreaAction("EditAccountSettings", "Account", "User") : urlHelper.Content("~" + accountSettingsPageRoute.Path);
-        accountProfileLinkBuilder.Attributes.Add("href", $"{path}?returnUrl={GetReturnUrl(context.HttpContext, urlHelper, path)}");
-        accountProfileLinkBuilder.Attributes.Add("rel", "nofollow");
 
-        accountProfileItemBuilder.InnerHtml.AppendHtml(accountProfileLinkBuilder);
-        accountMenuBuilder.InnerHtml.AppendHtml(accountProfileItemBuilder);
+        if (accountSettingsPageRoute != null)
+        {
+          string path = urlHelper.Content("~" + accountSettingsPageRoute.Path);
+          accountProfileLinkBuilder.Attributes.Add("href", $"{path}?returnUrl={GetReturnUrl(context.HttpContext, urlHelper, path)}");
+          accountProfileLinkBuilder.Attributes.Add("rel", "nofollow");
+
+          accountProfileItemBuilder.InnerHtml.AppendHtml(accountProfileLinkBuilder);
+          accountMenuBuilder.InnerHtml.AppendHtml(accountProfileItemBuilder);
+        }
       }
 
       if (context.HttpContext.User.IsApproved() && context.HttpContext.User.IsVerified())

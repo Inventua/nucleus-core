@@ -588,9 +588,9 @@ ul.nucleus-control-panel-items button
   overflow: auto;
 }
 
-  .nucleus-admin-content .nucleus-index-wrapper a
+  .nucleus-admin-content .nucleus-index-wrapper .nucleus-index-items a
   {
-    cursor: default;
+    /*cursor: default;*/
     overflow: hidden;
   }
 
@@ -606,7 +606,6 @@ ul.nucleus-control-panel-items button
   display: flex;
   flex-direction: column;
   vertical-align: top;
-  /*flex-grow: 1;*/
   flex-shrink: 0;
   width: clamp(20rem, 20rem, 50vw);
   min-width: 20rem;

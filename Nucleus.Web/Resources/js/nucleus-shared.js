@@ -441,7 +441,7 @@ function _Page()
     // If the target is a modal, then the target that we really mean is the modal's body
     if (target.is('.modal'))
     {
-      target = target.find('.modal-body');
+      target = target.find('.modal-body').first();
     }
 
     return target;

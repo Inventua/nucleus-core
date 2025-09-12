@@ -776,7 +776,7 @@ ul.nucleus-control-panel-items button
 {
   padding: 0 !important;
   margin: 0 !important;
-  max-height: 12rem !important;
+  max-height: 24rem !important;
   overflow: auto !important;
   border: solid 1px #333 !important;
   position: absolute !important;

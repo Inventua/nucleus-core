@@ -69,6 +69,7 @@ internal interface ILayoutDataProvider : IDisposable//, IDataProvider<ILayoutDat
   /// <returns></returns>
   abstract Task SavePageModule(Guid pageId, PageModule module);
 
+  abstract Task MovePageModule(PageModule module, Page targetPage);
   abstract Task SavePageModuleSettings(Guid moduleId, List<ModuleSetting> moduleSettings);
   abstract Task DeletePageModule(PageModule module);
   abstract Task<List<PageModule>> ListPageModules(ModuleDefinition moduleDefinition);

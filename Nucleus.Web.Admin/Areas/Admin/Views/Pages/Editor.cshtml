@@ -201,7 +201,6 @@
             </a>
           </li>
         </ul>
-        @* @Html.LinkButton("", "Create Page Template", @Url.AreaAction("CreateTemplate", "Pages", "Admin") + "?pageId=" + @Model.Page.Id, new { @class = "btn btn-secondary ms-auto" })        *@
       }
     </div>
   }
@@ -274,7 +273,7 @@
     window.parent.document.dispatchEvent(new CustomEvent('Open', { detail: { target: '@Url.PageLink(Model.Page)' } }));
   });
 
-  // Read the child pages of the item containing the "+" button
+  // Read the child pages of the item containing the "+" button in the page (parent id) dropdown
   jQuery('#page-properties').on('click', '.nucleus-get-childpages', function (e)
   {
     // Add a ul to contain the new pages

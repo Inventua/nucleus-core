@@ -1,0 +1,36 @@
+﻿@model Nucleus.Web.Admin.ViewModels.PageModuleMove
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+
+@using (Html.BeginAreaForm("MoveModule", "Pages", "Admin", FormMethod.Post, new { @class = "d-flex overflow-auto flex-1", @data_target = "form.parent()", @autocomplete = "off" }))
+{
+  @Html.HiddenFor(model => model.Module.Id)
+  @Html.HiddenFor(model => model.OriginalPage.Id)
+
+  <fieldset role="group" aria-label="Move" class="flex-grow-1">
+    <SettingsControl caption="Target Page" helptext="The page to move this module to.">
+      @Html.PageListFor(model => model.TargetPage.Id, Model.TargetPageMenu, Model.OriginalPage.Id)
+    </SettingsControl>
+  </fieldset>
+
+  <div class="nucleus-form-buttonrow">
+    <button type="submit" formaction="@Url.AreaAction("MoveModule", "Pages", "Admin")" data-target="#pageeditor_pagemodules" class="btn btn-primary">
+      Move
+    </button>
+    <button type="button" data-bs-dismiss="model" class="btn btn-secondary">Cancel</button>
+  </div>
+
+}
+<script>
+   // Read the child pages of the item containing the "+" button in the page (parent id) dropdown
+  jQuery('.nucleus-get-childpages').on('click', function (e)
+  {
+    // Add a ul to contain the new pages
+    Page.LoadPartialContent(e, '@Url.AreaAction("GetChildPages", "Pages", "Admin")' + '?id=' + jQuery(this).attr('data-id'), jQuery(this).closest('li'));
+
+    // remove the "+" button
+    jQuery(this).remove();
+  });
+</script>

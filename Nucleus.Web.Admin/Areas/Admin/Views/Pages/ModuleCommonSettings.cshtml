@@ -58,6 +58,9 @@
           </SettingsControl>
         </div>
       </fieldset>
+      <button type="submit" formaction="@Url.AreaAction("OpenMoveModule", "Pages", "Admin", new { @id = Model.Module.Id} )" data-target="#nucleus-popupdialog" class="btn btn-secondary btn-sm mt-auto me-auto">
+        Move Module to Another Page
+      </button>
     </TabPanel>
     <TabPanel id="module-styles">
       <fieldset aria-label="Container Styles">
@@ -92,10 +95,11 @@
       {
         <text>Save Changes</text>
       }
-    </button>
+    </button>    
   </div>
 }
 <Modal id="module-container-selector-dialog" title="Container Selector"></Modal>
+
 <script>
 
   // container selector

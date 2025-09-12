@@ -184,6 +184,20 @@ public class PageModuleManager : IPageModuleManager
     return result;
   }
 
+  public async Task MoveModule(PageModule module, Page targetPage)
+  {
+    using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
+    {
+      PageModule originalModule = await provider.GetPageModule(module.Id);
+      Page originalPage = await provider.GetPage(originalModule.PageId);
+
+      await provider.MovePageModule(module, targetPage);
+
+      InvalidateCache(originalPage, module);
+      InvalidateCache(targetPage, module);
+    }
+  }
+
   /// <summary>
   /// Save the specified <see cref="PageModule"/> and its <see cref="PageModule.ModuleSettings"/> and <see cref="PageModule.ModuleSettings"/>.
   /// </summary>

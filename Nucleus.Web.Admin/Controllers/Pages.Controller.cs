@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -17,6 +18,7 @@ using Nucleus.Abstractions.Models.Permissions;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
+using Nucleus.Web.Admin.ViewModels;
 
 namespace Nucleus.Web.Admin.Controllers;
 
@@ -515,8 +517,32 @@ public class PagesController : Controller
     // save
     await SaveTemplate(export, filename);
     return this.PopupMessage("Save Template", "Page template saved.", ControllerExtensions.PopupIcons.Info);
-    //return Json(new { Title = "Save Template", Message = "Page template saved.", Icon = "info" });
 
+  }
+
+
+  [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.PAGE_EDIT_POLICY)]
+  public async Task<ActionResult> OpenMoveModule(ViewModels.PageEditor viewModel, Guid id)
+  {
+    ViewModels.PageModuleMove pageModuleMove = new();
+    pageModuleMove.Module = await this.PageModuleManager.Get(id);
+    pageModuleMove.OriginalPage= await this.PageManager.Get(pageModuleMove.Module.PageId);
+
+    pageModuleMove.TargetPageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, pageModuleMove.Module.PageId);
+    pageModuleMove.TargetPage = await this.PageManager.Get(pageModuleMove.Module.PageId);
+
+    return View("MoveModule", pageModuleMove);
+  }
+
+  [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.PAGE_EDIT_POLICY)]
+  public async Task<ActionResult> MoveModule(ViewModels.PageModuleMove viewModel)
+  {
+    await this.PageModuleManager.MoveModule(viewModel.Module, viewModel.TargetPage);
+
+    // we need to reload the page so that the new module or module changes are present in the modules list
+    return View("_PageModules", await BuildPageEditorViewModel(await this.PageManager.Get(viewModel.OriginalPage.Id), null, false));
   }
 
   [HttpPost]
@@ -1296,7 +1322,7 @@ public class PagesController : Controller
     };
 
     // if the page was populated by MVC, it won't have any modules.  Checking Modules.Any() before calling .ListModules is a small improvement in performance
-    if (viewModel.Page.Modules.Count == 0)
+    if (viewModel.Page.Modules == null || viewModel.Page.Modules.Count == 0)
     {
       viewModel.Page.Modules = await this.PageManager.ListModules(viewModel.Page);
     }

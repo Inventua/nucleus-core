@@ -761,22 +761,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     .AsNoTracking()
       .FirstOrDefaultAsync();
 
-    ////if (result != null)
-    ////{
-    ////	result.Permissions = await ListPermissions(result.Id, PageModule.URN);
-    ////}
-
     return result;
   }
-
-
-  //public async Task<List<ModuleSetting>> ListPageModuleSettings(Guid moduleId)
-  //{
-  //	return await this.Context.Set<ModuleSetting>()
-  //		.Where(setting => EF.Property<Guid>(setting, "ModuleId") == moduleId)
-  //		.AsNoTracking()
-  //		.ToListAsync();
-  //}
 
   public async Task<List<PageModule>> ListPageModules(Guid pageId)
   {
@@ -839,6 +825,22 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       await this.Context.SaveChangesAsync<PageModule>();
 
       this.EventManager.RaiseEvent<PageModule, Delete>(existing);
+    }
+  }
+
+  public async Task MovePageModule(PageModule module, Page targetPage)
+  {
+    PageModule existing = await this.Context.PageModules
+     .Where(existing => existing.Id == module.Id)
+     .FirstOrDefaultAsync();
+
+    if (existing != null)
+    {
+      this.Context.Entry(existing).Property("PageId").CurrentValue = targetPage.Id;
+      existing.SortOrder = await GetLastPageModuleSortOrder(targetPage.Id) + 10;
+      this.Context.Entry(existing).State = EntityState.Modified;
+      await this.Context.SaveChangesAsync<PageModule>();
+      this.EventManager.RaiseEvent<PageModule, Update>(existing);
     }
   }
 

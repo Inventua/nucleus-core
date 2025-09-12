@@ -142,7 +142,6 @@ namespace Nucleus.Data.EntityFramework
 				.ToTable("Pages")
 				.Ignore(prop => prop.IsFirst)
 				.Ignore(prop => prop.IsLast)
-				//.Ignore(page => page.Permissions)
 				.HasOne<Site>();
 
       builder.Entity<Page>()

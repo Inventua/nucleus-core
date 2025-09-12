@@ -136,23 +136,32 @@ internal partial class TextFileLogger : ILogger
   {
     string requestInformation;
 
-    // add request information, if we have a valid Http Context
-    if (this.HttpContextAccessor?.HttpContext?.Connection != null)
-    {   
-      requestInformation = $",{this.HttpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress},{this.HttpContextAccessor?.HttpContext?.Request?.Path}";
+    if (this.HttpContextAccessor?.HttpContext?.User?.Identity?.IsAuthenticated == true)
+    {
+      requestInformation = $",{this.HttpContextAccessor?.HttpContext?.User?.Identity?.Name}";
     }
     else
     {
-      requestInformation = $",,";
+      requestInformation = $",";
+    }
+
+    // add request information, if we have a valid Http Context
+    if (this.HttpContextAccessor?.HttpContext?.Connection != null)
+    {   
+      requestInformation += $",{this.HttpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress},{this.HttpContextAccessor?.HttpContext?.Request?.Path}";
+    }
+    else
+    {
+      requestInformation += $",,";
     }
 
     if (exception != null)
     {
-      return $"A,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)} {exception.Message}: {exception}".ReplaceLineEndings().Replace(Environment.NewLine, "|").Replace("\n", "");
+      return $"B,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)} {exception.Message}: {exception}".ReplaceLineEndings().Replace(Environment.NewLine, "|").Replace("\n", "");
     }
     else
     {
-      return $"A,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)}".ReplaceLineEndings().Replace(Environment.NewLine, "|");
+      return $"B,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)}".ReplaceLineEndings().Replace(Environment.NewLine, "|");
     }
   }
 

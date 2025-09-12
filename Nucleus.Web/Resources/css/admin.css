@@ -1372,14 +1372,19 @@ ul.nucleus-control-panel-items button
   border-radius: 4px;
 }
 
-.LogContent table .nucleus-log-category, .LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath
+.LogContent table .nucleus-log-category, .LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath, .LogContent table .nucleus-log-user
 {
   color: #888;
 }
 
-.LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath
+.LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath, .LogContent table .nucleus-log-user
 {
   font-size: 0.85rem;
+}
+
+.nucleus-log-user:before
+{
+  content: 'User: ';
 }
 
 .nucleus-log-ipaddress:before
@@ -1409,7 +1414,8 @@ ul.nucleus-control-panel-items button
   content: 'Category: ';
 }
 
-.nucleus-log-ipaddress:before, .nucleus-log-requestpath:before, .modal-body .nucleus-log-level:before, .modal-body .nucleus-log-category:before
+.nucleus-log-ipaddress:before, .nucleus-log-requestpath:before, .modal-body .nucleus-log-level:before, 
+.modal-body .nucleus-log-category:before, .nucleus-log-user:before
 {
   color: #444;
   min-width: 9rem;
@@ -1417,7 +1423,8 @@ ul.nucleus-control-panel-items button
   font-size: 0.85rem;
 }
 
-[data-bs-theme=dark] .nucleus-log-ipaddress:before, [data-bs-theme=dark] .nucleus-log-requestpath:before, [data-bs-theme=dark] .modal-body .nucleus-log-level:before, [data-bs-theme=dark] .modal-body .nucleus-log-category:before
+[data-bs-theme=dark] .nucleus-log-ipaddress:before, [data-bs-theme=dark] .nucleus-log-requestpath:before, [data-bs-theme=dark] .modal-body .nucleus-log-level:before, 
+[data-bs-theme=dark] .modal-body .nucleus-log-category:before, [data-bs-theme=dark] .nucleus-log-user:before
 {
   color: var(--bs-body-color);
 }

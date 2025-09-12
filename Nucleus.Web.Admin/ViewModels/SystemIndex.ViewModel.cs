@@ -97,6 +97,8 @@ public class SystemIndex
 
     public string Level { get; set; }
 
+    public string User { get; set; }
+
     public string IpAddress { get; set; }
 
     public string RequestPath { get; set; }
@@ -118,19 +120,19 @@ public class SystemIndex
       if (parts.Length >= 4)
       {
         string logEntryFormat = parts[0];
-        int length = 0;
+        int position = 0;
         DateTime logDate;
 
         switch (logEntryFormat)
         {
           // new style 
           case "A":
-            length = parts[0].Length + 1;
+            position = parts[0].Length + 1;
 
-            if (DateTime.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.AssumeUniversal, out logDate))
+            if (DateTime.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out logDate))
             {
               this.Date = logDate;
-              length += parts[1].Length + 1;
+              position += parts[1].Length + 1;
             }
             else
             {
@@ -139,25 +141,55 @@ public class SystemIndex
             }
 
             this.Level = parts[2];
-            length += this.Level.Length + 1;
+            position += this.Level.Length + 1;
 
             this.Category = parts[3];
-            length += this.Category.Length + 1;
+            position += this.Category.Length + 1;
 
             this.IpAddress = parts[4];
-            length += this.IpAddress.Length + 1;
+            position += this.IpAddress.Length + 1;
 
             this.RequestPath = parts[5];
-            length += this.RequestPath.Length + 1;
+            position += this.RequestPath.Length + 1;
 
             break;
 
+          case "B":
+            position = parts[0].Length + 1;
+
+            if (DateTime.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out logDate))
+            {
+              this.Date = logDate;
+              position += parts[1].Length + 1;
+            }
+            else
+            {
+              this.IsValid = false;
+              return;
+            }
+
+            this.Level = parts[2];
+            position += this.Level.Length + 1;
+
+            this.Category = parts[3];
+            position += this.Category.Length + 1;
+
+            this.User = parts[4];
+            position += this.User.Length + 1;
+
+            this.IpAddress = parts[5];
+            position += this.IpAddress.Length + 1;
+
+            this.RequestPath = parts[6];
+            position += this.RequestPath.Length + 1;
+
+            break;
           default:
             // old-style
             if (DateTime.TryParse(parts[0], out logDate))
             {
               this.Date = DateTime.SpecifyKind(logDate, DateTimeKind.Utc);
-              length += parts[0].Length + 1;
+              position += parts[0].Length + 1;
             }
             else
             {
@@ -166,17 +198,17 @@ public class SystemIndex
             }
 
             this.Level = parts[1];
-            length += this.Level.Length + 1;
+            position += this.Level.Length + 1;
 
             this.Category = parts[2];
-            length += this.Category.Length + 1;
+            position += this.Category.Length + 1;
 
             break;
         }
 
         // Message could contain commas, so we just use the rest of the string. The TextFileLogger replaces newlines with the pipe character, so
         // we reverse that here.
-        this.Message = input.Substring(length).Replace('|', '\n');
+        this.Message = input.Substring(position).Replace('|', '\n');
       }
       else
       {

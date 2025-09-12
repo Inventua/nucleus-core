@@ -106,12 +106,12 @@ public class ModuleContentRenderer : IModuleContentRenderer
 
     if (context.Page == null)
     {
-      throw new InvalidOperationException($"{nameof(Context.Page)} is null.");
+      throw new ModuleRenderingException($"{nameof(Context.Page)} is null.");
     }
 
     if (context.Page.Modules == null)
     {
-      throw new InvalidOperationException($"{nameof(Context.Page.Modules)} is null.");
+      throw new ModuleRenderingException($"{nameof(Context.Page.Modules)} is null.");
     }
 
     Boolean isEditing = viewContext.HttpContext.User.IsEditing(viewContext?.HttpContext, context.Site, context.Page);
@@ -140,31 +140,24 @@ public class ModuleContentRenderer : IModuleContentRenderer
             IHtmlContent moduleBody = await RenderModuleView(viewContext, moduleInfo, context, paneName != "*");
             output.AppendHtml(moduleBody);
           }
-          catch (System.InvalidOperationException e)
+          catch (ModuleRenderingException e)
           {
             // This handler is to deal with cases where the module information is invalid (not general errors thrown from a module).
+
             // If the user is an admin, display the error message in place of the module content.  If the user is not an admin, log the exception
             // and suppress output of the module.							
             this.Logger?.LogError(e, "Error rendering {pane}.", moduleInfo.Pane);
             if (viewContext.HttpContext.User.IsSiteAdmin(context.Site))
             {
-              TagBuilder outputBuilder = new("div");
-              outputBuilder.AddCssClass("alert alert-warning mx-2");
-
-              TagBuilder headingBuilder = new("strong");
-              headingBuilder.InnerHtml.AppendHtml("Error rendering module: ");
-              if (!String.IsNullOrEmpty($"'{moduleInfo.Title}'"))
-              {
-                headingBuilder.InnerHtml.AppendHtml($"{moduleInfo.Title}: ");
-              }
-              headingBuilder.InnerHtml.AppendHtml($"[{moduleInfo.ModuleDefinition?.FriendlyName}]");
-
-              TagBuilder messageBuilder = new("p");
-              messageBuilder.InnerHtml.AppendHtml(e.Message);
-
-              outputBuilder.InnerHtml.AppendHtml(headingBuilder);
-              outputBuilder.InnerHtml.AppendHtml(messageBuilder);
-              output.AppendHtml(outputBuilder);
+              output.AppendHtml(RenderError(e, moduleInfo));
+            }
+          }
+          catch (Exception ex)
+          {
+            // general exception handler
+            if (viewContext.HttpContext.User.IsSiteAdmin(context.Site))
+            {
+              output.AppendHtml(RenderError(ex, moduleInfo));
             }
           }
         }
@@ -178,6 +171,28 @@ public class ModuleContentRenderer : IModuleContentRenderer
     }
 
     return output;
+  }
+
+  private TagBuilder RenderError(Exception e, PageModule moduleInfo)
+  {
+    TagBuilder outputBuilder = new("div");
+    outputBuilder.AddCssClass("alert alert-warning mx-2");
+
+    TagBuilder headingBuilder = new("strong");
+    headingBuilder.InnerHtml.AppendHtml("Error rendering module: ");
+    if (!String.IsNullOrEmpty($"'{moduleInfo.Title}'"))
+    {
+      headingBuilder.InnerHtml.AppendHtml($"{moduleInfo.Title}: ");
+    }
+    headingBuilder.InnerHtml.AppendHtml($"[{moduleInfo.ModuleDefinition?.FriendlyName}]");
+
+    TagBuilder messageBuilder = new("p");
+    messageBuilder.InnerHtml.AppendHtml(e.Message);
+
+    outputBuilder.InnerHtml.AppendHtml(headingBuilder);
+    outputBuilder.InnerHtml.AppendHtml(messageBuilder);
+
+    return outputBuilder;
   }
 
   /// <summary>
@@ -207,7 +222,6 @@ public class ModuleContentRenderer : IModuleContentRenderer
     // IHttpContextFactory is transient so we need to get it every time we want to use it
     // https://github.com/dotnet/aspnetcore/blob/42925a4cebf501fd00aae1a1e899a969b4a2bd9a/src/Hosting/Hosting/src/WebHostBuilder.cs#L292
     IHttpContextFactory httpContextFactory = viewContext.HttpContext.RequestServices.GetService<IHttpContextFactory>();
-    
 
     HtmlContentBuilder output = new();
     System.Security.Claims.ClaimsPrincipal user = viewContext.HttpContext.User;
@@ -464,11 +478,11 @@ public class ModuleContentRenderer : IModuleContentRenderer
         // Report common error (when the module definition is invalid)
         if (actionDescriptor == null || actionDescriptor.MethodInfo == null)
         {
-          throw new InvalidOperationException($"Module Definition is invalid: Action '{action}' does not exist in extension '{module.ModuleDefinition.Extension}', controller '{controller}'.");
+          throw new ModuleRenderingException($"Module Definition is invalid: Action '{action}' does not exist in extension '{module.ModuleDefinition.Extension}', controller '{controller}'.");
         }
 
         Context scopedContext = (Context)moduleScope.ServiceProvider.GetService(typeof(Context));
-       
+
         scopedContext.Site = context.Site;
         scopedContext.Page = context.Page;
         scopedContext.Module = module;         // set module to the module being processed
@@ -553,7 +567,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
         // Report common error (when the module definition is invalid)
         if (actionDescriptor == null || actionDescriptor.MethodInfo == null)
         {
-          throw new InvalidOperationException($"Control Panel Definition is invalid: Action '{action}' does not exist in extension '{controlPanelExtension.ExtensionName}', controller '{controller}'.");
+          throw new ModuleRenderingException($"Control Panel Definition is invalid: Action '{action}' does not exist in extension '{controlPanelExtension.ExtensionName}', controller '{controller}'.");
         }
 
         Context scopedContext = (Context)moduleScope.ServiceProvider.GetService(typeof(Context));
@@ -677,8 +691,18 @@ public class ModuleContentRenderer : IModuleContentRenderer
     this.Logger?.LogTrace("Allocate RecyclableMemoryStream '{tag}'", tag);
     httpContext.Response.Body = RecyclableMemoryStreamManager.GetStream(tag: tag);
 
-    // Create the controller and run the controller action
-    await this.ActionInvokerFactory.CreateInvoker(controllerContext).InvokeAsync();
+    try
+    {
+      // Create the controller and run the controller action
+      await this.ActionInvokerFactory.CreateInvoker(controllerContext).InvokeAsync();
+    }
+    catch (Exception ex)
+    {
+      // we need to log the error here, because if we let it through to RenderPaneAsync, the http context is lost, so we can't 
+      // log request information in the TextFileLogger.
+      this.Logger?.LogError(ex, "Error rendering content.");
+      throw;
+    }
   }
 
   /// <summary>
@@ -710,7 +734,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <param name="action"></param>
   /// <param name="moduleinfo"></param>
   /// <returns></returns>
-  /// <exception cref="InvalidOperationException"></exception>
+  /// <exception cref="ModuleRenderingException"></exception>
   private ControllerActionDescriptor GetActionDescriptor(string controllerName, string action, PageModule moduleinfo)
   {
     ControllerActionDescriptor actionDescriptor = null;
@@ -757,7 +781,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
 
     if (actionDescriptor == null)
     {
-      throw new InvalidOperationException($"Unable to load an action descriptor for the module '{moduleinfo.ModuleDefinition.FriendlyName}' [{controllerName}.{action}].  Check your package.xml and controller class.  A common cause of this error is that your package.xml has the wrong controller or action name specified, or your controller class doesn't have a Nucleus 'Extension' attribute.");
+      throw new ModuleRenderingException($"Unable to load an action descriptor for the module '{moduleinfo.ModuleDefinition.FriendlyName}' [{controllerName}.{action}].  Check your package.xml and controller class.  A common cause of this error is that your package.xml has the wrong controller or action name specified, or your controller class doesn't have a Nucleus 'Extension' attribute.");
     }
 
     actionDescriptor.RouteValues["extension"] = moduleinfo.ModuleDefinition.Extension;
@@ -773,7 +797,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
   /// <param name="action"></param>
   /// <param name="controlPanelExtension"></param>
   /// <returns></returns>
-  /// <exception cref="InvalidOperationException"></exception>
+  /// <exception cref="ModuleRenderingException"></exception>
   private ControllerActionDescriptor GetActionDescriptor(string controllerName, string action, ControlPanelExtensionDefinition controlPanelExtension)
   {
     ControllerActionDescriptor actionDescriptor = null;
@@ -810,7 +834,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
 
     if (actionDescriptor == null)
     {
-      throw new InvalidOperationException($"Unable to load an action descriptor for the control panel extension '{controlPanelExtension.FriendlyName}' [{controllerName}.{action}].  Check your package.xml and controller class.  A common cause of this error is that your package.xml has the wrong controller or action name specified, or your controller class doesn't have a Nucleus 'Extension' attribute.");
+      throw new ModuleRenderingException($"Unable to load an action descriptor for the control panel extension '{controlPanelExtension.FriendlyName}' [{controllerName}.{action}].  Check your package.xml and controller class.  A common cause of this error is that your package.xml has the wrong controller or action name specified, or your controller class doesn't have a Nucleus 'Extension' attribute.");
     }
 
     actionDescriptor.RouteValues["extension"] = controlPanelExtension.ExtensionName;
@@ -856,5 +880,10 @@ public class ModuleContentRenderer : IModuleContentRenderer
     {
       return new HtmlString(reader.ReadToEnd());
     }
+  }
+
+  private class ModuleRenderingException : InvalidOperationException
+  {
+    public ModuleRenderingException(string message) : base(message) { }
   }
 }

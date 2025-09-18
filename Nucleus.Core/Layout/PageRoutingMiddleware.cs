@@ -9,7 +9,6 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.Models.Configuration;
-using System.Reflection;
 
 namespace Nucleus.Core.Layout
 {
@@ -92,89 +91,64 @@ namespace Nucleus.Core.Layout
         else
         {
           Logger.LogTrace("Page id '{pageid}' not found.", pageId);
+
+          // if an admin visits a page and then deletes it, the deleted page is the "current" page, and
+          // nucleusContext.Page will be null. We try to set the site in this case, so that the 
+          // authentication system has a site and can figure out the auth cookie name
+          nucleusContext.Site = await DetectSite(context, nucleusApplication.IsInstalled);
         }
       }
       else
       {
-        if (SkipSiteDetection(context) || !nucleusApplication.IsInstalled)
+        nucleusContext.Site = await DetectSite(context, nucleusApplication.IsInstalled);
+
+        if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
         {
-          Logger.LogTrace("Skipped site detection for '{request}'.", context.Request.Path);
+          string requestedPath = System.Web.HttpUtility.UrlDecode(context.Request.Path);
+          Logger.LogTrace("Using site '{siteid}'.", nucleusContext.Site.Id);
 
-          nucleusContext.Site = null;
-        }
-        else
-        {
-          Logger.LogTrace("Matching site by host '{host}' and pathbase '{pathbase}'.", context.Request.Host, context.Request.PathBase);
-
-          nucleusContext.Site = await this.SiteManager.Get(context.Request.Host.Value, context.Request.PathBase);
-
-          if (nucleusContext.Site == null)
+          if (!SkipPageDetection(context))
           {
-            Logger.LogTrace("Using default site.");
-            nucleusContext.Site = await this.SiteManager.Get("", "");
+            Logger.LogTrace("Lookup page by path '{path}'.", requestedPath);
 
-            if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
+            await FindPage(requestedPath, nucleusContext);
+
+            if (nucleusContext.Page == null)
             {
-              // Add "default" site to the site alias table 
-              SiteAlias alias = new() { Alias = $"{context.Request.Host}{context.Request.PathBase}" };
-              await this.SiteManager.SaveAlias(nucleusContext.Site, alias);
+              // if the page was not found, try searching for path & query.  This is to support pages routes which include a query string, which
+              // users may have in place to provide for urls from legacy systems like DNN which can have querystring values which identify a page.
+              string requestedPathAndQuery = System.Web.HttpUtility.UrlDecode(context.Request.Path + context.Request.QueryString);
 
-              // If the site doesn't already have a default alias, set it to the new alias
-              if (nucleusContext.Site.DefaultSiteAlias == null)
-              {
-                nucleusContext.Site.DefaultSiteAlias = alias;
-                await this.SiteManager.Save(nucleusContext.Site);
-              }
+              Logger.LogTrace("Lookup page by path '{path}'.", requestedPathAndQuery);
+
+              await FindPage(requestedPathAndQuery, nucleusContext);
             }
           }
 
-          if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
+          if (nucleusContext.Page != null)
           {
-            string requestedPath = System.Web.HttpUtility.UrlDecode(context.Request.Path);
-            Logger.LogTrace("Using site '{siteid}'.", nucleusContext.Site.Id);
-
-            if (!SkipPageDetection(context))
+            if (nucleusContext.Page.Disabled)
             {
-              Logger.LogTrace("Lookup page by path '{path}'.", requestedPath);
-
-              await FindPage(requestedPath, nucleusContext);
-
-              if (nucleusContext.Page == null)
-              {
-                // if the page was not found, try searching for path & query.  This is to support pages routes which include a query string, which
-                // users may have in place to provide for urls from legacy systems like DNN which can have querystring values which identify a page.
-                string requestedPathAndQuery = System.Web.HttpUtility.UrlDecode(context.Request.Path + context.Request.QueryString);
-
-                Logger.LogTrace("Lookup page by path '{path}'.", requestedPathAndQuery);
-
-                await FindPage(requestedPathAndQuery, nucleusContext);
-              }
-            }
-
-            if (nucleusContext.Page != null)
-            {
-              if (nucleusContext.Page.Disabled)
-              {
-                Logger.LogTrace("Page id '{pageid}' is disabled.", pageId);
-                nucleusContext.Page = null;
-              }
-              else
-              {
-                Logger.LogTrace("Page found: '{pageid}'.", nucleusContext.Page.Id);
-
-                // When HandleLinkType returns false, it means we should not continue because we are redirecting to another site
-                if (!await HandleLinkType(context, nucleusContext))
-                {
-                  return;
-                }
-              }
+              Logger.LogTrace("Page id '{pageid}' is disabled.", pageId);
+              nucleusContext.Page = null;
             }
             else
             {
-              Logger.LogTrace("Path '{path}' is not a page.", requestedPath);
+              Logger.LogTrace("Page found: '{pageid}'.", nucleusContext.Page.Id);
+
+              // When HandleLinkType returns false, it means we should not continue because we are redirecting to another site
+              if (!await HandleLinkType(context, nucleusContext))
+              {
+                return;
+              }
             }
           }
+          else
+          {
+            Logger.LogTrace("Path '{path}' is not a page.", requestedPath);
+          }
         }
+
       }
 
       if (nucleusContext.Site?.Disabled == true)
@@ -203,7 +177,7 @@ namespace Nucleus.Core.Layout
         nucleusContext.Site == null &&
         !SkipSiteDetection(context) &&
         !SkipPageDetection(context) &&
-        !(context.Request.Path.StartsWithSegments("/" + FolderOptions.RESOURCES_FOLDER, StringComparison.OrdinalIgnoreCase)) && 
+        !(context.Request.Path.StartsWithSegments("/" + FolderOptions.RESOURCES_FOLDER, StringComparison.OrdinalIgnoreCase)) &&
         (!nucleusApplication.IsInstalled || await this.SiteManager.Count() == 0) &&
         await this.UserManager.CountSystemAdministrators() == 0
       )
@@ -212,6 +186,52 @@ namespace Nucleus.Core.Layout
         String relativePath = $"{(String.IsNullOrEmpty(context.Request.PathBase) ? "" : context.Request.PathBase + "/")}Setup/SiteWizard";
         context.Response.Redirect(relativePath);
       }
+    }
+
+    /// <summary>
+    /// Detect the current site by matching the request host and pathbase to a site alias.
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="isInstalled"></param>
+    /// <returns></returns>
+    private async Task<Site> DetectSite(HttpContext context, Boolean isInstalled)
+    {
+      Site site = null;
+
+      if (SkipSiteDetection(context) || !isInstalled)
+      {
+        Logger.LogTrace("Skipped site detection for '{request}'.", context.Request.Path);
+
+      site = null;
+      }
+      else
+      {
+        Logger.LogTrace("Matching site by host '{host}' and pathbase '{pathbase}'.", context.Request.Host, context.Request.PathBase);
+
+      site = await this.SiteManager.Get(context.Request.Host.Value, context.Request.PathBase);
+      }
+
+      if (site == null)
+      {
+        Logger.LogTrace("Using default site.");
+        site = await this.SiteManager.Get("", "");
+
+        if (site != null && !site.Disabled)
+        {
+          // Add "default" site to the site alias table 
+          SiteAlias alias = new() { Alias = $"{context.Request.Host}{context.Request.PathBase}" };
+          await this.SiteManager.SaveAlias(site, alias);
+
+          // If the site doesn't already have a default alias, set it to the new alias
+          if (site.DefaultSiteAlias == null)
+          {
+            site.DefaultSiteAlias = alias;
+            await this.SiteManager.Save(site);
+          }
+        }
+      }
+
+      return site;
     }
 
     /// <summary>

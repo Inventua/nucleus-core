@@ -1692,7 +1692,7 @@ function _Page()
             placement: 'bottom',
             container: element,
             title: function (element) { return jQuery(element).parents('.settings-control').first().attr('data-bs-original-title') },
-            delay: 600
+            delay: 300
           });
 
         /* Bootstrap assumes that the tooltip target is what contains the title (regardless of our 'title' function above), and tries to save  */

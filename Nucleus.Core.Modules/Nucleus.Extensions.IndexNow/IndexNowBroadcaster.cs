@@ -71,7 +71,10 @@ public class IndexNowBroadcaster
   public async Task Send(PageModule module)
   {
     Page page = await this.PageManager.Get(module.PageId);
+    if (page == null) return;
+
     Site site = await this.SiteManager.Get(page.SiteId);
+    if (site == null) return;
 
     try
     {

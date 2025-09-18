@@ -36,6 +36,13 @@
             This site is disabled. You can re-enable it by clicking the "Enable Site" button.
           </div>
         }
+        else if (Model.Site.Id != Guid.Empty && Model.Site.Aliases.Count == 0)
+        {
+          <div class="alert alert-warning">
+            This site isn’t accessible because it doesn’t have any aliases. Add an alias in the 'Aliases' tab to make it available.
+          </div>
+        }
+
         <SettingsControl caption="Name" helptext="Site name.  This value can be displayed on-screen, depending on the selected layout.">
           @Html.TextBoxFor(model => model.Site.Name, new { @maxlength = 256, @required = "true" })
         </SettingsControl>
@@ -58,6 +65,23 @@
 
         @if (Model.Site.Id == Guid.Empty)
         {
+          @Html.HiddenFor(model => model.SelectedTemplate)
+
+          @Html.HiddenFor(model => model.Site.AdministratorsRole.Id)
+          @Html.HiddenFor(model => model.Site.RegisteredUsersRole.Id)
+          @Html.HiddenFor(model => model.Site.AnonymousUsersRole.Id)
+          @Html.HiddenFor(model => model.Site.AllUsersRole.Id)
+
+          @Html.HiddenFor(model => model.LoginPageId)
+          @Html.HiddenFor(model => model.UserRegisterPageId)
+          @Html.HiddenFor(model => model.UserProfilePageId)
+          @Html.HiddenFor(model => model.UserChangePasswordPageId)
+
+          @Html.HiddenFor(model => model.TermsPageId)
+          @Html.HiddenFor(model => model.PrivacyPageId)
+          @Html.HiddenFor(model => model.ErrorPageId)
+          @Html.HiddenFor(model => model.NotFoundPageId)
+
           <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
             @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256, @required = "true" })
           </SettingsControl>

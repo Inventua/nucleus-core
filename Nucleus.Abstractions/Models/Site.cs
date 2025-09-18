@@ -202,6 +202,7 @@ namespace Nucleus.Abstractions.Models
     /// <summary>
     /// Gets whether the site is disabled.  Disabled sites cannot be accessed.
     /// </summary>
+    [System.Xml.Serialization.XmlIgnore] 
     public Boolean Disabled { get; private set; }
 
     /// <summary>

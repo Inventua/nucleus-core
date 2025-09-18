@@ -2,7 +2,27 @@
 <h1 class="nucleus-control-panel-heading">Sites</h1>
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/manage/site-settings/">&#xe887;</a>
 <div class="nucleus-form-tools">
-  <button type="button" formaction="@Url.AreaAction("AddSite", "Sites", "Admin")" class="btn btn-secondary" data-target=".SiteEditor" accesskey="N">New Site</button>
+  <div class="btn-group" role="group">
+    <button type="button" class="btn btn-secondary dropdown-toggle new-page-dropdown-btn" data-bs-toggle="dropdown" accesskey="N" aria-expanded="false">
+      New Site
+    </button>
+    <ul class="dropdown-menu new-page-dropdown-menu">
+      <li>
+        <button type="button" formaction="@Url.AreaAction("AddSite", "Sites", "Admin")" class="dropdown-item d-flex fw-bold active new-page-blank" data-target=".SiteEditor">Empty Site</button>
+      </li>
+      
+      @if (Model.SiteTemplates != null)
+      {
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <div class="px-3 d-flex flex-column new-page-from-template">
+            <div class="mb-2 text-nowrap">New site from template</div>
+            @Html.DropDownListFor(model => model.SelectedSiteTemplate, Model.SiteTemplates, "(select template)", new { @class = "form-select w-auto site-template-select" })
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
 </div>
 <div class="nucleus-index-wrapper">
 	<div class="nucleus-index-items">
@@ -26,3 +46,9 @@
 	</div>
 	<div class="SiteEditor nucleus-editor-panel"></div>
 </div>
+<script>
+   jQuery('.site-template-select').on('change', function (event)
+  {
+    Page.LoadPartialContent(event, '@Url.AreaAction("AddSiteFromTemplate", "Sites", "Admin")' + '?templateName=' + jQuery('.site-template-select').val(), '.nucleus-adminpage');
+  });
+</script>

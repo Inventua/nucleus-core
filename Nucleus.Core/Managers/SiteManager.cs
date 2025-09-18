@@ -565,7 +565,11 @@ public partial class SiteManager : ISiteManager
     }
 
     await this.Save(template.Site);
-    await this.SaveAlias(template.Site, template.Site.DefaultSiteAlias);
+
+    if (template.Site.DefaultSiteAlias != null)
+    {
+      await this.SaveAlias(template.Site, template.Site.DefaultSiteAlias);
+    }
 
     foreach (UserProfileProperty property in template.Site.UserProfileProperties)
     {
@@ -592,7 +596,15 @@ public partial class SiteManager : ISiteManager
       await provider.SaveRole(template.Site, template.Site.AnonymousUsersRole);
       await provider.SaveRole(template.Site, template.Site.RegisteredUsersRole);
 
-      foreach (Role role in template.Roles)
+      List<string> existingRoles = 
+      [
+        template.Site.AdministratorsRole.Name, 
+        template.Site.AllUsersRole.Name, 
+        template.Site.AnonymousUsersRole.Name, 
+        template.Site.RegisteredUsersRole.Name
+      ];
+
+      foreach (Role role in template.Roles.Where(role => !existingRoles.Contains(role.Name,StringComparer.OrdinalIgnoreCase )))
       {
         await provider.SaveRole(template.Site, role);
       }

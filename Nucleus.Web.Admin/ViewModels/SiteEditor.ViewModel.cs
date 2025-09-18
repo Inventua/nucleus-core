@@ -9,6 +9,8 @@ public class SiteEditor
 
   public Boolean IsCurrentSite { get; set; }
   public Site Site { get; set; }
+    
+  public string SelectedTemplate { get; set; }
 
   public Boolean EditHomeDirectory { get; set; }
 

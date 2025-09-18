@@ -1,22 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.IO;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
-using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
-using Microsoft.AspNetCore.Authorization;
-using Nucleus.Abstractions.Managers;
-using Nucleus.Extensions;
-using Microsoft.AspNetCore.Http;
-using Nucleus.Data.Common;
-using Nucleus.Abstractions.Mail;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging;
+using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
+using Nucleus.Extensions;
 
 namespace Nucleus.Web.Admin.Controllers;
 
@@ -123,13 +115,37 @@ public class SitesController : Controller
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
   public async Task<ActionResult> AddSite()
   {
-    return View("Editor", await BuildViewModel(new Site() 
+    return View("Editor", await BuildViewModel(new Site()
     {
-      AdministratorsRole = new() { Name  = "Administrators" },
+      AdministratorsRole = new() { Name = "Administrators" },
       RegisteredUsersRole = new() { Name = "Registered Users" },
       AllUsersRole = new() { Name = "All Users" },
-      AnonymousUsersRole= new() { Name = "Anonymous Users" }      
+      AnonymousUsersRole = new() { Name = "Anonymous Users" }
     }, false));
+  }
+
+
+  [HttpGet]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SYSTEM_ADMIN_POLICY)]
+  public async Task<ActionResult> AddSiteFromTemplate(string templateName)
+  {
+    using Stream templateFile = System.IO.File.OpenRead(System.IO.Path.Combine(TemplatesFolder().FullName, templateName));
+
+    Nucleus.Abstractions.Models.Export.SiteTemplate template = await this.SiteManager.ParseTemplate(templateFile);
+
+    Site site = template.Site;
+    
+    // remove unwanted values
+    site.Id = Guid.Empty;       // this is important, it triggers "new site" UI behavior
+    site.Name = "";
+    site.HomeDirectory = "";
+
+    ViewModels.SiteEditor viewModel = await BuildViewModel(site, false);
+
+    // save parsed template (with Guids generated) so that the Guids stay the same when we build the site
+    viewModel.SelectedTemplate = await this.SiteManager.SaveTemplateTempFile(template);
+
+    return View("Editor", viewModel);
   }
 
   [HttpGet]
@@ -210,7 +226,7 @@ public class SitesController : Controller
   public async Task<ActionResult> SaveAlias(ViewModels.SiteEditor viewModel)
   {
     ModelState.Remove<ViewModels.SiteEditor>(model => model.Site.Name);
-    
+
     // if the user included "http://" or "https://" in the alias, remove it.
     if (viewModel.Alias.Alias.Contains(Uri.SchemeDelimiter))
     {
@@ -532,7 +548,7 @@ public class SitesController : Controller
 
     if (isNew)
     {
-      // new sites are with empty roles, because the roles can't be created until the site record exists.  Create roles, update site.
+      // new sites start with empty roles, because the roles can't be created until the site record exists.  Create roles, update site.
       viewModel.Site.AdministratorsRole.Type = Role.RoleType.System;
       await this.RoleManager.Save(viewModel.Site, viewModel.Site.AdministratorsRole);
       viewModel.Site.RegisteredUsersRole.Type = Role.RoleType.System;
@@ -543,6 +559,22 @@ public class SitesController : Controller
       await this.RoleManager.Save(viewModel.Site, viewModel.Site.AllUsersRole);
 
       await this.SiteManager.Save(viewModel.Site);
+
+      if (!String.IsNullOrEmpty(viewModel.SelectedTemplate))
+      {
+        // if a template was selected, use it to create site content
+        Nucleus.Abstractions.Models.Export.SiteTemplate template = await this.SiteManager.ReadTemplateTempFile(viewModel.SelectedTemplate);
+
+        // we already have a site, use it
+        template.Site = await this.SiteManager.Get(viewModel.Site.Id);
+
+        // remove "per-instance" (not per-site) entities that should not be copied from the template when creating secondary sites - because
+        // they will already be present - they are created by the setup wizard, which uses the same template files.
+        //template.ScheduledTasks = [];
+        //template.PermissionTypes = [];
+
+        viewModel.Site = await this.SiteManager.Import(template);
+      }      
     }
 
     if (viewModel.IsCurrentSiteEditor)
@@ -586,6 +618,38 @@ public class SitesController : Controller
       Sites = await this.SiteManager.List()
     };
 
+    List<Tuple<string, string>> templates = [];
+
+    foreach (FileInfo templateFile in TemplatesFolder().EnumerateFiles("*.xml").OrderBy(file => file.Name).ToList())
+    {
+      using (System.IO.Stream stream = templateFile.OpenRead())
+      {
+        Nucleus.Abstractions.Models.Export.SiteTemplate template = await this.SiteManager.ParseTemplate(stream);
+
+        if (String.IsNullOrEmpty(template.Name))
+        {
+          template.Name = System.IO.Path.GetFileNameWithoutExtension(templateFile.Name).Replace('-', ' ');
+        }
+
+        Abstractions.Models.Export.SiteTemplate templateItem = new() { Name = template.Name, Description = template.Description };
+        // exclude empty-site-template: this is the same as not selecting a template
+        if (!templateFile.Name.Equals("empty-site-template.xml", StringComparison.Ordinal))
+        {
+          // templates are sorted by file name, but the default template is always first
+          if (templateFile.Name.Equals("default-site-template.xml", StringComparison.Ordinal))
+          {
+            templates.Insert(0, new(templateFile.Name, templateItem.Name));
+          }
+          else
+          {
+            templates.Add(new(templateFile.Name, templateItem.Name));
+          }
+        }
+      }
+    }
+
+    viewModel.SiteTemplates = templates.Count == 0 ? null : new SelectList(templates.Select(item => new { Key = item.Item1, Name = item.Item2 }), "Key", "Name");
+
     return viewModel;
   }
 
@@ -611,19 +675,25 @@ public class SitesController : Controller
       viewModel.AllowPublicRegistration = fullSite.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed);
       viewModel.RequireApproval = fullSite.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval);
       viewModel.RequireEmailVerification = fullSite.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification);
+    
+      // create home folder & set site files - existing sites only (not for new sites): This is because the user has not 
+      // yet had a chance to enter a home directory. We don't show the file selectors until the new site has been saved.
+      try
+      {
+        await this.FileSystemManager.GetFolder(viewModel.Site, this.FileSystemManager.ListProviders().First().Key, "");
+      }
+      catch (FileNotFoundException)
+      {
+        // create home directory if it doesn't exist
+        await this.FileSystemManager.CreateFolder(viewModel.Site, this.FileSystemManager.ListProviders().First().Key, "", "");
+      }
+
+      viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedCssFile);
+      viewModel.SelectedIconFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedIconFile);
+      viewModel.SelectedLogoFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedLogoFile);
     }
 
     viewModel.IsCurrentSite = (viewModel.Site.Id == this.Context.Site.Id);
-
-    try
-    {
-      await this.FileSystemManager.GetFolder(viewModel.Site, this.FileSystemManager.ListProviders().First().Key, "");
-    }
-    catch (FileNotFoundException)
-    {
-      // create home directory if it doesn't exist
-      await this.FileSystemManager.CreateFolder(viewModel.Site, this.FileSystemManager.ListProviders().First().Key, "", "");
-    }
 
     viewModel.MailTemplates = await this.MailTemplateManager.List(viewModel.Site, typeof(Abstractions.Models.Mail.Template.UserMailTemplateData));
 
@@ -635,10 +705,6 @@ public class SitesController : Controller
 
     // there is no implementation for site groups, and an empty site groups list prevents the site groups drop-down from appearing.
     viewModel.SiteGroups = [];
-
-    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedCssFile);
-    viewModel.SelectedIconFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedIconFile);
-    viewModel.SelectedLogoFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedLogoFile);
 
     viewModel.DataTypeValueLists = await this.ListManager.List(viewModel.Site);
     viewModel.UserProfilePropertyCategories = viewModel.Site.UserProfileProperties?
@@ -717,6 +783,11 @@ public class SitesController : Controller
     }
 
     return await BuildViewModel(viewModel);
+  }
+  private DirectoryInfo TemplatesFolder()
+  {
+    string path = Path.Combine(Path.Combine(System.IO.Path.Combine(this.WebHostEnvironment.ContentRootPath, "Setup"), "Templates"), "Site");
+    return new DirectoryInfo(path);
   }
 
   private async Task MoveCategoryDown(Site site, string category)

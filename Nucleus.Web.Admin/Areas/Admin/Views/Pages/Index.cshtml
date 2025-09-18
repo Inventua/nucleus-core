@@ -127,7 +127,7 @@
       jQuery('.copy-page-enabled button').each(function ()
       { 
         var href = new URL(jQuery(this).attr('formaction'), window.location.origin);
-        href.search = 'sourcePageId=' + jQuery('#Page_Id').val() + ((href.search.includes('copyContent=true')) ? '&copyContent=true' : '');
+        href.search = 'sourcePageId=' + jQuery('#Page_Id').val() + (href.searchParams.has('copyContent') ? '&copyContent=' + href.searchParams.get('copyContent') : '');
         jQuery(this).attr('formaction', href);
       });      
     }

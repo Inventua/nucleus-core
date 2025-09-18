@@ -422,7 +422,7 @@ public class PagesController : Controller
   public async Task<ActionResult> DeletePage(ViewModels.PageEditor viewModel)
   {
     await this.PageManager.Delete(viewModel.Page);
-
+   
     return View("Index", await BuildIndexViewModel());
   }
 
@@ -1103,8 +1103,12 @@ public class PagesController : Controller
         pageId
       );
 
-    viewModel.PageId = pageId;
-    viewModel.OpenPage = openPage;
+    Page page = await this.PageManager.Get(pageId);
+    if (page != null)
+    {
+      viewModel.PageId = pageId;
+      viewModel.OpenPage = openPage;
+    }
 
     viewModel.PageTemplates = CreateTemplatesSelectList(await ListPageTemplates());
 

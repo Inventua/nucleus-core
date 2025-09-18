@@ -181,28 +181,37 @@
     <TabPanel id="user-profile">
       <fieldset role="group" aria-labelledby="heading">
         <h2>Profile</h2>
-        @{
+        @if (Model.User.Profile.Count == 0)
+        {
+          <div class="alert alert-info">
+            Your site doesn't have any user profile properties set up. You can create and manage user profile properties in the
+            'User Settings'' tab in the site manager [Click Manage, Site and select the 'User Settings' tab].
+          </div>
+        }
+        else
+        {          
           var category = "";
           Nucleus.Abstractions.Models.List propertyList = null;
-        }
-        @for (int profileValueCount = 0; profileValueCount < Model.User.Profile.Count; profileValueCount++)
-        {
-          if (Model.User.Profile[profileValueCount].UserProfileProperty.IsVisible)
+          
+          @for (int profileValueCount = 0; profileValueCount < Model.User.Profile.Count; profileValueCount++)
           {
-            if (Model.User.Profile[profileValueCount].UserProfileProperty.Category != category)
+            if (Model.User.Profile[profileValueCount].UserProfileProperty.IsVisible)
             {
-              category = Model.User.Profile[profileValueCount].UserProfileProperty.Category;
-              <h4>@category</h4>
-            }
-            if (Model.User.Profile[profileValueCount].UserProfileProperty.DataType == Nucleus.Abstractions.Models.UserProfileProperty.DataTypes.List)
-            {
-              if (Model.ValuesList.TryGetValue(Model.User.Profile[profileValueCount].UserProfileProperty.Id, out Nucleus.Abstractions.Models.List list))
+              if (Model.User.Profile[profileValueCount].UserProfileProperty.Category != category)
               {
-                propertyList = list;
+                category = Model.User.Profile[profileValueCount].UserProfileProperty.Category;
+                <h4>@category</h4>
               }
+              if (Model.User.Profile[profileValueCount].UserProfileProperty.DataType == Nucleus.Abstractions.Models.UserProfileProperty.DataTypes.List)
+              {
+                if (Model.ValuesList.TryGetValue(Model.User.Profile[profileValueCount].UserProfileProperty.Id, out Nucleus.Abstractions.Models.List list))
+                {
+                  propertyList = list;
+                }
+              }
+              @Html.UserProfileSettingsControl(model => model.User.Profile[profileValueCount], propertyList, Nucleus.ViewFeatures.TagHelpers.SettingsControlTagHelper.RenderModes.LabelFirst, null)
             }
-            @Html.UserProfileSettingsControl(model => model.User.Profile[profileValueCount], propertyList, Nucleus.ViewFeatures.TagHelpers.SettingsControlTagHelper.RenderModes.LabelFirst, null)
-          }
+          } 
         }
       </fieldset>
     </TabPanel>

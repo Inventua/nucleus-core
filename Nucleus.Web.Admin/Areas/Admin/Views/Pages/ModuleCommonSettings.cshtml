@@ -58,9 +58,12 @@
           </SettingsControl>
         </div>
       </fieldset>
-      <button type="submit" formaction="@Url.AreaAction("OpenMoveModule", "Pages", "Admin", new { @id = Model.Module.Id} )" data-target="#nucleus-popupdialog" class="btn btn-secondary btn-sm mt-auto me-auto">
-        Move Module to Another Page
-      </button>
+      @if (Model.Module.Id != Guid.Empty)
+      {
+        <button type="submit" formaction="@Url.AreaAction("OpenMoveModule", "Pages", "Admin", new { @id = Model.Module.Id} )" data-target="#nucleus-popupdialog" class="btn btn-secondary btn-sm mt-auto me-auto">
+          Move Module to Another Page
+        </button>
+      }
     </TabPanel>
     <TabPanel id="module-styles">
       <fieldset aria-label="Container Styles">

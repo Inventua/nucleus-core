@@ -269,6 +269,7 @@ body
 .control-panel-dock-top .nucleus-control-panel-sidebar
 {
   height: var(--control-panel-sidebar-size);
+  max-width: 100%;
   width: auto;
   flex-direction: row;
 }
@@ -1504,25 +1505,25 @@ ul.nucleus-control-panel-items button
 
 @media screen and (max-height: 692px)
 {
-  .nucleus-control-panel-sidebar ul button
+  body:not(.control-panel-dock-top) .nucleus-control-panel-sidebar ul button
   {
     padding: 1vh !important;
   }
 
-  .nucleus-control-panel-sidebar li span.nucleus-index-icon
+  body:not(.control-panel-dock-top) .nucleus-control-panel-sidebar li span.nucleus-index-icon
   {
     width: 6vh !important;
     height: 6vh;
     font-size: 5vh;
   }
 
-  ul.nucleus-control-panel-items button
+  body:not(.control-panel-dock-top) ul.nucleus-control-panel-items button
   {
     min-height: auto;
     padding: 0.25rem;
   }
 
-  .nucleus-control-panel-items span.nucleus-index-icon
+  body:not(.control-panel-dock-top) .nucleus-control-panel-items span.nucleus-index-icon
   {
     height: 5vh;
     width: 5vh;
@@ -1532,12 +1533,12 @@ ul.nucleus-control-panel-items button
 
 @media screen and (max-height: 400px)
 {
-  .nucleus-control-panel-sidebar li span.nucleus-index-icon
+  body:not(.control-panel-dock-top) .nucleus-control-panel-sidebar li span.nucleus-index-icon
   {
     display: none;
   }
 
-  .nucleus-control-panel-sidebar li span.nucleus-index-label
+  body:not(.control-panel-dock-top) .nucleus-control-panel-sidebar li span.nucleus-index-label
   {
     border: solid 1px #eee;
   }

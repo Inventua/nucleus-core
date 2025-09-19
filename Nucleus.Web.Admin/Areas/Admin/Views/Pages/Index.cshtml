@@ -92,6 +92,18 @@
   // Read the child pages of the item containing the "+" button
   jQuery('.nucleus-index-wrapper').on('click', '.nucleus-get-childpages', function (e)
   {
+    // set up an event handler to execute after .LoadPartialContent completes
+    jQuery(Page).one('ready', function (event, data)
+    {
+      // scroll the last, then first item in the new list of pages into view. This is to ensure that the
+      // entire list of child pages is visible if possible, but also that the first child page is in view if the
+      // child pages being shown are taller than the viewport.
+      let firstListItem = data.target.find('ul li').first();
+      let lastListItem = data.target.find('ul li').last();
+      lastListItem[0]?.scrollIntoView();
+      firstListItem[0]?.scrollIntoView();
+    });
+
     // Add a ul to contain the new pages
     Page.LoadPartialContent(e, '@Url.AreaAction("GetChildPages", "Pages", "Admin")' + '?id=' + jQuery(this).attr('data-id'), jQuery(this).closest('li'));
 

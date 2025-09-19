@@ -55,10 +55,6 @@ function _Page()
     // Attach links which target an IFRAME
     jQuery(document).on('click', 'a[data-frametarget], button[data-frametarget]', _loadIFrame);
 
-    // Attach hyperlinks with a data-target, but not a data-method to _getPartialContent
-    // Removed: this duplicates the binding above ([data-target]:not(form, input, button):not([data-method="POST"]))
-    //jQuery(document).on('click', 'a[data-target]:not([data-method])', _getPartialContent);
-
     // Attach hyperlinks with a data-method="POST" attribute to _PostPartialContent
     jQuery(document).on('click', 'a[data-method="POST"]', _postPartialContent);
 
@@ -314,7 +310,7 @@ function _Page()
     if (!_isSessionStorageAvailable() || window.self !== window.top) return;
     jQuery(window).on('beforeunload', function (event)
     {
-      jQuery('document, [data-track-scroll]').each(function (index, element)
+      jQuery(document).add('[data-track-scroll]').each(function (index, element)
       {
         try
         {
@@ -340,7 +336,7 @@ function _Page()
     else
     {
       if (!_isSessionStorageAvailable() || window.self !== window.top) return;
-      jQuery('document, [data-track-scroll]').each(function (index, element)
+      jQuery(document).add('[data-track-scroll]').each(function (index, element)
       {
         var key = _buildScrollPositionKey(element);
         try
@@ -363,6 +359,7 @@ function _Page()
     var url;
     var targetFrameSelector;
     var targetFrame;
+    var form;
 
     if (event.currentTarget.tagName.toLowerCase() === 'a')
     {
@@ -453,7 +450,7 @@ function _Page()
 
     if (typeof event !== 'undefined' && event !== null && typeof event.originalEvent !== 'undefined')
     {
-      if (typeof event.originalEvent !== 'undefined' && event.originalEvent !== null && typeof event.originalEvent.submitter !== ' undefined' && event.originalEvent.submitter !== null && jQuery(event.originalEvent.submitter).is('[data-useurl]')) 
+      if (typeof event.originalEvent !== 'undefined' && event.originalEvent !== null && typeof event.originalEvent.submitter !== 'undefined' && event.originalEvent.submitter !== null && jQuery(event.originalEvent.submitter).is('[data-useurl]')) 
       {
         useUrl = jQuery(event.originalEvent.submitter).attr('data-useurl');
       }
@@ -1343,27 +1340,6 @@ function _Page()
       });
     });
 
-    //jQuery('select option').each(function ()
-    //{
-    //  if (jQuery(this).text() == '-')
-    //  {
-    //    window.setTimeout(function (element) 
-    //    {
-    //      var parent = element.parent();
-    //      // determine how many dashes will fit
-    //      var measure = jQuery('<span>-</span>');
-    //      measure.css('font-size', element.parent().css('font-size'));
-    //      parent.parent().append(measure);
-    //      var dashCount = Math.floor(parent.width() / measure.width());
-    //      measure.remove();
-    //      // set option element to disabled, fill with the calculated number of dashes
-    //      if (!Number.isInteger(dashCount)) dashCount = 10;
-    //      element.text("-".repeat(dashCount));
-    //      element.attr('disabled', 'disabled');
-    //    }, 100, jQuery(this));
-    //  }
-    //});
-
     // attempt to set focus to the first control in the response
 
     // if the currently-selected control is an INPUT[type=search], leave focus where it is
@@ -1610,7 +1586,7 @@ function _Page()
   function _maximizeDialog(element, maximize)
   {
     var modal;
-    if (jQuery(element).hasClass('.modal-dialog'))
+    if (jQuery(element).hasClass('modal-dialog'))
     {
       modal = jQuery(element);
     }

@@ -3,22 +3,18 @@
 {
   jQuery.fn.ToggleSwitch = function (conf)
   {
-    // Config for plugin
-    var config = jQuery.extend({
-    }, conf);
-
     // For every element passed to the plug-in
     return this.each(function (index, value)
     {
       // initialize 
-      targetControl = jQuery(this);
+      let targetControl = jQuery(this);
 
       if (!targetControl.is('input[type=checkbox]')) return;
 
       // check to see if the toggleswitch is already initialized
       if (targetControl.next().is('input[type=range]')) return;
 
-      switchElement = jQuery('<input type="range" min="1" max="2" step="1"></input>');
+      let switchElement = jQuery('<input type="range" min="1" max="2" step="1"></input>');
       switchElement.addClass(targetControl.attr('class'));
       switchElement.prop('disabled', targetControl.prop('disabled'));
       targetControl.hide();
@@ -27,7 +23,7 @@
 
       // handle clicks on the toggle control (range control)
       switchElement.off('.toggleswitch');
-      switchElement.on('change.toggleswitch input.toggleswitch click.toggleswitch', function (event)
+      switchElement.on('change.toggleswitch', function (event)
       {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -36,31 +32,32 @@
         toggle(targetControl, jQuery(this));
       });
 
-      // handle clicks on an associated label control
+      // handle clicks on an associated label control, which generates a click on the
+      // "real" check box
       targetControl.off('.toggleswitch');
-      targetControl.on('click.toggleswitch', function (event)
+      targetControl.on('change.toggleswitch', function (event)
       {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-
-        toggleControl = jQuery(this).next();
+        // we must not call event.preventDefault() or event.stopImmediatePropagation()
+        // because we do not want to prevent normal event propagation for label clicks.
+        let toggleControl = jQuery(this).next();
         if (!(toggleControl).is('input[type=range]')) return;
 
-        toggleControl.val(toggleControl.val() === '1' ? '2' : '1');
+        toggleControl.val(jQuery(this).is(':checked') ? '2' : '1');
         toggle(jQuery(this), toggleControl);
       });
 
       targetControl.after(switchElement);
-    });    
+    });
   }
 
   function toggle(targetControl, toggleswitchControl)
   {
-    if (targetControl.is(':checked') !== toggleswitchControl.val() > 1)
-    {
-      targetControl.prop('checked', toggleswitchControl.val() > 1);
-      toggleswitchControl.toggleClass('checked', toggleswitchControl.val() > 1);
-      targetControl.trigger('change');
-    }
-	}
+    targetControl.prop('checked', toggleswitchControl.val() > 1);
+
+    toggleswitchControl.toggleClass('checked', toggleswitchControl.val() > 1);
+    //if (targetControl !== null)
+    //{
+    //	targetControl.trigger('change');
+    //}
+  }
 })(jQuery);

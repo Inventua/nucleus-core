@@ -24,47 +24,46 @@
 			@Html.TextAreaFor(model => model.Link.Description, new { @maxLength = 512 } )
 		</SettingsControl>
 
+    <div class="nucleus-flex-fields">
+      @if (Model.CategoryList != null)
+      {
+        <SettingsControl caption="Category" helptext="Link category">
+          @Html.DropDownListFor(model => model.Link.Category.Id, new SelectList(Model.CategoryList.Items, "Id", "Name"), "(select)")
+        </SettingsControl>
+      }
+      <SettingsControl caption="Link Type" helptext="Link Type">
+        @Html.DropDownListFor(model => model.Link.LinkType, new SelectList(Model.LinkTypes, "Key", "Value"), new { @data_autopostbackevent = "change" })
+      </SettingsControl>
+    </div>
+
+    @switch (Model.Link.LinkType)
+    {
+      case Nucleus.Modules.Links.Models.LinkTypes.File:
+        <SettingsControl caption="File" helptext="Link File">
+          <div class="nucleus-flex-fields nucleus-fileselector">
+            @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.Link.LinkFile?.File, propertyName = "Link.LinkFile.File" })
+            @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.Link.LinkFile?.File?.Parent })
+          </div>
+        </SettingsControl>
+        break;
+      case Nucleus.Modules.Links.Models.LinkTypes.Page:
+        <SettingsControl caption="Page" helptext="Link page" class="links-page-list">
+          @Html.PageListFor(model => model.Link.LinkPage.Page.Id, Model.PageMenu, Guid.Empty)
+        </SettingsControl>
+        break;
+      default:
+        <SettingsControl caption="Url" helptext="Link Url">
+          @Html.TextBoxFor(model => model.Link.LinkUrl.Url)
+        </SettingsControl>
+        break;
+    }
+
 		<SettingsControl caption="Image (file)" helptext="Select an image file.">
 			<div class="nucleus-flex-fields nucleus-fileselector">
 				@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.Link.ImageFile, propertyName = "Link.ImageFile", selectAnotherActionName = "SelectAnotherImage", pattern = "(.gif|.png|.jpg|.jpeg|.bmp|.webp)" })
 				@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.Link.ImageFile?.Parent, actionName = "UploadImageFile", Filter = "image/*" })		
 			</div>
 		</SettingsControl>
-
-		<div class="nucleus-flex-fields">
-			@if (Model.CategoryList != null)
-			{
-				<SettingsControl caption="Category" helptext="Link category">
-					@Html.DropDownListFor(model => model.Link.Category.Id, new SelectList(Model.CategoryList.Items, "Id", "Name"), "(select)")
-				</SettingsControl>
-			}
-			<SettingsControl caption="Link Type" helptext="Link Type">
-				@Html.DropDownListFor(model => model.Link.LinkType, new SelectList(Model.LinkTypes, "Key", "Value"), new { @data_autopostbackevent = "change" })
-			</SettingsControl>
-		</div>
-
-		@switch (Model.Link.LinkType)
-		{
-			case Nucleus.Modules.Links.Models.LinkTypes.File:
-				<SettingsControl caption="File" helptext="Link File">
-					<div class="nucleus-flex-fields nucleus-fileselector">
-						@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.Link.LinkFile?.File, propertyName = "Link.LinkFile.File" })
-						@await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { folder = Model.Link.LinkFile?.File?.Parent })
-					</div>
-				</SettingsControl>
-				break;
-			case Nucleus.Modules.Links.Models.LinkTypes.Page:
-				<SettingsControl caption="Page" helptext="Link page" class="links-page-list">
-					@Html.PageListFor(model =>  model.Link.LinkPage.Page.Id, Model.PageMenu, Guid.Empty)
-				</SettingsControl>
-				break;
-			default:
-				<SettingsControl caption="Url" helptext="Link Url">
-					@Html.TextBoxFor(model => model.Link.LinkUrl.Url)
-				</SettingsControl>
-				break;
-		}
-
 	</fieldset>
 
 	<div class="nucleus-form-tools">
@@ -81,6 +80,17 @@
 	// Read the child pages of the item containing the "+" button
 	jQuery('.links-page-list').on('click', '.nucleus-get-childpages', function (e)
 	{
+    jQuery(Page).one('ready', function (event, data)
+    {
+      // scroll the last, then first item in the new list of pages into view. This is to ensure that the
+      // entire list of child pages is visible if possible, but also that the first child page is in view if the
+      // child pages being shown are taller than the viewport.
+      let firstListItem = data.target.find('ul li').first();
+      let lastListItem = data.target.find('ul li').last();
+      lastListItem[0]?.scrollIntoView();
+      firstListItem[0]?.scrollIntoView();
+    });
+
 		// Add a ul to contain the new pages
 		Page.LoadPartialContent(e, '@Url.NucleusAction("GetChildPages", "Admin", "Links")' + '?id=' + jQuery(this).attr('data-id'), jQuery(this).closest('li'));
 

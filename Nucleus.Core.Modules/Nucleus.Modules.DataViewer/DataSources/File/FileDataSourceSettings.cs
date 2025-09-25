@@ -1,12 +1,13 @@
 ﻿using System;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 
 namespace Nucleus.Modules.DataViewer.DataSources.File;
 
+/// <summary>
+/// Settings for the File data source.
+/// </summary>
 public class FileDataSourceSettings : IDataSourceSettings
 {
   private static class SettingKeys

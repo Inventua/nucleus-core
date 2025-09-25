@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -9,10 +7,12 @@ using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
-using Nucleus.Modules.DataViewer.Controllers;
 
 namespace Nucleus.Modules.DataViewer.DataSources.File;
 
+/// <summary>
+/// Controller for handling file selection and upload in the File datasource settings partial view.
+/// </summary>
 [Extension("DataViewer")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
 public class FileSettingsDataSourceController : Controller

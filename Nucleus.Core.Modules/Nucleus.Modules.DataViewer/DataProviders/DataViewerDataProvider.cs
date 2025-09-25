@@ -1,16 +1,14 @@
 ﻿using System;
-using Nucleus.Abstractions.Models;
-using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
 using System.Collections.Generic;
-using System.Linq;
 using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.EventHandlers;
 using Nucleus.Abstractions.EventHandlers.SystemEventTypes;
+using Nucleus.Abstractions.Models;
 using Nucleus.Modules.DataViewer.Models;
-using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
-using System.Reflection;
 
 namespace Nucleus.Modules.DataViewer.DataProviders;
 
@@ -28,7 +26,11 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
     this.Context = context;
   }
 
-
+  /// <summary>
+  /// Read a list of columns for the specified module.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <returns></returns>
   public async Task<List<Column>> ListColumns(PageModule pageModule)
   {
     return await this.Context.Columns
@@ -38,6 +40,12 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
       .ToListAsync();
   }
 
+  /// <summary>
+  /// Save (add or update) the specified column.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <param name="column"></param>
+  /// <returns></returns>
   public async Task SaveColumn(PageModule pageModule, Column column)
   {
     Action raiseEvent;
@@ -53,7 +61,7 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
     {
       if (column.SortOrder == 0)
       {
-        column.SortOrder = await GetTopSortOrder(pageModule.Id) + 10;
+        column.SortOrder = await GetColumnTopSortOrder(pageModule.Id) + 10;
       }
       this.Context.Entry(column).State = EntityState.Added;
       raiseEvent = new(() => { this.EventManager.RaiseEvent<Column, Create>(column); });
@@ -67,9 +75,14 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
     await this.Context.SaveChangesAsync<Column>();
 
     raiseEvent.Invoke();
-
   }
 
+  /// <summary>
+  /// Delete the specified column.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <param name="column"></param>
+  /// <returns></returns>
   public async Task DeleteColumn(PageModule pageModule, Column column)
   {
     Column existing = await this.Context.Columns
@@ -80,8 +93,12 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
     await this.Context.SaveChangesAsync<Column>();
   }
 
-
-  private async Task<int> GetTopSortOrder(Guid moduleId)
+  /// <summary>
+  /// Get the highest sort order value for columns in the specified module. Used to add new records to the end of the sort order.
+  /// </summary>
+  /// <param name="moduleId"></param>
+  /// <returns></returns>
+  private async Task<int> GetColumnTopSortOrder(Guid moduleId)
   {
     Column column = await this.Context.Columns
       .Where(column => column.ModuleId == moduleId)
@@ -91,6 +108,11 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
     return column == null ? 10 : column.SortOrder;
   }
 
+  /// <summary>
+  /// Read a list of parameters for the specified module.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <returns></returns>
   public async Task<List<Parameter>> ListParameters(PageModule pageModule)
   {
     return await this.Context.Parameters
@@ -99,6 +121,12 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
       .ToListAsync();
   }
 
+  /// <summary>
+  /// Save (add or update) the specified parameter.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <param name="parameter"></param>
+  /// <returns></returns>
   public async Task SaveParameter(PageModule pageModule, Parameter parameter)
   {
     Action raiseEvent;
@@ -124,8 +152,14 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
     await this.Context.SaveChangesAsync<Parameter>();
 
     raiseEvent.Invoke();
-
   }
+
+  /// <summary>
+  /// Delete the specified parameter.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <param name="parameter"></param>
+  /// <returns></returns>
 
   public async Task DeleteParameter(PageModule pageModule, Parameter parameter)
   {
@@ -135,5 +169,68 @@ public class DataViewerDataProvider : Nucleus.Data.EntityFramework.DataProvider,
 
     this.Context.Remove(existing);
     await this.Context.SaveChangesAsync<Parameter>();
+  }
+
+  /// <summary>
+  /// Read a list of Http headers for the specified module.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <returns></returns>
+  public async Task<List<Header>> ListHeaders(PageModule pageModule)
+  {
+    return await this.Context.Headers
+      .Where(header => EF.Property<Guid>(header, "ModuleId") == pageModule.Id)
+      .AsNoTracking()
+      .OrderBy(header => header.Name)
+      .ToListAsync();
+  }
+
+  /// <summary>
+  /// Save (add or update) the specified Http header.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <param name="header"></param>
+  /// <returns></returns>
+  public async Task SaveHeader(PageModule pageModule, Header header)
+  {
+    Action raiseEvent;
+
+    Boolean isNew = !await this.Context.Headers
+      .Where(existing => existing.Name == header.Name && existing.ModuleId == pageModule.Id)
+      .AnyAsync();
+
+    header.ModuleId = pageModule.Id;
+    this.Context.Attach(header);
+
+    if (isNew)
+    {      
+      this.Context.Entry(header).State = EntityState.Added;
+      raiseEvent = new(() => { this.EventManager.RaiseEvent<Header, Create>(header); });
+    }
+    else
+    {
+      this.Context.Entry(header).State = EntityState.Modified;
+      raiseEvent = new(() => { this.EventManager.RaiseEvent<Header, Update>(header); });
+    }
+
+    await this.Context.SaveChangesAsync<Header>();
+
+    raiseEvent.Invoke();
+  }
+
+  /// <summary>
+  /// Delete the specified Http header.
+  /// </summary>
+  /// <param name="pageModule"></param>
+  /// <param name="header"></param>
+  /// <returns></returns>
+  public async Task DeleteHeader(PageModule pageModule, Header header)
+  {
+    Header existing = await this.Context.Headers
+      .Where(existing => existing.ModuleId == pageModule.Id && existing.Name == header.Name)
+      .FirstOrDefaultAsync();
+
+    this.Context.Remove(existing);
+    await this.Context.SaveChangesAsync<Header>();
   }
 }

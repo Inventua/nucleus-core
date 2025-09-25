@@ -1,0 +1,47 @@
+﻿@model Nucleus.Modules.DataViewer.DataSources.WebApi.WebApiDataSourceSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+<div class="flex-1 overflow-auto">
+  <table class="table table-sm table-sticky-headers">
+    <thead>
+      <tr>
+        <th>Header Name</th>
+        <th>Value</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var item in Model.Headers.Select((header, index) => new { header, index }))
+      {
+        <tr class="@(Model.Headers[item.index].IsDeleted ? "collapse hide" : "")">
+          <td>
+            @if (String.IsNullOrEmpty(item.header.Name))
+            {
+              @Html.TextBoxFor(Model => Model.Headers[item.index].Name, new { @list = "common-headers" })
+            }
+            else
+            {
+              @Html.HiddenFor(Model => Model.Headers[item.index].Name)
+              <span>@Model.Headers[item.index].Name</span>
+            }            
+          </td>
+          <td>
+            @Html.TextBoxFor(Model => Model.Headers[item.index].Value)
+          </td>
+          <td class="nucleus-small-cell">
+            <button type="button" class="nucleus-material-icon btn btn-danger btn-delete-header" title="Delete">&#xe14c;</button>
+            @Html.HiddenFor(Model => Model.Headers[item.index].IsDeleted, new { @class = "is-deleted" })
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<datalist id="common-headers">
+  <option value="Authorization">Authorization</option>
+  <option value="Accept">Accept</option>
+  <option value="Content-TYpe">Accept</option>
+</datalist>

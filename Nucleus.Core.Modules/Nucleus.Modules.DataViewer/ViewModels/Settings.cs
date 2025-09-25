@@ -1,18 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Modules.DataViewer.DataSources;
 
 namespace Nucleus.Modules.DataViewer.ViewModels;
+
+/// <summary>
+/// View model for the DataViewer Settings view.
+/// </summary>
 public class Settings : Models.Settings
 {
   public List<AvailableDataSourceType> DataSourceTypes { get; set; }

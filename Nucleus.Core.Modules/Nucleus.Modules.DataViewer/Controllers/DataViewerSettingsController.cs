@@ -14,14 +14,22 @@ using Nucleus.Extensions;
 using Nucleus.Modules.DataViewer.DataSources;
 
 namespace Nucleus.Modules.DataViewer.Controllers;
+
+/// <summary>
+/// Controller for the DataViewer module settings.
+/// </summary>
 [Extension("DataViewer")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.MODULE_EDIT_POLICY)]
 public class DataViewerSettingsController : Controller
 {  
   private Context Context { get; }
+
   private IWebHostEnvironment WebHostEnvironment { get; }
+
   private IPageModuleManager PageModuleManager { get; }
+
   private IEnumerable<IDataSource> DataSources { get; }
+
   private Nucleus.Abstractions.Conversion.ITokenReplacementHandler TokenReplacementHandler { get; }
 
   private DataViewerManager DataViewerManager { get; }
@@ -39,24 +47,44 @@ public class DataViewerSettingsController : Controller
     this.Logger = logger;
   }
 
+  /// <summary>
+  /// Display the module settings page.
+  /// </summary>
+  /// <returns></returns>
   [HttpGet]
   public async Task<ActionResult> Settings()
   {
     return View("Settings", await BuildSettingsViewModel(null));
   }
 
+  /// <summary>
+  /// Refresh the settings page.  This is used when the user clicks the "Test" button to validate connection settings.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> Settings(ViewModels.Settings viewModel)
   {
     return View("Settings", await BuildSettingsViewModel(viewModel));
   }
 
+  /// <summary>
+  /// Update the settings page when the user selects a different data source type.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> SelectDataSourceType(ViewModels.Settings viewModel)
   {
     return View("Settings", await BuildSettingsViewModel(viewModel));
   }
 
+  /// <summary>
+  /// Refresh the columns list.  This is used when the user clicks the "Refresh Columns" button to 
+  /// update the columns list based on the current data source settings.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> RefreshColumns(ViewModels.Settings viewModel)
   {
@@ -73,7 +101,7 @@ public class DataViewerSettingsController : Controller
 
       foreach (Models.Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
       {
-        parameterValues.Add(parameter.Key, parameter.GetValue(this.TokenReplacementHandler));
+        parameterValues.Add(parameter.Key, parameter.GetParameterValue(this.HttpContext.Request, this.TokenReplacementHandler));
       }
 
       try
@@ -97,6 +125,11 @@ public class DataViewerSettingsController : Controller
     return View("_Columns", await BuildSettingsViewModel(viewModel));
   }
 
+  /// <summary>
+  /// Add a new (empty) parameter row to the end of the parameters list.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> AddParameter(ViewModels.Settings viewModel)
   {
@@ -107,6 +140,30 @@ public class DataViewerSettingsController : Controller
     return View("_Parameters", await BuildSettingsViewModel(viewModel));
   }
 
+  /// <summary>
+  /// Add a new (empty) header row to the end of the Http headers list.  This is only valid for the WebApi data source.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
+  [HttpPost]
+  public ActionResult AddHeader(ViewModels.Settings viewModel)
+  {
+    DataSources.WebApi.WebApiDataSourceSettings settings = viewModel.DataSourceSettings as DataSources.WebApi.WebApiDataSourceSettings;
+    if (settings != null)
+    {
+      settings.Headers = settings.Headers
+        .Append(new())
+        .ToList();
+    }
+
+    return View("/Extensions/DataViewer/DataSources/WebApi/_Headers.cshtml", settings);
+  }
+
+  /// <summary>
+  /// Save the module settings.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   [HttpPost]
   public async Task<ActionResult> SaveSettings(ViewModels.Settings viewModel)
   {
@@ -116,7 +173,7 @@ public class DataViewerSettingsController : Controller
       .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
       .FirstOrDefault();
 
-    dataSource?.SetSettings(this.Context.Module, viewModel.DataSourceSettings);
+    await dataSource?.SetSettings(this.Context.Module, viewModel.DataSourceSettings);
 
     await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
 
@@ -133,6 +190,11 @@ public class DataViewerSettingsController : Controller
     return Ok();
   }
 
+  /// <summary>
+  /// Build or rebuild the settings view model.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
   private async Task<ViewModels.Settings> BuildSettingsViewModel(ViewModels.Settings viewModel)
   {
     if (viewModel == null)
@@ -175,6 +237,15 @@ public class DataViewerSettingsController : Controller
     {
       viewModel.DataSourceSettings = await dataSource.GetSettings(this.Context.Module);
       viewModel.SettingsPath = dataSource.SettingsPath;
+
+      // special case: we want to add an new empty header row if the data source is WebApi
+      DataSources.WebApi.WebApiDataSourceSettings webApiSettings = viewModel.DataSourceSettings as DataSources.WebApi.WebApiDataSourceSettings;
+      if (webApiSettings != null)
+      {
+        webApiSettings.Headers = webApiSettings.Headers
+          .Append(new())
+          .ToList();
+      }
     }
 
     viewModel.DataSourceSettingsType = viewModel.DataSourceSettings?.GetType().ShortTypeName();

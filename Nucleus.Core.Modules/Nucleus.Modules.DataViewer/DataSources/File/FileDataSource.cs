@@ -1,13 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
-using ClosedXML.Excel;
-using DocumentFormat.OpenXml.Bibliography;
-using Newtonsoft.Json.Linq;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
@@ -15,6 +9,10 @@ using Nucleus.Modules.DataViewer.Models;
 using Nucleus.Modules.DataViewer.Parsers;
 
 namespace Nucleus.Modules.DataViewer.DataSources.File;
+
+/// <summary>
+/// Data source that retrieves data from a file in the Nucleus file system. Supports CSV, JSON, XML and Excel files.
+/// </summary>
 
 [DisplayName("File")]
 public class FileDataSource : IDataSource

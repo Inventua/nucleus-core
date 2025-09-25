@@ -3,6 +3,7 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
+@using Nucleus.Modules.DataViewer
 @if (Model.Columns != null && Model.Columns.Count != 0)
 {
   <div class="flex-1 overflow-auto">
@@ -67,10 +68,18 @@
   <option value="%">Number: Percent.</option>
   <option value="0.00">Number: Two decimal places.</option>
 
+  <option value="MarkDown">String: Convert MarkDown content to Html.</option>
+  <option value="Html">String: Treat the value as Html (do not Html-encode the result).</option>
+  <option value="Raw">String: Do not Html-encode the result.</option>
+  <option value="Url">String: Treat the result as an Url and render a link.</option>
+  <option value="Email">String: Treat the result as an email address and render a mailto: link.</option>
+
   <option value="d">Date: Short Date. [6/15/2009]</option>
   <option value="D">Date: Long Date. [Monday, June 15, 2009]</option>
   <option value="F">Date: Full Date and time. [Monday, June 15, 2009 1:45:30 PM]</option>
   <option value="MMM yyyy">Date: Long Month, year.</option>
+
+  <option value="YesNo">Boolean: Display Yes or No instead of true/false values.</option>
 </datalist>
 
 @* 

@@ -1,12 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace Nucleus.Modules.DataViewer.Models;
+
+/// <summary>
+/// A column definition for the data viewer. Defines the key, heading, format, alignment, visibility and sort order of a column.
+/// </summary>
 public class Column
 {
   public enum Alignments
@@ -35,46 +33,4 @@ public class Column
 
   public bool IsDeleted { get; set; } = false;
 
-  public string BuildCssClass()
-  {
-    List<string> result = [];
-
-    switch (this.Alignment)
-    {
-      case Alignments.Left:
-        result.Add("text-start");
-        break;
-      case Alignments.Center:
-        result.Add("text-center");
-        break;
-      case Alignments.Right:
-        result.Add("text-end");
-        break;
-    }
-
-    if (!String.IsNullOrEmpty(this.CssClass))
-    {
-      result.Add(this.CssClass);
-    }
-
-    return String.Join(' ', result);
-  }
-
-  public string GetDefaultHeading()
-  {
-    // look for lowercase to uppercase transistions and add a space
-    string defaultHeading = Regex.Replace(this.Key, "([a-z])([A-Z])", "$1 $2");
-
-    // convert to title case
-    return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(defaultHeading.Replace("_", " ").Replace("-", " "));
-  }
-
-  public string GetSuggestionsList()
-  {
-    if (this.Key.Contains("mail", StringComparison.OrdinalIgnoreCase))
-    {
-      return "column-email-formats";
-    }
-    return "column-general-formats";
-  }
 }

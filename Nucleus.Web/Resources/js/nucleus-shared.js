@@ -46,7 +46,7 @@ function _Page()
     });
 
     // Attach the click event for any element with a data-target attribute to _getPartialContent
-    jQuery(document).on('click', '[data-target]:not(form, input, button):not([data-method="POST"])', _getPartialContent);
+    jQuery(document).on('click', '[data-target]:not(form, input, select, button):not([data-method="POST"])', _getPartialContent);
     jQuery(document).on('click', 'button[type="button"][data-target][data-href], button[type="button"][data-target][formaction]', _getPartialContent);
 
     // Attach forms with a data-target attribute and forms which contain form-submit controls that have a data-target attribute to _PostPartialContent

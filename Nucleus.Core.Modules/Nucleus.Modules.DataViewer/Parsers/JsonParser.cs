@@ -95,7 +95,7 @@ public class JsonParser : IParser
   private static object GetValue(JToken source)
   {
     if (source == null) return null;
-
+    
     switch (source.Type)
     {
       case JTokenType.Object:
@@ -105,7 +105,28 @@ public class JsonParser : IParser
         // output array values as a comma-separated string
         return string.Join(", ", source.Select(item => GetValue(item)));
 
-      default:
+      case JTokenType.Integer:
+        return source.Value<int>();
+
+      case JTokenType.Float:
+        return source.Value<float>();
+
+      case JTokenType.String:
+        return source.Value<string>();
+
+      case JTokenType.Boolean:
+        return source.Value<Boolean>();
+
+      case JTokenType.Date:
+        return source.Value<DateTime>();
+
+      case JTokenType.Guid:
+        return source.Value<Guid>();
+
+      case JTokenType.TimeSpan:
+        return source.Value<TimeSpan>();
+
+      default:        
         return source.Value<object>();
     }
   }

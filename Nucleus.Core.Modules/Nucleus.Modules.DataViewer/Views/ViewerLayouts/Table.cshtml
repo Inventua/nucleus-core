@@ -2,7 +2,7 @@
 @using Nucleus.Abstractions
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
-@using Nucleus.Modules.DataViewer.ViewModels
+@using Nucleus.Modules.DataViewer
 @if (Model.Results != null && Model.Results?.Rows?.Count() > 0)
 {
   <table class="table table-sm table-sticky-headers table-striped data-viewer">
@@ -10,7 +10,7 @@
       <tr>
         @foreach (var column in Model.Results.Columns.Where(column => column.IsVisible).OrderBy(column => column.SortOrder))
         {
-          <th class="@column.BuildCssClass()">@(column.Heading == null ? column.Key : column.Heading)</th>
+          <th class="@column.BuildCssClass()">@column.GetHeading()</th>
         }
       </tr>
     </thead>

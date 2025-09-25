@@ -1,0 +1,72 @@
+{
+	"schemaName": "Nucleus.Modules.DataViewer",
+	"version": "01.00.01",
+  "operations": [
+    {
+      "createTable": {
+        "name": "DataViewerHeaders",
+        "columns": [
+          {
+            "name": "ModuleId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "Name",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "Value",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "AddedBy",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedBy",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_DataViewerHeaders",
+          "isclustered": true,
+          "columns": [ "ModuleId", "Name" ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_DataViewerHeaders_ModuleId",
+            "columns": [ "ModuleId" ],
+            "PrincipalTable": "PageModules",
+            "PrincipalHeaders": [ "Id" ],
+            "OnDelete": "Cascade"
+          }
+        ]
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_DataViewerHeaders_ModuleId",
+        "table": "DataViewerHeaders",
+        "isunique": false,
+        "columns": [ "ModuleId" ]
+      }
+    }
+  ]
+}

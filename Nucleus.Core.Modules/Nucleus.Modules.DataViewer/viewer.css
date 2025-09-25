@@ -1,10 +1,21 @@
 ﻿div.data-viewer
 {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
+	grid-template-columns: repeat(1, 1fr);
 	grid-auto-rows: 1fr;
 	row-gap: var(--nucleus-default-gap-vertical);
   column-gap: var(--nucleus-default-gap-horizontal);
+}
+
+.data-viewer .span-columns
+{
+  grid-column: 1 / span 4;
+}
+
+.data-viewer.data-viewer-1-column
+{
+	grid-template-columns: repeat(1, 1fr);
+  grid-auto-rows: auto;
 }
 
 .data-viewer.data-viewer-2-column

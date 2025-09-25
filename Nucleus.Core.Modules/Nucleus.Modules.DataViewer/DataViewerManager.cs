@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Data.Common;
@@ -155,4 +154,37 @@ public class DataViewerManager
     }
   }
 
+
+  public async Task SaveHeaders(PageModule module, List<Header> headers)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      foreach (Header header in headers.Where(parm => parm.IsDeleted))
+      {
+        await dataProvider.DeleteHeader(module, header);
+      }
+      foreach (Header header in headers.Where(parm => !parm.IsDeleted))
+      {
+        await dataProvider.SaveHeader(module, header);
+      }
+    }
+  }
+
+  public async Task<List<Header>> ListHeaders(PageModule module)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      List<Header> result = await dataProvider.ListHeaders(module);
+
+      return result;
+    }
+  }
+
+  public async Task DeleteHeader(PageModule module, Header header)
+  {
+    using (IDataViewerDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IDataViewerDataProvider>())
+    {
+      await dataProvider.DeleteHeader(module, header);
+    }
+  }
 }

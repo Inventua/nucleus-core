@@ -7,6 +7,6 @@ public static	class CacheExtensions
 {
 	public static CacheCollection<string, Models.Results> DataViewerResultsCache (this ICacheManager cacheManager)
 	{
-		return cacheManager.Get<string , Models.Results>();
+		return cacheManager.Get<string, Models.Results>();
 	}
 }

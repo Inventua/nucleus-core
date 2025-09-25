@@ -10,6 +10,9 @@ using Nucleus.Extensions;
 
 namespace Nucleus.Modules.DataViewer.DataSources.Database;
 
+/// <summary>
+/// Settings for the Database data source.
+/// </summary>
 public class DatabaseDataSourceSettings : IDataSourceSettings
 {
   private static class SettingKeys

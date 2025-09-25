@@ -17,6 +17,10 @@ using Nucleus.Modules.DataViewer.Models;
 // https://opentdb.com/api.php?amount=3
 
 namespace Nucleus.Modules.DataViewer.Controllers;
+
+/// <summary>
+/// Controller for the DataViewer module viewer (as displayed to site visitors).
+/// </summary>
 [Extension("DataViewer")]
 public class DataViewerViewerController : Controller
 {
@@ -38,12 +42,20 @@ public class DataViewerViewerController : Controller
     this.Logger = logger;
   }
 
+  /// <summary>
+  /// Display the DataViewer module.
+  /// </summary>
+  /// <returns></returns>
   [HttpGet]
   public async Task<ActionResult> Index()
   {
     return View("Viewer", await BuildViewModel());
   }
 
+  /// <summary>
+  /// Build the view model for the DataViewer module by calling the configured Data Source.
+  /// </summary>
+  /// <returns></returns>
   private async Task<ViewModels.Viewer> BuildViewModel()
   {
     ViewModels.Viewer viewModel = new();
@@ -76,7 +88,7 @@ public class DataViewerViewerController : Controller
 
       foreach (Parameter parameter in parameters.Where(parm => !parm.IsDeleted))
       {
-        parameterValues.Add(parameter.Key, parameter.GetValue(this.TokenReplacementHandler));
+        parameterValues.Add(parameter.Key, parameter.GetParameterValue(HttpContext.Request, this.TokenReplacementHandler));
       }
 
       try

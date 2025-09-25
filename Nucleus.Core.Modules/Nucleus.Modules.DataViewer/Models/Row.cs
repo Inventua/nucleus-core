@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Nucleus.Modules.DataViewer.Models;
 
+/// <summary>
+/// A single row of data in a <see cref="Results"/> object. Values are ordered to match the columns in the Results.
+/// </summary>
 public class Row
 {
   public List<object> Values { get; set; } = [];

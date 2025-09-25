@@ -1,12 +1,16 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 
 namespace Nucleus.Modules.DataViewer.Models;
+
+/// <summary>
+/// DataViewer module settings.
+/// </summary>
+/// <remarks>
+/// Depending on the selected DataSourceType, additional settings are stored by each data source implementation. Columns and Parameters are 
+/// stored in database tables and are not handled by this class.
+/// </remarks>
 public class Settings
 {
   private class SettingsKeys
@@ -16,6 +20,7 @@ public class Settings
   }
 
   public string DataSourceType { get; set; }
+
   public string Layout { get; set; }
 
   public void GetSettings(PageModule module)

@@ -1,4 +1,5 @@
 ﻿@model Nucleus.Modules.DataViewer.DataSources.WebApi.WebApiDataSourceSettings
+@using Nucleus.ViewFeatures
 @addTagHelper "*, Nucleus.ViewFeatures"
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a>
 <SettingsControl caption="EndPoint" helptext="Http endpoint (url) to call.">
@@ -10,6 +11,13 @@
 <SettingsControl caption="Path" helptext="JsonPath expression.">
   @Html.TextBoxFor(model => model.Path, new { @list = "JsonPathExamples" })
 </SettingsControl>
+<h3>Http Headers</h3>
+<button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-headers" formaction="@Url.NucleusAction("AddHeader", "DataViewerSettings", "DataViewer")">Add</button>
+<div class="d-flex flex-column flex-1 overflow-auto data-viewer-headers">
+  @await Html.PartialAsync("_Headers.cshtml", Model)
+
+</div>
+
 <datalist id="JsonPathExamples">
   <option value="$.*">Select all direct children of the root.</option>
   <option value="$.*[*]">Select all elements from arrays, from the root.</option>

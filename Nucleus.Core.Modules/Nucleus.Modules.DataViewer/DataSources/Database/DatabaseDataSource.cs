@@ -5,15 +5,14 @@ using System.Data;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Models;
 
 namespace Nucleus.Modules.DataViewer.DataSources.Database;
 
-
+/// <summary>
+/// Data source that executes an SQL query or stored procedure to retrieve data.
+/// </summary>
 [DisplayName("Database")]
 public class DatabaseDataSource : IDataSource
 {
@@ -35,7 +34,6 @@ public class DatabaseDataSource : IDataSource
     settings.GetSettings(module);
     return Task.FromResult(settings as IDataSourceSettings);
   }
-
   public Task UseSettings(IDataSourceSettings settings)
   {
     this.Settings = settings as DatabaseDataSourceSettings;
@@ -156,7 +154,6 @@ public class DatabaseDataSource : IDataSource
     return null;
   }
 
-
   private Boolean ValidateSql(string sql, out string cleanedSql)
   {
     if (string.IsNullOrWhiteSpace(sql))
@@ -211,8 +208,6 @@ public class DatabaseDataSource : IDataSource
 
     return true;
   }
-
-
 
   private static IEnumerable<Type> GetDatabaseProviders()
   {

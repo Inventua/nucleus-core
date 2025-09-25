@@ -1,4 +1,5 @@
-﻿using Nucleus.Abstractions.Models;
+﻿using System.Collections.Generic;
+using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 
 namespace Nucleus.Modules.DataViewer.DataSources.WebApi;
@@ -16,7 +17,7 @@ public class WebApiDataSourceSettings : IDataSourceSettings
   public string Endpoint { get; set; }
   public string Method { get; set; } = "GET";
   public string Path { get; set; } = "$.*";
-  public string Authentication { get; set; }
+  public List<Models.Header> Headers { get; set; } = [];
 
   public readonly string[] Methods = [ "GET" ];
 

@@ -5,6 +5,7 @@
 @using Nucleus.Abstractions.Models
 @Html.AddStyle("~#/settings.css")
 @Html.AddScript("~#/settings.js")
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/data-viewer/">&#xe887;</a>
 <div class="d-flex flex-column flex-1 overflow-auto nucleus-dataviewer-settings">
   <h1 class="nucleus-modal-caption">Settings</h1>
 
@@ -37,7 +38,7 @@
         <button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-parameters" formaction="@Url.NucleusAction("AddParameter", "DataViewerSettings", "DataViewer")">Add</button>
         <div class="d-flex flex-column flex-1 overflow-auto data-viewer-parameters">
           @await Html.PartialAsync("_Parameters.cshtml", Model)
-        </div>        
+        </div>
       </TabPanel>
       <TabPanel id="dataviewer-columns">
         <SettingsControl caption="Layout" helptext="Display layout.">
@@ -55,3 +56,4 @@
       @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "DataViewerSettings", "DataViewer"), new { })
     </div>
   }
+</div>

@@ -71,7 +71,7 @@ public static  class ResultExtensions
 
     if (String.IsNullOrEmpty(column.Format))
     {
-      return System.Text.Encodings.Web.HtmlEncoder.Default.Encode(row.Values[columnIndex].ToString());
+      return System.Net.WebUtility.HtmlEncode(row.Values[columnIndex].ToString());
     }
     else
     {
@@ -119,6 +119,12 @@ public static  class ResultExtensions
       // format "markdown" specifies that the result should not converted from MarkDown to Html. The result is not html-encoded.
       return Nucleus.Extensions.ContentExtensions.ToHtml(value, "text/markdown");
     }
+    else if (column.Format.Equals("htmlencoded", StringComparison.OrdinalIgnoreCase))
+    {
+      // format "encoded html" specifies that the result should be html-deencoded. The original content is treated
+      // as HTML-encoded Html.
+      return System.Net.WebUtility.HtmlDecode(value);
+    }
     else if (column.Format.Equals("html", StringComparison.OrdinalIgnoreCase))
     {
       // format "html" specifies that the result should not be html-encoded. The original content is assumed to already be Html
@@ -132,7 +138,7 @@ public static  class ResultExtensions
     else if (column.Format.Equals("url", StringComparison.OrdinalIgnoreCase))
     {
       // format "url" specifies that the result is a URL and should be rendered as a clickable link
-      string encodedUrl = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(value);
+      string encodedUrl = System.Net.WebUtility.HtmlEncode(value);
       return $"<a href=\"{encodedUrl}\">{encodedUrl}</a>";
     }
     else if (column.Format.StartsWith("url:", StringComparison.OrdinalIgnoreCase))
@@ -145,18 +151,18 @@ public static  class ResultExtensions
       ////if (String.IsNullOrEmpty(urlFormat)) urlFormat = "{0}";
 
       ////// format "url" specifies that the result is a URL and should be rendered as a clickable link
-      ////string encodedUrl = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(String.Format(urlFormat, System.Text.Encodings.Web.HtmlEncoder.Default.Encode(value)));
+      ////string encodedUrl = System.Net.WebUtility.HtmlEncode(String.Format(urlFormat, System.Net.WebUtility.HtmlEncode(value)));
       ////return $"<a href=\"{encodedUrl}\">{(String.IsNullOrEmpty(linkText) ? encodedUrl : linkText)}</a>";
     }
     else if (column.Format.Equals("email", StringComparison.OrdinalIgnoreCase))
     {
       // format "email" specifies that the result is an email address and should be rendered as a clickable mailto link
-      string encodedEmail = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(value);
+      string encodedEmail = System.Net.WebUtility.HtmlEncode(value);
       return $"<a href=\"mailto:{encodedEmail}\">{encodedEmail}</a>";
     }
     else
     {
-      return String.Format(column.Format, System.Text.Encodings.Web.HtmlEncoder.Default.Encode(value));
+      return String.Format(column.Format, System.Net.WebUtility.HtmlEncode(value));
     }
   }
 
@@ -167,7 +173,7 @@ public static  class ResultExtensions
       return HandleUrl(column, value.ToString());
       ////string urlFormat = column.Format.Substring("url:".Length).Trim();
       ////// format "url" specifies that the result is a URL and should be rendered as a clickable link
-      ////string encodedUrl = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(String.Format(urlFormat, value.ToString()));
+      ////string encodedUrl = System.Net.WebUtility.HtmlEncode(String.Format(urlFormat, value.ToString()));
       ////return $"<a href=\"{encodedUrl}\">{encodedUrl}</a>";
     }
     else if (column.Format.Equals("filesize", StringComparison.OrdinalIgnoreCase))
@@ -189,7 +195,7 @@ public static  class ResultExtensions
     if (String.IsNullOrEmpty(urlFormat)) urlFormat = "{0}";
 
     // format "url" specifies that the result is a URL and should be rendered as a clickable link
-    string encodedUrl = System.Text.Encodings.Web.HtmlEncoder.Default.Encode(String.Format(urlFormat, System.Text.Encodings.Web.HtmlEncoder.Default.Encode(value)));
+    string encodedUrl = System.Net.WebUtility.HtmlEncode(String.Format(urlFormat, System.Net.WebUtility.HtmlEncode(value)));
     return $"<a href=\"{encodedUrl}\">{(String.IsNullOrEmpty(linkText) ? encodedUrl : linkText)}</a>";
   }
 

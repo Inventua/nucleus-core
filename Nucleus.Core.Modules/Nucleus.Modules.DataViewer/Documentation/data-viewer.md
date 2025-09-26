@@ -6,7 +6,6 @@ You can control which columns are displayed, their headings, alignment and forma
 
 ![Data Viewer](data-viewer.png)
 
-
 ### Settings
 
 ![Data Viewer Settings](data-viewer-datasource.png)
@@ -30,7 +29,8 @@ The Web Api data source retrieves data using a Http request.
 > **Caching**  
 The WebApi data provider caches results (in a cached named `DataViewerResultsCache`). If the cache options for DataViewerResultsCache are not 
 configured in your [application settings](https://www.nucleus-cms.com/configuration-reference/#nucleuscacheoptions), the default cache expiry 
-time is 15 minutes.
+time is 15 minutes. The cache key includes parameter names and values, so if you use parameters whose values are derived 
+from tokens or HTTP request values, the cache will contain separate entries for each unique set of parameter values.
 
 
 #### Database Data Source
@@ -59,7 +59,7 @@ The WebApi and File data sources can parse data in Json, XML, CSV and spreadshee
 select items from the data source. Parsing works the same, whether it is read from a file, or retrieved using a Http request.
 
 {.table-25-75}
-| Data Format          |                                                                                      |
+| Data Format          | How Path is interpreted                                                              |
 |----------------------|--------------------------------------------------------------------------------------|
 | Json                 | Path is a [JsonPath](https://datatracker.ietf.org/doc/rfc9535/) expression. If path is empty, the top level is selected. |
 | XML                  | Path is a an [XPath](https://www.w3.org/TR/xpath-31/) expression. If path is empty, the child nodes of the top element are selected. For data in XML format, the child elements **and** the attribute values of the selected nodes are available for display. |
@@ -76,10 +76,26 @@ For the Database and Web Api data source types, you can configure parameters whi
 | Parameters           |                                                                                      |
 |----------------------|--------------------------------------------------------------------------------------|
 | Key                  | The parameter key (see below). |
-| Value                | The value to send. The value can a literal value, or can contain [Tokens](https://www.nucleus-cms.com/token-replacement/) which are evaluated and replaced at run time.  |
+| Value                | The value to send. The value can a literal value, or can contain [Tokens](https://www.nucleus-cms.com/token-replacement/) or special values (see below) which are evaluated and replaced at run time.  |
 | Default              | The default value to send if `Value` was evaluated as null. |
 | Type                 | The data type of the parameter. |
 
+> A parameter default value can be specified in the "Default" field, or in the token or special value expression in 
+the "Value" field. If both are specified, the default from the "Default" field is used.
+
+#### Special Values
+In addition to tokens, you can specify special values for parameters, which are used to retrieve values from the current Http request, or from 
+other available data. The module checks for special values before it checks for token-replacement tokens.
+
+Special values are specified using a similar syntax to tokens, but use a different prefix. For example, to retrieve a query string value
+named `id`, you would specify `[query:id]` as the parameter value. You can use specify a default value and format using the same syntax as 
+tokens - `[token,default,format]`. For example: `[query:id,0,D6]`.
+
+{.table-25-75}
+| Special Values       |                                                                                      |
+|----------------------|--------------------------------------------------------------------------------------|
+| query:key            | Use the query string value named specified by 'key'.                                 |
+| form:key             | Use the form value specified by 'key'.                                               |
 
 For the Web Api data source, if parameters are specified, they are added to the query string when a Http request 
 is sent. The key is used as the query string element name.
@@ -89,7 +105,6 @@ For the File data source, parameters are ignored.
 For a Database data source, if parameters are specified, they are either stored procedure parameters, or if you 
 are using the `Text` command type, you can represent parameters in your SQL statement using @key, where key is the 
 parameter key. For example:
-
 
 ```
 SELECT * FROM MyTable WHERE Quantity > @qty
@@ -121,6 +136,10 @@ a list of columns from the values which are returned by the data source.
 | Move Up/Down         | You can use the up/down arrows to control the display order for columns. |
 | Delete               | Deletes the column data. You will typically only use this if the columns returned by your data source have changed. |
 
+> If you change the data source, click 'Refresh Columns' to update the list of columns. 
+
+> The special heading value `-` (a single dash) can be used to display no heading for a column. In table layout, this will display an empty 
+heading cell. In tile layout, this will display no heading for the value, and the value will span both the heading and value areas.
 
 #### Format Strings
 You can use .Net format strings to control the display format of values. Refer to the Microsoft documentation on  [Format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/formatting-types#format-strings-and-net-types) 
@@ -134,4 +153,26 @@ hyperlink - in this example the value would be an email address:
 <a href="mailto:{0}">{0}</a>
 ```
 
+#### Special Formats
+In addition to standard .Net format strings, the Data Viewer module supports some special formats which are useful for 
+formatting:
 
+{.table-25-75}
+| Special Formats      |                                                                                      |
+|----------------------|--------------------------------------------------------------------------------------|
+| Markdown             | The value is treated as Markdown format and is converted to Html. The result is not HTML-encoded.  |
+| Html                 | The value is treated as un-encoded Html, and is not HTML-encoded. |
+| HtmlEncoded          | The value is treated as Html-encoded Html, and is decoded. |
+| Raw                  | The value is not HTML-encoded. |
+| Email                | The value is displayed as a [mailto:](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a/#linking_to_an_email_address) link. |
+| Url                  | The value id displayed as a hyperlink. |
+| Url:path,link-text   | The value id displayed as a hyperlink, using the specified link text. |
+
+> The path in a Url format can contain `{0}` to represent the value read from the data source. For example, to create a 
+link to another page with the value as a query string parameter, specify a path like:
+```
+/another-page?id={0},Click here
+```
+
+> **WARNING**: Using the `MarkDown`, `Html` or `Raw` formats can be a security risk if the data being 
+displayed is not trusted. Only use these formats if you are sure the content being displayed is safe.

@@ -80,7 +80,7 @@ public static  class ParameterExtensions
     // match pattern: [token,format,default] 
     return (string.IsNullOrEmpty(parameter.Value))
     ? parameter.Value
-    : Regex.Replace(parameter.Value, @"\[(?<token>[^,\]]+)(,)?(?<format>(?:[^\\\],]|\\,)*)(,)?(?<default>[^\]]+)?\]", (Match match) =>  ParameterSpecialValueMatchEvaluator(match, httpRequest));
+    : Regex.Replace(parameter.Value, @"\[(?<token>[^,\]]+)(,)?(?<format>(?:[^\\\],]|\\,)*)(,)?(?<default>[^\]]+)?\]", (Match match) =>  ParameterSpecialValueMatchEvaluator(match, parameter, httpRequest));
   }
 
   /// <summary>
@@ -89,7 +89,7 @@ public static  class ParameterExtensions
   /// </summary>
   /// <param name="match"></param>
   /// <returns></returns>
-  private static string ParameterSpecialValueMatchEvaluator(Match match, HttpRequest httpRequest)
+  private static string ParameterSpecialValueMatchEvaluator(Match match, Models.Parameter parameter, HttpRequest httpRequest)
   {
     string token = match.Groups["token"].Value;
     string format = match.Groups["format"].Value.Replace(@"\,", ",");
@@ -101,9 +101,13 @@ public static  class ParameterExtensions
     {
       value = String.Format(value, format);
     }
-    if (!string.IsNullOrEmpty(defaultValue))
+    else if (!string.IsNullOrEmpty(parameter.DefaultValue))
     {
-      value =  defaultValue;
+      value = parameter.DefaultValue;
+    }
+    else if (!string.IsNullOrEmpty(defaultValue))
+    {
+      value = defaultValue;
     }
 
     if (!string.IsNullOrEmpty(value) && !String.IsNullOrEmpty(format))

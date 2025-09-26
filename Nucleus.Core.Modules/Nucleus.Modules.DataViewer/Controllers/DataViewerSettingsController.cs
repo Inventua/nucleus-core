@@ -141,25 +141,6 @@ public class DataViewerSettingsController : Controller
   }
 
   /// <summary>
-  /// Add a new (empty) header row to the end of the Http headers list.  This is only valid for the WebApi data source.
-  /// </summary>
-  /// <param name="viewModel"></param>
-  /// <returns></returns>
-  [HttpPost]
-  public ActionResult AddHeader(ViewModels.Settings viewModel)
-  {
-    DataSources.WebApi.WebApiDataSourceSettings settings = viewModel.DataSourceSettings as DataSources.WebApi.WebApiDataSourceSettings;
-    if (settings != null)
-    {
-      settings.Headers = settings.Headers
-        .Append(new())
-        .ToList();
-    }
-
-    return View("/Extensions/DataViewer/DataSources/WebApi/_Headers.cshtml", settings);
-  }
-
-  /// <summary>
   /// Save the module settings.
   /// </summary>
   /// <param name="viewModel"></param>

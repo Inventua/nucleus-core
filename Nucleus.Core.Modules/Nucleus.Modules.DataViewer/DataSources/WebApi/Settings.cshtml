@@ -1,18 +1,21 @@
 ﻿@model Nucleus.Modules.DataViewer.DataSources.WebApi.WebApiDataSourceSettings
 @using Nucleus.ViewFeatures
 @addTagHelper "*, Nucleus.ViewFeatures"
-<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/dataviewer/">&#xe887;</a>
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/data-viewer/">&#xe887;</a>
 <SettingsControl caption="EndPoint" helptext="Http endpoint (url) to call.">
   @Html.TextBoxFor(model => model.Endpoint)
 </SettingsControl>
-<SettingsControl caption="Http Method" helptext="Http Method.">
-  @Html.DropDownListFor(model => model.Method, new SelectList(Model.Methods))
-</SettingsControl>
+<div class="d-flex">
+  <SettingsControl caption="Http Method" helptext="Http Method." class="flex-1">
+    @Html.DropDownListFor(model => model.Method, new SelectList(Model.Methods))
+  </SettingsControl>
+  <button type="submit" class="btn btn-sm btn-success mt-auto ms-2" data-target="window" formaction="@Url.NucleusAction("Download", "DataViewerWebApiSettings", "DataViewer")">Download</button>
+</div>
 <SettingsControl caption="Path" helptext="JsonPath expression.">
   @Html.TextBoxFor(model => model.Path, new { @list = "JsonPathExamples" })
 </SettingsControl>
 <h3>Http Headers</h3>
-<button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-headers" formaction="@Url.NucleusAction("AddHeader", "DataViewerSettings", "DataViewer")">Add</button>
+<button type="submit" class="btn btn-success me-auto" data-target=".data-viewer-headers" formaction="@Url.NucleusAction("AddHeader", "DataViewerWebApiSettings", "DataViewer")">Add</button>
 <div class="d-flex flex-column flex-1 overflow-auto data-viewer-headers">
   @await Html.PartialAsync("_Headers.cshtml", Model)
 

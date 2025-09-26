@@ -101,10 +101,8 @@ public class WebApiDataSource : IDataSource
     }
   }
 
-  private async Task<Models.Results> GetData(Dictionary<string, object> parameters)
+  internal async Task<System.Net.Http.HttpResponseMessage> GetRawData(Dictionary<string, object> parameters)
   {
-    Models.Results results = new();
-
     if (!String.IsNullOrEmpty(this.Settings.Endpoint))
     {
       // convert parameters to string dictionary. we need to do this because the RestApiClient uses
@@ -118,10 +116,10 @@ public class WebApiDataSource : IDataSource
       {
         Boolean wasMatched = false;
 
-        endPoint = System.Text.RegularExpressions.Regex.Replace(endPoint, $"{{{param}}}", (match) => 
+        endPoint = System.Text.RegularExpressions.Regex.Replace(endPoint, $"{{{param}}}", (match) =>
         {
           wasMatched = true;
-          return System.Net.WebUtility.UrlEncode(requestParameters[param]); 
+          return System.Net.WebUtility.UrlEncode(requestParameters[param]);
         });
 
         if (wasMatched)
@@ -130,7 +128,7 @@ public class WebApiDataSource : IDataSource
           // remove it from the request parameters.
           requestParameters.Remove(param);
         }
-      }      
+      }
 
       System.Net.Http.HttpResponseMessage response = await this.RestApiClient.GetResponse
       (
@@ -139,7 +137,7 @@ public class WebApiDataSource : IDataSource
         this.Settings.Method == "GET" ? System.Net.Http.HttpMethod.Get : System.Net.Http.HttpMethod.Post,
         "",
         request =>
-        {          
+        {
           request.Headers.UserAgent.ParseAdd("Nucleus CMS DataViewer Module");
           if (this.Settings.Headers != null)
           {
@@ -149,7 +147,7 @@ public class WebApiDataSource : IDataSource
               {
                 request.Headers.Add(header.Name, header.Value);
               }
-              catch(Exception ex)
+              catch (Exception ex)
               {
                 throw new InvalidOperationException($"Error setting Http header '{header.Name}' to '{header.Value}': {ex.Message}", ex);
               }
@@ -166,6 +164,21 @@ public class WebApiDataSource : IDataSource
         throw new InvalidOperationException($"Error retrieving data from Web API. Status code: {response.StatusCode} ({(int)response.StatusCode}). {await response.Content.ReadAsStringAsync()}");
       }
 
+      return response;
+    }
+
+    return null;
+  }
+
+  private async Task<Models.Results> GetData(Dictionary<string, object> parameters)
+  {
+    Models.Results results = new();
+
+    System.Net.Http.HttpResponseMessage response = await GetRawData(parameters);
+
+    if (response != null)
+    {
+      // determine mime type
       string mimeType = response.Content.Headers.ContentType?.MediaType;
       if (mimeType == null || mimeType == "application/octet-stream")
       {

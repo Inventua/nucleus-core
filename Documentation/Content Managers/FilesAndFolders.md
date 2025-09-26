@@ -23,7 +23,10 @@ navigates to your new folder after creating it.
 an error message.  
 
 ## Selecting a folder
-Navigate to a folder by clicking its link in the display.  Navigate back a level by clicking the `Back` button.
+Navigate to a folder by clicking its link in the display.  Navigate back a level by clicking the `Back` button. 
+
+Nucleus remembers your selected path for a few minutes and uses it as the default next time you open the 
+file manager.
 
 ## Upload a file
 Click the `Upload File` button to upload a file.  Some file system providers (like [Azure Blob Storage](https://azure.microsoft.com/en-au/services/storage/blobs/)) 

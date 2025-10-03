@@ -83,6 +83,8 @@ public class DocumentsDataProvider : Nucleus.Data.EntityFramework.DataProvider, 
   {
     this.Context.Remove(document);
     await this.Context.SaveChangesAsync<Document>();
+
+    this.EventManager.RaiseEvent<Document, Delete>(document);
   }
 
 

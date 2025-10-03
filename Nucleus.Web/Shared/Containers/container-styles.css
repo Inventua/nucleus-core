@@ -87,6 +87,16 @@
   initial-value: none;
 }
 
+@property --container-border-radius
+{
+  /* title: Border Radius */
+  /* group: Container */
+  /* preserveOrder: true */
+  syntax: "*";
+  inherits: true;
+  initial-value: none;
+}
+
 @property --title-alignment
 {
   /* title: Alignment */
@@ -192,6 +202,7 @@
   padding: var(--container-padding);
   margin: var(--container-margin);
   border: var(--container-border-style) var(--container-border-size) var(--container-border-color);
+  border-radius: var(--container-border-radius);
 }
 
 .nucleus-container .title, .nucleus-container > h1, .nucleus-container > h2, .nucleus-container > h3, .nucleus-container > h4, .nucleus-container > h5, .nucleus-container > h6
@@ -936,4 +947,47 @@
 {
   /* title: Thick */
   --container-margin: var(--size-5);
+}
+
+/* container border radius style values for the container-border-radius @property */
+/* none | 0.25rem | 0.5rem | 0.75rem | 1rem | 1.5rem | 2rem */
+.nucleus-container.container-border-radius-none
+{
+  --container-border-radius: none;
+}
+
+.nucleus-container.container-border-radius-thin
+{
+  /* title: Thin */
+  --container-border-radius: 0.25rem;
+}
+
+.nucleus-container.container-border-radius-medium
+{
+  /* title: Medium */
+  --container-border-radius: 0.5rem;
+}
+
+.nucleus-container.container-border-radius-medium-large
+{
+  /* title: Medium-Large */
+  --container-border-radius: 0.75rem;
+}
+
+.nucleus-container.container-border-radius-large
+{
+  /* title: Large */
+  --container-border-radius: 1rem;
+}
+
+/* title: Extra Large */
+.nucleus-container.container-border-radius-extra-large
+{
+  --container-border-radius: 1.5rem;
+}
+
+.nucleus-container.container-border-radius-huge
+{
+  /* title: Huge */
+  --container-border-radius: 2rem;
 }

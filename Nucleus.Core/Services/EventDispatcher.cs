@@ -51,7 +51,7 @@ namespace Nucleus.Core.Services
 			where TModel : class 
 			where TEvent : class
 		{
-			List<ISystemEventHandler<TModel, TEvent>> handlers = new();
+			List<ISystemEventHandler<TModel, TEvent>> handlers = [];
 
       // We call GetService<IEnumerable<...>> instead of GetServices because GetServices calls GetRequiredService, which throws
       // an exception, and we just want an empty response, because it is normal for there to be no System Event Handlers
@@ -60,13 +60,13 @@ namespace Nucleus.Core.Services
       // If ContextAccessor.HttpContext.RequestServices is not null, use it to get scoped IScopedSystemEventHandlers
       if (this.ContextAccessor.HttpContext != null && this.ContextAccessor.HttpContext.RequestServices != null)
 			{
-        handlers.AddRange(this.ContextAccessor.HttpContext.RequestServices.GetService<IEnumerable<IScopedSystemEventHandler<TModel, TEvent>>>());  
+        handlers.AddRange(this.ContextAccessor.HttpContext.RequestServices.GetService<IEnumerable<IScopedSystemEventHandler<TModel, TEvent>>>());
       }
       
       // Get singleton ISingletonSystemEventHandlers
       handlers.AddRange(this.ServiceProvider.GetService<IEnumerable<ISingletonSystemEventHandler<TModel, TEvent>>>());
-     
-			if (handlers.Any())
+      
+      if (handlers.Any())
 			{
 				foreach (ISystemEventHandler<TModel, TEvent> handler in handlers)
 				{
@@ -74,7 +74,32 @@ namespace Nucleus.Core.Services
 					Task task = Task.Run(() => Invoke<TModel, TEvent>(handler, item));
 				}
 			}
-		}
+
+      if (typeof(TModel) != typeof(object))
+      {
+        // Also invoke any handlers of <object, TEvent> - these are "catch all" handlers that will receive all events of type
+        // TEvent regardless of the model type.
+        List<ISystemEventHandler<object, TEvent>> objectHandlers = [];
+
+        // If ContextAccessor.HttpContext.RequestServices is not null, use it to get scoped IScopedSystemEventHandlers
+        if (this.ContextAccessor.HttpContext != null && this.ContextAccessor.HttpContext.RequestServices != null)
+        {
+          objectHandlers.AddRange(this.ContextAccessor.HttpContext.RequestServices.GetService<IEnumerable<IScopedSystemEventHandler<object, TEvent>>>());
+        }
+
+        objectHandlers.AddRange(this.ServiceProvider.GetService<IEnumerable<ISingletonSystemEventHandler<object, TEvent>>>());
+
+
+        if (objectHandlers.Any())
+        {
+          foreach (ISystemEventHandler<object, TEvent> handler in objectHandlers)
+          {
+            // Subscription invocations are invoked asynchronously, and we do not await the conclusion of the invocation.
+            Task task = Task.Run(() => Invoke<object, TEvent>(handler, item));
+          }
+        }
+      }
+    }
 
 		/// <summary>
 		/// Subscription invoker.

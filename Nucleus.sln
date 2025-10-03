@@ -259,6 +259,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.AzureSms
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.TwilioSms", "Nucleus.Core.Modules\Nucleus.Extensions.TwilioSms\Nucleus.Extensions.TwilioSms.csproj", "{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.ChangeTracker", "Nucleus.Core.Modules\Nucleus.Extensions.ChangeTracker\Nucleus.Extensions.ChangeTracker.csproj", "{1F6ADFA5-AF12-452D-D67B-466A8705FFF7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -505,6 +507,10 @@ Global
 		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -566,6 +572,7 @@ Global
 		{381695A9-FD5A-C0B5-5A9F-7959C771B323} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{FB1E9015-0A20-4976-8257-CF1F6A0F1762} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
+		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D84CD364-9C8E-400E-84AA-45562061ED44}

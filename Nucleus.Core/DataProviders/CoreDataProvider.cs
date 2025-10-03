@@ -2341,6 +2341,13 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .AsNoTracking()
       .AnyAsync();
 
+    if (!exists && file.Id == Guid.Empty)
+    {
+      // we need to generate an Id for new files because we have disabled automatic Id generation in CoreDbContextBuilderExtensions
+      // for files, so that we can use temporary File objects to store provider and parent with no file selected
+      file.Id = Guid.NewGuid();
+    }
+
     this.Context.Attach(file);
     this.Context.Entry(file).Property("SiteId").CurrentValue = site.Id;
     this.Context.Entry(file).State = exists ? EntityState.Modified : EntityState.Added;
@@ -2492,14 +2499,14 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task SaveList(Site site, List list)
   {
-    List existing = await this.Context.Lists
+    List existingList = await this.Context.Lists
       .Where(existing => existing.Id == list.Id)
       .Include(existing => existing.Items)
       .FirstOrDefaultAsync();
 
     Action raiseEvent;
 
-    if (existing == null)
+    if (existingList == null)
     {
       // new list
       this.Context.Attach(list);
@@ -2510,18 +2517,18 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
     else
     {
-      this.Context.Entry(existing).CurrentValues.SetValues(list);
-      this.Context.Entry(existing).Property("SiteId").CurrentValue = site.Id;
-      this.Context.Entry(existing).State = EntityState.Modified;
+      this.Context.Entry(existingList).CurrentValues.SetValues(list);
+      this.Context.Entry(existingList).Property("SiteId").CurrentValue = site.Id;
+      this.Context.Entry(existingList).State = EntityState.Modified;
       raiseEvent = new Action(() => { this.EventManager.RaiseEvent<List, Update>(list); });
     }
 
     if (list.Items != null)
     {
       // delete removed list items
-      if (existing != null)
+      if (existingList != null)
       {
-        foreach (ListItem existingItem in existing.Items.ToList())
+        foreach (ListItem existingItem in existingList.Items.ToList())
         {
           if (!list.Items.Where(item => item.Id == existingItem.Id).Any())
           {
@@ -2533,7 +2540,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       // Add new list items and update existing list items
       foreach (ListItem item in list.Items)
       {
-        ListItem existingItem = existing?.Items.Where(existingItem => existingItem.Id == item.Id).FirstOrDefault();
+        ListItem existingItem = existingList?.Items.Where(existingItem => existingItem.Id == item.Id).FirstOrDefault();
 
         if (existingItem != null)
         {
@@ -2544,11 +2551,16 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         }
         else
         {
-          // Add setting
-          if (existing != null)
+          // Add list item
+          if (existingList != null)
           {
+            if (item.Id == Guid.Empty)
+            {
+              // we have to assign a new Id because we disabled automatic Id generation for ListItems in CoreDbContextBuilderExtensions
+              item.Id = Guid.NewGuid();
+            }
             item.SortOrder = list.Items?.OrderBy(listitem => listitem.SortOrder).LastOrDefault()?.SortOrder + 10;
-            existing.Items.Add(item);
+            existingList.Items.Add(item);
             this.Context.Entry(item).State = EntityState.Added;
           }
           else
@@ -2629,11 +2641,11 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     if (isNew)
     {
-      this.EventManager.RaiseEvent<Content, Update>(content);
+      this.EventManager.RaiseEvent<Content, Create>(content);
     }
     else
     {
-      this.EventManager.RaiseEvent<Content, Create>(content);
+      this.EventManager.RaiseEvent<Content, Update>(content);
     }
   }
 

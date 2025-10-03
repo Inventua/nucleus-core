@@ -116,7 +116,13 @@ namespace Nucleus.Data.EntityFramework
 
 			builder.Entity<ListItem>().ToTable("ListItems");
 
-			builder.Entity<UserProfileProperty>()
+      // Ensure that EF does not attempt to generate values for ListItem.Id.  MVC deserializes ListItem objects with an Id of Guid.Empty,
+      // for "not selected" and we don't want the database to generate a value when the object is saved.
+      builder.Entity<Nucleus.Abstractions.Models.ListItem>()
+        .Property<Guid>(item => item.Id)
+        .ValueGeneratedNever();
+
+      builder.Entity<UserProfileProperty>()
 				.ToTable("UserProfileProperties")
 				.HasOne<Site>()
 				.WithMany(site => site.UserProfileProperties)
@@ -313,11 +319,18 @@ namespace Nucleus.Data.EntityFramework
         .Ignore(file => file.RawUri)
 				.Ignore(folder => folder.Capabilities);
 
-			// Add SiteId shadow property
-			builder.Entity<Nucleus.Abstractions.Models.FileSystem.File>()
+      // Add SiteId shadow property
+      builder.Entity<Nucleus.Abstractions.Models.FileSystem.File>()
 				.HasOne<Site>();
-						
-			return builder;
+
+      // Ensure that EF does not attempt to generate values for File.Id.  "un-set" file objects (with a Id of Guid.Empty) are used 
+      // to represent "no file selected", and we don't want the database to generate a value when the object is saved.
+      builder.Entity<Nucleus.Abstractions.Models.FileSystem.File>()
+        .Property<Guid>(file=>file.Id)
+        .ValueGeneratedNever();
+
+
+      return builder;
 		}
 	}
 }

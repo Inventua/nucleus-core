@@ -1,0 +1,77 @@
+﻿@model Nucleus.Extensions.ChangeTracker.ViewModels.Viewer
+@using Nucleus.ViewFeatures
+@using Nucleus.Extensions.ChangeTracker
+@Html.AddStyle("~#/viewer.css")
+<h1 class="nucleus-modal-caption">Change Tracker</h1>
+<table class="table table-sm align-top">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Author</th>
+      <th>What</th>
+      @* <th>Changes</th> *@
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var change in Model.Changes)
+    {
+      <tr>
+        <td>@change.DateChanged.FormatDate(Context.Request.GetUserTimeZone())</td>
+        <td>@change.ChangedBy?.UserName</td>
+        <td>
+          <div class="d-flex flex-column">
+            <div class="change-summary">@change.Summary()</div>
+            <table class="small">
+              <tr>
+                <th>Page</th>
+                <th><a href="@Url.PageLink(change.Page)">@change.Page.Name</a></th>
+              </tr>
+              <tr>
+                <th>Module</th>
+                <td><a href="@Url.PageLink(change.Page)">@change.Module.Title</a> [@change.Module.ModuleDefinition.FriendlyName]</td>
+              </tr>
+            </table>
+          </div>
+          <div class="delta collapse">
+            <div class="d-flex flex-row align-items-baseline gap-3 border border-black py-1 px-2">
+              <h4>Page:</h4><div>@change.Page.Name</div>
+              <h4>Module:</h4><div>@change.Module.ModuleDefinition.FriendlyName : @(String.IsNullOrEmpty(change.Module.Title) ? "No Title" : change.Module.Title)</div>
+            </div>
+
+            @foreach (var changedProperty in @change.Changes())
+            {
+            <div class="mt-2">
+              <h3>@changedProperty.Name</h3>
+              <div class="d-flex flex-columns gap-2 overflow-auto">
+                <div class="flex-1 p-2 border border-black overflow-auto">@Html.Raw(changedProperty.OldValue)</div>
+                <div class="flex-1 p-2 border border-black overflow-auto">@Html.Raw(changedProperty.NewValue)</div>
+                </div>
+              </div>
+            }
+          </div>
+        </td>
+        <td>
+          @if (change.Delta != null)
+          {
+            <button class="btn btn-sm show-diff">View</button>
+          }
+        </td>
+      </tr>
+    }
+
+  </tbody>
+</table>
+<Modal id="change-diff" title="Change"></Modal>
+
+<script>
+  jQuery('.show-diff').on('click', function()
+  {
+    var title = jQuery(this).closest('tr').find('.change-summary').text();
+    var delta = jQuery(this).closest('tr').find('.delta').html();
+    jQuery('#change-diff .modal-title').html(title);
+    jQuery('#change-diff .modal-body').html(delta);
+    jQuery('#change-diff').modal('show');
+  });
+
+</script>

@@ -1,0 +1,40 @@
+﻿<package id="b2b142c8-1f4a-401d-b3a9-c6e5ec17c0eb" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
+  <name>ChangeTracker</name>
+  <version>1.0.0</version>
+  <publisher name="Inventua" url="https://www.inventua.com/nucleus" email="support@inventua.com" />
+  <description>
+		Records changes to Nucleus content.
+	</description>
+  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <components>
+    <component folderName="ChangeTracker" optional="false">
+      <controlPanelExtensionDefinition id="101a00df-a9fa-40af-86da-4e7d1473a20e">
+        <friendlyName>Change Tracker</friendlyName>
+        <description>View change history for the current page.</description>
+        <controllerName>ChangeTrackerViewerController</controllerName>
+        <extensionName>ChangeTracker</extensionName>
+        <scope>Site</scope>
+        <editAction>Index</editAction>
+      </controlPanelExtensionDefinition>
+      <file name="readme.txt" />
+      <!-- 
+        when the project property GenerateEmbeddedFilesManifest=true and your static resources Build Action=Embedded resource, static resource
+        files do not need to be included in package.xml (this file) 
+      -->
+      <!--<file name="viewer.css" />
+			<file name="settings.css" />-->
+      <folder name="bin">
+        <file name="Nucleus.Extensions.ChangeTracker.dll" />
+        <file name="SystemTextJson.JsonDiffPatch.dll" />
+      </folder>
+      <!-- 
+        when the project property RazorCompileOnBuild=true view (.cshtml) files do not need to be included in package.xml (this file) 
+      -->
+      <!--<folder name="Views">
+				<file name="_ViewImports.cshtml" />
+				<file name="Viewer.cshtml" />
+				<file name="Settings.cshtml" />
+			</folder>-->
+    </component>
+  </components>
+</package>

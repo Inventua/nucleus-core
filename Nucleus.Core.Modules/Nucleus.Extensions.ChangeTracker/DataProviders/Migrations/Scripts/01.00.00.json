@@ -1,0 +1,100 @@
+{
+	"schemaName": "Nucleus.Extensions.ChangeTracker",
+	"version": "01.00.00",
+	"operations": [
+		{
+			"createTable": {
+				"name": "TrackedChanges",
+        "columns": [
+          {
+            "name": "Id",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "SiteId",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "PageId",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "ModuleId",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "EntityType",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "EntityId",
+            "clrType": "string",
+            "maxLength": 256,
+            "isnullable": false
+          },
+          {
+            "name": "ChangeType",
+            "clrType": "int",
+            "isnullable": false
+          },
+          {
+            "name": "Content",
+            "clrType": "string",
+            "isnullable": true
+          },
+          {
+            "name": "Delta",
+            "clrType": "string",
+            "isnullable": true
+          },
+          {
+            "name": "DateChanged",
+            "clrType": "datetime",
+            "isnullable": true
+          },
+          {
+            "name": "ChangedById",
+            "clrType": "guid",
+            "isnullable": true
+          }
+        ],
+				"primaryKey": {
+					"name": "PK_TrackedChanges",
+					"isclustered": true,
+					"columns": [ "Id" ]
+				},
+				"foreignKeys": [
+					{
+						"name": "FK_TrackedChanges_SiteId",
+						"Columns": [ "SiteId" ],
+						"PrincipalTable": "Sites",
+						"PrincipalColumns": [ "Id" ],
+						"OnDelete": "Cascade"
+					}
+				]
+			}
+		},
+    {
+      "createIndex": {
+        "name": "IX_TrackedChanges_SiteId",
+        "table": "TrackedChanges",
+        "isunique": false,
+        "columns": [ "SiteId" ]
+      }
+    },
+    {
+      "createIndex": {
+        "name": "IX_TrackedChanges_SiteId_Entity",
+        "table": "TrackedChanges",
+        "isunique": false,
+        "columns": [ "SiteId", "EntityId", "EntityType", "DateChanged" ]
+      }
+    }
+	]
+}

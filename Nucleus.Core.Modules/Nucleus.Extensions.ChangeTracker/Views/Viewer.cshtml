@@ -23,22 +23,27 @@
           <div class="d-flex flex-column">
             <div class="change-summary">@change.Summary()</div>
             <table class="small">
-              <tr>
-                <th>Page</th>
-                <th><a href="@Url.PageLink(change.Page)">@change.Page.Name</a></th>
-              </tr>
-              <tr>
-                <th>Module</th>
-                <td><a href="@Url.PageLink(change.Page)">@change.Module.Title</a> [@change.Module.ModuleDefinition.FriendlyName]</td>
-              </tr>
+              @if (change.Page != null)
+              {
+                <tr>
+                  <th>Page</th>
+                  <th><a href="@Url.PageLink(change.Page)">@change.Page.Name</a></th>
+                </tr>
+                <tr>
+                  <th>Module</th>
+                  <td><a href="@Url.PageLink(change.Page)">@change.Module.Title</a> [@change.Module.ModuleDefinition.FriendlyName]</td>
+                </tr>
+              }
             </table>
           </div>
           <div class="delta collapse">
-            <div class="d-flex flex-row align-items-baseline gap-3 border border-black py-1 px-2">
-              <h4>Page:</h4><div>@change.Page.Name</div>
-              <h4>Module:</h4><div>@change.Module.ModuleDefinition.FriendlyName : @(String.IsNullOrEmpty(change.Module.Title) ? "No Title" : change.Module.Title)</div>
-            </div>
-
+            @if (change.Page != null)
+            {
+              <div class="d-flex flex-row align-items-baseline gap-3 border border-black py-1 px-2">
+                <h4>Page:</h4><div>@change.Page.Name</div>
+                <h4>Module:</h4><div>@change.Module.ModuleDefinition.FriendlyName : @(String.IsNullOrEmpty(change.Module.Title) ? "No Title" : change.Module.Title)</div>
+              </div>
+            }
             @foreach (var changedProperty in @change.Changes())
             {
             <div class="mt-2">

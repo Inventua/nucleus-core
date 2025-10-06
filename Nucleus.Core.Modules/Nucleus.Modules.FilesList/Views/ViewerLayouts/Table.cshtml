@@ -4,22 +4,26 @@
 @using Nucleus.Extensions
 @using Nucleus.Modules.FilesList.ViewModels
 <table class="table table-sm table-sticky-headers files-list">
-	<thead>
-		<tr>
+  <thead>
+    <tr>
       <th class="file-name-heading ps-0">Name</th>
-			@if (Model.ShowModifiedDate)
-			{
-				<th class="file-modified-date">Modified Date</th>
-			}
-			@if (Model.ShowSize)
-			{
+      @if (Model.ShowModifiedDate)
+      {
+        <th class="file-modified-date">Modified Date</th>
+      }
+      @if (Model.ShowSize)
+      {
         <th class="file-size-heading">Size</th>
-			}
-			@if (Model.ShowDimensions)
-			{
-				<th class="file-dimensions-heading">Dimensions</th>
-			}
-		</tr>
+      }
+      @if (Model.ShowDimensions)
+      {
+        <th class="file-dimensions-heading">Dimensions</th>
+      }
+      @if (Model.ShowDescription)
+      {
+        <th class="file-description-heading">Description</th>
+      }
+    </tr>
 	</thead>
 	<tbody>
 		@foreach (var file in Model.Files)
@@ -38,6 +42,10 @@
 				{
 					<td class="file-dimensions">@(file.Width > 0 && file.Height > 0 ? $"{file.Width} x {file.Height}" : "")</td>
 				}
+        @if (Model.ShowDescription)
+        {
+          <td class="file-description">@file.Description</td>
+        }
 			</tr>
 		}
 	</tbody>

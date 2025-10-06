@@ -2379,7 +2379,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     var query = this.Context.Files.Where(file =>
       EF.Property<Guid>(file, "SiteId") == site.Id &&
         (
-          EF.Functions.Like(file.Path, $"%{searchTerm}%")
+          EF.Functions.Like(file.Path, $"%{searchTerm}%") ||
+          EF.Functions.Like(file.Description, $"%{searchTerm}%") 
         )
       );
 

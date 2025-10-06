@@ -30,6 +30,10 @@
       <SettingsControl caption="Show Dimensions?" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether to display the dimensions of image files." class="inner-inline">
 				@Html.CheckBoxFor(model => model.ShowDimensions, new { @class = "ToggleSwitch" })
 			</SettingsControl>
+
+      <SettingsControl caption="Show Description?" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether to display file descriptions." class="inner-inline">
+        @Html.CheckBoxFor(model => model.ShowDescription, new { @class = "ToggleSwitch" })
+      </SettingsControl>
 		</div>
 
 	</fieldset>

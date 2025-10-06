@@ -23,6 +23,10 @@
 					}
 				</div>
 			}
+      @if (Model.ShowDescription && !String.IsNullOrEmpty(file.Description))
+      {
+        <div class="file-description">@file.Description</div>
+      }
 		</div>
 	}
 </div>

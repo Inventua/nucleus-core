@@ -33,7 +33,7 @@
         </RemoveWhiteSpace>
       </div>
       <div class="d-flex align-items-center flex-0 gap-1 nucleus-show-progress nucleus-show-progress-inside">
-        @Html.TextBoxFor(model => model.SearchTerm, new { @class = "flex-1" })
+        @Html.TextBoxFor(model => model.SearchTerm, new { @class = "flex-1", @type = "search" })
         @Html.SubmitButton("", "Search", @Url.AreaAction("Search", "FileSystem", "Admin"), new { @data_target = "#filesystem-search-results", @class = "btn btn-primary btn-sm" })
       </div>
     </div>
@@ -274,6 +274,13 @@
     // remove the  progress spinner when the request completes
     jQuery('.nucleus-file-system-manager form').off('ready.file-system-manager');
     jQuery(Page).on("ready.file-system-manager", function (e, args)
+    {
+      _cancelProgress();
+      jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();
+    });
+
+    jQuery('.nucleus-file-system-manager form').off('error.file-system-manager');
+    jQuery(Page).on("error.file-system-manager", function (e, args)
     {
       _cancelProgress();
       jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();

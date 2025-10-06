@@ -24,11 +24,11 @@
               <label>
                 @if (searchResult.Scope == Nucleus.Abstractions.Models.FileSystem.Folder.URN)
                 {
-                  @Html.AreaActionLink(searchResult.Title, "Index", "FileSystem", "Admin", new { folderId = @searchResult.SourceId }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage" })
+                  @Html.AreaActionLink(searchResult.Title, "Index", "FileSystem", "Admin", new { folderId = @searchResult.SourceId }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage", @title = searchResult.Summary })
                 }
                 else if (searchResult.Scope == Nucleus.Abstractions.Models.FileSystem.File.URN)
                 {
-                  @Html.AreaActionLink(searchResult.Title, "SelectFile", "FileSystem", "Admin", new { fileId = @searchResult.SourceId }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage" })                  
+                  @Html.AreaActionLink(searchResult.Title, "SelectFile", "FileSystem", "Admin", new { fileId = @searchResult.SourceId }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage", @title = searchResult.Summary })
                 }
               </label>
             </td>
@@ -43,7 +43,6 @@
             <td>@searchResult.Size.FormatFileSize()</td>
           </tr>
         }
-
       </tbody>
     </table>
   </div>

@@ -21,7 +21,11 @@
 				@if (Model.ShowDimensions && file.Width > 0 && file.Height > 0)
 				{
 					<span class="file-dimensions">@($"{file.Width} x {file.Height}")</span>					
-				}				
+				}
+        @if (Model.ShowDescription && !String.IsNullOrEmpty(file.Description))
+        {
+          <div class="file-description">@file.Description</div>
+        }
       </li>
 		}
 	}

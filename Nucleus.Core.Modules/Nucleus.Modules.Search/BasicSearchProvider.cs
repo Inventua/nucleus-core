@@ -125,7 +125,7 @@ public class BasicSearchProvider : ISearchProvider
       Site = site,
       Url = $"/files/{file.EncodeFileId()}",
       Title = System.IO.Path.GetFileName(file.Path),
-
+      Summary = file.Description,
       Scope = File.URN,
       SourceId = file.Id,
       ContentType = "text/html",

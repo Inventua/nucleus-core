@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.FileSystemProviders;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -24,16 +25,18 @@ public class FileSystemManager : IFileSystemManager
 	private IDataProviderFactory DataProviderFactory { get; }
 	private IFileSystemProviderFactory FileSystemProviderFactory { get; }
 	private IPermissionsManager PermissionsManager { get; }
+  private ILogger Logger { get; }
 
-	private static char[] DirectorySeparators = new[] { System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar };
+  private static char[] DirectorySeparators = new[] { System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar };
 
-	public FileSystemManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IPermissionsManager permissionsManager, IFileSystemProviderFactory fileSystemProviderFactory)
+	public FileSystemManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IPermissionsManager permissionsManager, IFileSystemProviderFactory fileSystemProviderFactory, ILogger<FileSystemManager> logger)
 	{
 		this.CacheManager = cacheManager;
 		this.DataProviderFactory = dataProviderFactory;
 		this.FileSystemProviderFactory = fileSystemProviderFactory;
 		this.PermissionsManager = permissionsManager;
-	}
+    this.Logger = logger;
+  }
 
 	private string FileSystemCachePath(Site site, string providerName, string path)
 	{
@@ -1254,9 +1257,19 @@ public class FileSystemManager : IFileSystemManager
       // and permissions are on the Folder, not the file.
       foreach (File file in files)
       {
-        if (await CanViewFile(site, file, userRoles))
+        try
         {
-          viewableFiles.Add(file);
+          if (await CanViewFile(site, file, userRoles))
+          {
+            viewableFiles.Add(file);
+          }
+        }
+        catch (Exception ex)
+        {
+          // in various edge cases, a search result may return a file which cannot be accessed (if the file has been deleted since the search
+          // index was last updated, or the file system provider was removed). We catch and log exceptions, but continue processing
+          // the rest of the search results.
+          this.Logger.LogError(ex, "Error checking permissions for file {path} in site {siteName} ({siteId})", file.Path, site.Name, site.Id);          
         }
       }
 

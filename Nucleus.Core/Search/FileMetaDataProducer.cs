@@ -136,6 +136,7 @@ public class FileMetaDataProducer : IContentMetaDataProducer
       {
         Site = site,
         Title = file.Name,
+        Summary = file.Description,
         Url = fileRelativeUrl,
         RawUri = file.RawUri,
         PublishedDate = file.DateModified,
@@ -175,6 +176,7 @@ public class FileMetaDataProducer : IContentMetaDataProducer
     {
       Site = site,
       Title = folder.Name,
+      Summary = folder.Description, 
       Url = $"folder://{folder.Provider}/{folder.Path}",  // folders do not have a URL that can be used by end users
       SourceId = folder.Id,
       Scope = Folder.URN,

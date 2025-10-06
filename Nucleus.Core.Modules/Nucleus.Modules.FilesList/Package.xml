@@ -5,7 +5,7 @@
   <description>
     The Files List module presents a list of downloadable files from the specified folder.
   </description>
-  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
   <components>
     <component folderName="FilesList" optional="false">
       <moduleDefinition id="aebc3074-528f-4e71-84b9-1fbb5de2b8e2">

@@ -1,0 +1,34 @@
+﻿@model Nucleus.Web.Admin.ViewModels.FileSystem
+@using Nucleus.Abstractions.Models
+
+@{
+  var action = "SaveFolderMetaData";
+  var title = "Folder Properties";
+  if (Model.SelectedItem is Nucleus.Abstractions.Models.FileSystem.Folder)
+  {
+    action = "SaveFolderMetaData";
+    title = "Folder Properties";
+  }
+  else
+  {
+    action = "SaveFileMetaData";
+    title = "File Properties";
+  }
+}
+
+@using (Html.BeginAreaForm(@action, "FileSystem", "Admin", FormMethod.Post, new { @data_target = "form.parent()" }))
+{	
+	<h2 class="nucleus-modal-caption">@title</h2>
+	
+	<fieldset role="group" aria-label="Meta-data" class="flex-1">		
+		<SettingsControl caption="Description" helptext="Enter a description for the folder or file. This may be used for on-screen display and by search systems and other components.">
+			@Html.TextAreaFor(model => model.SelectedItem.Description, new { @rows = 5 })
+		</SettingsControl>
+
+    @Html.HiddenFor(model => model.SelectedItem.Id) 
+	</fieldset>
+
+	<div class="nucleus-button-panel">
+		<input type="submit" class="btn btn-primary" value="Save Changes" data-target=".nucleus-adminpage" />
+	</div>
+}

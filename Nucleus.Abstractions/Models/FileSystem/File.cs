@@ -64,8 +64,8 @@ namespace Nucleus.Abstractions.Models.FileSystem
 		/// <param name="target"></param>
 		public void CopyDatabaseValuesTo(File target)
 		{
-			target.Id = this.Id;
-			target.DirectUrl= this.DirectUrl;
+      base.CopyDatabaseValuesTo(target);
+      target.DirectUrl= this.DirectUrl;
 			target.DirectUrlExpiry = this.DirectUrlExpiry;
 			target.Width = this.Width;
 			target.Height = this.Height;

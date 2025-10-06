@@ -236,6 +236,29 @@ public class FileSystemController : Controller
     return View("FolderSettings", await BuildViewModel(viewModel, true));
   }
 
+  /// <summary>
+  /// Show the folder or file meta-data UI
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <param name="path"></param>
+  /// <returns></returns>
+  [HttpPost]
+  public async Task<ActionResult> EditMetaData(ViewModels.FileSystem viewModel, Guid folderId, Guid fileId)
+  {
+    viewModel = await BuildViewModel(viewModel, true);
+    
+    if (folderId != Guid.Empty)
+    {
+      viewModel.SelectedItem = await this.FileSystemManager.GetFolder(this.Context.Site, folderId);
+    }
+    else if (fileId != Guid.Empty)
+    {
+      viewModel.SelectedItem = await this.FileSystemManager.GetFile(this.Context.Site, fileId);
+    }
+
+    return View("MetaData", viewModel);
+  }
+
   [HttpPost]
   public async Task<ActionResult> AddFolderPermissionRole(ViewModels.FileSystem viewModel)
   {
@@ -282,6 +305,30 @@ public class FileSystemController : Controller
 
     await this.FileSystemManager.SaveFolder(this.Context.Site, folder);
     await this.FileSystemManager.SaveFolderPermissions(this.Context.Site, folder);
+
+    return await Navigate(new(), viewModel.Folder.Id, Guid.Empty);
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> SaveFolderMetaData(ViewModels.FileSystem viewModel)
+  {
+    Folder folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedItem.Id);
+    
+    folder.Description = viewModel.SelectedItem.Description;
+
+    await this.FileSystemManager.SaveFolder(this.Context.Site, folder);
+
+    return await Navigate(new(), viewModel.Folder.Id, Guid.Empty);
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> SaveFileMetaData(ViewModels.FileSystem viewModel)
+  {
+    Abstractions.Models.FileSystem.File file = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedItem.Id);
+
+    file.Description = viewModel.SelectedItem.Description;
+
+    await this.FileSystemManager.SaveFile(this.Context.Site, file);
 
     return await Navigate(new(), viewModel.Folder.Id, Guid.Empty);
   }

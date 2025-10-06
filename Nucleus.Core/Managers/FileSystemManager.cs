@@ -974,7 +974,18 @@ public class FileSystemManager : IFileSystemManager
 		}
 	}
 
-	public async Task<File> SaveFile(Site site, string providerName, string parentPath, string newFileName, System.IO.Stream content, Boolean overwrite)
+  public async Task SaveFile(Site site, File file)
+  {
+    using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
+    {
+      await dataProvider.SaveFile(site, file);
+    }
+    this.CacheManager.FileCache().Remove(file.Id);
+    this.CacheManager.FilePathCache().Remove(FileSystemCachePath(site, file.Provider, file.Path));
+  }
+
+
+  public async Task<File> SaveFile(Site site, string providerName, string parentPath, string newFileName, System.IO.Stream content, Boolean overwrite)
 	{
     parentPath = NormalizePath(parentPath);
 

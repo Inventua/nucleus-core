@@ -113,7 +113,7 @@
     {
       @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.PagingControl), new { model = @Model.PagingSettings, propertyName = nameof(Model.PagingSettings) })
 
-      <div class="overflow-auto">
+      <div data-track-scroll="items-list" class="overflow-auto">
         <table class="nucleus-file-system-table table table-sm table-sticky-headers">
           <thead>
             <tr>
@@ -136,14 +136,16 @@
                       @Html.CheckBoxFor(model => Model.Folders[folderCount].IsSelected, new { @class = "nucleus-filesystem-folderselector" })
                     }
                     @Html.HiddenFor(model => Model.Folders[folderCount].Id)
-                    @Html.AreaActionLink(Model.Folders[folderCount].Name, "Index", "FileSystem", "Admin", new { folderId = @Model.Folders[folderCount].Id }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage" })
+                    @Html.AreaActionLink(Model.Folders[folderCount].Name, "Index", "FileSystem", "Admin", new { folderId = @Model.Folders[folderCount].Id }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage", @title = Model.Folders[folderCount].Description })
                   </label>
                 </td>
                 <td class="file-type">Folder</td>
                 <td class="file-modified-date">@Model.Folders[folderCount].DateModified.FormatDate(this.Context.Request.GetUserTimeZone())</td>
                 <td class="file-size" />
                 <td class="file-dimensions" />
-                <td></td>
+                <td>
+                  <button type="submit" class="nucleus-material-icon outline btn btn-none me-1" title="Edit Folder Properties" formaction="@Url.AreaAction("EditMetaData", "FileSystem", "Admin", new { @folderid = Model.Folders[folderCount].Id })" data-target="#filesystem-metadata">&#xf395;</button>
+                </td>
               </tr>
             }
 
@@ -154,7 +156,7 @@
                 <td class="@(isRecent ? "fw-bold" : "")@(Model.SelectedFileId == Model.Files[fileCount].Id ? "fw-bold text-primary selected-file" : "")">
                   <label>
                     @Html.CheckBoxFor(model => Model.Files[fileCount].IsSelected, new { @class = "nucleus-filesystem-fileselector" })
-                    @Model.Files[fileCount].Name
+                    <span title="@Model.Files[fileCount].Description">@Model.Files[fileCount].Name</span>
                     @Html.HiddenFor(model => Model.Files[fileCount].Id)
                   </label>
                 </td>
@@ -169,6 +171,7 @@
                 </td>
                 <td class="w-min-fit-content">
                   <div class="d-flex align-items-center gap-2">
+                    <button type="submit" class="nucleus-material-icon outline btn btn-none me-1" title="Edit File Properties" formaction="@Url.AreaAction("EditMetaData", "FileSystem", "Admin", new { @fileid = Model.Files[fileCount].Id })" data-target="#filesystem-metadata">&#xe873;</button>
                     <div class="file-url d-none">@Url.GetAbsoluteUri(Url.FileLink(Model.Files[fileCount]))</div>
                     <a class="float-end nucleus-material-icon btn btn-none ms-1" title="View" href="@Url.AreaAction("ViewFile", "FileSystem", "Admin", new { @id = Model.Files[fileCount].Id })" data-target="#filesystem-file-viewer">&#xe5d0;</a>
                   </div>
@@ -183,6 +186,7 @@
 
   <Modal id="filesystem-search-results"></Modal>
   <Modal id="filesystem-file-viewer"></Modal>
+  <Modal id="filesystem-metadata"></Modal>
 </div>
 
 <script>

@@ -1,0 +1,22 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.32",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "Folders",
+        "name": "Description",
+        "clrType": "string",
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "Files",
+        "name": "Description",
+        "clrType": "string",
+        "isnullable": true
+      }
+    }
+  ]
+}

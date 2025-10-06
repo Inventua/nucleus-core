@@ -1,22 +1,21 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace Nucleus.Abstractions.Models.FileSystem
 {
-	/// <summary>
-	/// Specifies whether the file system item is a folder or file
-	/// </summary>
-	public enum ItemTypes
-	{
-		/// <summary>
-		/// Specifies that the file system item is a folder
-		/// </summary>
-		Folder=0,
-		/// <summary>
-		/// Specifies that the file system item is a file
-		/// </summary>
-		File = 1
-	}
+	///// <summary>
+	///// Specifies whether the file system item is a folder or file
+	///// </summary>
+	//public enum ItemTypes
+	//{
+	//	/// <summary>
+	//	/// Specifies that the file system item is a folder
+	//	/// </summary>
+	//	Folder=0,
+	//	/// <summary>
+	//	/// Specifies that the file system item is a file
+	//	/// </summary>
+	//	File = 1
+	//}
 
 	/// <summary>
 	/// Represents an item (file or folder) stored in a file system.
@@ -27,8 +26,6 @@ namespace Nucleus.Abstractions.Models.FileSystem
 		/// Id of database reference for the file system item
 		/// </summary>
 		public Guid Id { get; set; }
-
-//		public Guid SiteId { get; set; }
 
 		/// <summary>
 		/// Gets or sets whether the user has selected this item on-screen.
@@ -56,10 +53,15 @@ namespace Nucleus.Abstractions.Models.FileSystem
 		/// </summary>
 		public string Name { get; set; }
 
-		/// <summary>
-		/// Last modified date.
+    /// <summary>
+		/// User-specified description of the file system item.
 		/// </summary>
-		public DateTime DateModified { get; set; }
+		public string Description { get; set; }
+
+    /// <summary>
+    /// Last modified date.
+    /// </summary>
+    public DateTime DateModified { get; set; }
 
 		/// <summary>
 		/// Capabilities of the file system item.
@@ -69,5 +71,17 @@ namespace Nucleus.Abstractions.Models.FileSystem
 		/// returns an object which specifies which operations are available.
 		/// </remarks>
 		public FileSystemItemCapabilities Capabilities { get; set; }
-	}
+
+    /// <summary>
+		/// Data for folder and file items ares retrieved from the database, AND from the file system.  This function "merges" a Folder/File
+		/// object which has been retrieved from the file system with one from the database by copying the fields that are only
+		/// present in the database (that is, can't be retrieved from the file system).
+		/// </summary>
+		/// <param name="target"></param>
+    public void CopyDatabaseValuesTo(FileSystemItem target)
+    {
+      target.Id = this.Id;
+      target.Description = this.Description;
+    }
+  }
 }

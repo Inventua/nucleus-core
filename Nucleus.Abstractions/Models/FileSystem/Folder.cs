@@ -111,7 +111,7 @@ namespace Nucleus.Abstractions.Models.FileSystem
 		/// <param name="target"></param>
 		public void CopyDatabaseValuesTo(Folder target)
 		{
-			target.Id = this.Id;
+      base.CopyDatabaseValuesTo(target);
 			target.IncludeInSearch = this.IncludeInSearch;
 			target.Permissions = this.Permissions;
 		}

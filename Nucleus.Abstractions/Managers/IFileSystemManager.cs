@@ -222,7 +222,7 @@ public interface IFileSystemManager
   public Task RenameFile(Site site, File file, string newName);
 
   /// <summary>
-  /// Save a file.
+  /// Save a new file.
   /// </summary>
   /// <param name="site"></param>
   /// <param name="providerKey"></param>
@@ -232,6 +232,14 @@ public interface IFileSystemManager
   /// <param name="overwrite"></param>
   /// <returns></returns>
   public Task<File> SaveFile(Site site, string providerKey, string parentPath, string newFileName, System.IO.Stream content, Boolean overwrite);
+
+  /// <summary>
+  /// Update the meta-data for an existing file.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="file"></param>
+  /// <returns></returns>
+  public Task SaveFile(Site site, File file);
 
   /// <summary>
   /// Refresh the properties of a file.

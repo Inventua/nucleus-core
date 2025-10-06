@@ -1124,6 +1124,16 @@ function _Page()
             passwords[index] = new Object({ name: element.prop('name'), value: element.val() });
           });
 
+          // keep scroll positions
+          var scrollPositions = new Array();
+          if (_isSessionStorageAvailable())
+          {
+            target.find('[data-track-scroll]').each(function (index, element)
+            {
+              scrollPositions.push({ key: jQuery(element).attr('data-track-scroll'), position: jQuery(element).scrollTop().toString() });
+            });
+          }
+
           // write new content
           target
             .empty()
@@ -1136,6 +1146,22 @@ function _Page()
             target.find('input[type=password][name="' + passwords[index].name + '"]').val(passwords[index].value);
           });
 
+          // restore scroll positions
+          if (scrollPositions.length !== 0)
+          {
+            try
+            {
+              scrollPositions.forEach(item =>
+              {
+                var element = jQuery.find('[data-track-scroll="' + item.key + '"]');
+                if (element.length !== 0)
+                {
+                  jQuery(element)[0].scrollTop = item.position;
+                }
+              });
+            }
+            catch (ex) { } // suppress error
+          }
           passwords = null;
         }
       }

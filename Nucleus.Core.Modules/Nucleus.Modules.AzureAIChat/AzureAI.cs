@@ -12,6 +12,7 @@ using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Modules.AzureAIChat.Models;
 using OpenAI.Chat;
+using Azure.Search.Documents;
 
 namespace Nucleus.Modules.AzureAIChat;
 
@@ -30,8 +31,15 @@ public class AzureAI
   private readonly char[] MARKDOWN_CHARACTERS = ['#', '*', '-'];
   private readonly char[] HTML_CHARACTERS = ['>', '<'];
 
+  private readonly string PROMPT_INSTRUCTIONS =
+    @"At the end of your response please generate a conclusion, encapsulated in <div class=""conclusion""></div> tags:
+    - if you include a summary, make it brief and wrap it in <p> tags 
+    - followed by a newline
+    - a heading ""More Information""
+    - followed by a newline
+    - suggest up to 3 follow up questions, formatted as a markdown unordered list. Phrase the questions in the form they should be asked of you. ";
   private readonly JsonSerializerOptions JsonSerializerOptions = BuildSerializerOptions();
-    
+
   public AzureAI(Site site, Models.Settings settings)
   {
     this.Site = site;
@@ -79,27 +87,49 @@ public class AzureAI
         }
       }
 
-      messages.Insert(0, new SystemChatMessage(this.Settings.OpenAIRoleInfo));
+      messages.Insert(0, new SystemChatMessage(this.Settings.OpenAIRoleInfo + PROMPT_INSTRUCTIONS));
       messages.Add(new UserChatMessage(question));
 
       OpenAI.Chat.ChatCompletion completion = await this.GetCompletion(messages, BuildChatOptions());
-      
+
       switch (completion.FinishReason)
       {
         case ChatFinishReason.Stop:
           messages.Add(new AssistantChatMessage(completion));
-          break;
+          return await this.ParseContent(question, completion);
+
         case ChatFinishReason.Length:
-          break;
+          return new()
+          {
+            Question = question,
+            Answer = "Error: The conversation was too long for the context window.",
+            IsError = true
+          };
+
         case ChatFinishReason.ContentFilter:
-          break;
-        case ChatFinishReason.ToolCalls:          
-          break;
-        case ChatFinishReason.FunctionCall:
-          break;
+          return new()
+          {
+            Question = question,
+            Answer = "Error: The content was filtered due to policy violations.",
+            IsError = true
+          };
+
+        // These cases are only relevant if tools or functions are used.
+        //case ChatFinishReason.ToolCalls:          
+        //  break;
+
+        //case ChatFinishReason.FunctionCall:
+        //  break;
+
+        default:
+          return new()
+          {
+            Question = question,
+            Answer = $"Error: Unexpected finish reason {completion.FinishReason}.",
+            IsError = true
+          };
       }
 
-      return this.ParseContent(question, completion);      
     }
     catch (ClientResultException ex)
     {
@@ -161,14 +191,14 @@ public class AzureAI
       }
     }
   }
-    
+
   private async Task<ChatCompletion> HandleToolResponse<T>(ChatCompletion originalCompletion, List<ChatMessage> messages, ChatToolCall call, T response)
   {
     ChatCompletion newCompletion;
 
     messages.Add(new AssistantChatMessage(originalCompletion));
 
-    
+
 
     messages.Add(new ToolChatMessage(call.Id, System.Text.Json.JsonSerializer.Serialize(response, this.JsonSerializerOptions) ?? "no data"));
 
@@ -186,11 +216,11 @@ public class AzureAI
   /// <param name="question"></param>
   /// <param name="completion"></param>
   /// <returns></returns>
-  private ChatItem ParseContent(string question, ChatCompletion completion)
+  private async Task<ChatItem> ParseContent(string question, ChatCompletion completion)
   {
     ChatMessageContext messageContext = completion.GetMessageContext();
-    List<ChatCitation> originalCitations = messageContext?.Citations?.ToList() ?? [];
-    List<ChatCitation> referencedCitations = [];
+    List<Azure.AI.OpenAI.Chat.ChatCitation> originalCitations = messageContext?.Citations?.ToList() ?? [];
+    List<Azure.AI.OpenAI.Chat.ChatCitation> referencedCitations = [];
 
     string answer = "";
 
@@ -204,7 +234,7 @@ public class AzureAI
         {
           if (originalCitations.Count >= originalCitationIndex)
           {
-            ChatCitation referencedCitation = FindBestCitation(originalCitationIndex, originalCitations);
+            Azure.AI.OpenAI.Chat.ChatCitation referencedCitation = FindBestCitation(originalCitationIndex, originalCitations);
 
             if (referencedCitation != null)
             {
@@ -232,13 +262,25 @@ public class AzureAI
       // run through the [docN] instances again, and replace with a <a> element
       for (int citationIndex = 0; citationIndex < referencedCitations.Count; citationIndex++)
       {
-        ChatCitation referencedCitation = referencedCitations[citationIndex];
+        Azure.AI.OpenAI.Chat.ChatCitation referencedCitation = referencedCitations[citationIndex];
         string link = $"<a href='{referencedCitation.Url}' class='citation-reference' target='_blank' title='{referencedCitation.Title}'>{citationIndex + 1}</a>";
 
         text = text.Replace($"[doc{citationIndex}]", link);
       }
 
       answer += text;
+
+
+
+      // turn rendered SVG into actual SVG
+      // <code class="language-svg">
+      MatchCollection svgMatches = Regex.Matches(text, @"<pre><code class=""language-svg"">(?<svg>.*)<\/code><\/pre>", RegexOptions.Singleline);
+      foreach (Match match in svgMatches.OfType<Match>().Where(match => match.Success))
+      {
+        string svgMarkup = match.Groups["svg"].Value;
+        svgMarkup = $"<div class='svg-image'>{System.Net.WebUtility.HtmlDecode(svgMarkup)}</div>";
+        answer = answer.Replace(match.Value, svgMarkup);
+      }
     }
 
     List<string> intents = [];
@@ -246,7 +288,7 @@ public class AzureAI
     {
       try
       {
-        intents = System.Text.Json.JsonSerializer.Deserialize<List<string>>(messageContext.Intent);
+        intents = JsonSerializer.Deserialize<List<string>>(messageContext.Intent);
       }
       catch (Exception)
       {
@@ -260,15 +302,59 @@ public class AzureAI
       DateTime = completion.CreatedAt,
       Question = question,
       Answer = answer,
-      Citations = referencedCitations,
-      Intents = intents
+      Citations = await EnrichCitations(referencedCitations),
+      Intents = intents,
+      InputTokensCount = completion.Usage.InputTokenCount,
+      OutputTokensCount = completion.Usage.OutputTokenCount
     };
 
   }
 
-  private static ChatCitation FindBestCitation(int citationIndex, List<ChatCitation> originalCitations)
+  private async Task<List<Models.ChatCitation>> EnrichCitations(List<Azure.AI.OpenAI.Chat.ChatCitation> referencedCitations)
   {
-    ChatCitation referencedCitation;
+    List<Models.ChatCitation> results = [];
+
+    foreach (var citation in referencedCitations)
+    {
+      results.Add(await EnrichCitation(citation));
+    }
+
+    return results;
+  }
+
+  private async Task<Models.ChatCitation> EnrichCitation(Azure.AI.OpenAI.Chat.ChatCitation chatCitation)
+  {
+    Models.ChatCitation result = new(chatCitation.Content, chatCitation.Title, chatCitation.Url, chatCitation.FilePath, chatCitation.ChunkId, chatCitation.RerankScore);
+
+    if (!String.IsNullOrEmpty(result.Id))
+    {
+      Azure.Search.Documents.SearchClient client = new
+        (
+          endpoint: new Uri(this.Settings.AzureSearchServiceUrl),
+          indexName: this.Settings.AzureSearchIndexName,
+          credential: new AzureKeyCredential(Models.Settings.DecryptApiKey(this.Site, this.Settings.AzureSearchEncryptedApiKey))
+        );
+
+      Response<AzureSearchDocument> response = await client.GetDocumentAsync<AzureSearchDocument>(result.Id);
+
+      if (response != null)
+      {
+        string categories = string.Join(',', response.Value.Categories);
+        if (!String.IsNullOrEmpty(categories))
+        {
+          result.Title = $"{chatCitation.Title} ({categories})";
+        }
+
+        result.SourceId = $"{response.Value.Scope}:{response.Value.SourceId}";
+      }
+    }
+
+    return result;
+  }
+
+  private static Azure.AI.OpenAI.Chat.ChatCitation FindBestCitation(int citationIndex, List<Azure.AI.OpenAI.Chat.ChatCitation> originalCitations)
+  {
+    Azure.AI.OpenAI.Chat.ChatCitation referencedCitation;
 
     if (originalCitations[citationIndex - 1].Url == null)
     {
@@ -290,7 +376,7 @@ public class AzureAI
     return referencedCitation;
   }
 
-  private static int TryAddReferencedCitation(ChatCitation referencedCitation, List<ChatCitation> referencedCitations)
+  private static int TryAddReferencedCitation(Azure.AI.OpenAI.Chat.ChatCitation referencedCitation, List<Azure.AI.OpenAI.Chat.ChatCitation> referencedCitations)
   {
     if (!referencedCitations.Any(citation => citation.Url == referencedCitation.Url))
     {
@@ -395,7 +481,7 @@ public class AzureAI
       TopNDocuments = this.Settings.OpenAITopNDocuments,
       InScope = this.Settings.OpenAIInScopeOnly,
       AllowPartialResults = false,
-      
+
       // this (OutputContextFlags) causes an InvalidOperationException "The requested operation requires an element of type 'Object', but the target element has type 'Array'. This
       // is presumably a deserialization bug in the client library, which should get fixed at some point.
       //OutputContextFlags = DataSourceOutputContextFlags.Intent | DataSourceOutputContextFlags.Citations | DataSourceOutputContextFlags.AllRetrievedDocuments,

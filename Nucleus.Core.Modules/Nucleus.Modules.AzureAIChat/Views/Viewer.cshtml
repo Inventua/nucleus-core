@@ -11,10 +11,10 @@
   <div class="d-flex gap-2 align-items-center mb-2">
     @Html.TextBoxFor(model => model.Question, new { @class = "chat-question flex-1", @placeholder = "message", @type = "search" })
     <button type="button" class="btn btn-secondary btn-clear">Clear</button>
-    <button type="submit" class="btn btn-primary nucleus-show-progress nucleus-show-progress-after" data-target=".azure-ai-chat .next-answer">Go</button>
+    <button type="submit" class="btn btn-primary nucleus-show-progress nucleus-show-progress-after btn-go" data-target=".azure-ai-chat .next-answer">Go</button>
   </div>
 
-  <div class="answers scrollable">
+  <div class="chat-answer scrollable">
   </div>
 
   <div class="next-answer" />

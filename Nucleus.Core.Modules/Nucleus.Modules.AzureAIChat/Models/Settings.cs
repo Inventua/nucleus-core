@@ -25,6 +25,9 @@ public class Settings
 
   internal const string SITESETTING_OPENAI_TOP_N_DOCUMENTS = "azureopenai:chat-top-n-documents";
   internal const string SITESETTING_OPENAI_INSCOPE_ONLY = "azureopenai:chat-in-scope-only";
+  
+  internal const string SITESETTING_OPENAI_SHOW_USAGE = "azureopenai:chat-show-usage";
+
 
   // settings that are shared with Nucleus.Extensions.AzureSearch
   internal const string SITESETTING_AZURE_SEARCH_SERVICE_URL = "azuresearch:server-url";
@@ -41,6 +44,8 @@ public class Settings
   public string OpenAIChatModelDeploymentName { get; set; }
 
   public Boolean OpenAIInScopeOnly { get; set; } = true;
+
+  public Boolean ShowUsage { get; set; } = false;
 
   public int OpenAITopNDocuments { get; set; } = 8;
   
@@ -154,6 +159,7 @@ public class Settings
     this.OpenAIFrequencyPenalty = module.ModuleSettings.Get(SITESETTING_OPENAI_FREQUENCY_PENALTY, this.OpenAIFrequencyPenalty);
     this.OpenAIPresencePenalty = module.ModuleSettings.Get(SITESETTING_OPENAI_PRESENCE_PENALTY, this.OpenAIPresencePenalty);
 
+    this.ShowUsage = module.ModuleSettings.Get(SITESETTING_OPENAI_SHOW_USAGE, this.ShowUsage);
   }
 
   public void SetModuleSettings(PageModule module)
@@ -177,6 +183,8 @@ public class Settings
 
     module.ModuleSettings.Set(SITESETTING_OPENAI_FREQUENCY_PENALTY, this.OpenAIFrequencyPenalty);
     module.ModuleSettings.Set(SITESETTING_OPENAI_PRESENCE_PENALTY, this.OpenAIPresencePenalty);
+
+    module.ModuleSettings.Set(SITESETTING_OPENAI_SHOW_USAGE, this.ShowUsage);
   }
 
   public static string EncryptApiKey(Site site, string apiKey)

@@ -59,6 +59,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
+		<PackageReference Include="Azure.Search.Documents" Version="11.6.1" />
 		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.5-alpha-1.6" />
 		<PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.5-alpha-1.6" />
 		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.5-alpha-1.6" />

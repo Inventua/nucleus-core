@@ -27,6 +27,7 @@ public class AzureAIChatViewerController : Controller
   }
 
   [HttpPost]
+  [IgnoreAntiforgeryToken]
   public async Task<ActionResult> Chat(ViewModels.Viewer viewModel)
   {
     if (string.IsNullOrEmpty(viewModel.Question))

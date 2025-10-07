@@ -25,7 +25,7 @@ namespace Nucleus.ViewFeatures.HtmlContent
       outputBuilder.AddCssClass("d-flex gap-1 nucleus-range");
 
       TagBuilder rangeBuilder = new("input");
-			rangeBuilder.Attributes.Add("id", $"{propertyId}_range");
+			//rangeBuilder.Attributes.Add("id", $"{propertyId}_range");
 			//rangeBuilder.Attributes.Add("name", propertyName);
 
 			rangeBuilder.Attributes.Add("type", "range");
@@ -36,7 +36,8 @@ namespace Nucleus.ViewFeatures.HtmlContent
 			rangeBuilder.Attributes.Add("value", value.ToString());
 			rangeBuilder.Attributes.Add("title", value.ToString());
 
-			rangeBuilder.Attributes.Add("onchange", $"jQuery(this).attr('title', jQuery(this).val()); jQuery('#{propertyId}').val(jQuery(this).val());");
+      // Client-side javascript moved to /Resources/js/jquery-rangefor.js
+      //rangeBuilder.Attributes.Add("onchange", $"jQuery(this).attr('title', jQuery(this).val()); jQuery('#{propertyId}').val(jQuery(this).val());");
       rangeBuilder.AddCssClass("flex-1");
 
       TagBuilder textboxBuilder = new("input");
@@ -51,9 +52,10 @@ namespace Nucleus.ViewFeatures.HtmlContent
       textboxBuilder.Attributes.Add("size", max.ToString("0").Length.ToString());
       textboxBuilder.Attributes.Add("value", value.ToString());
 
+      // Client-side javascript moved to /Resources/js/jquery-rangefor.js
       // setting the text box value to the range control value after setting the range control serves to "round" the value to 
       // the "step" value of the range, and also enforces the max/min.
-      textboxBuilder.Attributes.Add("onchange", $"jQuery('#{propertyId}_range').val(jQuery(this).val()); jQuery(this).val(jQuery('#{propertyId}_range').val());");
+      //textboxBuilder.Attributes.Add("onchange", $"jQuery('#{propertyId}_range').val(jQuery(this).val()); jQuery(this).val(jQuery('#{propertyId}_range').val());");
 
       outputBuilder.MergeAttributes(htmlAttributes);
 

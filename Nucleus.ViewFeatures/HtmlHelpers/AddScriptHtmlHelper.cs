@@ -54,6 +54,11 @@ public static class AddScriptHtmlHelper
     NUCLEUS_TOGGLESWITCH = 60,
 
     /// <summary>
+    /// Nucleus RangeFor control script.
+    /// </summary>
+    NUCLEUS_RANGEFOR = 61,
+
+    /// <summary>
     /// Nucleus inline editing controls script.
     /// </summary>
     NUCLEUS_EDITMODE = 70,
@@ -120,6 +125,7 @@ public static class AddScriptHtmlHelper
   private const string WELLKNOWN_NUCLEUS_PAGELIST = "~/Resources/js/jquery-pagelist.js";
   private const string WELLKNOWN_NUCLEUS_ADMIN = "~/Resources/js/nucleus-admin.js";
   private const string WELLKNOWN_NUCLEUS_TOGGLESWITCH = "~/Resources/js/jquery-toggleswitch.js";
+  private const string WELLKNOWN_NUCLEUS_RANGEFOR = "~/Resources/js/jquery-rangefor.js";
   private const string WELLKNOWN_NUCLEUS_EDITMODE = "~/Resources/js/nucleus-editmode.js";
 
   // when we use a new monaco version, paths must also be updated in:
@@ -163,6 +169,9 @@ public static class AddScriptHtmlHelper
         break;
       case WellKnownScripts.NUCLEUS_TOGGLESWITCH:
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_TOGGLESWITCH);
+        break;
+      case WellKnownScripts.NUCLEUS_RANGEFOR:
+        AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_RANGEFOR);
         break;
       case WellKnownScripts.NUCLEUS_EDITMODE:
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_EDITMODE);

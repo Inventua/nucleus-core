@@ -31,13 +31,14 @@ namespace Nucleus.ViewFeatures.HtmlHelpers
     /// <typeparam name="TProperty"></typeparam>
     /// <returns></returns>
 		public static IHtmlContent RangeFor<TModel, TProperty>(this IHtmlHelper<TModel> htmlHelper, Expression<Func<TModel, TProperty>> expression, double min, double max, double step, object htmlAttributes)
-		{
-		
+		{		
 			ModelExpressionProvider provider = htmlHelper.ViewContext.HttpContext.RequestServices.GetService<ModelExpressionProvider>();
 			ModelExpression modelExpression = provider.CreateModelExpression(htmlHelper.ViewData, expression);
 			double value = modelExpression.Model == null ? 0 : Convert.ToDouble(modelExpression.Model);
 			
-			return Nucleus.ViewFeatures.HtmlContent.Range.Build(htmlHelper.ViewContext, htmlHelper.IdFor(expression), htmlHelper.NameFor(expression), min, max, step, value, htmlAttributes);
+      htmlHelper.AddScript(AddScriptHtmlHelper.WellKnownScripts.NUCLEUS_RANGEFOR);
+
+      return Nucleus.ViewFeatures.HtmlContent.Range.Build(htmlHelper.ViewContext, htmlHelper.IdFor(expression), htmlHelper.NameFor(expression), min, max, step, value, htmlAttributes);
 		}
 
 		/// <summary>
@@ -58,7 +59,9 @@ namespace Nucleus.ViewFeatures.HtmlHelpers
 			ModelExpression modelExpression = provider.CreateModelExpression(htmlHelper.ViewData, expression);
 			double value = modelExpression.Model == null ? 0 : Convert.ToDouble(modelExpression.Model);
 
-			return Nucleus.ViewFeatures.HtmlContent.Range.Build(htmlHelper.ViewContext, htmlHelper.IdFor(expression), htmlHelper.NameFor(expression), min, max, step, value, null);
+      htmlHelper.AddScript(AddScriptHtmlHelper.WellKnownScripts.NUCLEUS_RANGEFOR);
+
+      return Nucleus.ViewFeatures.HtmlContent.Range.Build(htmlHelper.ViewContext, htmlHelper.IdFor(expression), htmlHelper.NameFor(expression), min, max, step, value, null);
 		}
 
 	}

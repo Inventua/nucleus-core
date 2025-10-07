@@ -329,10 +329,10 @@ public class AzureSearchSettingsController : Controller
 
       try
       {
-        searchIndex = await request.GetIndex();
         viewModel.SearchIndexes = (await request.ListIndexes(this.Context.Site))
           .Select(index => index.Name)
           .ToList();
+        searchIndex = await request.GetIndex();
       }
       catch (AggregateException ex)
       {

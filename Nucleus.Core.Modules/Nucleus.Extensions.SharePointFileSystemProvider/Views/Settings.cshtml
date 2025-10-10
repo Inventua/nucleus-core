@@ -1,0 +1,24 @@
+﻿@model Nucleus.Extensions.SharePointFileSystemProvider.ViewModels.Settings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Abstractions.Models
+@Html.AddStyle("~#/settings.css")
+<h1 class="nucleus-modal-caption">Settings</h1>
+@using (Html.BeginNucleusForm("SaveSettings", "SharePointFileSystemProviderSettingsController", "SharePointFileSystemProvider", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+{
+  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+		<div class="nucleus-flex-fields">
+			@*<SettingsControl caption="Categories List" helptext="Select the list to use for categories for this module instance.  Lists are managed in the Nucleus Lists manager.">
+					@Html.DropDownListFor(model => model.CategoryList.Id, new SelectList(Model.Lists, "Id", "Name"), "(not selected)")
+				</SettingsControl>
+				<SettingsControl caption="Layout" helptext="Display layout.">
+					@Html.DropDownListFor(model => model.Layout, new SelectList(Model.Layouts))
+				</SettingsControl>*@
+		</div>
+	</fieldset>
+
+	<div class="nucleus-form-buttonrow">
+    @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveSettings", "SharePointFileSystemProviderSettingsController", "SharePointFileSystemProvider"), new { })
+	</div>
+}

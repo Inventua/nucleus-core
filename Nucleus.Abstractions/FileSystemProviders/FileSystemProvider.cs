@@ -15,12 +15,18 @@ namespace Nucleus.Abstractions.FileSystemProviders
 		/// </summary>
 		public string Key { get; set; }
 
-		/// <summary>
-		/// Sets the configuration for this instance.
-		/// </summary>
-		/// <param name="configSection"></param>
-		/// <param name="HomeDirectory"></param>
-		public abstract void Configure(IConfigurationSection configSection, string HomeDirectory);
+    /// <summary>
+    /// File system provider capabilities. Most file system providers will support all capabilities, but implementations can set this property in
+    /// their constructor to indicate that some capabilities are not supported.
+    /// </summary>
+    public Capabilities Capabilities { get; init; } = new ();
+
+    /// <summary>
+    /// Sets the configuration for this instance.
+    /// </summary>
+    /// <param name="configSection"></param>
+    /// <param name="HomeDirectory"></param>
+    public abstract void Configure(IConfigurationSection configSection, string HomeDirectory);
 
     /// <summary>
     /// Get the root Uri for this file system provider.  This is used when preparing the Content-Security-Policy header,

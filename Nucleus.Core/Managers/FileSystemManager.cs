@@ -61,14 +61,14 @@ public class FileSystemManager : IFileSystemManager
 				// Get folder information from the file system
 				try
 				{
-					folder = RemoveSiteHomeDirectory(site, await fileSystemProvider.GetFolder(UseSiteHomeDirectory(site, path)));
+					folder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.GetFolder(UseSiteHomeDirectory(fileSystemProvider, site, path)));
 				}
 				catch (System.IO.FileNotFoundException)
 				{
 					// if the root folder was not found, try to create it
 					if (String.IsNullOrEmpty(path) || path == "\\" || path == "/")
 					{
-						folder = RemoveSiteHomeDirectory(site, await fileSystemProvider.CreateFolder("", UseSiteHomeDirectory(site, "")));
+						folder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.CreateFolder("", UseSiteHomeDirectory(fileSystemProvider, site, "")));
 					}
 				}
 
@@ -111,8 +111,8 @@ public class FileSystemManager : IFileSystemManager
 					newCacheEntry.Permissions = await this.PermissionsManager.ListPermissions(newCacheEntry.Id, Folder.URN);
 
 					FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, newCacheEntry.Provider);
-					Folder folder = await provider.GetFolder(UseSiteHomeDirectory(site, newCacheEntry.Path));
-					folder = RemoveSiteHomeDirectory(site, folder);
+					Folder folder = await provider.GetFolder(UseSiteHomeDirectory(provider, site, newCacheEntry.Path));
+					folder = RemoveSiteHomeDirectory(provider, site, folder);
 
 					newCacheEntry.CopyDatabaseValuesTo(folder);
 
@@ -125,8 +125,8 @@ public class FileSystemManager : IFileSystemManager
 						}
 						else
 						{
-							RemoveSiteHomeDirectory(site, folder.Parent);
-							Folder parent = RemoveSiteHomeDirectory(site, await dataProvider.GetFolder(site, folder.Provider, folder.Parent.Path));
+							RemoveSiteHomeDirectory(provider, site, folder.Parent);
+							Folder parent = RemoveSiteHomeDirectory(provider, site, await dataProvider.GetFolder(site, folder.Provider, folder.Parent.Path));
 							parent?.CopyDatabaseValuesTo(folder.Parent);
 						}
 					}
@@ -165,7 +165,8 @@ public class FileSystemManager : IFileSystemManager
 
 				if (databaseEntry != null)
 				{
-					File file = RemoveSiteHomeDirectory(site, await this.FileSystemProviderFactory.Get(site, databaseEntry.Provider).GetFile(UseSiteHomeDirectory(site, databaseEntry.Path)));
+          FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, databaseEntry.Provider);
+          File file = RemoveSiteHomeDirectory(fileSystemProvider, site, await this.FileSystemProviderFactory.Get(site, databaseEntry.Provider).GetFile(UseSiteHomeDirectory(fileSystemProvider, site, databaseEntry.Path)));
 					databaseEntry.CopyDatabaseValuesTo(file);
 
 					await GetDatabaseProperties(site, file.Parent);
@@ -211,8 +212,9 @@ public class FileSystemManager : IFileSystemManager
 		{
 			using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
 			{
-				// get file information from the file system
-				File file = RemoveSiteHomeDirectory(site, await this.FileSystemProviderFactory.Get(site, providerName).GetFile(UseSiteHomeDirectory(site, path)));
+        FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, providerName);
+        // get file information from the file system
+        File file = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.GetFile(UseSiteHomeDirectory(fileSystemProvider, site, path)));
 
 				if (file != null)
 				{
@@ -423,22 +425,22 @@ public class FileSystemManager : IFileSystemManager
 
     try
     {
-      rootFolder = await fileSystemProvider.GetFolder(UseSiteHomeDirectory(site, "/"));
+      rootFolder = await fileSystemProvider.GetFolder(UseSiteHomeDirectory(fileSystemProvider, site, "/"));
     }
     catch (System.IO.FileNotFoundException)
     {
       // if the root folder was not found, try to create it				
-      rootFolder = RemoveSiteHomeDirectory(site, await fileSystemProvider.CreateFolder("", UseSiteHomeDirectory(site, "")));
+      rootFolder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.CreateFolder("", UseSiteHomeDirectory(fileSystemProvider, site, "")));
     }
 
-    parentFolder = await fileSystemProvider.GetFolder(UseSiteHomeDirectory(site, parentPath));
+    parentFolder = await fileSystemProvider.GetFolder(UseSiteHomeDirectory(fileSystemProvider, site, parentPath));
     
 		if (!IsValidFolderName(parentFolder, newFolder, ref message))
 		{
 			throw new InvalidOperationException(message);
 		}
 
-		Folder result = RemoveSiteHomeDirectory(site, await fileSystemProvider.CreateFolder(UseSiteHomeDirectory(site, parentPath), newFolder));
+		Folder result = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.CreateFolder(UseSiteHomeDirectory(fileSystemProvider, site, parentPath), newFolder));
 
 		// SaveFolderPermissions creates a record in the database for the folder (a new folder doesn't have
 		// any permissions to save, but we do want to save the database record).
@@ -453,7 +455,7 @@ public class FileSystemManager : IFileSystemManager
 	public async Task DeleteFolder(Site site, Folder folder, Boolean recursive)
 	{
 		FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, folder.Provider);
-		await provider.DeleteFolder(UseSiteHomeDirectory(site, folder.Path), recursive);
+		await provider.DeleteFolder(UseSiteHomeDirectory(provider, site, folder.Path), recursive);
 
 		using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
 		{
@@ -475,7 +477,7 @@ public class FileSystemManager : IFileSystemManager
 	public async Task RenameFolder(Site site, Folder originalFolder, string newName)
 	{
 		FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, originalFolder.Provider);
-		Folder renamedFolder = RemoveSiteHomeDirectory(site, await fileSystemProvider.RenameFolder(UseSiteHomeDirectory(site, originalFolder.Path), newName));
+		Folder renamedFolder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.RenameFolder(UseSiteHomeDirectory(fileSystemProvider, site, originalFolder.Path), newName));
 		// renamedFolder won't have an ID, because the FileSystemProvider doesn't know anything about database entries
 		originalFolder.CopyDatabaseValuesTo(renamedFolder);
 
@@ -539,12 +541,12 @@ public class FileSystemManager : IFileSystemManager
 
 		try
 		{
-			folder = await provider.ListFolder(UseSiteHomeDirectory(site, existingFolder.Path), pattern);
+			folder = await provider.ListFolder(UseSiteHomeDirectory(provider, site, existingFolder.Path), pattern);
 		}
 		catch (System.IO.FileNotFoundException)
 		{
 			// if the folder was not found, try to create it				
-			folder = await provider.CreateFolder("", UseSiteHomeDirectory(site, existingFolder.Path));
+			folder = await provider.CreateFolder("", UseSiteHomeDirectory(provider, site, existingFolder.Path));
 		}
 
 		await GetDatabaseProperties(site, folder);
@@ -585,12 +587,12 @@ public class FileSystemManager : IFileSystemManager
 
 		try
 		{
-			folder = await provider.ListFolder(UseSiteHomeDirectory(site, existingFolder.Path), pattern);
+			folder = await provider.ListFolder(UseSiteHomeDirectory(provider, site, existingFolder.Path), pattern);
 		}
 		catch (System.IO.FileNotFoundException)
 		{
 			// if the folder was not found, try to create it				
-			folder = await provider.CreateFolder("", UseSiteHomeDirectory(site, existingFolder.Path));
+			folder = await provider.CreateFolder("", UseSiteHomeDirectory(provider, site, existingFolder.Path));
 		}
 
 		await GetDatabaseProperties(site, folder);
@@ -625,12 +627,12 @@ public class FileSystemManager : IFileSystemManager
 
 		try
 		{
-			folder = await provider.ListFolder(UseSiteHomeDirectory(site, existingFolder.Path), pattern);
+			folder = await provider.ListFolder(UseSiteHomeDirectory(provider, site, existingFolder.Path), pattern);
 		}
 		catch (System.IO.FileNotFoundException)
 		{
 			// if the folder was not found, try to create it				
-			folder = await provider.CreateFolder("", UseSiteHomeDirectory(site, existingFolder.Path));
+			folder = await provider.CreateFolder("", UseSiteHomeDirectory(provider, site, existingFolder.Path));
 		}
 
 		await GetDatabaseProperties(site, folder);
@@ -691,12 +693,12 @@ public class FileSystemManager : IFileSystemManager
 
 		try
 		{
-			folder = await provider.ListFolder(UseSiteHomeDirectory(site, existingFolder.Path), pattern);
+			folder = await provider.ListFolder(UseSiteHomeDirectory(provider, site, existingFolder.Path), pattern);
 		}
 		catch (System.IO.FileNotFoundException)
 		{
 			// if the folder was not found, try to create it				
-			folder = await provider.CreateFolder("", UseSiteHomeDirectory(site, existingFolder.Path));
+			folder = await provider.CreateFolder("", UseSiteHomeDirectory(provider, site, existingFolder.Path));
 		}
 
 		// we must get database properties for folders in order to retrieve permissions before calling CheckFolderPermission
@@ -780,7 +782,9 @@ public class FileSystemManager : IFileSystemManager
 	{
 		if (file == null) return null;
 
-		RemoveSiteHomeDirectory(site, file);
+    FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, file.Provider);
+
+    RemoveSiteHomeDirectory(fileSystemProvider, site, file);
 
 		File fileData = await this.GetFile(site, file.Provider, file.Path);
 		if (fileData != null)
@@ -806,7 +810,9 @@ public class FileSystemManager : IFileSystemManager
 
 		if (folder == null) return null;
 
-		RemoveSiteHomeDirectory(site, folder);
+    FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, folder.Provider);
+
+    RemoveSiteHomeDirectory(fileSystemProvider, site, folder);
 		Folder folderData = await this.GetFolder(site, folder.Provider, folder.Path);
 		if (folderData != null)
 		{
@@ -820,7 +826,7 @@ public class FileSystemManager : IFileSystemManager
 
 		foreach (Folder subFolder in folder.Folders)
 		{
-			RemoveSiteHomeDirectory(site, subFolder);
+			RemoveSiteHomeDirectory(fileSystemProvider, site, subFolder);
 
 			Folder databaseFolder = databaseFolders.Where(databaseFile => databaseFile.Path.Equals(subFolder.Path, StringComparison.OrdinalIgnoreCase))
 				.FirstOrDefault();
@@ -848,7 +854,7 @@ public class FileSystemManager : IFileSystemManager
 
 		foreach (File file in folder.Files)
 		{
-			RemoveSiteHomeDirectory(site, file);
+			RemoveSiteHomeDirectory(fileSystemProvider, site, file);
 
 			File databaseFile = databaseFiles.Where(databaseFile => databaseFile.Path.Equals(file.Path, StringComparison.OrdinalIgnoreCase))
 				.FirstOrDefault();
@@ -886,7 +892,7 @@ public class FileSystemManager : IFileSystemManager
 
 		DateTime expiresOn = DateTime.UtcNow.AddDays(30);
 		FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, file.Provider);
-		System.Uri directUrl = await provider.GetFileDirectUrl(UseSiteHomeDirectory(site, file.Path), expiresOn);
+		System.Uri directUrl = await provider.GetFileDirectUrl(UseSiteHomeDirectory(provider, site, file.Path), expiresOn);
 
 		if (directUrl != null)
 		{
@@ -905,7 +911,7 @@ public class FileSystemManager : IFileSystemManager
 	public async Task<System.IO.Stream> GetFileContents(Site site, File file)
 	{
 		FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, file.Provider);
-		return await provider.GetFileContents(UseSiteHomeDirectory(site, file.Path));
+		return await provider.GetFileContents(UseSiteHomeDirectory(provider, site, file.Path));
 	}
 
 	public async Task DeleteFile(Site site, File file)
@@ -913,7 +919,7 @@ public class FileSystemManager : IFileSystemManager
 		FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, file.Provider);
 		//Folder parentFolder = await provider.GetFolder(UseSiteHomeDirectory(site, file.Parent.Path));
 		Folder parentFolder = await this.GetFolder(site, file.Provider, file.Parent?.Path);
-		await provider.DeleteFile(UseSiteHomeDirectory(site, file.Path));
+		await provider.DeleteFile(UseSiteHomeDirectory(provider, site, file.Path));
 
 		using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
 		{
@@ -946,7 +952,7 @@ public class FileSystemManager : IFileSystemManager
 			throw new InvalidOperationException("Changing the file extension is not allowed.");
 		}
 
-		File newfile = RemoveSiteHomeDirectory(site, await provider.RenameFile(UseSiteHomeDirectory(site, file.Path), newName));
+		File newfile = RemoveSiteHomeDirectory(provider, site, await provider.RenameFile(UseSiteHomeDirectory(provider, site, file.Path), newName));
 
 		using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
 		{
@@ -966,9 +972,11 @@ public class FileSystemManager : IFileSystemManager
 
 	public async Task<Folder> SaveFolder(Site site, Folder folder)
 	{
-		using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
+    FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, folder.Provider);
+
+    using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
 		{
-			folder = await dataProvider.SaveFolder(site, RemoveSiteHomeDirectory(site, folder));
+			folder = await dataProvider.SaveFolder(site, RemoveSiteHomeDirectory(fileSystemProvider, site, folder));
 
 			this.CacheManager.FolderCache().Remove(folder.Id);
 			this.CacheManager.FolderPathCache().Remove(FileSystemCachePath(site, folder.Provider, folder.Path));
@@ -1001,7 +1009,7 @@ public class FileSystemManager : IFileSystemManager
 				parentPath = parentPath[..^1];
 			}
 
-			Folder parentFolder = await fileSystemProvider.GetFolder(UseSiteHomeDirectory(site, parentPath));
+			Folder parentFolder = await fileSystemProvider.GetFolder(UseSiteHomeDirectory(fileSystemProvider, site, parentPath));
 			string message = "";
 
 			if (!IsValidFileName(parentFolder, newFileName, ref message))
@@ -1013,7 +1021,7 @@ public class FileSystemManager : IFileSystemManager
 			{
 				content.Position = 0;
 			}
-			File file = RemoveSiteHomeDirectory(site, await fileSystemProvider.SaveFile(UseSiteHomeDirectory(site, parentPath), newFileName, content, overwrite));
+			File file = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.SaveFile(UseSiteHomeDirectory(fileSystemProvider, site, parentPath), newFileName, content, overwrite));
 
 			await GetDatabaseProperties(site, file);
 
@@ -1049,9 +1057,11 @@ public class FileSystemManager : IFileSystemManager
 		{
 			if (file != null)
 			{
-				if (file.Id != Guid.Empty)
+        FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, file.Provider);
+
+        if (file.Id != Guid.Empty)
 				{
-					file = RemoveSiteHomeDirectory(site, await this.GetFile(site, file.Id));
+					file = RemoveSiteHomeDirectory(provider, site, await this.GetFile(site, file.Id));
 				}
 
         // if parent object is not set, read it. This can happen when this function is called from a file upload action, where
@@ -1063,7 +1073,7 @@ public class FileSystemManager : IFileSystemManager
 
 				if (file.Parent != null)
 				{
-					RemoveSiteHomeDirectory(site, file.Parent);
+					RemoveSiteHomeDirectory(provider, site, file.Parent);
 					file.Parent.Permissions = await this.ListPermissions(file.Parent);
 				}
 			}
@@ -1082,9 +1092,9 @@ public class FileSystemManager : IFileSystemManager
 	/// </summary>
 	/// <param name="path"></param>
 	/// <returns></returns>
-	private string UseSiteHomeDirectory(Site site, string path)
+	private string UseSiteHomeDirectory(FileSystemProvider provider, Site site, string path)
 	{
-		if (String.IsNullOrEmpty(site.HomeDirectory))
+		if (!provider.Capabilities.SupportsSiteHomeDirectory || String.IsNullOrEmpty(site.HomeDirectory))
 		{
 			return path;
 		}
@@ -1101,24 +1111,24 @@ public class FileSystemManager : IFileSystemManager
 		}
 	}
 
-	private T RemoveSiteHomeDirectory<T>(Site site, T item)
+	private T RemoveSiteHomeDirectory<T>(FileSystemProvider provider, Site site, T item)
 		where T : FileSystemItem
 	{
 		if (item == null) return null;
-		item.Path = RemoveSiteHomeDirectory(site, item.Path);
-    item.Name = RemoveSiteHomeDirectory(site, item.Name);
+		item.Path = RemoveSiteHomeDirectory(provider, site, item.Path);
+    item.Name = RemoveSiteHomeDirectory(provider, site, item.Name);
 
     if (item.Parent != null)
 		{
-			item.Parent.Path = RemoveSiteHomeDirectory(site, item.Parent.Path);
-      item.Parent.Name = RemoveSiteHomeDirectory(site, item.Parent.Name);
+			item.Parent.Path = RemoveSiteHomeDirectory(provider, site, item.Parent.Path);
+      item.Parent.Name = RemoveSiteHomeDirectory(provider, site, item.Parent.Name);
     }
 		return item;
 	}
 
-	private string RemoveSiteHomeDirectory(Site site, string path)
+	private string RemoveSiteHomeDirectory(FileSystemProvider provider, Site site, string path)
 	{
-		if (String.IsNullOrEmpty(path))
+		if (!provider.Capabilities.SupportsSiteHomeDirectory || String.IsNullOrEmpty(path))
 		{
 			return path;
 		}

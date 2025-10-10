@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Nucleus.Abstractions.FileSystemProviders
+﻿namespace Nucleus.Abstractions.FileSystemProviders
 {
 	/// <summary>
 	/// Represents a single configured file system provider.
@@ -28,8 +22,5 @@ namespace Nucleus.Abstractions.FileSystemProviders
 		/// Assembly-qualified type name of the <see cref="FileSystemProvider"/>.
 		/// </summary>
 		public string ProviderType { get; private set; }
-
-		//public IConfigurationSection ConfigurationSection { get; private set; }
-
 	}
 }

@@ -363,7 +363,7 @@ for more information on Content Security Policy and security headers.
       },
       {
         "Name": "script-src",
-        "Uri": "https://cdn.example.com",
+        "Uris": "https://cdn.example.com",
         "UriOperation": "Append"
       }
     ],

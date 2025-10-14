@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 using Azure.Identity;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
@@ -106,14 +107,14 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
     Site site = await client.Sites[pathUri.SiteId].GetAsync();
     Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
-    
+
     if (pathUri.PathUriType == PathUri.PathUriTypes.Drive)
     {
       DriveItem newDriveItem = await client.Drives[pathUri.DriveId]
         .Items["root"]
         .Children
         .PostAsync(folder);
-      
+
       PathUri parent = new(pathUri.SiteId, pathUri.DriveId);
 
       return BuildFolder(site, drive, parent, newDriveItem);
@@ -121,12 +122,14 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     else if (pathUri.PathUriType == PathUri.PathUriTypes.Folder)
     {
       DriveItem newDriveItem = await client.Drives[pathUri.DriveId]
-      .Items[pathUri.FolderId]
-      .Children
-      .PostAsync(folder);
+        .Items["root"]
+        .ItemWithPath(pathUri.FolderPath)
+        .Children
+        .PostAsync(folder);
 
-      PathUri parent = new(pathUri.SiteId, pathUri.DriveId, folder.ParentReference.Id);
-
+      //PathUri parent = new(pathUri.SiteId, pathUri.DriveId, folder.ParentReference.Id);
+      PathUri parent = new(pathUri.SiteId, pathUri.DriveId, GetParentPath(drive, folder));
+      
       return BuildFolder(site, drive, parent, newDriveItem);
     }
     else
@@ -147,7 +150,8 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     else
     {
       await client.Drives[pathUri.DriveId]
-        .Items[pathUri.FolderId]
+        .Root
+        .ItemWithPath(pathUri.FolderPath)
         .DeleteAsync();
     }
   }
@@ -165,12 +169,13 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     {
       Site site = await client.Sites[pathUri.SiteId].GetAsync();
       Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
-      PathUri parent = new(pathUri.SiteId, pathUri.DriveId, pathUri.FolderId);
+      PathUri parent = new(pathUri.SiteId, pathUri.DriveId, pathUri.FolderPath);
 
       DriveItem patch = new() { Name = newName };
 
       DriveItem folder = await client.Drives[pathUri.DriveId]
-         .Items[pathUri.FolderId]
+        .Root
+         .ItemWithPath(pathUri.FolderPath)
          .PatchAsync(patch);
 
       return BuildFolder(site, drive, parent, folder);
@@ -225,13 +230,14 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
       {
         // list top level files and folders
         Site site = await client.Sites[pathUri.SiteId].GetAsync();
-        Drive drive = await client.Drives[pathUri.DriveId].GetAsync();        
+        Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
         PathUri parent = new(pathUri.SiteId, pathUri.DriveId);
 
-        DriveItemCollectionResponse items = await client.Drives[pathUri.DriveId]
-          .Items["root"]
-          .Children
-          .GetAsync();
+        DriveItemCollectionResponse items = await ListFolder(client, pathUri);
+        //await client.Drives[pathUri.DriveId]
+        //  .Items["root"]
+        //  .Children
+        //  .GetAsync();
 
         PageIterator<DriveItem, DriveItemCollectionResponse> pageIterator = PageIterator<DriveItem, DriveItemCollectionResponse>.CreatePageIterator(
           client,
@@ -260,12 +266,24 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         // folder - list files and subfolders
         Site site = await client.Sites[pathUri.SiteId].GetAsync();
         Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
-        PathUri parent = new(pathUri.SiteId, pathUri.DriveId, pathUri.FolderId);
+        PathUri parent = new(pathUri.SiteId, pathUri.DriveId, pathUri.FolderPath);
 
-        DriveItemCollectionResponse items = await client.Drives[pathUri.DriveId]
-          .Items[pathUri.FolderId]
-          .Children
-          .GetAsync();
+        DriveItemCollectionResponse items = await ListFolder(client, pathUri);
+        //if (String.IsNullOrEmpty(pathUri.FolderPath))
+        //{
+        //  items = await client.Drives[pathUri.DriveId]
+        //    .Items["root"]
+        //    .Children
+        //    .GetAsync();
+        //}
+        //else
+        //{
+        //  items = await client.Drives[pathUri.DriveId]
+        //    .Root
+        //    .ItemWithPath(pathUri.FolderPath)
+        //    .Children
+        //    .GetAsync();
+        //}
 
         PageIterator<DriveItem, DriveItemCollectionResponse> pageIterator = PageIterator<DriveItem, DriveItemCollectionResponse>.CreatePageIterator(
           client,
@@ -291,6 +309,37 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
 
     return folder;
+  }
+
+  private static async Task<DriveItemCollectionResponse> ListFolder(GraphServiceClient client, PathUri pathUri)
+  {
+    switch (pathUri.PathUriType)
+    {
+      case PathUri.PathUriTypes.Drive:
+        return await client.Drives[pathUri.DriveId]
+           .Items["root"]
+           .Children
+           .GetAsync();
+
+      case PathUri.PathUriTypes.Folder:
+        if (String.IsNullOrEmpty(pathUri.FolderPath) || pathUri.IsTopLevelPath())
+        {
+          return await client.Drives[pathUri.DriveId]
+            .Items["root"]
+            .Children
+            .GetAsync();
+        }
+        else
+        {
+          return await client.Drives[pathUri.DriveId]
+            .Root
+            .ItemWithPath(pathUri.FolderPath)
+            .Children
+            .GetAsync();
+        }
+    }
+
+    throw new InvalidOperationException($"Path is not a folder or drive: '{pathUri.FullPath}'");
   }
 
   private static Boolean IsActive(Site site)
@@ -334,12 +383,28 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         case PathUri.PathUriTypes.Folder:
         {
           Site site = await client.Sites[pathUri.SiteId].GetAsync();
-          Drive drive = await client.Drives[pathUri.DriveId].GetAsync();  
-          
-          DriveItem folder = await client.Drives[pathUri.DriveId].Items[pathUri.FolderId].GetAsync();
+          Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
 
-          PathUri parent = new(pathUri.SiteId, pathUri.DriveId, folder.ParentReference.Id);
+          DriveItem folder;
 
+          if (String.IsNullOrEmpty(pathUri.FolderPath) || pathUri.IsTopLevelPath())
+          {
+            return BuildFolder(site, drive);
+            //folder = await client.Drives[pathUri.DriveId]
+            //  .Root
+            //  .GetAsync();
+          }
+          else
+          {
+            folder = await client.Drives[pathUri.DriveId]
+              .Root
+              .ItemWithPath(pathUri.FolderPath)
+              .GetAsync();
+
+          }
+
+          //PathUri parent = new(pathUri.SiteId, pathUri.DriveId, folder.ParentReference.Id);
+          PathUri parent = new(pathUri.SiteId, pathUri.DriveId, GetParentPath(drive, folder));
           return BuildFolder(site, drive, parent, folder);
         }
         default:
@@ -366,8 +431,11 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     {
       Site site = await client.Sites[pathUri.SiteId].GetAsync();
       Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
-      DriveItem file = await client.Drives[pathUri.DriveId].Items[pathUri.FileId].GetAsync();
-
+            
+      DriveItem file = await client.Drives[pathUri.DriveId]
+        .Items[pathUri.FileId]
+        .GetAsync();
+       
       return BuildFile(site, drive, file);
     }
   }
@@ -489,11 +557,11 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
       DriveItem folder = await client.Drives[pathUri.DriveId]
         .Root
         .ItemWithPath(pathUri.FolderPath)
-        .Children
         .GetAsync();
 
       DriveItem file = await client.Drives[pathUri.DriveId]
-        .Items[pathUri.FolderId]
+        .Root
+        .ItemWithPath(pathUri.FolderPath)
         .ItemWithPath(newFileName)
         .Content
         .PutAsync(content);
@@ -517,7 +585,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     {
       Provider = this.Key,
       Path = new PathUri().FullPath,
-      Name = "/",
+      Name = PathUri.TOP_LEVEL_PATH,
       Parent = null,
       Capabilities = FileSystemCapabilities.Root,
       FolderValidationRules = FileSystemValidationRules.Folder,
@@ -553,7 +621,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   /// <returns></returns>
   private Abstractions.Models.FileSystem.Folder BuildFolder(Site site, Drive drive)
   {
-    if (drive.Name=="root")
+    if (drive.Name == "root")
     {
 
     }
@@ -580,21 +648,55 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   /// <returns></returns>
   private Abstractions.Models.FileSystem.Folder BuildFolder(Site site, Drive drive, PathUri parent, DriveItem folder)
   {
+    // /drives/b!lARe7OQO70ido9sUTTOcVfJhcY4Tj6ZInmZq2nItHp-Xwo0pgfCWQKEGlQ3FJLx8/root:
+
     if (folder.Name == "root")
     {
 
     }
+    //if (folder.Name == "root")
+    //{
+    //  return BuildFolder(site, drive);
+    //  return new Abstractions.Models.FileSystem.Folder()
+    //  {
+    //    Provider = this.Key,
+    //    Path = new PathUri(site.Id, drive.Id, PathUri.TOP_LEVEL_PATH).FullPath,
+    //    Name = drive.Name,
+    //    Parent = new() { Provider = this.Key, Path = parent.FullPath },
+    //    DateModified = folder.LastModifiedDateTime.HasValue ? folder.LastModifiedDateTime.Value.DateTime : DateTime.UtcNow,
+    //    Capabilities = FileSystemCapabilities.Folder,
+    //    FolderValidationRules = FileSystemValidationRules.Folder,
+    //    FileValidationRules = FileSystemValidationRules.File
+    //  };
+    //}
+
+    //string path = $"{folder.ParentReference.Path}/{folder.Name}";
+
+    //string rootPath = $"/drives/{drive.Id}/root:";
+    //if (path.StartsWith(rootPath))
+    //{
+    //  path = path[rootPath.Length..];
+    //}
+    //if (String.IsNullOrEmpty(path))
+    //{
+    //  path = PathUri.TOP_LEVEL_PATH;
+    //}
+    string path = GetRelativePath(drive, folder);
+
     return new Abstractions.Models.FileSystem.Folder()
     {
       Provider = this.Key,
-      Path = new PathUri(site.Id, drive.Id, folder.Id).FullPath,
+      Path = new PathUri(site.Id, drive.Id, path).FullPath,
       Name = folder.Name,
-      Parent = new() { Provider = this.Key, Path = parent.FullPath }, //new() { Provider = this.Key, Path = new PathUri(site.Id, drive.Id, folder.ParentReference.Id).FullPath },
+      Parent = new() { Provider = this.Key, Path = parent.FullPath },
       DateModified = folder.LastModifiedDateTime.HasValue ? folder.LastModifiedDateTime.Value.DateTime : DateTime.UtcNow,
       Capabilities = FileSystemCapabilities.Folder,
       FolderValidationRules = FileSystemValidationRules.Folder,
       FileValidationRules = FileSystemValidationRules.File
     };
+
+
+
   }
 
   /// <summary>
@@ -607,11 +709,45 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     return new Abstractions.Models.FileSystem.File()
     {
       Provider = this.Key,
-      Path = new PathUri(site.Id, file.ParentReference.DriveId, file.ParentReference.Id, file.Id).FullPath,
+      Path = new PathUri(site.Id, file.ParentReference.DriveId, GetParentPath(drive, file), file.Id).FullPath,
       DateModified = file.LastModifiedDateTime.HasValue ? file.LastModifiedDateTime.Value.DateTime : DateTime.UtcNow,
       Name = file.Name,
-      Parent = new() { Provider = this.Key, Path = new PathUri(site.Id, file.ParentReference.DriveId, file.ParentReference.Id).FullPath },
+      Parent = new() { Provider = this.Key, Path = new PathUri(site.Id, file.ParentReference.DriveId, GetParentPath(drive, file)).FullPath },
       Capabilities = FileSystemCapabilities.File
     };
+  }
+
+  private string GetRelativePath(Drive drive, DriveItem folder)
+  {
+    string path = $"{folder.ParentReference.Path}/{folder.Name}";
+
+    string rootPath = $"/drives/{drive.Id}/root:";
+    if (path.StartsWith(rootPath))
+    {
+      path = path[rootPath.Length..];
+    }
+    if (String.IsNullOrEmpty(path))
+    {
+      path = PathUri.TOP_LEVEL_PATH;
+    }
+
+    return path;
+  }
+
+  private string GetParentPath(Drive drive, DriveItem folder)
+  {
+    string path = $"{folder.ParentReference.Path}";
+
+    string rootPath = $"/drives/{drive.Id}/root:";
+    if (path.StartsWith(rootPath))
+    {
+      path = path[rootPath.Length..];
+    }
+    if (String.IsNullOrEmpty(path))
+    {
+      path = PathUri.TOP_LEVEL_PATH;
+    }
+
+    return path;
   }
 }

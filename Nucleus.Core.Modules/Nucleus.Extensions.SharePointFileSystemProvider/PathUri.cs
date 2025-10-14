@@ -14,7 +14,7 @@ public class PathUri
   /// </summary>
   public const char PATH_DELIMITER = '|';
 
-  public const string TOP_LEVEL_PATH = "/";
+  //public const string TOP_LEVEL_PATH = "/";
 
   private static readonly char[] DirectorySeparators = [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar];
 
@@ -58,7 +58,7 @@ public class PathUri
   /// <value>
   /// Folder path.
   /// </value>
-  public string FolderPath { get; private set; }
+  public string FolderId { get; private set; }
 
   /// <value>
   /// File Id component of the path.
@@ -103,12 +103,12 @@ public class PathUri
   /// </summary>
   /// <param name="SiteId">Sharepoint Site Id</param>
   /// <param name="DriveId">SharePoint drive Id</param>
-  /// <param name="folderPath">Sharepoint folder path</param>
-  public PathUri(string siteId, string driveId, string folderPath)
+  /// <param name="folderId">Sharepoint folder Id</param>
+  public PathUri(string siteId, string driveId, string folderId)
   {
     this.SiteId = siteId;
     this.DriveId = driveId;
-    this.FolderPath = folderPath;
+    this.FolderId = folderId;
   }
 
   /// <summary>
@@ -116,13 +116,13 @@ public class PathUri
   /// </summary>
   /// <param name="siteId">Sharepoint Site Id</param>
   /// <param name="driveId">SharePoint drive Id</param>
-  /// <param name="folderPath">Folder path</param>
+  /// <param name="folderId">Folder Id</param>
   /// <param name="fileId">File ID</param>
-  public PathUri(string siteId, string driveId, string folderPath, string fileId)
+  public PathUri(string siteId, string driveId, string folderId, string fileId)
   {
     this.SiteId = siteId;
     this.DriveId = driveId;
-    this.FolderPath = folderPath;
+    this.FolderId = folderId;
     this.FileId = fileId;
   }
 
@@ -146,7 +146,7 @@ public class PathUri
     {
       this.SiteId = "";
       this.DriveId = "";
-      this.FolderPath = "";
+      this.FolderId = "";
       this.FileId = "";
     }
     else
@@ -163,7 +163,7 @@ public class PathUri
 
       if (pathParts.Length > 2)
       {
-        this.FolderPath = pathParts[2];
+        this.FolderId = pathParts[2];
       }
 
       if (pathParts.Length > 3)
@@ -180,19 +180,19 @@ public class PathUri
   {
     get
     {
-      if (String.IsNullOrEmpty(this.SiteId) && String.IsNullOrEmpty(this.DriveId) && String.IsNullOrEmpty(this.FolderPath) && String.IsNullOrEmpty(this.FileId))
+      if (String.IsNullOrEmpty(this.SiteId) && String.IsNullOrEmpty(this.DriveId) && String.IsNullOrEmpty(this.FolderId) && String.IsNullOrEmpty(this.FileId))
       {
         return PathUriTypes.Root;
       }
-      else if (!String.IsNullOrEmpty(this.SiteId) && string.IsNullOrEmpty(this.DriveId) && String.IsNullOrEmpty(this.FolderPath) && String.IsNullOrEmpty(this.FileId))
+      else if (!String.IsNullOrEmpty(this.SiteId) && string.IsNullOrEmpty(this.DriveId) && String.IsNullOrEmpty(this.FolderId) && String.IsNullOrEmpty(this.FileId))
       {
         return PathUriTypes.Site;
       }
-      else if (!String.IsNullOrEmpty(this.SiteId) && !String.IsNullOrEmpty(this.DriveId) && String.IsNullOrEmpty(this.FolderPath) && String.IsNullOrEmpty(this.FileId))
+      else if (!String.IsNullOrEmpty(this.SiteId) && !String.IsNullOrEmpty(this.DriveId) && String.IsNullOrEmpty(this.FolderId) && String.IsNullOrEmpty(this.FileId))
       {
         return PathUriTypes.Drive;
       }
-      else if (!String.IsNullOrEmpty(this.SiteId) && !String.IsNullOrEmpty(this.DriveId) && !String.IsNullOrEmpty(this.FolderPath) && String.IsNullOrEmpty(this.FileId))
+      else if (!String.IsNullOrEmpty(this.SiteId) && !String.IsNullOrEmpty(this.DriveId) && !String.IsNullOrEmpty(this.FolderId) && String.IsNullOrEmpty(this.FileId))
       {
         return PathUriTypes.Folder;
       }
@@ -203,10 +203,10 @@ public class PathUri
     }
   }
 
-  public Boolean IsTopLevelPath()
-  {
-    return this.FolderPath == TOP_LEVEL_PATH.ToString();
-  }
+  ////public Boolean IsTopLevelPath()
+  ////{    
+  ////  return this.FolderPath == TOP_LEVEL_PATH.ToString();
+  ////}
 
   /// <summary>
   /// Gets the full path as a string.
@@ -227,10 +227,10 @@ public class PathUri
           return $"{this.SiteId}{PATH_DELIMITER}{this.DriveId}";
 
         case PathUriTypes.Folder:
-          return $"{this.SiteId}{PATH_DELIMITER}{this.DriveId}{PATH_DELIMITER}{this.FolderPath}";
+          return $"{this.SiteId}{PATH_DELIMITER}{this.DriveId}{PATH_DELIMITER}{this.FolderId}";
 
         default:
-          return $"{this.SiteId}{PATH_DELIMITER}{this.DriveId}{PATH_DELIMITER}{this.FolderPath}{PATH_DELIMITER}{this.FileId}";
+          return $"{this.SiteId}{PATH_DELIMITER}{this.DriveId}{PATH_DELIMITER}{this.FolderId}{PATH_DELIMITER}{this.FileId}";
       }
     }
   }

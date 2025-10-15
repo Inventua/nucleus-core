@@ -40,10 +40,10 @@
 
     @Html.HiddenFor(model => model.Folder.Id)
 
-    <div class="nucleus-form-toolbar">
+    <div class="nucleus-form-toolbar" suppress-empty="true">
       @if (!String.IsNullOrEmpty(Model.Folder.Path) && Model.Folder.Parent != null)
       {
-        @Html.SubmitButton("&#xe5c4;", "Back", @Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = Model.Folder.Parent.Id }), new { @data_target = ".nucleus-adminpage", @class = "btn btn-secondary me-2 btn-sm nucleus-show-progress nucleus-show-progress-inside" })
+        @Html.SubmitButton("&#xe5c4;", "Back", @Url.AreaAction("Index", "FileSystem", "Admin", new { folderId = Model.Folder.Parent.Id }), new { @data_target = ".nucleus-adminpage", @class = "btn btn-secondary me-2 btn-sm" })
       }
       @if (Model.Folder.Capabilities.CanHaveFolders)
       {
@@ -71,12 +71,8 @@
           </ul>
         </div>
       }
-      else
-      {
-        <button type="button" class="btn btn-secondary" aria-disabled="true" disabled>Upload File</button>
-      }
 
-      @if (Model.Folders.Any() || Model.Files.Any())
+      @if ((Model.Folders.Any() || Model.Files.Any()) && (Model.Folder.Capabilities.CanStoreFiles || Model.Folder.Capabilities.CanHaveFolders))
       {
         @Html.SubmitButton("&#xe161;", "Download", @Url.AreaAction("Download", "FileSystem", "Admin"), new { @class = "btn btn-success btn-sm", @data_target = "window" })
       }
@@ -88,8 +84,10 @@
       {
         @Html.SubmitButton("", "Rename", @Url.AreaAction("ShowRenameDialog", "FileSystem", "Admin"), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary btn-sm" })
       }
-      @Html.SubmitButton("&#xe897;", "Folder Settings", @Url.AreaAction("EditFolderSettings", "FileSystem", "Admin", new { folderId = Model.Folder.Id }), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary btn-sm" })
-
+      @if (Model.Folder.Capabilities.CanStoreFiles)
+      {
+        @Html.SubmitButton("&#xe897;", "Folder Settings", @Url.AreaAction("EditFolderSettings", "FileSystem", "Admin", new { folderId = Model.Folder.Id }), new { @data_target = "#nucleus-popupdialog .modal-body", @class = "btn btn-secondary btn-sm" })
+      }
       @if (Model.Folder.Capabilities.CanStoreFiles)
       {
         <div class="files-droptarget ms-auto border rounded border-1 border-secondary d-flex align-items-center bg-light-subtle fs-small px-2">
@@ -98,10 +96,11 @@
         </div>
       }
     </div>
-
-    <ProgressBar caption="Uploading file(s) ..." class="upload-progress"></ProgressBar>
-
-    @if (Model.Folder?.Permissions?.Any() != true)
+    @if (Model.Folder.Capabilities.CanStoreFiles)
+    {
+      <ProgressBar caption="Uploading file(s) ..." class="upload-progress"></ProgressBar>
+    }
+    @if (Model.Folder?.Permissions?.Any() != true && Model.Folder.Capabilities.CanStoreFiles)
     {
       <div class="alert alert-warning">This folder does not have any permissions set.  Click Folder Settings to create permissions, unless the files in this folder are for system use only.</div>
     }

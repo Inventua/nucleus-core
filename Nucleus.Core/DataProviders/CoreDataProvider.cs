@@ -2270,13 +2270,13 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
-  public async Task<List<Folder>> ListFolders(Site site, string provider, string path)
-  {
-    return await this.Context.Folders
-      .Where(folder => EF.Property<Guid>(folder, "SiteId") == site.Id && folder.Provider == provider && folder.Path.StartsWith(path))
-      .AsNoTracking()
-      .ToListAsync();
-  }
+  //public async Task<List<Folder>> ListFolders(Site site, string provider, string path)
+  //{
+  //  return await this.Context.Folders
+  //    .Where(folder => EF.Property<Guid>(folder, "SiteId") == site.Id && folder.Provider == provider && folder.Path.StartsWith(path))
+  //    .AsNoTracking()
+  //    .ToListAsync();
+  //}
 
   public async Task<Folder> SaveFolder(Site site, Folder folder)
   {
@@ -2318,13 +2318,13 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   }
 
 
-  public async Task<List<File>> ListFiles(Site site, string provider, string path)
-  {
-    return await this.Context.Files
-      .Where(file => EF.Property<Guid>(file, "SiteId") == site.Id && file.Provider == provider && file.Path.StartsWith(path))
-      .AsNoTracking()
-      .ToListAsync();
-  }
+  //public async Task<List<File>> ListFiles(Site site, string provider, string path)
+  //{
+  //  return await this.Context.Files
+  //    .Where(file => EF.Property<Guid>(file, "SiteId") == site.Id && file.Provider == provider && file.Path.StartsWith(path))
+  //    .AsNoTracking()
+  //    .ToListAsync();
+  //}
 
 
   public async Task<File> GetFile(Site site, string provider, string path)

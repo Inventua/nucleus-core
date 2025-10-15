@@ -27,7 +27,7 @@ public class FileSystemManager : IFileSystemManager
 	private IPermissionsManager PermissionsManager { get; }
   private ILogger Logger { get; }
 
-  private static char[] DirectorySeparators = new[] { System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar };
+  private static readonly char[] DirectorySeparators =   [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar];
 
 	public FileSystemManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IPermissionsManager permissionsManager, IFileSystemProviderFactory fileSystemProviderFactory, ILogger<FileSystemManager> logger)
 	{
@@ -257,7 +257,7 @@ public class FileSystemManager : IFileSystemManager
 		Boolean isAnonymousOrAllUsers = role.Equals(site.AnonymousUsersRole) || role.Equals(site.AllUsersRole);
 
 		List<PermissionType> permissionTypes = await this.PermissionsManager.ListPermissionTypes(Folder.URN);
-		List<Permission> permissions = new();
+		List<Permission> permissions = [];
 
 		foreach (PermissionType permissionType in permissionTypes)
 		{
@@ -340,7 +340,7 @@ public class FileSystemManager : IFileSystemManager
 	/// <returns></returns>
 	public async Task<List<Permission>> ListPermissions(Folder folder)
 	{
-		List<Permission> result = new();
+		List<Permission> result = [];
 
 		//using (IPermissionsDataProvider provider = this.DataProviderFactory.CreateProvider<IPermissionsDataProvider>())
 		//{
@@ -638,7 +638,7 @@ public class FileSystemManager : IFileSystemManager
 		await GetDatabaseProperties(site, folder);
 		await GetDatabaseProperties(site, folder.Parent);
 
-		List<FileSystemItem> items = new List<FileSystemItem>();
+		List<FileSystemItem> items = [];
 		folder.SortFolders(folder => folder.Name, false);
 		folder.SortFiles(file => file.Name, false);
 
@@ -702,13 +702,12 @@ public class FileSystemManager : IFileSystemManager
 		}
 
 		// we must get database properties for folders in order to retrieve permissions before calling CheckFolderPermission
-		await GetDatabaseProperties(site, folder);
-		//await GetDatabaseProperties(site, folder.Folders);      
+		await GetDatabaseProperties(site, folder);  
 		await GetDatabaseProperties(site, folder.Parent);
 
 		CheckFolderPermissions(site, user, folder);
 
-		List<FileSystemItem> items = new List<FileSystemItem>();
+		List<FileSystemItem> items = [];
 		folder.SortFolders(folder => folder.Name, false);
 		folder.SortFiles(file => file.Name, false);
 
@@ -805,9 +804,6 @@ public class FileSystemManager : IFileSystemManager
 
 	private async Task<Folder> GetDatabaseProperties(Site site, Folder folder)
 	{
-		List<Folder> databaseFolders;
-		List<File> databaseFiles;
-
 		if (folder == null) return null;
 
     FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, folder.Provider);
@@ -819,19 +815,17 @@ public class FileSystemManager : IFileSystemManager
 			folderData.CopyDatabaseValuesTo(folder);
 		}
 
-		using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
-		{
-			databaseFolders = await dataProvider.ListFolders(site, folder.Provider, folder.Path);
-		}
-
 		foreach (Folder subFolder in folder.Folders)
 		{
 			RemoveSiteHomeDirectory(fileSystemProvider, site, subFolder);
 
-			Folder databaseFolder = databaseFolders.Where(databaseFile => databaseFile.Path.Equals(subFolder.Path, StringComparison.OrdinalIgnoreCase))
-				.FirstOrDefault();
+      Folder databaseFolder;
+      using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
+      {
+        databaseFolder = await dataProvider.GetFolder(site, folder.Provider, subFolder.Path);
+      }
 
-			if (databaseFolder != null)
+      if (databaseFolder != null)
 			{
 				databaseFolder.CopyDatabaseValuesTo(subFolder);
 			}
@@ -847,17 +841,15 @@ public class FileSystemManager : IFileSystemManager
 			subFolder.Parent = folder;
 		}
 
-		using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
-		{
-			databaseFiles = await dataProvider.ListFiles(site, folder.Provider, folder.Path);
-		}
-
 		foreach (File file in folder.Files)
 		{
 			RemoveSiteHomeDirectory(fileSystemProvider, site, file);
 
-			File databaseFile = databaseFiles.Where(databaseFile => databaseFile.Path.Equals(file.Path, StringComparison.OrdinalIgnoreCase))
-				.FirstOrDefault();
+      File databaseFile;
+      using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
+      {
+        databaseFile = await dataProvider.GetFile(site, folder.Provider, file.Path);
+      }
 
 			if (databaseFile != null)
 			{
@@ -1184,7 +1176,7 @@ public class FileSystemManager : IFileSystemManager
 
 	private async Task CopyPermissionsToDescendants(Site site, Folder folder, List<Permission> parentPermissions, CopyPermissionOperation operation)
 	{
-		List<Permission> newPermissions = new();
+		List<Permission> newPermissions = [];
 
 		List<Permission> originalPermissions = await this.PermissionsManager.ListPermissions(folder.Id, Folder.URN);
 

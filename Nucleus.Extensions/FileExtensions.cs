@@ -86,7 +86,7 @@ namespace Nucleus.Extensions
 		{
 			Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider extensionProvider = new();
 
-			if (!extensionProvider.TryGetContentType(file.Path, out string mimeType))
+			if (!extensionProvider.TryGetContentType(file.Name, out string mimeType))
 			{
 				return "application/octet-stream";
 			}

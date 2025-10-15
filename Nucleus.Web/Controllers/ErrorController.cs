@@ -43,8 +43,10 @@ public class ErrorController : Controller
 
     if (exceptionDetails?.Error != null)
     {
+      this.Logger.LogError(exceptionDetails.Error, message: "");
+
       //// try to convert database errors to a more friendly message
-      //// This code has been moved to individial database providers which are called by Nucleus.Data.EntityFramework.ExceptionInterceptor
+      //// This code has been moved to individual database providers which are called by Nucleus.Data.EntityFramework.ExceptionInterceptor
       //// Exception ex = exceptionDetails.Error.Parse();
       //// data = WrapException(ex);
       data = WrapException(exceptionDetails.Error);

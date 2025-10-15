@@ -1,6 +1,6 @@
 <package id="72d2d6f8-f3b7-480f-8b8e-8f3fc7e39160" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
   <name>SharePointFileSystemProvider</name>
-  <version>1.0.0.0</version>
+  <version>1.0.0.0-beta-1</version>
   <publisher name="Inventua" url="https://www.inventua.com/nucleus" email="support@inventua.com" />
   <description>
 		Nucleus file system provider for SharePoint.
@@ -8,14 +8,6 @@
   <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
   <components>
     <component folderName="SharePointFileSystemProvider" optional="false">
-      <moduleDefinition id="92d7209e-07cb-418f-9b85-77ba4c063b87">
-        <friendlyName>SharePoint File System Provider</friendlyName>
-        <extension>SharePointFileSystemProvider</extension>
-        <viewController>SharePointFileSystemProviderViewerController</viewController>
-        <settingsController>SharePointFileSystemProviderSettingsController</settingsController>
-        <viewAction>Index</viewAction>
-        <editAction>Settings</editAction>
-      </moduleDefinition>
       <file name="readme.txt" />
       <!-- 
         when the project property GenerateEmbeddedFilesManifest=true and your static resources Build Action=Embedded resource, static resource

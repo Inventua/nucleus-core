@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 using Azure.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
 
@@ -32,6 +33,9 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
   private static readonly Dictionary<string, GraphServiceClient> ClientCache = [];
 
+  /// <summary>
+  /// Constructor. We set the capabilities of this file system provider to indicate that it does not support the site home directory.
+  /// </summary>
   public FileSystemProvider()
   {
     this.Capabilities = new()
@@ -40,20 +44,43 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     };
   }
 
+  /// <summary>
+  /// Return existing/create a new GraphServiceClient, using either a client secret or certificate for authentication.
+  /// </summary>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
+  /// <remarks>
+  /// GraphServiceClient instances are cached so that we don't have to re-authenticate for every request.
+  /// </remarks>
   private GraphServiceClient GetClient()
   {
     // https://learn.microsoft.com/en-us/graph/sdks/create-client?tabs=csharp
 
     if (!ClientCache.TryGetValue(this.Key, out GraphServiceClient client))
     {
+      if (string.IsNullOrEmpty(this.Options.TenantId))
+      {
+        throw new InvalidOperationException("TenantId has not been configured.");
+      }
+
+      if (string.IsNullOrEmpty(this.Options.ClientId))
+      {
+        throw new InvalidOperationException("ClientId has not been configured.");
+      }
+
       if (!String.IsNullOrEmpty(this.Options.ClientSecret))
       {
         client = new GraphServiceClient(BuildClientSecretCredential(), SCOPES);
         ClientCache.Add(this.Key, client);
       }
-      else if (!String.IsNullOrEmpty(this.Options.Certificate))
+      else if (!String.IsNullOrEmpty(this.Options.CertificateFile))
       {
-        client = new GraphServiceClient(BuildCertificateCredential(), SCOPES);
+        client = new GraphServiceClient(BuildCertificateCredentialFromFile(), SCOPES);
+        ClientCache.Add(this.Key, client);
+      }
+      else if (!String.IsNullOrEmpty(this.Options.CertificateIdentity))
+      {
+        client = new GraphServiceClient(BuildCertificateCredentialFromStore(), SCOPES);
         ClientCache.Add(this.Key, client);
       }
       else
@@ -65,6 +92,10 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     return client;
   }
 
+  /// <summary>
+  /// Build a ClientSecretCredential, using the configured client secret.
+  /// </summary>
+  /// <returns></returns>
   private ClientSecretCredential BuildClientSecretCredential()
   {
     return new ClientSecretCredential
@@ -79,9 +110,14 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     );
   }
 
-  private ClientCertificateCredential BuildCertificateCredential()
+  /// <summary>
+  /// Build a ClientCertificateCredential, using the certificate file from configuration.
+  /// </summary>
+  /// <returns></returns>
+  private ClientCertificateCredential BuildCertificateCredentialFromFile()
   {
-    var clientCertificate = X509CertificateLoader.LoadPkcs12FromFile(this.Options.Certificate, this.Options.CertificatePassword);
+
+    X509Certificate2 clientCertificate = X509CertificateLoader.LoadPkcs12FromFile(this.Options.CertificateFile, this.Options.CertificatePassword);
     return new ClientCertificateCredential
     (
       tenantId: this.Options.TenantId,
@@ -94,11 +130,83 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     );
   }
 
+  /// <summary>
+  /// Build a ClientCertificateCredential, using the certificate file from configuration.
+  /// </summary>
+  /// <returns></returns>
+  private ClientCertificateCredential BuildCertificateCredentialFromStore()
+  {
+    X509Certificate2 clientCertificate = FindCertificate(this.Options.CertificateIdentity, StoreName.My, StoreLocation.LocalMachine);
+    return new ClientCertificateCredential
+    (
+      tenantId: this.Options.TenantId,
+      clientId: this.Options.ClientId,
+      clientCertificate: clientCertificate,
+      options: new()
+      {
+        AuthorityHost = String.IsNullOrEmpty(this.Options.CloudUrl) ? Azure.Identity.AzureAuthorityHosts.AzurePublicCloud : new(this.Options.CloudUrl)
+      }
+    );
+  }
+
+  /// <summary>
+  /// Reads a certificate from the specified certificate store and location which matches the specified identity, which can be the certificate 
+  /// thumbprint, serial number, subject key identifier or subject name.
+  /// </summary>
+  /// <param name="certificateIdentity"></param>
+  /// <param name="allowInvalidCertificate"></param>
+  /// <param name="storeName"></param>
+  /// <param name="storeLocation"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
+  private static X509Certificate2 FindCertificate(string certificateIdentity, StoreName storeName, StoreLocation storeLocation)
+  {
+    List<X509Certificate2> certificates = [];
+
+    using (X509Store certificateStore = new(storeName, storeLocation))
+    {
+      certificateStore.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+
+      // find the certificate
+      foreach (X509FindType searchType in new[] { X509FindType.FindByThumbprint, X509FindType.FindBySerialNumber, X509FindType.FindBySubjectKeyIdentifier, X509FindType.FindBySubjectName })
+      {
+        X509Certificate2Collection foundCertificates = certificateStore.Certificates.Find(searchType, certificateIdentity, true);
+        if (foundCertificates.Count > 0)
+        {
+          certificates.AddRange(foundCertificates.OfType<X509Certificate2>());
+        }
+      }
+
+      certificateStore.Close();
+    }
+
+    if (certificates.Count == 1)
+    {
+      return certificates.First();
+    }
+    else if (certificates.Count == 0)
+    {
+      return null;
+    }
+    else
+    {
+      // return the matching certificate with the latest expiration date
+      return certificates.OrderByDescending(certificate => certificate.NotAfter).First();
+    }
+  }
+
   public override void Configure(IConfigurationSection configSection, string homeDirectory)
   {
     configSection.Bind(this.Options);
   }
 
+  /// <summary>
+  /// Create a new folder.
+  /// </summary>
+  /// <param name="parentPath"></param>
+  /// <param name="newFolder"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task<Abstractions.Models.FileSystem.Folder> CreateFolder(string parentPath, string newFolder)
   {
     PathUri pathUri = new(parentPath, true);
@@ -145,6 +253,13 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Delete a folder.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <param name="recursive"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task DeleteFolder(string path, bool recursive)
   {
     PathUri pathUri = new(path, true);
@@ -162,6 +277,13 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Rename a folder.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <param name="newName"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task<Abstractions.Models.FileSystem.Folder> RenameFolder(string path, string newName)
   {
     PathUri pathUri = new(path, true);
@@ -192,6 +314,18 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     return await ListFolder(path, "");
   }
 
+  /// <summary>
+  /// Return a Folder object which includes the contents of the folder specified folder (Files and SubFolders).
+  /// </summary>
+  /// <param name="path"></param>
+  /// <param name="pattern"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// For every call at the "folder" level, we need to call the Graph API to get the:
+  /// - Site, because the Id returned in the Site object is different than the site Id returned in the DriveItem.ParentReference.SiteId property.
+  /// - Drive, because we need the drive name and last modified date when we are at the drive level.
+  /// This may seem inefficient, but we cache Nucleus folder objects, so we don't need to call this method often.
+  /// </remarks>
   public override async Task<Abstractions.Models.FileSystem.Folder> ListFolder(string path, string pattern)
   {
     PathUri pathUri = new(path, true);
@@ -206,15 +340,19 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         // root level - list sites
         SiteCollectionResponse sites = await client.Sites.GetAsync((options) =>
         {
-          options.QueryParameters.Select = ["Id", "Name", "DisplayName", "WebUrl"];
+          options.QueryParameters.Select =
+          [
+            nameof(Site.Id),
+            nameof(Site.Name),
+            nameof(Site.DisplayName),
+            nameof(Site.WebUrl),
+            nameof(Site.LastModifiedDateTime)
+          ];
         });
 
-        foreach (Site site in sites.Value.Where(site => !String.IsNullOrEmpty(site.DisplayName)))
+        foreach (Site site in sites.Value.Where(site => !String.IsNullOrEmpty(site.DisplayName) && IsActive(site)))
         {
-          if (IsActive(site))
-          {
-            folder.Folders.Add(BuildFolder(site));
-          }
+          folder.Folders.Add(BuildFolder(site));
         }
 
         break;
@@ -222,8 +360,13 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
       case PathUri.PathUriTypes.Site:
       {
         // list drives
-        Site site = await client.Sites[pathUri.SiteId].GetAsync();
-        DriveCollectionResponse drives = await client.Sites[pathUri.SiteId].Drives.GetAsync();
+        Site site = await client.Sites[pathUri.SiteId]
+          .GetAsync();
+
+        DriveCollectionResponse drives = await client.Sites[pathUri.SiteId]
+          .Drives
+          .GetAsync();
+
         foreach (Drive drive in drives.Value)
         {
           folder.Folders.Add(BuildFolder(site, drive));
@@ -234,8 +377,12 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
       case PathUri.PathUriTypes.Drive:
       {
         // list top level files and folders
-        Site site = await client.Sites[pathUri.SiteId].GetAsync();
-        Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
+        Site site = await client.Sites[pathUri.SiteId]
+          .GetAsync();
+
+        Drive drive = await client.Drives[pathUri.DriveId]
+          .GetAsync();
+
         PathUri parent = new(pathUri.SiteId, pathUri.DriveId);
 
         DriveItemCollectionResponse items = await ListFolder(client, pathUri);
@@ -265,8 +412,12 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
       case PathUri.PathUriTypes.Folder:
       {
         // folder - list files and subfolders
-        Site site = await client.Sites[pathUri.SiteId].GetAsync();
-        Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
+        Site site = await client.Sites[pathUri.SiteId]
+          .GetAsync();
+
+        Drive drive = await client.Drives[pathUri.DriveId]
+          .GetAsync();
+
         PathUri parent = new(pathUri.SiteId, pathUri.DriveId, pathUri.FolderId);
 
         DriveItemCollectionResponse items = await ListFolder(client, pathUri);
@@ -297,6 +448,13 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     return folder;
   }
 
+  /// <summary>
+  /// Helper method to call the Graph API to list the contents of a folder or drive.
+  /// </summary>
+  /// <param name="client"></param>
+  /// <param name="pathUri"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   private static async Task<DriveItemCollectionResponse> ListFolder(GraphServiceClient client, PathUri pathUri)
   {
     switch (pathUri.PathUriType)
@@ -317,26 +475,46 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     throw new InvalidOperationException($"Path is not a folder or drive: '{pathUri.FullPath}'");
   }
 
+  /// <summary>
+  /// Determine if a site is "active" and should be shown to the user. SharePoint auto-generates all kinds of weird sites, this is 
+  /// to exclude those from the list of sites presented to the user.
+  /// The "rules" for "Active" sites come from https://learn.microsoft.com/en-us/sharepoint/manage-sites-in-new-admin-center
+  /// </summary>
+  /// <param name="site"></param>
+  /// <returns></returns>
   private static Boolean IsActive(Site site)
   {
     if (String.IsNullOrEmpty(site.WebUrl)) return false;
 
-    Uri webUri = new(site.WebUrl);
-    // filter out sites that are not active.
-    if (SPECIAL_SITE_PREFIXES.Any(specialUrl => webUri.LocalPath.StartsWith(specialUrl, StringComparison.OrdinalIgnoreCase)))
+    if (Uri.TryCreate(site.WebUrl, new UriCreationOptions(), out Uri webUri))
     {
-      return false;
+      // return false to filter out sites that are not active.
+      if (SPECIAL_SITE_PREFIXES.Any(specialUrl => webUri.LocalPath.StartsWith(specialUrl, StringComparison.OrdinalIgnoreCase)))
+      {
+        return false;
+      }
+      return true;
     }
-    return true;
+
+    return false;
   }
 
+  /// <summary>
+  /// Get a folder by path, without the child objects (folders and files).
+  /// </summary>
+  /// <param name="path"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// For every call, we need to call the Graph API to get the:
+  /// - Site, because the Id returned in the Site object is different than the site Id returned in the DriveItem.ParentReference.SiteId property.
+  /// - Drive, because we need the drive name and last modified date when we are at the drive level.
+  /// This may seem inefficient, but we cache Nucleus folder objects, so we don't need to call this method often.
+  /// </remarks>
   public override async Task<Abstractions.Models.FileSystem.Folder> GetFolder(string path)
   {
     PathUri pathUri = new(path, true);
     GraphServiceClient client = GetClient();
 
-    try
-    {
       switch (pathUri.PathUriType)
       {
         case PathUri.PathUriTypes.Root:
@@ -344,14 +522,17 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
         case PathUri.PathUriTypes.Site:
         {
-          Site site = await client.Sites[pathUri.SiteId].GetAsync();
+          Site site = await client.Sites[pathUri.SiteId]
+                        .GetAsync();
 
           return BuildFolder(site);
         }
         case PathUri.PathUriTypes.Drive:
         {
-          Site site = await client.Sites[pathUri.SiteId].GetAsync();
-          Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
+          Site site = await client.Sites[pathUri.SiteId]
+                        .GetAsync();
+          Drive drive = await client.Drives[pathUri.DriveId]
+                        .GetAsync();
 
           return BuildFolder(site, drive);
         }
@@ -364,29 +545,24 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
             .Items[pathUri.FolderId]
             .GetAsync();
 
-          PathUri parent;
-          if (ParentIsDriveRoot(drive, folder))
-          {
-            parent = new(pathUri.SiteId, pathUri.DriveId);
-          }
-          else
-          {
-            parent = new(pathUri.SiteId, pathUri.DriveId, folder.ParentReference.Id);
-          }
-
+          PathUri parent = ParentIsDriveRoot(drive, folder) 
+            ? new(pathUri.SiteId, pathUri.DriveId) 
+            : new(pathUri.SiteId, pathUri.DriveId, folder.ParentReference.Id);
+          
           return BuildFolder(site, drive, parent, folder);
         }
         default:
           throw new InvalidOperationException($"Invalid PathUriType {pathUri.PathUriType}.");
       }
-    }
-    catch (Exception ex)
-    {
-      // todo
-      throw;
-    }
+    
   }
 
+  /// <summary>
+  /// Get a file's meta-data by path.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task<Abstractions.Models.FileSystem.File> GetFile(string path)
   {
     PathUri pathUri = new(path, true);
@@ -398,8 +574,11 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
     else
     {
-      Site site = await client.Sites[pathUri.SiteId].GetAsync();
-      Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
+      Site site = await client.Sites[pathUri.SiteId]
+        .GetAsync();
+
+      Drive drive = await client.Drives[pathUri.DriveId]
+        .GetAsync();
 
       DriveItem file = await client.Drives[pathUri.DriveId]
         .Items[pathUri.FileId]
@@ -409,20 +588,28 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Get a direct URL to a file.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <param name="expiresOn"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
+  /// <remarks>
+  /// We have an implementation here, but it will not be called because we set CanDirectLink = false
+  /// in all cases.
+  ///
+  /// The Graph API/Sharepoint can return an attribute called @microsoft.graph.downloadUrl, but 
+  /// this does not behave the same way as SAS URLs in Azure Blob Storage.  It is a short-lived URL
+  /// that expires after a few minutes, so it is not useful for our purposes. Also it returns 
+  /// content-disposition:attachment which forces a download rather than allowing the browser to
+  /// display the file inline.
+  /// When we specify CanDirectLink = false (refer to the FileSystemCapabilities class), the Nucleus file 
+  /// system provider will generate a URL to the FileController Index action which will act as an 
+  /// intermediary to stream the file from SharePoint to the browser - we ignore the content-disposition header.
+  /// </remarks>
   public override async Task<Uri> GetFileDirectUrl(string path, DateTime expiresOn)
   {
-    // We have an implementation here, but it will not be called because we set CanDirectLink = false
-    // in all cases.
-
-    // The Graph API/Sharepoint can return an attribute called @microsoft.graph.downloadUrl, but 
-    // this does not behave the same way as SAS URLs in Azure Blob Storage.  It is a short-lived URL
-    // that expires after a few minutes, so it is not useful for our purposes. Also it returns 
-    // content-disposition:attachment which forces a download rather than allowing the browser to
-    // display the file inline.
-    // When we specify CanDirectLink = false, the Nucleus file system provider will generate a URL
-    // to the FileController Index action which will act as an intermediary to stream the file from
-    // SharePoint to the browser.
-
     PathUri pathUri = new(path, true);
     GraphServiceClient client = GetClient();
 
@@ -444,6 +631,12 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Retrieve a file's contents as a stream.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task<Stream> GetFileContents(string path)
   {
     PathUri pathUri = new(path, true);
@@ -462,6 +655,12 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Delete a file.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task DeleteFile(string path)
   {
     PathUri pathUri = new(path, true);
@@ -479,6 +678,13 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Rename a file.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <param name="newName"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task<Abstractions.Models.FileSystem.File> RenameFile(string path, string newName)
   {
     PathUri pathUri = new(path, true);
@@ -490,8 +696,11 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
     else
     {
-      Site site = await client.Sites[pathUri.SiteId].GetAsync();
-      Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
+      Site site = await client.Sites[pathUri.SiteId]
+        .GetAsync();
+
+      Drive drive = await client.Drives[pathUri.DriveId]
+        .GetAsync();
 
       DriveItem patch = new() { Name = newName };
 
@@ -503,16 +712,29 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
   }
 
+  /// <summary>
+  /// Save a new file to the specified folder.
+  /// </summary>
+  /// <param name="parentPath"></param>
+  /// <param name="newFileName"></param>
+  /// <param name="content"></param>
+  /// <param name="overwrite"></param>
+  /// <returns></returns>
+  /// <exception cref="InvalidOperationException"></exception>
   public override async Task<Abstractions.Models.FileSystem.File> SaveFile(string parentPath, string newFileName, Stream content, bool overwrite)
   {
     PathUri pathUri = new(parentPath, true);
     GraphServiceClient client = GetClient();
 
-    Site site = await client.Sites[pathUri.SiteId].GetAsync();
-    Drive drive = await client.Drives[pathUri.DriveId].GetAsync();
+    Site site = await client.Sites[pathUri.SiteId]
+      .GetAsync();
+
+    Drive drive = await client.Drives[pathUri.DriveId]
+      .GetAsync();
 
     if (pathUri.PathUriType == PathUri.PathUriTypes.Drive)
     {
+      // at the drive level, we have to call .Root
       DriveItem file = await client.Drives[pathUri.DriveId]
         .Root
         .ItemWithPath(newFileName)
@@ -523,6 +745,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     }
     else if (pathUri.PathUriType == PathUri.PathUriTypes.Folder)
     {
+      // at the folder level, we have to call .Items[folder-id]
       DriveItem file = await client.Drives[pathUri.DriveId]
         .Items[pathUri.FolderId]
         .ItemWithPath(newFileName)
@@ -538,7 +761,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   }
 
   /// <summary>
-  /// Build a folder object representing the top level ("root")
+  /// Build a folder object representing the top level 
   /// </summary>
   /// <param name="site"></param>
   /// <returns></returns>
@@ -557,7 +780,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   }
 
   /// <summary>
-  /// Build a folder object representing the top level of a SharePoint Site.
+  /// Build a folder object representing a SharePoint Site.
   /// </summary>
   /// <param name="site"></param>
   /// <returns></returns>
@@ -584,10 +807,6 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   /// <returns></returns>
   private Abstractions.Models.FileSystem.Folder BuildFolder(Site site, Drive drive)
   {
-    if (drive.Name == "root")
-    {
-
-    }
     return new Abstractions.Models.FileSystem.Folder()
     {
       Provider = this.Key,
@@ -603,7 +822,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   }
 
   /// <summary>
-  /// Build a folder object representing a SharePoint folder.
+  /// Build a folder object representing a folder, which exists inside a SharePoint site and drive.
   /// </summary>
   /// <param name="site"></param>
   /// <param name="drive"></param>
@@ -631,15 +850,9 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   /// <returns></returns>
   private Abstractions.Models.FileSystem.File BuildFile(Site site, Drive drive, DriveItem file)
   {
-    PathUri parent;
-    if (ParentIsDriveRoot(drive, file))
-    {
-      parent = new(site.Id, drive.Id);
-    }
-    else
-    {
-      parent = new(site.Id, drive.Id, file.ParentReference.Id);
-    }
+    PathUri parent = ParentIsDriveRoot(drive, file) 
+      ? new(site.Id, drive.Id)
+      : new(site.Id, drive.Id, file.ParentReference.Id);
 
     return new Abstractions.Models.FileSystem.File()
     {
@@ -652,9 +865,22 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     };
   }
 
-  private static Boolean ParentIsDriveRoot(Drive drive, DriveItem folder)
+  /// <summary>
+  /// Return whether the parent of the specified folder or file is the root of the drive.
+  /// </summary>
+  /// <param name="drive"></param>
+  /// <param name="folderOrFile"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// In SharePoint, a Site contains one or more Drives (document libraries), and each Drive has one root folder, which can contain
+  /// Files and Folders. We don't represent the Drive's root folder in our file system - the Drive and the Drive's root folder are the same
+  /// thing to us, so when we are building a Folder or File object (or specifying their parent), we need to determine if the parent of the 
+  /// Folder or File is the Drive's root folder so that we can build a return Folder object which represents the Drive rather than the Drive's 
+  /// "root" folder.
+  /// </remarks>
+  private static Boolean ParentIsDriveRoot(Drive drive, DriveItem folderOrFile)
   {
-    string path = $"{folder.ParentReference.Path}";
+    string path = $"{folderOrFile.ParentReference.Path}";
     string rootPath = $"/drives/{drive.Id}/root:";
 
     return (path.Equals(rootPath));

@@ -6,6 +6,24 @@ namespace Nucleus.Extensions.SharePointFileSystemProvider;
 /// <summary>
 /// Represents a Azure Storage object path and provides parsing and access to parts of the path.
 /// </summary>
+/// <remarks>
+/// Paths for SharePoint are different to most other File System Providers, because the Graph API expects to be queried using object Ids rather 
+/// than traditional-style file system paths. We store paths for SharePoint in the format:
+/// [siteid]|[driveid]|[folderid]|[fileid]
+/// 
+/// The SharePoint directory structure is:
+///   site
+///     drive (one or many)
+///       folders / file
+///         file
+/// 
+/// Paths with fewer parts are valid, for example:
+///   {empty string}                            : the top level (which has children which = a list of sites)  
+///   [siteid]                                  : a site)
+///   [siteid]|[driveid]                        : a drive)
+///   [siteid]|[driveid]|[folderid]             : a folder)
+///   [siteid]|[driveid]|[folderid]|[fileid]    : a file) 
+/// </remarks>
 [DefaultBindingProperty("Path")]
 public class PathUri
 {
@@ -13,10 +31,6 @@ public class PathUri
   /// Path part delimiter
   /// </summary>
   public const char PATH_DELIMITER = '|';
-
-  //public const string TOP_LEVEL_PATH = "/";
-
-  private static readonly char[] DirectorySeparators = [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar];
 
   /// <summary>
   /// Path type
@@ -65,11 +79,6 @@ public class PathUri
   /// </value>
   public string FileId { get; private set; }
 
-  ///// <value>
-  ///// Key component of the path.
-  ///// </value>
-  //public string Key { get; private set; }
-
   /// <summary>
   /// Create a PathUri reprenting the root.
   /// </summary>
@@ -77,9 +86,8 @@ public class PathUri
   {
 
   }
-
   /// <summary>
-  /// Create a PathUri for a site.
+  /// Create a PathUri representing a specific SharePoint site.
   /// </summary>
   /// <param name="SiteId">Sharepoint Site Id</param>
   public PathUri(string siteId)
@@ -88,7 +96,7 @@ public class PathUri
   }
 
   /// <summary>
-  /// Creae a PathUri for a drive.
+  /// Create a PathUri representing a SharePoint drive.
   /// </summary>
   /// <param name="SiteId">Sharepoint Site Id</param>
   /// <param name="DriveId">SharePoint drive Id</param>
@@ -99,7 +107,7 @@ public class PathUri
   }
 
   /// <summary>
-  /// Create a PathUri for a folder.
+  /// Create a PathUri representing a folder.
   /// </summary>
   /// <param name="SiteId">Sharepoint Site Id</param>
   /// <param name="DriveId">SharePoint drive Id</param>
@@ -112,12 +120,12 @@ public class PathUri
   }
 
   /// <summary>
-  /// Create a PathUri for a file.
+  /// Create a PathUri representing a file.
   /// </summary>
   /// <param name="siteId">Sharepoint Site Id</param>
   /// <param name="driveId">SharePoint drive Id</param>
   /// <param name="folderId">Folder Id</param>
-  /// <param name="fileId">File ID</param>
+  /// <param name="fileId">File Id</param>
   public PathUri(string siteId, string driveId, string folderId, string fileId)
   {
     this.SiteId = siteId;
@@ -127,13 +135,12 @@ public class PathUri
   }
 
   /// <summary>
-  /// Constructor
+  /// Create a PathUri by parsing the supplied <paramref name="path"/>.
   /// </summary>
-  /// <param name="Path">String representation of the path</param>
+  /// <param name="path">String representation of the path</param>
   /// <param name="isFolder"></param>
   public PathUri(string path, Boolean isFolder)
   {
-    // TODO: Review this
     Parse(isFolder && !String.IsNullOrEmpty(path) ? path : path ?? "");
   }
 
@@ -203,11 +210,6 @@ public class PathUri
     }
   }
 
-  ////public Boolean IsTopLevelPath()
-  ////{    
-  ////  return this.FolderPath == TOP_LEVEL_PATH.ToString();
-  ////}
-
   /// <summary>
   /// Gets the full path as a string.
   /// </summary>
@@ -233,31 +235,6 @@ public class PathUri
           return $"{this.SiteId}{PATH_DELIMITER}{this.DriveId}{PATH_DELIMITER}{this.FolderId}{PATH_DELIMITER}{this.FileId}";
       }
     }
-  }
-
-  /// <summary>
-  /// Returns an array containing the path segements that make up this path.
-  /// </summary>
-  public string[] Parts
-  {
-    get
-    {
-      return this.FullPath.Split(PathUri.PATH_DELIMITER, StringSplitOptions.RemoveEmptyEntries);
-    }
-  }
-
-  /// <summary>
-  /// Remove path delimiter from the end of the specified path, if present.
-  /// </summary>
-  /// <param name="path"></param>
-  /// <returns></returns>
-  public static string RemoveDelimiter(string path)
-  {
-    if (path.EndsWith(PATH_DELIMITER))
-    {
-      return path.TrimEnd(PATH_DELIMITER);
-    }
-    return path;
   }
 
   /// <summary>

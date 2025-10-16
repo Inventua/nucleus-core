@@ -84,7 +84,15 @@ namespace Nucleus.Core.Authentication
 
     private string GetCookieName()
     {
-      return $"{this.Options.CookieName}-{this.CurrentContext.Site.Id:N}";
+      if (this.CurrentContext.Site == null)
+      {
+        // site is null when the setup wizard runs, user cannot be authenticated in this case
+        return "";
+      }
+      else
+      {
+        return $"{this.Options.CookieName}-{this.CurrentContext.Site.Id:N}";
+      }
     }
 
     private async Task<AuthenticateResult> HandleUserRequest(string sessionId)

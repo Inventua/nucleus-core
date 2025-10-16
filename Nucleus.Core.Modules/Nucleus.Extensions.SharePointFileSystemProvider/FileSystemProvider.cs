@@ -398,7 +398,10 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
             }
             else if (item.File != null)
             {
-              folder.Files.Add(BuildFile(site, drive, item));
+              if (String.IsNullOrEmpty(pattern) || System.Text.RegularExpressions.Regex.IsMatch(item.Name, pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+              {
+                folder.Files.Add(BuildFile(site, drive, item));
+              }
             }
 
             return true; // Return true to continue iterating, false to stop
@@ -433,7 +436,10 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
             }
             else if (item.File != null)
             {
-              folder.Files.Add(BuildFile(site, drive, item));
+              if (String.IsNullOrEmpty(pattern) || System.Text.RegularExpressions.Regex.IsMatch(item.Name, pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+              {
+                folder.Files.Add(BuildFile(site, drive, item));
+              }
             }
 
             return true; //continue iterating

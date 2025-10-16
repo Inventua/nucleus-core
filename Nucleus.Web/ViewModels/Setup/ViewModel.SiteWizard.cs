@@ -85,6 +85,9 @@ namespace Nucleus.Web.ViewModels.Setup
 
       public string FriendlyName { get; set; }
       public string ProviderType { get; set; }
+      public string HelpLink { get; set; }
+      public string Overview { get; set; }
+
       public string DefaultKey { get; set; }
       public string DefaultName { get; set; }
 

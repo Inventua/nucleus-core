@@ -1,6 +1,19 @@
 ﻿var _progressHandle = -1;
 jQuery(function ()
 {
+  var wrapper = jQuery('.modal-header').first();
+  var helpLink = jQuery('.nucleus-help-url').first();
+  var modalHelpLink = wrapper.find('.btn-help').first();
+  if (modalHelpLink.length !== 0)
+  {
+    if (helpLink.length !== 0)
+    {
+      modalHelpLink.attr('href', helpLink.attr('href'));
+      modalHelpLink.removeClass('collapse');
+      helpLink.remove();
+    }
+  }
+
   jQuery('form').on('keydown', function (event)
   {
     if (event.key === 'Enter')

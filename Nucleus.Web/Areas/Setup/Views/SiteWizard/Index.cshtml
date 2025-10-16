@@ -12,6 +12,8 @@
 @Html.AddScript("~/Areas/Setup/Views/SiteWizard/index.js", true)
 @using (Html.BeginAreaForm("GenerateConnectionString", "SiteWizard", "Setup", FormMethod.Post, new { @data_target = "document" }))
 {
+  <a class="nucleus-help-url" href="https://www.nucleus-cms.com/setup/#setup-wizard">&#xe887;</a>
+
   <Modal id="site-wizard" title="Nucleus Setup Wizard" can-close="false" data-bs-backdrop="static" data-bs-keyboard="false">
     <img class="logo" src="@Url.Content("~/Resources/Images/nucleus.png")" height="90" width="81" alt="Nucleus Logo" />
     <h2>Welcome to Nucleus.</h2>

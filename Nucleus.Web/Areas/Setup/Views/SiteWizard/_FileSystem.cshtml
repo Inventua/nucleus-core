@@ -4,8 +4,8 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 <h3>File Systems</h3>
 <p>
-  Add the file system(s) that you want to install and configure.  You can install additional file system providers later, but it can be difficult
-  to remove them once that have been used. You must select at least one file system.
+  Add the file system(s) that you want to install and configure.  You can install additional file system providers later. You must 
+  select at least one file system.
 </p>
 
 <div class="d-flex gap-1 mb-2">
@@ -34,7 +34,16 @@
     {
       <div class="mb-4 border border-secondary p-2">
         <div class="d-flex mt-auto">
-          <h4>@Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.FriendlyName</h4>
+          <div class="d-flex align-items-start">
+            <h4 class="mb-0">
+              @Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.FriendlyName
+            </h4>
+            @if (!String.IsNullOrEmpty(Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.HelpLink))
+            {
+              <a title="Help" class="py-0 ms-3 btn btn-sm btn-help nucleus-material-icon" target="_blank" href="@Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.HelpLink">&#xe887;</a>
+            }
+          </div>
+
           <button type="submit" class="ms-auto btn btn-sm btn-danger nucleus-show-progress nucleus-show-progress-after" tabindex="1" data-target="#site-filesystem" formaction="@Url.AreaAction("RemoveFileSystem", "SiteWizard", "Setup", new { @key = Model.SelectedFileSystems[fileSystemEnumerator.Index].Key } )">Remove</button>
         </div>        
         <div class="nucleus-flex-fields">
@@ -47,6 +56,11 @@
           </SettingsControl>
         </div>
 
+        @if (!String.IsNullOrEmpty(Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.Overview))
+        {
+          <p class="alert alert-info">@Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.Overview</p>
+        }
+
         @if (Model.SelectedFileSystems[fileSystemEnumerator.Index].FileSystemType.Properties?.Any() == true)
         {
           <fieldset role="group" aria-labelledby="heading" class="mt-2">
@@ -57,11 +71,25 @@
               <SettingsControl caption="@Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].FriendlyName">                
                 @if (@Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Key == "ConnectionString")
                 {
-                  @Html.TextAreaFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @required = @Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].IsRequired })
+                  @if (Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].IsRequired)
+                  {
+                    @Html.TextAreaFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @required = true })
+                  }
+                  else
+                  {
+                    @Html.TextAreaFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value)
+                  }
                 }
                 else
                 {
-                  @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @class = "property-value", @required = @Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].IsRequired })
+                  @if (Model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].IsRequired)
+                  {
+                    @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @class = "property-value", @required = true })
+                  }
+                  else
+                  {
+                    @Html.TextBoxFor(model => model.SelectedFileSystems[fileSystemEnumerator.Index].Values[propertyEnumerator.Index].Value, new { @class = "property-value" })
+                  }
                 }
               </SettingsControl>
             }

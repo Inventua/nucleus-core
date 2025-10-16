@@ -54,6 +54,8 @@ public class SiteWizardController : Controller
   {
     PackageId = Guid.Parse("28f54611-c14a-4a98-af7c-6a5a3d62b2e0"),
     FriendlyName = "Amazon S3",
+    HelpLink = "https://www.nucleus-cms.com/other-extensions/amazon-s3/",
+    Overview = "You can get your Amazon S3 service settings from the Amazon AWS console.",
     Properties =
       [
         new("Access Key", "AccessKey", "", true),
@@ -70,10 +72,32 @@ public class SiteWizardController : Controller
   {
     PackageId = Guid.Parse("e27c5782-df19-462f-806c-9b6897dd8ae9"),
     FriendlyName = "Azure Storage",
+    HelpLink = "https://www.nucleus-cms.com/other-extensions/azure-blob-storage/",
+    Overview = "You can get your Azure Storage connection string from the Azure Portal. Select your storage service and navigate to the Security + networking > Access keys page.",
     Properties = [new("Connection String", "ConnectionString", "", true)],
     ProviderType = "Nucleus.Extensions.AzureBlobStorageFileSystemProvider.FileSystemProvider,Nucleus.Extensions.AzureBlobStorageFileSystemProvider",
     DefaultKey = "azure",
     DefaultName = "Azure"
+  };
+
+  private static readonly FileSystemType SHAREPOINT = new()
+  {
+    PackageId = Guid.Parse("72d2d6f8-f3b7-480f-8b8e-8f3fc7e39160"),
+    FriendlyName = "SharePoint",
+    HelpLink = "https://www.nucleus-cms.com/other-extensions/sharepoint/",
+    Overview = "You can configure Graph API authentication in the Microsoft Entra Admin Portal (https://entra.microsoft.com/). Depending on your setup, you will need to either enter your client secret, or your certificate details (file name or identity).",
+    Properties =
+      [
+        new("Tenant ID", "TenantId", "", true),
+        new("Client ID", "ClientId", "", true),
+        new("Client Secret", "ClientSecret", "", false),
+        new("Certificate File", "CertificateFile", "", false),
+        new("Certificate Password", "CertificatePassword", "", false),
+        new("Certificate Identity", "CertificateIdentity", "", false)
+      ],
+    ProviderType = "Nucleus.Extensions.SharePointFileSystemProvider.FileSystemProvider,Nucleus.Extensions.SharePointFileSystemProvider",
+    DefaultKey = "sharepoint",
+    DefaultName = "SharePoint"
   };
 
   public SiteWizardController(IWebHostEnvironment webHostEnvironment, IHostApplicationLifetime hostApplicationLifetime, Abstractions.Models.Application application, IPreflight preFlight, IExtensionManager extensionManager, ISiteManager siteManager, IFileSystemManager fileSystemManager, IUserManager userManager, ILogger<SiteWizardController> logger)
@@ -961,7 +985,7 @@ public class SiteWizardController : Controller
   /// <param name="viewModel"></param>
   private static List<FileSystemType> GetAvailableFileSystems()
   {
-    return [LOCAL_FILES, AZURE_STORAGE, AMAZON_S3];
+    return [LOCAL_FILES, AZURE_STORAGE, AMAZON_S3, SHAREPOINT];
   }
 
   private DirectoryInfo TemplatesFolder()

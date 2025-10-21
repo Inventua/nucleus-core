@@ -47,6 +47,7 @@ public class FileSelectorController : Controller
   }
 
   [HttpPost]
+  [IgnoreAntiforgeryToken]
   public async Task<ActionResult> UploadFile(ViewModels.User.FileSelector viewModel, [FromForm] IFormFile mediaFile)
   {
     if (mediaFile != null)

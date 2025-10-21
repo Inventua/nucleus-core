@@ -881,10 +881,10 @@ public class FileSystemManager : IFileSystemManager
 				return uri;
 			}
 		}
-
-		DateTime expiresOn = DateTime.UtcNow.AddDays(30);
+    		
 		FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, file.Provider);
-		System.Uri directUrl = await provider.GetFileDirectUrl(UseSiteHomeDirectory(provider, site, file.Path), expiresOn);
+    DateTime expiresOn = DateTime.UtcNow.Add(provider.Capabilities.DirectUrlExpiry);
+    System.Uri directUrl = await provider.GetFileDirectUrl(UseSiteHomeDirectory(provider, site, file.Path), expiresOn);
 
 		if (directUrl != null)
 		{

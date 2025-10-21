@@ -263,6 +263,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.ChangeTr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.SharePointFileSystemProvider", "Nucleus.Core.Modules\Nucleus.Extensions.SharePointFileSystemProvider\Nucleus.Extensions.SharePointFileSystemProvider.csproj", "{6304DB35-FF61-47E2-84CF-45848684273E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.GoogleStorageCloudFileSystemProvider", "Nucleus.Core.Modules\Nucleus.Extensions.GoogleStorageCloudFileSystemProvider\Nucleus.Extensions.GoogleStorageCloudFileSystemProvider.csproj", "{543BEB52-9F9E-4311-8902-54ECA90B6261}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -517,6 +519,10 @@ Global
 		{6304DB35-FF61-47E2-84CF-45848684273E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6304DB35-FF61-47E2-84CF-45848684273E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6304DB35-FF61-47E2-84CF-45848684273E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{543BEB52-9F9E-4311-8902-54ECA90B6261}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{543BEB52-9F9E-4311-8902-54ECA90B6261}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{543BEB52-9F9E-4311-8902-54ECA90B6261}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{543BEB52-9F9E-4311-8902-54ECA90B6261}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -580,6 +586,7 @@ Global
 		{A49F3412-08D2-44E7-9F9C-0ABC098F06F6} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{6304DB35-FF61-47E2-84CF-45848684273E} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
+		{543BEB52-9F9E-4311-8902-54ECA90B6261} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D84CD364-9C8E-400E-84AA-45562061ED44}

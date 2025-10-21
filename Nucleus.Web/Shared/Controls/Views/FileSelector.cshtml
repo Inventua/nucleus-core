@@ -35,20 +35,34 @@
 }
 else
 {
-  @Html.DropDownList(@providerControlName, new SelectList(Model.Providers, nameof(FileSystemProviderInfo.Key), nameof(FileSystemProviderInfo.Name), @Model.SelectedFile.Provider), new { @class = "providerKey", @data_autopostbackevent = "change", @data_target = Model.Target, @formaction = @Model.SelectActionUrl(Url) })
-  @Html.DropDownList(@parentControlName, new SelectList(Model.SelectedFolder.Folders, nameof(Folder.Id), nameof(Folder.Name), @Model.SelectedFolder.Id), new { @data_autopostbackevent = "change", @data_target = Model.Target, @formaction = @Model.SelectActionUrl(Url) })
-  @Html.DropDownList(@fileControlName, new SelectList(Model.SelectedFolder.Files, nameof(File.Id), nameof(File.Name), @Model.SelectedFile.Id), Model.SelectedFolder.Files.Count > 0 ? "(select)" : Model.NoFilesMessage, new { @data_autopostbackevent = "change", @data_target = Model.Target, @formaction = @Model.SelectActionUrl(Url) })
+  @Html.DropDownList(@providerControlName, new SelectList(Model.Providers, nameof(FileSystemProviderInfo.Key), nameof(FileSystemProviderInfo.Name), @Model.SelectedFile.Provider), new { @class = "providerKey", @data_target = Model.Target, @formaction = @Model.SelectActionUrl(Url) })
+  @Html.DropDownList(@parentControlName, new SelectList(Model.SelectedFolder.Folders, nameof(Folder.Id), nameof(Folder.Name), @Model.SelectedFolder.Id), new { @class = "parentId", @data_target = Model.Target, @formaction = @Model.SelectActionUrl(Url) })
+  @Html.DropDownList(@fileControlName, new SelectList(Model.SelectedFolder.Files, nameof(File.Id), nameof(File.Name), @Model.SelectedFile.Id), Model.SelectedFolder.Files.Count > 0 ? "(select)" : Model.NoFilesMessage, new { @class = "fileId", @data_target = Model.Target, @formaction = @Model.SelectActionUrl(Url) })
 }
 <script>
-
-  jQuery('#@providerControlId').on('change', function()
+  jQuery(function() 
   {
-    jQuery('#@parentControlId').val('');
-    jQuery('#@fileControlId').val('');
-  });
+    jQuery(document).off('change.fileSelector');
+    jQuery(document).on('change.fileSelector', '.providerKey, .parentId, .fileId', function(event)
+    {      
+      event.preventDefault();
+      event.stopImmediatePropagation();
 
-  jQuery('#@parentControlId').on('change', function()
-  {
-    jQuery('#@fileControlId').val('');
+      if (jQuery(this).hasClass('providerKey'))
+      {
+        // only clear parentId if the file system provider changes
+        jQuery(this).siblings('.parentId').val('');
+      }
+
+      if (jQuery(this).hasClass('providerKey') || jQuery(this).hasClass('parentId'))
+      {
+        // clear fileId if the file system provider or parentId changes
+        jQuery(this).siblings('.fileId').val('');
+      }
+      
+      var newEvent = jQuery.Event('submit', { originalEvent: event });
+      newEvent.originalEvent.submitter = this;
+      jQuery(this).parents('form').first().trigger(newEvent);
+    });
   });
 </script>

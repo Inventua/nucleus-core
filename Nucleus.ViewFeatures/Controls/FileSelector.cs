@@ -172,6 +172,14 @@ public class FileSelector : ViewComponent
         });
       }
     }
+    else
+    {
+      // if we are at the top level, ensure that the "top" list item has a name
+      if (String.IsNullOrEmpty(viewModel.SelectedFolder.Name))
+      {
+        viewModel.SelectedFolder.Name = "Top-Level Folders";
+      }
+    }
 
     if (!String.IsNullOrEmpty(viewModel.SelectedFile.Path))
     {

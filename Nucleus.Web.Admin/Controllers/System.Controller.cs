@@ -601,31 +601,37 @@ public class SystemController : Controller
     viewModelOutput.CacheReport = this.CacheManager.Report().OrderBy(cacheReport => cacheReport.Name).ToList();
 
     List<ViewModels.SystemIndex.DatabaseConnection> connections = [];
+    List<Task> connectionTests = [];
 
     foreach (DatabaseSchema schema in this.DatabaseOptions.Value.Schemas)
     {
-      DatabaseConnectionOption connection = this.DatabaseOptions.Value.GetDatabaseConnection(schema.Name);
+      connectionTests.Add(Task.Run(() => 
+      { 
+        DatabaseConnectionOption connection = this.DatabaseOptions.Value.GetDatabaseConnection(schema.Name);
 
-      if (connection != null)
-      {
-        ViewModels.SystemIndex.DatabaseConnection databaseConnection = new() { Schema = schema.Name, DatabaseType = connection.Type, ConnectionString = Sanitize(connection.ConnectionString) };
-        try
+        if (connection != null)
         {
-          databaseConnection.DatabaseInformation = Nucleus.Data.Common.DataProviderExtensions.GetDataProviderInformation(this.DatabaseOptions.Value, schema.Name);
+          ViewModels.SystemIndex.DatabaseConnection databaseConnection = new() { Schema = schema.Name, DatabaseType = connection.Type, ConnectionString = Sanitize(connection.ConnectionString) };
+          try
+          {
+            databaseConnection.DatabaseInformation = Nucleus.Data.Common.DataProviderExtensions.GetDataProviderInformation(this.DatabaseOptions.Value, schema.Name);
+          }
+          catch (Exception ex)
+          {
+            databaseConnection.DatabaseInformation = new Dictionary<string, string>() { { "Connection Error", ex.Message } };
+          }
+
+          connections.Add(databaseConnection);
         }
-        catch (Exception ex)
+        else
         {
-          databaseConnection.DatabaseInformation = new Dictionary<string, string>() { { "Connection Error", ex.Message } };
+          connections.Add(new ViewModels.SystemIndex.DatabaseConnection() { Schema = schema.Name, DatabaseType = "Not Found" });
         }
-        connections.Add(databaseConnection);
-      }
-      else
-      {
-        connections.Add(new ViewModels.SystemIndex.DatabaseConnection() { Schema = schema.Name, DatabaseType = "Not Found" });
-      }
+      }));
     }
-
-    viewModelOutput.DatabaseConnections = connections;
+    
+    Task.WaitAll(connectionTests);
+    viewModelOutput.DatabaseConnections = connections.OrderBy(conn => conn.Schema).ToList();
 
     viewModelOutput.UsersOnline = await this.SessionManager.CountUsersOnline(this.Context.Site);
 

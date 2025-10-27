@@ -107,6 +107,11 @@ internal static class TrackedChangeExtensions
   /// <returns></returns>
   public static TrackedChange CreateTrackedChange(Context context, object entity, ClaimsPrincipal user, TrackedChange.ChangeTypes type)
   {
+    if (context.Site == null)
+    {
+      return null;
+    }
+
     JsonDocument doc = Parse(entity);
 
     if (doc == null)
@@ -145,6 +150,12 @@ internal static class TrackedChangeExtensions
     else
     {
 
+    }
+
+    // if we can't derive an entity ID, we can't track the change
+    if (result.EntityId == null)
+    {
+      return null;
     }
 
     return result;

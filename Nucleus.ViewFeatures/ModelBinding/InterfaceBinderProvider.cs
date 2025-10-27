@@ -56,7 +56,7 @@ public class InterfaceBinderProvider<T> : IModelBinderProvider
   {
     if (context.Metadata.ModelType == typeof(T))
     {
-      // Get the model binder for the concrete person
+      // Get the model binder for the concrete implementation
       Dictionary<Type, (ModelMetadata, IModelBinder)> binders = [];
            
       foreach (Type type in this.InterfaceImplementations)

@@ -13,7 +13,7 @@ namespace Nucleus.Core.DataProviders;
 /// Provides create, read, update and delete functionality for layout classes <see cref="Site"/>, <see cref="SiteAlias"/>, <see cref="UserProfileProperty"/>,
 /// <see cref="Page"/>, <see cref="PageModule"/>, <see cref="ModuleDefinition"/>, <see cref="LayoutDefinition"/>, <see cref="ContainerDefinition"/>.
 /// </summary>
-internal interface ILayoutDataProvider : IDisposable//, IDataProvider<ILayoutDataProvider>
+internal interface ILayoutDataProvider : IDisposable
 {
   // site methods
   abstract Task<Site> GetSite(Guid id);
@@ -31,7 +31,7 @@ internal interface ILayoutDataProvider : IDisposable//, IDataProvider<ILayoutDat
   abstract Task DeleteUserProfileProperty(UserProfileProperty property);
   abstract Task<List<UserProfileProperty>> ListSiteUserProfileProperties(Guid siteId);
 
-  abstract Task DeleteSite(Site site);
+  abstract Task DeleteSite(Site site, List<Page> pages);
   abstract Task DisableSite(Site site);
   abstract Task EnableSite(Site site);
 
@@ -100,7 +100,7 @@ internal interface ILayoutDataProvider : IDisposable//, IDataProvider<ILayoutDat
   abstract Task DeleteControlPanelExtensionDefinition(ControlPanelExtensionDefinition controlPanelExtensionDefinition);
 
   // site groups
-  abstract Task<IEnumerable<SiteGroup>> ListSiteGroups();
+  abstract Task<List<SiteGroup>> ListSiteGroups();
   abstract Task<Nucleus.Abstractions.Models.Paging.PagedResult<SiteGroup>> ListSiteGroups(Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings);
   abstract Task<SiteGroup> GetSiteGroup(Guid Id);
   abstract Task SaveSiteGroup(SiteGroup SiteGroup);

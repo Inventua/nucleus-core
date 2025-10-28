@@ -1,16 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.IO;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
 using Nucleus.Abstractions.Managers;
-using Microsoft.AspNetCore.Authorization;
-using Nucleus.Abstractions;
-using Microsoft.AspNetCore.Hosting;
+using Nucleus.Abstractions.Models;
 
 namespace Nucleus.Web.Admin.Controllers
 {
@@ -76,13 +69,20 @@ namespace Nucleus.Web.Admin.Controllers
 		[HttpPost]
 		public async Task<ActionResult> Save(ViewModels.SiteGroupEditor viewModel)
 		{
-			ControllerContext.ModelState.Remove("SiteGroup.PrimarySite.Name");
+			ControllerContext.ModelState.RemoveAll<ViewModels.SiteGroupEditor>( viewModel => viewModel.SiteGroup.PrimarySite);
+
 			if (!ControllerContext.ModelState.IsValid)
 			{
 				return BadRequest(ControllerContext.ModelState);
 			}
 
-			try
+      // compensate for MVC deserialization behavior, which creates an empty object when no selection is made in a dropdown
+      if (viewModel.SiteGroup.PrimarySite.Id == Guid.Empty)
+      {
+        viewModel.SiteGroup.PrimarySite = null;
+      }
+
+      try
 			{
 				await this.SiteGroupManager.Save(viewModel.SiteGroup);
 			}
@@ -124,7 +124,16 @@ namespace Nucleus.Web.Admin.Controllers
 			ViewModels.SiteGroupEditor viewModel = new();
 
 			viewModel.SiteGroup = siteGroup;
-			viewModel.Sites = await this.SiteManager.List();
+
+      List<SiteGroup> groups = await this.SiteGroupManager.List();
+
+      // only allow a site to be selected if
+      // - the site is not assigned to a group (no recursive site groups)
+      // - no other groups have the site assigned as their primary
+      viewModel.Sites = (await this.SiteManager.List())
+        .Where(site => site.SiteGroup == null)
+        .Where(site => !groups.Any(group => group.PrimarySite?.Id == site.Id))
+        .ToList();
 
 			return viewModel;
 		}

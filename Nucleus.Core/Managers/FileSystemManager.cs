@@ -597,12 +597,8 @@ public class FileSystemManager : IFileSystemManager
 
     await GetDatabaseProperties(site, folder);
 
-
-
     // we must get database properties for folders in order to retrieve permissions before calling CheckFolderPermission
     await GetDatabaseProperties(site, folder.Parent);
-    //await GetDatabaseProperties(site, folder.Folders);
-    //await GetDatabaseProperties(site, folder.Files);
 
     CheckFolderPermissions(site, user, folder);
 

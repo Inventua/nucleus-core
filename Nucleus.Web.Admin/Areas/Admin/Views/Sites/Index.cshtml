@@ -2,7 +2,7 @@
 <h1 class="nucleus-control-panel-heading">Sites</h1>
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/manage/site-settings/">&#xe887;</a>
 <div class="nucleus-form-tools">
-  <div class="btn-group" role="group">
+  <div class="btn-group dropdown-group" role="group">
     <button type="button" class="btn btn-secondary dropdown-toggle new-page-dropdown-btn" data-bs-toggle="dropdown" accesskey="N" aria-expanded="false">
       New Site
     </button>
@@ -17,7 +17,7 @@
         <li>
           <div class="px-3 d-flex flex-column new-page-from-template">
             <div class="mb-2 text-nowrap">New site from template</div>
-            @Html.DropDownListFor(model => model.SelectedSiteTemplate, Model.SiteTemplates, "(select template)", new { @class = "form-select w-auto site-template-select" })
+            @Html.DropDownListFor(model => model.SelectedSiteTemplate, Model.SiteTemplates, "(select template)", new { @class = "form-select w-auto dropdown-toggle site-template-select" })
           </div>
         </li>
       }
@@ -47,8 +47,20 @@
 	<div class="SiteEditor nucleus-editor-panel"></div>
 </div>
 <script>
-   jQuery('.site-template-select').on('change', function (event)
+  jQuery('.site-template-select').on('change', function (event)
   {
-    Page.LoadPartialContent(event, '@Url.AreaAction("AddSiteFromTemplate", "Sites", "Admin")' + '?templateName=' + jQuery('.site-template-select').val(), '.nucleus-adminpage');
+    if (jQuery('.site-template-select').val() != '')
+    {
+      jQuery('.new-page-dropdown-menu').dropdown('hide');
+      Page.LoadPartialContent(event, '@Url.AreaAction("AddSiteFromTemplate", "Sites", "Admin")' + '?templateName=' + jQuery('.site-template-select').val(), '.SiteEditor');
+      jQuery('.site-template-select').val('');
+    }
+  });
+
+  jQuery('.dropdown-group').on('hidden.bs.dropdown', function(event)
+  {
+    // this is to suppress bootstrap "focus capture", which otherwise tries to set the focus back to .new-page-dropdown-btn
+    // when the dropdown is closed.
+    event.preventDefault();
   });
 </script>

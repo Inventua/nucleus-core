@@ -239,12 +239,12 @@ namespace Nucleus.Abstractions.Models
 		public Role AnonymousUsersRole { get; set; }
 
 		/// <summary>
-		/// Gets or sets the Site Group Id
+		/// Gets or sets the Site Group that the site is assigned to.
 		/// </summary>
 		/// <remarks>
-		/// Represents the site group that a site belongs to.  This field is for future use.
+		/// Represents the site group that a site belongs to.  
 		/// </remarks>		
-		public Guid? SiteGroupId { get; set; }
+		public SiteGroup SiteGroup { get; set; }
 
 		/// <summary>
 		/// Gets or sets signup options for the site.

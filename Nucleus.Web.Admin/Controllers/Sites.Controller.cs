@@ -20,6 +20,8 @@ public class SitesController : Controller
 
   private ILogger<SitesController> Logger { get; }
   private ISiteManager SiteManager { get; }
+  private ISiteGroupManager SiteGroupManager { get; }
+
   private IRoleManager RoleManager { get; }
   private IPageManager PageManager { get; }
   private IMailTemplateManager MailTemplateManager { get; }
@@ -31,13 +33,14 @@ public class SitesController : Controller
 
   private IListManager ListManager { get; }
 
-  public SitesController(IWebHostEnvironment webHostEnvironment, Context context, ILogger<SitesController> logger, ISiteManager siteManager, IPageManager pageManager, IMailTemplateManager mailTemplateManager, IRoleManager roleManager, ILayoutManager layoutManager, IContainerManager containerManager, IFileSystemManager fileSystemManager, IListManager listManager)
+  public SitesController(IWebHostEnvironment webHostEnvironment, Context context, ILogger<SitesController> logger, ISiteManager siteManager, ISiteGroupManager siteGroupManager, IPageManager pageManager, IMailTemplateManager mailTemplateManager, IRoleManager roleManager, ILayoutManager layoutManager, IContainerManager containerManager, IFileSystemManager fileSystemManager, IListManager listManager)
   {
     this.WebHostEnvironment = webHostEnvironment;
     this.Context = context;
 
     this.Logger = logger;
     this.SiteManager = siteManager;
+    this.SiteGroupManager = siteGroupManager;
     this.PageManager = pageManager;
     this.MailTemplateManager = mailTemplateManager;
 
@@ -134,7 +137,7 @@ public class SitesController : Controller
     Nucleus.Abstractions.Models.Export.SiteTemplate template = await this.SiteManager.ParseTemplate(templateFile);
 
     Site site = template.Site;
-    
+
     // remove unwanted values
     site.Id = Guid.Empty;       // this is important, it triggers "new site" UI behavior
     site.Name = "";
@@ -470,6 +473,7 @@ public class SitesController : Controller
   public async Task<ActionResult> Save(ViewModels.SiteEditor viewModel)
   {
     Boolean isNew = false;
+    Dictionary<Guid, Guid> roleIdSubstitutions = new();
 
     // Not selecting a file is a valid choice, so we remove any validation errors for the logo/icon file controls
     ControllerContext.ModelState.Remove($"{nameof(ViewModels.SiteEditor.SelectedCssFile)}.{nameof(ViewModels.SiteEditor.SelectedCssFile.Id)}");
@@ -482,8 +486,20 @@ public class SitesController : Controller
     ControllerContext.ModelState.Remove($"{nameof(ViewModels.SiteEditor.Site)}.{nameof(ViewModels.SiteEditor.Site.AnonymousUsersRole)}.{nameof(ViewModels.SiteEditor.Site.AnonymousUsersRole.Name)}");
     ControllerContext.ModelState.Remove($"{nameof(ViewModels.SiteEditor.Site)}.{nameof(ViewModels.SiteEditor.Site.RegisteredUsersRole)}.{nameof(ViewModels.SiteEditor.Site.RegisteredUsersRole.Name)}");
 
+    ControllerContext.ModelState.RemoveAll<ViewModels.SiteEditor>(viewModel => viewModel.Site.SiteGroup);
+
+    if (viewModel.Site.DefaultContainerDefinition != null && viewModel.Site.DefaultContainerDefinition.Id == Guid.Empty)
+    {
+      viewModel.Site.DefaultContainerDefinition = null;
+    }
+
+    if (viewModel.Site.DefaultLayoutDefinition != null && viewModel.Site.DefaultLayoutDefinition.Id == Guid.Empty)
+    {
+      viewModel.Site.DefaultLayoutDefinition = null;
+    }
+
     // Validate the site home directory.  
-    Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = viewModel.Site.ValidateHomeDirectory($"{nameof(viewModel.Site)}.{nameof(viewModel.Site.HomeDirectory)}");
+    ModelStateDictionary modelState = viewModel.Site.ValidateHomeDirectory($"{nameof(viewModel.Site)}.{nameof(viewModel.Site.HomeDirectory)}");
     if (!modelState.IsValid)
     {
       return BadRequest(modelState);
@@ -526,9 +542,7 @@ public class SitesController : Controller
       viewModel.Site.UserRegistrationOptions &= ~Site.SiteUserRegistrationOptions.RequireEmailVerification;
     }
 
-    //viewModel.Site.SetSiteMailSettings(viewModel.MailSettings);
     viewModel.Site.SetSiteMailTemplates(viewModel.SiteTemplateSelections);
-    //viewModel.Site.SetSitePages(viewModel.SitePages);
 
     viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_LOGIN, viewModel.LoginPageId);
     viewModel.Site.SiteSettings.TrySetValue(Site.SitePagesKeys.SITEPAGE_USERREGISTER, viewModel.UserRegisterPageId);
@@ -548,15 +562,46 @@ public class SitesController : Controller
 
     if (isNew)
     {
-      // new sites start with empty roles, because the roles can't be created until the site record exists.  Create roles, update site.
-      viewModel.Site.AdministratorsRole.Type = Role.RoleType.System;
-      await this.RoleManager.Save(viewModel.Site, viewModel.Site.AdministratorsRole);
-      viewModel.Site.RegisteredUsersRole.Type = Role.RoleType.System;
-      await this.RoleManager.Save(viewModel.Site, viewModel.Site.RegisteredUsersRole);
-      viewModel.Site.AnonymousUsersRole.Type = Role.RoleType.System | Role.RoleType.Restricted;
-      await this.RoleManager.Save(viewModel.Site, viewModel.Site.AnonymousUsersRole);
-      viewModel.Site.AllUsersRole.Type = Role.RoleType.System | Role.RoleType.Restricted;
-      await this.RoleManager.Save(viewModel.Site, viewModel.Site.AllUsersRole);
+      if (viewModel.Site.SiteGroup != null && viewModel.Site.SiteGroup.Id != Guid.Empty)
+      {
+        // if the new site has a site group assigned, use roles from the site group's primary site
+        // this saves us creating a set of roles that won't be used, and also ensures that permissions for items that 
+        // are imported from a template use the right role IDs.
+        SiteGroup siteGroup = await this.SiteGroupManager.Get(viewModel.Site.SiteGroup.Id);
+
+        // save swapped role IDs for use when importing site template
+        roleIdSubstitutions.Add(viewModel.Site.AdministratorsRole.Id, siteGroup.PrimarySite.AdministratorsRole.Id);
+        roleIdSubstitutions.Add(viewModel.Site.RegisteredUsersRole.Id, siteGroup.PrimarySite.RegisteredUsersRole.Id);
+        roleIdSubstitutions.Add(viewModel.Site.AnonymousUsersRole.Id, siteGroup.PrimarySite.AnonymousUsersRole.Id);
+        roleIdSubstitutions.Add(viewModel.Site.AllUsersRole.Id, siteGroup.PrimarySite.AllUsersRole.Id);
+
+        viewModel.Site.AdministratorsRole = siteGroup.PrimarySite.AdministratorsRole;
+        viewModel.Site.RegisteredUsersRole = siteGroup.PrimarySite.RegisteredUsersRole;
+        viewModel.Site.AnonymousUsersRole = siteGroup.PrimarySite.AnonymousUsersRole;
+        viewModel.Site.AllUsersRole = siteGroup.PrimarySite.AllUsersRole;
+      }
+      else
+      {
+        // new sites are originally saved with null roles, because the roles can't be created until the site record exists.  Create
+        // roles, update site.
+        viewModel.Site.AdministratorsRole.Type = Role.RoleType.System;
+        await this.RoleManager.Save(viewModel.Site, viewModel.Site.AdministratorsRole);
+        viewModel.Site.RegisteredUsersRole.Type = Role.RoleType.System;
+        await this.RoleManager.Save(viewModel.Site, viewModel.Site.RegisteredUsersRole);
+        viewModel.Site.AnonymousUsersRole.Type = Role.RoleType.System | Role.RoleType.Restricted;
+        await this.RoleManager.Save(viewModel.Site, viewModel.Site.AnonymousUsersRole);
+        viewModel.Site.AllUsersRole.Type = Role.RoleType.System | Role.RoleType.Restricted;
+        await this.RoleManager.Save(viewModel.Site, viewModel.Site.AllUsersRole);
+      }
+
+      if (viewModel.Site.DefaultLayoutDefinition?.Id == Guid.Empty )
+      {
+        viewModel.Site.DefaultLayoutDefinition = null;
+      }
+      if (viewModel.Site.DefaultContainerDefinition?.Id == Guid.Empty)
+      {
+        viewModel.Site.DefaultContainerDefinition = null;
+      }
 
       await this.SiteManager.Save(viewModel.Site);
 
@@ -565,16 +610,39 @@ public class SitesController : Controller
         // if a template was selected, use it to create site content
         Nucleus.Abstractions.Models.Export.SiteTemplate template = await this.SiteManager.ReadTemplateTempFile(viewModel.SelectedTemplate);
 
-        // we already have a site, use it
+        // import items from the template into our new site
         template.Site = await this.SiteManager.Get(viewModel.Site.Id);
 
-        // remove "per-instance" (not per-site) entities that should not be copied from the template when creating secondary sites - because
-        // they will already be present - they are created by the setup wizard, which uses the same template files.
-        //template.ScheduledTasks = [];
-        //template.PermissionTypes = [];
+        // special handling for site roles when a site group is selected
+        if (viewModel.Site.SiteGroup != null && viewModel.Site.SiteGroup.Id != Guid.Empty)
+        {
+          template.RoleGroups = [];
+          template.Roles = [];
+          foreach (var page in template.Pages)
+          {
+            foreach (var permission in page.Permissions)
+            {
+              if (roleIdSubstitutions.ContainsKey(permission.Role.Id))
+              {
+                permission.Role.Id = roleIdSubstitutions[permission.Role.Id];
+              }
+            }
 
-        viewModel.Site = await this.SiteManager.Import(template);
-      }      
+            foreach (var module in page.Modules)
+            {
+              foreach (var permission in module.Permissions)
+              {
+                if (roleIdSubstitutions.ContainsKey(permission.Role.Id))
+                {
+                  permission.Role.Id = roleIdSubstitutions[permission.Role.Id];
+                }
+              }
+            }
+          }
+
+          viewModel.Site = await this.SiteManager.Import(template);
+        }
+      }
     }
 
     if (viewModel.IsCurrentSiteEditor)
@@ -586,30 +654,6 @@ public class SitesController : Controller
       return View("Index", await BuildViewModel());
     }
   }
-
-  //[HttpPost]
-  //public async Task<ActionResult> TestMailSettings(ViewModels.SiteEditor viewModel)
-  //{
-  //	// we must retrieve the site from the database because the user may be using the "test" button just after loading
-  //	// data - and in that case the password will be set to a dummy value.
-  //	Site site = await this.SiteManager.Get(viewModel.Site.Id);
-  //	site.SetSiteMailSettings(viewModel.MailSettings);
-
-  //	using (IMailClient client = this.MailClientFactory.Create(site))
-  //	{
-  //		try
-  //		{
-  //			await client.Send(new Abstractions.Models.Mail.MailTemplate() { Subject = $"Email Configuration Test from {viewModel.Site.Name}, {DateTime.Now}", Body =  $"This email was generated as a test by the user {User.Identity.Name} at {DateTime.Now}.  If you received it, then your site's email configuration is working correctly." }, new object(), viewModel.MailSettings.Sender);
-  //		}
-  //		catch (Exception ex)
-  //		{
-  //			return BadRequest(ex.Message);
-  //		}
-  //	}
-
-  //	return Json(new { Title = "Test Email Settings", Message = $"A test email was sent successfully to '{viewModel.MailSettings.Sender}'.", Icon = "alert" });
-  //}
-
 
   private async Task<ViewModels.SiteIndex> BuildViewModel()
   {
@@ -667,6 +711,12 @@ public class SitesController : Controller
     // Aliases are not held in hidden fields & are lost between postbacks
     Site fullSite = await this.SiteManager.Get(viewModel.Site.Id);
 
+    if (viewModel.Site.SiteGroup != null && viewModel.Site.SiteGroup.Id != Guid.Empty)
+    {
+      viewModel.Site.SiteGroup = await this.SiteGroupManager.Get(viewModel.Site.SiteGroup.Id);
+      viewModel.Site.SiteGroup.PrimarySite = await this.SiteManager.Get(viewModel.Site.SiteGroup.PrimarySite.Id);
+    }
+
     if (fullSite != null)
     {
       viewModel.Site.Aliases = fullSite?.Aliases;
@@ -675,7 +725,7 @@ public class SitesController : Controller
       viewModel.AllowPublicRegistration = fullSite.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed);
       viewModel.RequireApproval = fullSite.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval);
       viewModel.RequireEmailVerification = fullSite.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification);
-    
+
       // create home folder & set site files - existing sites only (not for new sites): This is because the user has not 
       // yet had a chance to enter a home directory. We don't show the file selectors until the new site has been saved.
       try
@@ -703,8 +753,17 @@ public class SitesController : Controller
     viewModel.Layouts = (await this.LayoutManager.List()).InsertDefaultListItem();
     viewModel.Containers = (await this.ContainerManager.List()).InsertDefaultListItem();
 
-    // there is no implementation for site groups, and an empty site groups list prevents the site groups drop-down from appearing.
-    viewModel.SiteGroups = [];
+    List<SiteGroup> groups = await this.SiteGroupManager.List();
+    if (groups.Any(group => group.PrimarySite?.Id == viewModel.Site.Id))
+    {
+      // if this site is the primary site for ANY site group, don't allow assignment of a site group
+      viewModel.SiteGroups = [];
+    }
+    else
+    {
+      // only allow assignment to site groups which have a primary site assigned
+      viewModel.SiteGroups = groups.Where(group => group.PrimarySite != null).ToList();
+    }
 
     viewModel.DataTypeValueLists = await this.ListManager.List(viewModel.Site);
     viewModel.UserProfilePropertyCategories = viewModel.Site.UserProfileProperties?

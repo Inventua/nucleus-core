@@ -1,17 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
+using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.TaskScheduler;
-using Nucleus.Data.Common;
 using Nucleus.Core.DataProviders;
-using Microsoft.Extensions.Options;
-using Nucleus.Abstractions;
-using Nucleus.Abstractions.Managers;
-using Microsoft.AspNetCore.Mvc;
-using System.Text.RegularExpressions;
+using Nucleus.Data.Common;
 
 namespace Nucleus.Core.Managers;
 
@@ -74,7 +71,27 @@ public partial class SiteManager : ISiteManager
     {
       using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
       {
-        return await provider.GetSite(id);
+        Site site = await provider.GetSite(id);
+
+        // the site.SiteGroup.PrimarySite value is not fully populated, so we need to populate it here
+        if (site?.SiteGroup != null && site.SiteGroup.PrimarySite != null)
+        {
+          site.SiteGroup.PrimarySite = await this.Get(site.SiteGroup.PrimarySite.Id);
+
+          // set site roles for sites assigned to a site group to the primary site's roles
+          site.AdministratorsRole = site.SiteGroup.PrimarySite.AdministratorsRole;
+          site.RegisteredUsersRole = site.SiteGroup.PrimarySite.RegisteredUsersRole;
+          site.AllUsersRole = site.SiteGroup.PrimarySite.AllUsersRole;
+          site.AnonymousUsersRole = site.SiteGroup.PrimarySite.AnonymousUsersRole;
+
+          // set user profile properties for sites assigned to a site group to the primary site's user profile properties
+          site.UserProfileProperties = site.SiteGroup.PrimarySite.UserProfileProperties;
+
+          // set user registration options for sites assigned to a site group to the primary site's user registration options
+          site.UserRegistrationOptions = site.SiteGroup.PrimarySite.UserRegistrationOptions;
+        }
+
+        return site;
       }
     });
   }
@@ -146,11 +163,48 @@ public partial class SiteManager : ISiteManager
   {
     using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
     {
-      await provider.DeleteSite(site);
+      await provider.DeleteSite(site, await GetSitePages(site));
       this.CacheManager.SiteCache().Remove(site.Id);
       ResetSiteCount();
     }
   }
+
+  private async Task<List<Page>> GetSitePages(Site site)
+  {
+    using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
+    {
+      List<Page> allPages = await provider.ListSitePages(site.Id);
+      return await GetPageMenuDescendants(allPages, site, null);
+    }
+  }
+
+  private async Task<List<Page>> GetPageMenuDescendants(List<Page> allPages, Site site, Page parentPage)
+  {
+    List<Page> children = [];
+
+    using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
+    {
+      // read from database
+      foreach (Page child in allPages.Where(childPage => childPage.ParentId == parentPage?.Id).OrderBy(page => page.SortOrder))
+      {        
+        List<Page> descendants = await GetPageMenuDescendants(allPages, site, child);
+
+        foreach(var descendant in descendants)
+        {
+          // ListSitePages does not populate the Modules property, so we need to populate it here
+          descendant.Modules = await provider.ListPageModules(descendant.Id);
+        }
+        children.AddRange(descendants);
+
+        // ListSitePages does not populate the Modules property, so we need to populate it here
+        child.Modules = await provider.ListPageModules(child.Id);
+        children.Add(child);
+      }
+    }
+
+    return children;
+  }
+  
 
   private void ResetSiteCount()
   {

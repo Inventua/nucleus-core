@@ -5,7 +5,9 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Markdig.Helpers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.EventHandlers;
@@ -52,7 +54,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Include(site => site.Aliases)
       .Include(site => site.SiteSettings)
       .Include(site => site.UserProfileProperties.OrderBy(prop => prop.SortOrder))
+      .Include(site => site.SiteGroup)
+        .ThenInclude(siteGroup => siteGroup.PrimarySite)
       .AsSplitQuery()
+      .AsNoTracking()
       .FirstOrDefaultAsync();
 
     // We have to handle default site alias manually, because it is .Ignored in Nucleus.Data.EntityFramework.CoreDbContextBuilderExtensions.  The
@@ -104,45 +109,154 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
   }
 
-  public async Task DeleteSite(Site site)
+  /// <summary>
+  /// Delete a site and all related records.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="pages">List of site pages, ordered so that child pages appear before their parents.</param>
+  /// <remarks>
+  /// Site deletion is complex, because of the many related records that must also be deleted in the correct order to prevent foreign 
+  /// key violations.  The <paramref name="pages"/> parameter is a list of all site pages, ordered so that child pages appear before
+  /// their parents.  This ordering is necessary to prevent foreign key violations when deleting pages.
+  /// There are also database-implemented cascade delete constraints on some tables (like users, user sessions and user secrets) which 
+  /// automatically delete related records.
+  /// 
+  /// It is possible for database objects that have been created by extensions to disrupt the site deletion process. Ideally these would 
+  /// also have cascade delete constraints, but if not, site deletion could fail with a foreign key violation error.  
+  /// 
+  /// In general, sites should only be deleted when they were recently created in error, and sites which have existed for a long time should
+  /// just be marked as disabled using <see cref="DisableSite(Site)"/>.
+  /// </remarks>
+  public async Task DeleteSite(Site site, List<Page> pages)
   {
-    Site existing = await this.Context.Sites
-      .Where(current => current.Id == site.Id)
-      .Include(site => site.Aliases)
-      .Include(site => site.SiteSettings)
-      .Include(site => site.UserProfileProperties)
-      .AsSplitQuery()
-      .FirstOrDefaultAsync();
+    IExecutionStrategy executionStrategy = this.Context.Database.CreateExecutionStrategy();
 
-    List<SiteAlias> aliases = await this.Context.SiteAlias.Where(alias => EF.Property<Guid>(alias, "SiteId") == site.Id).ToListAsync();
-    List<Role> roles = await this.Context.Roles.Where(role => EF.Property<Guid>(role, "SiteId") == site.Id).ToListAsync();
-    List<RoleGroup> roleGroups = await this.Context.RoleGroups.Where(roleGroup => EF.Property<Guid>(roleGroup, "SiteId") == site.Id).ToListAsync();
-    List<MailTemplate> mailTemplates = await this.Context.MailTemplates.Where(mailTemplate => EF.Property<Guid>(mailTemplate, "SiteId") == site.Id).ToListAsync();
-    List<List> lists = await this.Context.Lists
-      .Where(list => EF.Property<Guid>(list, "SiteId") == site.Id)
-      .Include(list => list.Items)
-      .ToListAsync();
-
-    if (existing != null)
+    await executionStrategy.ExecuteAsync(async () =>
     {
-      existing.AdministratorsRole = null;
-      existing.AllUsersRole = null;
-      existing.AnonymousUsersRole = null;
-      existing.RegisteredUsersRole = null;
-      existing.DefaultSiteAlias = null;
-      await this.Context.SaveChangesAsync<Site>();
+      using (IDbContextTransaction transaction = await this.Context.Database.BeginTransactionAsync())
+      {
+        try
+        {
+          Site existingSite = await this.Context.Sites
+            .Where(current => current.Id == site.Id)
+            .Include(site => site.Aliases)
+            .Include(site => site.SiteSettings)
+            .Include(site => site.UserProfileProperties)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync();
 
-      this.Context.RemoveRange(aliases);
-      this.Context.RemoveRange(roleGroups);
-      this.Context.RemoveRange(roles);
-      this.Context.RemoveRange(mailTemplates);
-      this.Context.RemoveRange(lists);
+          if (existingSite != null)
+          {
+            //existingSite.AdministratorsRole = null;
+            //existingSite.AllUsersRole = null;
+            //existingSite.AnonymousUsersRole = null;
+            //existingSite.RegisteredUsersRole = null;
+            //existingSite.DefaultSiteAlias = null;
 
-      this.Context.Remove(existing);
-      await this.Context.SaveChangesAsync();
+            this.Context.Entry(existingSite).Property<Guid?>("AdministratorsRoleId").CurrentValue = null;
+            this.Context.Entry(existingSite).Property<Guid?>("AllUsersRoleId").CurrentValue = null;
+            this.Context.Entry(existingSite).Property<Guid?>("AnonymousUsersRoleId").CurrentValue = null;
+            this.Context.Entry(existingSite).Property<Guid?>("RegisteredUsersRoleId").CurrentValue = null;
 
-      this.EventManager.RaiseEvent<Site, Delete>(existing);
-    }
+            this.Context.Entry(existingSite).Property<Guid?>("DefaultSiteAliasId").CurrentValue = null;
+
+            // we must update the site record to remove foreign key references before we can delete related records
+            await this.Context.SaveChangesAsync<Site>();
+
+            List<SiteAlias> aliases = await this.Context.SiteAlias.Where(alias => EF.Property<Guid>(alias, "SiteId") == site.Id).ToListAsync();
+            List<Role> roles = await this.Context.Roles.Where(role => EF.Property<Guid>(role, "SiteId") == site.Id).ToListAsync();
+            List<RoleGroup> roleGroups = await this.Context.RoleGroups.Where(roleGroup => EF.Property<Guid>(roleGroup, "SiteId") == site.Id).ToListAsync();
+            List<MailTemplate> mailTemplates = await this.Context.MailTemplates.Where(mailTemplate => EF.Property<Guid>(mailTemplate, "SiteId") == site.Id).ToListAsync();
+            List<List> lists = await this.Context.Lists
+              .Where(list => EF.Property<Guid>(list, "SiteId") == site.Id)
+              .Include(list => list.Items)
+              .ToListAsync();
+
+            this.Context.RemoveRange(aliases);
+            this.Context.RemoveRange(mailTemplates);
+            this.Context.RemoveRange(lists);
+          
+            await this.Context.SaveChangesAsync<Site>();
+            this.Context.ChangeTracker.Clear();
+
+            foreach (Page page in pages)
+            {
+              // we need to set DefaultPageRouteId to null so that we don't trigger FK_Pages_DefaultPageRouteId when we delete PageRoutes
+              Page pageToUpdate = await this.Context.Pages.Where(existingPage => existingPage.Id == page.Id).FirstOrDefaultAsync();
+              pageToUpdate.DefaultPageRouteId = null;              
+            }
+            await this.Context.SaveChangesAsync();
+            this.Context.ChangeTracker.Clear();
+
+            // the pages list is ordered so that child pages are deleted before parent pages
+            foreach (Page page in pages)
+            {
+              // remove page routes
+              this.Context.RemoveRange(page.Routes);
+            }
+            await this.Context.SaveChangesAsync();
+            this.Context.ChangeTracker.Clear();
+
+            // the passed-in pages list is ordered so that child pages are deleted before parent pages
+            foreach (Page page in pages)
+            {
+              foreach (PageModule module in page.Modules)
+              {
+                await this.Context.Permissions
+                  .Where(perm => perm.RelatedId == module.Id)
+                  .ExecuteDeleteAsync();
+
+                await this.Context.PageModules
+                  .Where(moduleToDelete => moduleToDelete.Id == module.Id)
+                  .ExecuteDeleteAsync();
+              }
+
+              await this.Context.Permissions
+                  .Where(perm => perm.RelatedId == page.Id)
+                  .ExecuteDeleteAsync();
+
+              await this.Context.Pages
+                .Where(pageToDelete => pageToDelete.Id == page.Id)
+                .ExecuteDeleteAsync();
+            }
+            await this.Context.SaveChangesAsync();
+            this.Context.ChangeTracker.Clear();
+
+            // the permissions table doesn't have a foreign key constraint for RoleId, so we don't need to do anything special to delete
+            // roles. We may end up with orphaned permissions records (we delete them above for page and module permissions, but it is
+            // possible for extensions to use permissions for other purposes). 
+
+            // we must delete users so that userroles are deleted before we delete roles
+            await this.Context.Users
+               .Where(user => EF.Property<Guid>(user, "SiteId") == site.Id)
+               .ExecuteDeleteAsync();
+
+            this.Context.RemoveRange(roles);
+            this.Context.RemoveRange(roleGroups);
+
+            await this.Context.SaveChangesAsync();
+            this.Context.ChangeTracker.Clear();
+
+            // we don't need to delete users because the user table has a cascade delete constraint
+            // we don't need to delete user sessions because the user sessions table has a cascade delete constraint
+            // we don't need to delete user secrets because the user secrets table has a cascade delete constraint
+
+            // remove the site record
+            this.Context.Remove(existingSite);
+            await this.Context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+          }
+
+          this.EventManager.RaiseEvent<Site, Delete>(site);
+        }
+        catch
+        {
+          await transaction.RollbackAsync();
+          throw;
+        }
+      }
+    });
   }
 
   public async Task DisableSite(Site site)
@@ -150,7 +264,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     Site existing = await this.Context.Sites
       .Where(current => current.Id == site.Id)
       .FirstOrDefaultAsync();
-        
+
     if (existing != null)
     {
       this.Context.Entry(existing).Property("Disabled").CurrentValue = true;
@@ -263,6 +377,12 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
       // We have to handle default site alias manually, because it is set to Ignored in Nucleus.Data.EntityFramework.CoreDbContextBuilderExtensions
       this.Context.Entry(site).Property<Guid?>("DefaultSiteAliasId").CurrentValue = site.DefaultSiteAlias?.Id;
+      this.Context.Entry(site).Property<Guid?>("DefaultSiteAliasId").IsModified = true;
+
+      // entity framework doesn't update shadow properties unless it is specifically told to
+      this.Context.Entry(site).Property<Guid?>("DefaultLayoutDefinitionId").IsModified = true;
+      this.Context.Entry(site).Property<Guid?>("DefaultContainerDefinitionId").IsModified = true;
+      this.Context.Entry(site).Property<Guid?>("SiteGroupId").IsModified = true;
 
       // preserve disabled property. Enabling/disabling a site must be done using EnableSite/DisableSite methods.
       this.Context.Entry(site).Property("Disabled").CurrentValue = existing.Disabled;
@@ -445,11 +565,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .AsNoTracking()
       .ToListAsync();
 
-    ////foreach (Page result in results)
-    ////{
-    ////  result.Permissions = await ListPermissions(result.Id, Page.URN);
-    ////}
-
     return results;
   }
 
@@ -606,7 +721,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     await this.Context.SaveChangesAsync<Page>();
     page.Id = pageClone.Id;
-    
+
     // add/update/remove related records
     this.Context.ChangeTracker.Clear();
     await SavePageRoutes(site, page, existingPage?.Routes);
@@ -618,7 +733,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       this.Context.ChangeTracker.Clear();
 
       // Use the selected default page route id, or choose the first one.
-      this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue = page.DefaultPageRouteId ??  page.Routes.FirstOrDefault()?.Id;
+      this.Context.Entry(pageClone).Property("DefaultPageRouteId").CurrentValue = page.DefaultPageRouteId ?? page.Routes.FirstOrDefault()?.Id;
 
       this.Context.Update(pageClone);
       await this.Context.SaveChangesAsync<Page>();
@@ -627,7 +742,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     // this is so that event listeners receive a page object with routes
     pageClone.Routes.AddRange(page.Routes);
 
-    if (existingPage == null)    
+    if (existingPage == null)
     {
       // new record
       this.EventManager.RaiseEvent<Page, Create>(pageClone);
@@ -1545,10 +1660,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
-  public async Task<Role> GetRoleByName(string name)
+  public async Task<Role> GetRoleByName(Site site, string name)
   {
     return await this.Context.Roles
-      .Where(existing => existing.Name == name)
+      .Where(existing => existing.Name == name && EF.Property<Guid>(site, "Id") == site.Id)
       .Include(role => role.RoleGroup)
       .AsNoTracking()
       .FirstOrDefaultAsync();
@@ -1594,8 +1709,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       try
       {
         // UserRoles is a shadow table
-        await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM UserRoles WHERE RoleId={role.Id}");        
-        
+        await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM UserRoles WHERE RoleId={role.Id}");
+
         //await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Permissions WHERE RoleId={role.Id}");
         await this.Context.Permissions
           .Where(permission => permission.Role.Id == role.Id)
@@ -2280,20 +2395,41 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task<Folder> SaveFolder(Site site, Folder folder)
   {
-    Boolean isNew = !this.Context.Folders.Where(existing => existing.Id == folder.Id).Any();
+    Folder existing =
+       await this.Context.Folders.Where(existing => existing.Id == folder.Id).FirstOrDefaultAsync();
 
-    this.Context.Attach(folder);
-    this.Context.Entry(folder).Property("SiteId").CurrentValue = site.Id;
-    this.Context.Entry(folder).State = isNew ? EntityState.Added : EntityState.Modified;
+    if (existing == null)
+    {
+      existing = await this.Context.Folders.Where
+      (
+        existing => EF.Property<Guid>(existing, "SiteId") == site.Id && 
+        existing.Provider == folder.Provider && 
+        existing.Path == folder.Path
+      ).FirstOrDefaultAsync();
+    }
+
+    if (existing == null)
+    {
+      this.Context.Attach(folder);
+      this.Context.Entry(folder).Property("SiteId").CurrentValue = site.Id;
+      this.Context.Entry(folder).State = EntityState.Added;
+    }
+    else
+    {
+      this.Context.Entry(existing).CurrentValues.SetValues(folder);
+      this.Context.Entry(existing).Property<Guid?>("SiteId").CurrentValue = site.Id;
+      this.Context.Entry(existing).State = EntityState.Modified;
+      folder = existing;
+    }
     await this.Context.SaveChangesAsync();
 
-    if (isNew)
+    if (existing == null)
     {
       this.EventManager.RaiseEvent<Folder, Create>(folder);
     }
     else
     {
-      this.EventManager.RaiseEvent<Folder, Update>(folder);
+      this.EventManager.RaiseEvent<Folder, Update>(existing);
     }
 
     return folder;
@@ -2380,7 +2516,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       EF.Property<Guid>(file, "SiteId") == site.Id &&
         (
           EF.Functions.Like(file.Path, $"%{searchTerm}%") ||
-          EF.Functions.Like(file.Description, $"%{searchTerm}%") 
+          EF.Functions.Like(file.Description, $"%{searchTerm}%")
         )
       );
 
@@ -2393,9 +2529,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   #region "    Site Groups    "
 
-  public async Task<IEnumerable<SiteGroup>> ListSiteGroups()
+  public async Task<List<SiteGroup>> ListSiteGroups()
   {
     return await this.Context.SiteGroups
+      .Include(group => group.PrimarySite)
       .AsNoTracking()
       .ToListAsync();
   }
@@ -2404,12 +2541,13 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     List<SiteGroup> results;
 
-    var query = this.Context.SiteGroups;
+    DbSet<SiteGroup> query = this.Context.SiteGroups;
 
     pagingSettings.TotalCount = await query
       .CountAsync();
 
     results = await query
+      .Include(group => group.PrimarySite)
       .OrderBy(group => group.Name)
       .Skip(pagingSettings.FirstRowIndex)
       .Take(pagingSettings.PageSize)
@@ -2423,18 +2561,19 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     return await this.Context.SiteGroups
       .Where(group => group.Id == siteGroupId)
+      .Include(group => group.PrimarySite)
       .AsNoTracking()
       .FirstOrDefaultAsync();
   }
 
   public async Task SaveSiteGroup(SiteGroup siteGroup)
   {
-    Boolean isNew = !this.Context.SiteGroups.Where(group => group.Id == siteGroup.Id).Any();
+    Boolean isNew = !(await this.Context.SiteGroups.Where(group => group.Id == siteGroup.Id).AnyAsync());
 
     this.Context.Attach(siteGroup);
     this.Context.Entry(siteGroup).State = isNew ? EntityState.Added : EntityState.Modified;
 
-    await this.Context.SaveChangesAsync();
+    await this.Context.SaveChangesAsync<SiteGroup>();
 
     if (isNew)
     {

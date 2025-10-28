@@ -1469,22 +1469,22 @@ public class PagesController : Controller
 
   private int SiteRolesSortOrder(Role role)
   {
-    if (this.Context.Site.AllUsersRole.Equals(role))
+    if (this.Context.Site.AllUsersRole?.Equals(role) == true)
     {
       return 1;
     }
 
-    if (this.Context.Site.AnonymousUsersRole.Equals(role))
+    if (this.Context.Site.AnonymousUsersRole?.Equals(role) == true)
     {
       return 2;
     }
 
-    if (this.Context.Site.RegisteredUsersRole.Equals(role))
+    if (this.Context.Site.RegisteredUsersRole?.Equals(role) == true)
     {
       return 3;
     }
 
-    if (this.Context.Site.AdministratorsRole.Equals(role))
+    if (this.Context.Site.AdministratorsRole?.Equals(role) == true)
     {
       return 4;
     }
@@ -1502,7 +1502,7 @@ public class PagesController : Controller
     IEnumerable<Role> availableRoles = (await this.RoleManager.List(this.Context.Site))
       .Where
       (
-        role => role.Id != this.Context.Site.AdministratorsRole?.Id && (existingPermissions == null || !existingPermissions.Where(item => item.Role.Id == role.Id).Any())
+        role => role.Id != this.Context.Site.AdministratorsRole?.Id && (existingPermissions == null || !existingPermissions.Where(item => item.Role?.Id == role.Id).Any())
       )
       .OrderBy(role => SiteRolesSortOrder(role))
       .ThenBy(role => role.Name);

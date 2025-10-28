@@ -40,7 +40,7 @@ public class SignupController : Controller
   [HttpGet]
   public async Task<ActionResult> Index(string returnUrl)
   {
-    if (this.Context.Site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed))
+    if (this.Context.Site.GetPrimarySite().UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed))
     {
       return View("Signup", await BuildViewModel(returnUrl));
     }

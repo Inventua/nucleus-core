@@ -13,6 +13,7 @@ using Nucleus.Extensions.Logging;
 using Nucleus.Abstractions.Managers;
 using System.Security.Cryptography;
 using System.Linq.Expressions;
+using Nucleus.Extensions;
 
 namespace Nucleus.Core.Managers;
 
@@ -150,7 +151,9 @@ public class UserManager : IUserManager
 
   public async Task SetVerificationToken(User user)
   {
-    user.Secrets.VerificationToken = GenerateToken(20);
+    const int VERIFICATION_TOKEN_SIZE = 20;
+
+    user.Secrets.VerificationToken = GenerateToken(VERIFICATION_TOKEN_SIZE);
     user.Secrets.VerificationTokenExpiryDate = DateTime.UtcNow.Add(this.PasswordOptions.VerificationTokenExpiry);
 
     // Save, but only if the user already exists in the database
@@ -176,6 +179,8 @@ public class UserManager : IUserManager
     {
       await provider.SaveUserSecrets(user);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   public async Task SetPasswordResetToken(User user)
@@ -238,7 +243,7 @@ public class UserManager : IUserManager
   public async Task<User> CreateNew(Site site)
   {
     User result = new();
-    result.Roles = new();
+    result.Roles = [];
 
     // add new user to registered users role
     if (site.RegisteredUsersRole != null)
@@ -251,13 +256,13 @@ public class UserManager : IUserManager
     {
       foreach (Role autoRole in (await provider.ListRoles(site)).Where(role => role != site.RegisteredUsersRole && role.Type.HasFlag(Role.RoleType.AutoAssign)))
       {
-        // remove user list from role being assigned to new user
+        // clear user list from role being assigned to new user
         autoRole.Users = null;
         result.Roles.Add(autoRole);
       }
     }
 
-    // add user profile properties for the site
+    // add user profile properties for the site to the new user
     foreach (UserProfileProperty property in site.UserProfileProperties)
     {
       result.Profile.Add(new UserProfileValue() { UserProfileProperty = property });
@@ -297,7 +302,7 @@ public class UserManager : IUserManager
           if (site != null && result != null)
           {
             Boolean doSort = false;
-            // Add any missing profile properties from site that aren't present for the user.
+            // Add any missing profile properties from the site that aren't yet present for the user.
             foreach (UserProfileProperty property in site.UserProfileProperties)
             {
               if (!result.Profile.Where(profilevalue => profilevalue.UserProfileProperty.Id == property.Id).Any())
@@ -307,11 +312,12 @@ public class UserManager : IUserManager
               }
             }
 
+            // if we added any missing profile properties, sort profile properties
             if (doSort)
             {
               result.Profile = result.Profile
-                  .OrderBy(profileValue => profileValue.UserProfileProperty.SortOrder)
-                  .ToList();
+                .OrderBy(profileValue => profileValue.UserProfileProperty.SortOrder)
+                .ToList();
             }
           }
         }
@@ -346,7 +352,9 @@ public class UserManager : IUserManager
         }
       }
 
-      result.Profile = result.Profile.OrderBy(profileValue => profileValue.UserProfileProperty.SortOrder).ToList();
+      result.Profile = result.Profile
+        .OrderBy(profileValue => profileValue.UserProfileProperty.SortOrder)
+        .ToList();
     }
 
     return result;
@@ -357,12 +365,14 @@ public class UserManager : IUserManager
   /// </summary>
   /// <param name="id"></param>
   /// <returns></returns>
+  /// <remarks>
+  /// This function is only used by the login and change password pages so that it doesn't try to read from the cache.
+  /// </remarks>
   public async Task<User> Get(Site site, string userName)
-  {
-    // This function is only used by the login and change password pages so it doesn't try to read from the cache
+  {    
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      return await provider.GetUserByName(site, userName);
+      return await provider.GetUserByName(site.GetPrimarySite(), userName);
     }
   }
 
@@ -371,24 +381,27 @@ public class UserManager : IUserManager
   /// </summary>
   /// <param name="id"></param>
   /// <returns></returns>
+  /// <remarks>
+  /// This function is only used by the password recovery module so that it doesn't try to read from the cache
+  /// </remarks>
   public async Task<User> GetByEmail(Site site, string email)
-  {
-    // This function is only used by the password recovery module so it doesn't try to read from the cache
+  {    
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      return await provider.GetUserByEmail(site, email);
+      return await provider.GetUserByEmail(site.GetPrimarySite(), email);
     }
   }
-
 
   /// <summary>
   /// Retrieve an existing System Administrator <see cref="User"/> from the database, matching by the specified userName.
   /// </summary>
   /// <param name="id"></param>
   /// <returns></returns>
+  /// <remarks>
+  /// This function is only used by the login and change password pages so that it doesn't try to read from the cache
+  /// </remarks>
   public async Task<User> GetSystemAdministrator(string userName)
   {
-    // This function is only used by the login and change password pages so it doesn't try to read from the cache
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       return await provider.GetSystemAdministrator(userName);
@@ -409,7 +422,7 @@ public class UserManager : IUserManager
     {
       if (user.Roles == null)
       {
-        user.Roles = new();
+        user.Roles = [];
       }
 
       user.Roles.Add(await provider.GetRole(roleId));
@@ -441,10 +454,9 @@ public class UserManager : IUserManager
   {
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      return await provider.ListUsers(site);
+      return await provider.ListUsers(site.GetPrimarySite());
     }
   }
-
 
   /// <summary>
   /// List a page of <see cref="User"/>s who belong to the specified <see cref="Site"/>.
@@ -456,24 +468,24 @@ public class UserManager : IUserManager
   {
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      return await provider.ListUsers(site, pagingSettings);
+      return await provider.ListUsers(site.GetPrimarySite(), pagingSettings);
     }
   }
 
   /// <summary>
-  /// List a page of <see cref="User"/>s who belong to the specified <see cref="Site"/>.
+  /// List a page of <see cref="User"/>s who belong to the specified <see cref="Site"/>. Filter by <paramref name="filterExpression"/>
   /// </summary>
   /// <param name="site"></param>
   /// <param name="pagingSettings"></param>
+  /// <param name="filterExpression"></param>
   /// <returns></returns>
   public async Task<Nucleus.Abstractions.Models.Paging.PagedResult<User>> List(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings, Expression<Func<User, bool>> filterExpression)
   {
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      return await provider.ListUsers(site, pagingSettings, filterExpression);
+      return await provider.ListUsers(site.GetPrimarySite(), pagingSettings, filterExpression);
     }
   }
-
 
   /// <summary>
   /// List all <see cref="User"/> who belong to any of the specified <see cref="Role"/>s.
@@ -503,7 +515,7 @@ public class UserManager : IUserManager
   }
 
   /// <summary>
-  /// List all System Administrator <see cref="User"/>s.
+  /// List a page of System Administrator <see cref="User"/>s.
   /// </summary>
   /// <param name="site"></param>
   /// <returns></returns>
@@ -518,7 +530,6 @@ public class UserManager : IUserManager
   /// <summary>
   /// Count the System Administrator <see cref="User"/>s.
   /// </summary>
-  /// <param name="site"></param>
   /// <returns></returns>
   public async Task<long> CountSystemAdministrators()
   {
@@ -529,7 +540,7 @@ public class UserManager : IUserManager
   }
 
   /// <summary>
-  /// Returns a list of <see cref="User"/>s whi match the specified searchTerm.
+  /// Returns a page of <see cref="User"/>s who match the specified searchTerm.
   /// </summary>
   /// <param name="site"></param>
   /// <param name="searchTerm"></param>
@@ -539,12 +550,13 @@ public class UserManager : IUserManager
   {
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      return await provider.SearchUsers(site, searchTerm, pagingSettings);
+      return await provider.SearchUsers(site.GetPrimarySite(), searchTerm, pagingSettings);
     }
   }
 
   /// <summary>
-  /// Returns a list of <see cref="User"/>s whi match the specified searchTerm.
+  /// Returns a page of <see cref="User"/>s who match the specified <paramref name="site"/>, <paramref name="searchTerm"/> 
+  /// and <paramref name="filterExpression"/>.
   /// </summary>
   /// <param name="site"></param>
   /// <param name="searchTerm"></param>
@@ -569,15 +581,15 @@ public class UserManager : IUserManager
 
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
-      await provider.SaveUser(site, user);
+      await provider.SaveUser(site.GetPrimarySite(), user);
       this.CacheManager.UserCache().Remove(user.Id);
     }
   }
 
   public void SetNewUserFlags(Site site, User user)
   {
-    user.Approved = !site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval);
-    user.Verified = !site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification);
+    user.Approved = !site.GetPrimarySite().UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireApproval);
+    user.Verified = !site.GetPrimarySite().UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.RequireEmailVerification);
 
     UpdateVerificationAndApprovalDates(user);
   }
@@ -627,7 +639,6 @@ public class UserManager : IUserManager
   /// <summary>
   /// Create or update the specified System Administrator <see cref="User"/>.
   /// </summary>
-  /// <param name="site"></param>
   /// <param name="user"></param>
   public async Task SaveSystemAdministrator(User user)
   {
@@ -716,7 +727,6 @@ public class UserManager : IUserManager
     }
   }
 
-
   /// <summary>
   /// List all <see cref="UserMfaProviderConfiguration"/>s for the specified <see cref="User"/>.
   /// </summary>
@@ -730,8 +740,8 @@ public class UserManager : IUserManager
     }
   }
 
-  internal static readonly char[] chars =
-          "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
+  internal static readonly char[] TOKEN_CHARS =
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
 
   /// <summary>
   /// Generate a random string token.
@@ -740,19 +750,19 @@ public class UserManager : IUserManager
   /// <returns></returns>
   private static string GenerateToken(int size)
   {
-    byte[] data = new byte[4 * size];
+    byte[] randomData = new byte[sizeof(System.UInt32) * size];
     using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
     {
-      generator.GetBytes(data);
+      generator.GetBytes(randomData);
     }
 
     StringBuilder result = new(size);
     for (int index = 0; index < size; index++)
     {
-      var rnd = BitConverter.ToUInt32(data, index * 4);
-      var idx = rnd % chars.Length;
+      uint rnd = BitConverter.ToUInt32(randomData, index * sizeof(System.UInt32));
+      long idx = rnd % TOKEN_CHARS.Length;
 
-      result.Append(chars[idx]);
+      result.Append(TOKEN_CHARS[idx]);
     }
 
     return result.ToString();

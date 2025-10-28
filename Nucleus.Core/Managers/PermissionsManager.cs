@@ -1,15 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Managers;
-using Nucleus.Data.Common;
+using Nucleus.Abstractions.Models;
 using Nucleus.Core.DataProviders;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
+using Nucleus.Data.Common;
 
 namespace Nucleus.Core.Managers;
 

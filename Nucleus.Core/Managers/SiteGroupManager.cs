@@ -52,12 +52,12 @@ namespace Nucleus.Core.Managers
 			});
 		}
 
-		/// <summary>
-		/// List all <see cref="SiteGroup"/>s for the specified site.
-		/// </summary>
-		/// <param name="site"></param>
-		/// <returns></returns>
-		public async Task<Nucleus.Abstractions.Models.Paging.PagedResult<SiteGroup>> List(Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings)
+    /// <summary>
+    /// List <see cref="SiteGroup"/>s for the specified site, using paging settings.
+    /// </summary>
+    /// <param name="pagingSettings"></param>
+    /// <returns></returns>
+    public async Task<Nucleus.Abstractions.Models.Paging.PagedResult<SiteGroup>> List(Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings)
 		{
 			using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
 			{
@@ -65,12 +65,24 @@ namespace Nucleus.Core.Managers
 			}
 		}
 
-		/// <summary>
-		/// Create or update the specified <see cref="SiteGroup"/>.
-		/// </summary>
-		/// <param name="site"></param>
-		/// <param name="SiteGroup"></param>
-		public async Task Save(SiteGroup siteGroup)
+    /// <summary>
+    /// List all <see cref="SiteGroup"/>s for the specified site.
+    /// </summary>
+    /// <returns></returns>
+    public async Task<List<SiteGroup>> List()
+    {
+      using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
+      {
+        return await provider.ListSiteGroups();
+      }
+    }
+
+    /// <summary>
+    /// Create or update the specified <see cref="SiteGroup"/>.
+    /// </summary>
+    /// <param name="site"></param>
+    /// <param name="SiteGroup"></param>
+    public async Task Save(SiteGroup siteGroup)
 		{
 			using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
 			{

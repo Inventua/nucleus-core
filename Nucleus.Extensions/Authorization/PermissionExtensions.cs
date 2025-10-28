@@ -50,12 +50,12 @@ public static class PermissionExtensions
         return true;
       }
 
-      if (user.HasClaim(claim => claim.Type == ClaimTypes.Anonymous) && permission.Role.Id == site.AnonymousUsersRole.Id)
+      if (user.HasClaim(claim => claim.Type == ClaimTypes.Anonymous) && permission.Role.Id == site.AnonymousUsersRole?.Id)
       {
         return true;
       }
 
-      if (permission.Role.Id == site.AllUsersRole.Id)
+      if (permission.Role.Id == site.AllUsersRole?.Id)
       {
         return true;
       }

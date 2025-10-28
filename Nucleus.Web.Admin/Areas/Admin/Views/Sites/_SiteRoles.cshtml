@@ -1,0 +1,63 @@
+﻿@model Nucleus.Web.Admin.ViewModels.SiteEditor
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Extensions;
+@using Nucleus.Extensions.Authorization
+@if (Model.Site.SiteGroup == null || Model.Site.SiteGroup.Id == Guid.Empty)
+{
+  @if (Model.Site.Id == Guid.Empty)  @* new site, no site group, render text boxes *@
+  {
+    <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
+      @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256, @required = "true" })
+    </SettingsControl>
+
+    <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
+      @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @maxlength = 256, @required = "true" })
+    </SettingsControl>
+
+    <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
+      @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @maxlength = 256, @required = "true" })
+    </SettingsControl>
+
+    <SettingsControl caption="All Users Role" helptext="All users role.  This role represents all users, whether logged in or not.">
+      @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @maxlength = 256, @required = "true" })
+    </SettingsControl>
+  }
+  else if (Model.Site.Id != Guid.Empty)  @*  existing site, no site group, render drop-downs *@
+  {
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
+        @Html.DropDownListFor(model => model.Site.AdministratorsRole.Id, new SelectList(Model.Roles, "Id", "Name"), "(none selected)")
+      </SettingsControl>
+
+      <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
+        @Html.DropDownListFor(model => model.Site.RegisteredUsersRole.Id, new SelectList(Model.Roles, "Id", "Name"), "(none selected)")
+      </SettingsControl>
+    </div>
+
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
+        @Html.DropDownListFor(model => model.Site.AnonymousUsersRole.Id, new SelectList(Model.Roles, "Id", "Name"), "(none selected)")
+      </SettingsControl>
+
+      <SettingsControl caption="All Users Role" helptext="This role represents all users, whether logged in or not.">
+        @Html.DropDownListFor(model => model.Site.AllUsersRole.Id, new SelectList(Model.Roles, "Id", "Name"), "(none selected)")
+      </SettingsControl>
+    </div>
+  }
+}
+
+
+@if (Model.Site.Id == Guid.Empty)
+{
+  @*
+    when we create a new site from a template, the site roles have Id's generated in advance by the SiteManager.ParseTemplate  
+    function, so we need to render hidden fields so we don't lose them. This is required even if a site group is selected because 
+    we need the original Id's so we can swap them for the site group's primary site roles (in the template) before executing it. 
+  *@
+  @Html.HiddenFor(model => model.Site.AdministratorsRole.Id)
+  @Html.HiddenFor(model => model.Site.RegisteredUsersRole.Id)
+  @Html.HiddenFor(model => model.Site.AnonymousUsersRole.Id)
+  @Html.HiddenFor(model => model.Site.AllUsersRole.Id)
+}

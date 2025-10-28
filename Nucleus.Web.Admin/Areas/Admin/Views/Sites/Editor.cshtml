@@ -16,7 +16,10 @@
     @if (Model.Site.Id != Guid.Empty)
     {
       <TabItem target="#site-aliases" caption="Aliases"></TabItem>
-      <TabItem target="#site-userprofile" caption="User Settings"></TabItem>
+      @if (Model.Site.SiteGroup == null)
+      {
+        <TabItem target="#site-userprofile" caption="User Settings"></TabItem>
+      }
       <TabItem target="#site-sitepages" caption="Site Pages"></TabItem>
     }
     @if (Model.Site.Id != Guid.Empty)
@@ -47,6 +50,21 @@
           @Html.TextBoxFor(model => model.Site.Name, new { @maxlength = 256, @required = "true" })
         </SettingsControl>
 
+        @if (Model.SiteGroups.Any())
+        {
+          <SettingsControl caption="Site Group" helptext="Site Group.  Sites which are in a site group use the user, role, mail templates and lists of the site which is configured as the site group primary site. Once you set a site group, you can't set the site group back to 'none'.">
+            @* site group cannot be changed back to "none" after being set, but it can be changed to a different site group *@
+            @if (Model.Site.SiteGroup != null)
+            {
+              @Html.DropDownListFor(model => model.Site.SiteGroup.Id, new SelectList(Model.SiteGroups, "Id", "Name"), new { @data_autopostbackevent = "change" })
+            }
+            else
+            {
+              @Html.DropDownListFor(model => model.Site.SiteGroup.Id, new SelectList(Model.SiteGroups, "Id", "Name"), "(none selected)", new { @data_autopostbackevent = "change" })
+            }
+          </SettingsControl>
+        }
+
         <div class="nucleus-flex-fields">
           <SettingsControl caption="Default Layout" helptext="Default presentation layout for the site.  Pages which do not specify a layout use the site default.">
             <div class="d-flex gap-1">
@@ -67,11 +85,6 @@
         {
           @Html.HiddenFor(model => model.SelectedTemplate)
 
-          @Html.HiddenFor(model => model.Site.AdministratorsRole.Id)
-          @Html.HiddenFor(model => model.Site.RegisteredUsersRole.Id)
-          @Html.HiddenFor(model => model.Site.AnonymousUsersRole.Id)
-          @Html.HiddenFor(model => model.Site.AllUsersRole.Id)
-
           @Html.HiddenFor(model => model.LoginPageId)
           @Html.HiddenFor(model => model.UserRegisterPageId)
           @Html.HiddenFor(model => model.UserProfilePageId)
@@ -82,21 +95,26 @@
           @Html.HiddenFor(model => model.ErrorPageId)
           @Html.HiddenFor(model => model.NotFoundPageId)
 
-          <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
-            @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256, @required = "true" })
-          </SettingsControl>
+          @await Html.PartialAsync("_SiteRoles.cshtml", Model)
+@* 
+          @if (Model.Site.SiteGroupId == null)
+          {
+            <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
+              @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256, @required = "true" })
+            </SettingsControl>
 
-          <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
-            @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @maxlength = 256, @required = "true" })
-          </SettingsControl>
+            <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
+              @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @maxlength = 256, @required = "true" })
+            </SettingsControl>
 
-          <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
-            @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @maxlength = 256, @required = "true" })
-          </SettingsControl>
+            <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
+              @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @maxlength = 256, @required = "true" })
+            </SettingsControl>
 
-          <SettingsControl caption="All Users Role" helptext="All users role.  This role represents all users, whether logged in or not.">
-            @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @maxlength = 256, @required = "true" })
-          </SettingsControl>
+            <SettingsControl caption="All Users Role" helptext="All users role.  This role represents all users, whether logged in or not.">
+              @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @maxlength = 256, @required = "true" })
+            </SettingsControl>
+          } *@
         }
         else
         {
@@ -145,7 +163,6 @@
             </div>
           </SettingsControl>
 
-
           @if (Model.SelectedIconFile != null && Model.SelectedIconFile.Id != Guid.Empty && !Model.Site.AllUsersRole.HasViewPermission(Model.SelectedIconFile.Parent))
           {
             <div class="alert alert-warning" role="alert">
@@ -155,37 +172,7 @@
             </div>
           }
 
-          @Html.HiddenFor(model => model.Site.AdministratorsRole.Name)
-          @Html.HiddenFor(model => model.Site.RegisteredUsersRole.Name)
-          @Html.HiddenFor(model => model.Site.AnonymousUsersRole.Name)
-          @Html.HiddenFor(model => model.Site.AllUsersRole.Name)
-
-          <div class="nucleus-flex-fields">
-            <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
-              @Html.DropDownListFor(model => model.Site.AdministratorsRole.Id, new SelectList(Model.Roles, "Id", "Name"))
-            </SettingsControl>
-
-            <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
-              @Html.DropDownListFor(model => model.Site.RegisteredUsersRole.Id, new SelectList(Model.Roles, "Id", "Name"))
-            </SettingsControl>
-          </div>
-
-          <div class="nucleus-flex-fields">
-            <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
-              @Html.DropDownListFor(model => model.Site.AnonymousUsersRole.Id, new SelectList(Model.Roles, "Id", "Name"), "(none selected)")
-            </SettingsControl>
-
-            <SettingsControl caption="All Users Role" helptext="This role represents all users, whether logged in or not.">
-              @Html.DropDownListFor(model => model.Site.AllUsersRole.Id, new SelectList(Model.Roles, "Id", "Name"), "(none selected)")
-            </SettingsControl>
-          </div>
-        }
-
-        @if (Model.SiteGroups.Any())
-        {
-          <SettingsControl caption="Site Group" helptext="Site Group.  Sites which are in a site group use the user, role, mail templates and lists of the site which is configured as the site group primary site.">
-            @Html.DropDownListFor(model => model.Site.SiteGroupId, new SelectList(Model.SiteGroups, "Id", "Name"), "(none selected)")
-          </SettingsControl>
+          @await Html.PartialAsync("_SiteRoles.cshtml", Model)         
         }
 
         <div class="nucleus-flex-fields">
@@ -220,36 +207,39 @@
         </div>
       </TabPanel>
 
-      <TabPanel id="site-userprofile">
-        <h2>User Registration</h2>
-        <div class="mb-2">
-          <div class="nucleus-flex-fields">
-            <SettingsControl caption="Allow public registration" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether public registration is allowed.">
-              @Html.CheckBoxFor(model => model.AllowPublicRegistration, new { @class = "allow-registration ToggleSwitch" })
-            </SettingsControl>
-            <SettingsControl caption="Require Email Verification" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether a verification email is sent to the user and they must click a link to enter a verification code to enable their account.">
-              @Html.CheckBoxFor(model => model.RequireEmailVerification, new { @class = "ToggleSwitch" })
-            </SettingsControl>
-            <SettingsControl caption="Require Approval" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether approval of an account from an administrator is required.">
-              @Html.CheckBoxFor(model => model.RequireApproval, new { @class = "ToggleSwitch" })
-            </SettingsControl>
-          </div>
-          @* <div class="nucleus-flex-fields">
+      @if (Model.Site.SiteGroup == null)
+      {
+        <TabPanel id="site-userprofile">
+          <h2>User Registration</h2>
+          <div class="mb-2">
+            <div class="nucleus-flex-fields">
+              <SettingsControl caption="Allow public registration" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether public registration is allowed.">
+                @Html.CheckBoxFor(model => model.AllowPublicRegistration, new { @class = "allow-registration ToggleSwitch" })
+              </SettingsControl>
+              <SettingsControl caption="Require Email Verification" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether a verification email is sent to the user and they must click a link to enter a verification code to enable their account.">
+                @Html.CheckBoxFor(model => model.RequireEmailVerification, new { @class = "ToggleSwitch" })
+              </SettingsControl>
+              <SettingsControl caption="Require Approval" rendermode="LabelLast" class="inner-inline mt-auto" helptext="Specifies whether approval of an account from an administrator is required.">
+                @Html.CheckBoxFor(model => model.RequireApproval, new { @class = "ToggleSwitch" })
+              </SettingsControl>
+            </div>
+            @* <div class="nucleus-flex-fields">
             <SettingsControl caption="Multi-factor Authentication" helptext="Multi-factor Authentication option for this site.">
               @Html.DropDownListFor(model => model.Site.MultifactorAuthenticationOption, Html.GetEnumSelectList<Nucleus.Abstractions.Models.Site.MultifactorAuthenticationOptions>())
             </SettingsControl>
           </div> *@
-        </div>
+          </div>
 
-        <h2>User Profile Properties</h2>
-        <div class="nucleus-form-tools">
-          <input type="submit" formaction="@Url.AreaAction("AddUserProfileProperty", "Sites", "Admin")" value="Add Property" data-target="#nucleus-popupdialog .modal-body" class="btn btn-secondary" />
-        </div>
-        <div id="UserProfilePropertiesList" class="flex-1 overflow-auto">
-          @await Html.PartialAsync("_UserProfilePropertiesList.cshtml", Model)
-        </div>
+          <h2>User Profile Properties</h2>
+          <div class="nucleus-form-tools">
+            <input type="submit" formaction="@Url.AreaAction("AddUserProfileProperty", "Sites", "Admin")" value="Add Property" data-target="#nucleus-popupdialog .modal-body" class="btn btn-secondary" />
+          </div>
+          <div id="UserProfilePropertiesList" class="flex-1 overflow-auto">
+            @await Html.PartialAsync("_UserProfilePropertiesList.cshtml", Model)
+          </div>
 
-      </TabPanel>
+        </TabPanel>
+      }
 
       <TabPanel id="site-sitepages">
         <fieldset role="group" aria-labelledby="heading">
@@ -304,7 +294,7 @@
       <fieldset role="group" aria-labelledby="heading">
         <h2>Email Templates</h2>
 
-        <SettingsControl caption="Welcome new user" helptext="Email template for the ''Welcome new user' message.'">
+        <SettingsControl caption="Welcome new user" helptext="Email template for the 'Welcome new user' message.'">
           @Html.DropDownListFor(model => model.SiteTemplateSelections.WelcomeNewUserTemplateId, new SelectList(Model.MailTemplates, "Id", "Name"), "(none selected)")
         </SettingsControl>
 
@@ -313,7 +303,7 @@
         </SettingsControl>
 
 
-        <SettingsControl caption="Password Reset" helptext="Password reset">
+        <SettingsControl caption="Password Reset" helptext="Email template for 'Password reset' emails.">
           @Html.DropDownListFor(model => model.SiteTemplateSelections.PasswordResetTemplateId, new SelectList(Model.MailTemplates, "Id", "Name"), "(none selected)")
         </SettingsControl>
 

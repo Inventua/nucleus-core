@@ -29,14 +29,7 @@ public class ManageController : Controller
   [HttpGet]
   public async Task<ActionResult> Index()
   {
-    ViewModels.Manage viewModel = new()
-    {
-      Extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
-        .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
-        .OrderBy(extension => extension.FriendlyName)
-    };
-
-    return View("Index", viewModel);
+    return View("Index", await BuildViewModel());
   }
 
   /// <summary>
@@ -45,12 +38,7 @@ public class ManageController : Controller
   [HttpGet]
   public async Task<ActionResult> View(Guid id)
   {
-    ViewModels.Manage viewModel = new()
-    {      
-      Extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
-        .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
-        .OrderBy(extension => extension.FriendlyName)
-    };
+    ViewModels.Manage viewModel = await BuildViewModel();
 
     viewModel.ControlPanelExtension = viewModel.Extensions.Where(ext => ext.Id == id).FirstOrDefault();
 
@@ -60,6 +48,17 @@ public class ManageController : Controller
     }
 
     return View("_ControlPanelExtension", viewModel);
+  }
+
+  private async Task<ViewModels.Manage> BuildViewModel()
+  {
+    return new ViewModels.Manage()
+    {
+      SiteGroup = this.Context.Site.SiteGroup,
+      Extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
+        .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
+        .OrderBy(extension => extension.FriendlyName)
+    };
   }
 
   private Type GetType(ControlPanelExtensionDefinition controlPanelExtension)

@@ -559,7 +559,10 @@ public class SiteWizardController : Controller
 
         foreach (FileSystemProperty property in selectedFileSystem.Values)
         {
-          config.Set(fileSystemToCreate, property.Key, property.Value);
+          if (property.Value != null)
+          {
+            config.Set(fileSystemToCreate, property.Key, property.Value);
+          }
         }
       }
     }

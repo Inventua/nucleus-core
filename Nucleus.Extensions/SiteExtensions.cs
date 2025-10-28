@@ -1,14 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.Mail;
-using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Abstractions.Managers;
-using Nucleus.Abstractions.Models.Configuration;
-using Nucleus.Abstractions.Mail;
+using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.FileSystem;
+using Nucleus.Abstractions.Models.Mail;
 
 namespace Nucleus.Extensions;
 
@@ -28,6 +24,21 @@ public static class SiteExtensions
   {
     return site.UserProfileProperties.Exists(prop => prop.TypeUri == typeUri);
   }
+
+  /// <summary>
+  /// Return the site's assigned site group primary site, or if it is not assigned to a site group, return the site.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <returns></returns>
+  public static Site GetPrimarySite(this Site site)
+  {
+    if (site.SiteGroup != null && site.SiteGroup.Id != Guid.Empty)
+    {
+      return site.SiteGroup.PrimarySite;
+    }
+    return site;
+  }
+
 
   /// <summary>
   /// Sets <see cref="Site.SiteSettings"/> based on a <see cref="SiteTemplateSelections"/> object.
@@ -243,7 +254,15 @@ public static class SiteExtensions
   /// <returns></returns>
   public static System.Uri AbsoluteUri(this Site site, Boolean useSSL)
   {
-    return new($"http{(useSSL ? "s" : "")}://{site.DefaultSiteAlias.Alias}/");
+    SiteAlias alias = site.DefaultSiteAlias ?? site.Aliases.FirstOrDefault();
+    if (alias == null)
+    {
+      throw new InvalidOperationException($"Site '{site.Name}' does not have a site alias defined.");
+    }
+    else
+    {
+      return new($"http{(useSSL ? "s" : "")}://{alias.Alias}/");
+    }
   }
 
   /// <summary>
@@ -280,14 +299,6 @@ public static class SiteExtensions
       }
     }
 
-    //if (!string.IsNullOrEmpty(relativeUrl))
-    //{
-    //  return relativeUrl.Trim('/');
-    //  //if (relativeUrl.StartsWith('/') && relativeUrl.Length > 1)
-    //  //{
-    //  //	return relativeUrl[1..];
-    //  //}
-    //}
     return relativeUrl;
   }
 
@@ -357,14 +368,17 @@ public static class SiteExtensions
   {
     Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState = new();
 
-    if (!System.Text.RegularExpressions.Regex.IsMatch(site.HomeDirectory, "^[0-9a-z]{1}[0-9a-z-]{2,61}[0-9a-z]$"))
+    if (!String.IsNullOrEmpty(site.HomeDirectory))
     {
-      modelState.AddModelError(key, "The site home directory must start and end with a letter or number, contain only letters, numbers and dashes, and must be lower case.");
-    }
+      if (!System.Text.RegularExpressions.Regex.IsMatch(site.HomeDirectory, "^[0-9a-z]{1}[0-9a-z-]{2,61}[0-9a-z]$"))
+      {
+        modelState.AddModelError(key, "The site home directory must start and end with a letter or number, contain only letters, numbers and dashes, and must be lower case.");
+      }
 
-    if (!System.Text.RegularExpressions.Regex.IsMatch(site.HomeDirectory, "^(?!.*--)"))
-    {
-      modelState.AddModelError(key, "The site home directory must must not contain consecutive dashes.");
+      if (!System.Text.RegularExpressions.Regex.IsMatch(site.HomeDirectory, "^(?!.*--)"))
+      {
+        modelState.AddModelError(key, "The site home directory must must not contain consecutive dashes.");
+      }
     }
 
     return modelState;

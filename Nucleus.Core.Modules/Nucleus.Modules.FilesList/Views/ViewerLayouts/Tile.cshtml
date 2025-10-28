@@ -13,7 +13,7 @@
 			@if (Model.ShowSize || Model.ShowDimensions)
 			{
 				<div>
-					@if (Model.ShowSize)
+          @if (Model.ShowSize && @file.Size != 0)
 					{
 						<span class="file-size">@file.Size.FormatFileSize()</span>
 					}

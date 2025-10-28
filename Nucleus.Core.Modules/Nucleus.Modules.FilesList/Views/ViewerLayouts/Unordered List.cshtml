@@ -14,7 +14,7 @@
 				{
 					<span class="file-modified-date">@file.DateModified.FormatDate(this.Context.Request.GetUserTimeZone())</span>
 				}
-				@if (Model.ShowSize)
+        @if (Model.ShowSize && @file.Size != 0)
 				{
 					<span class="file-size">@file.Size.FormatFileSize()</span>
 				}

@@ -1,434 +1,470 @@
-﻿using Microsoft.Extensions.Configuration;
-using Nucleus.Abstractions.Models.FileSystem;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using Nucleus.Abstractions;
 using Nucleus.Abstractions.FileSystemProviders;
 using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Abstractions.Models.FileSystem;
 
-namespace Nucleus.Core.FileSystemProviders
+namespace Nucleus.Core.FileSystemProviders;
+
+/// <summary>
+/// <see cref="FileSystemProvider"/> for the local file system.
+/// </summary>
+
+// Naming Files, Paths, and Namespaces (Win32)
+// https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#file-and-directory-names
+
+public class LocalFileSystemProvider : FileSystemProvider
 {
-	/// <summary>
-	/// <see cref="FileSystemProvider"/> for the local file system.
-	/// </summary>
+  private LocalFileSystemProviderOptions Options { get; } = new();
+  private IOptions<FileSystemProviderFactoryOptions> GlobalOptions { get; }
+  private IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> FolderOptions { get; }
 
-	// Naming Files, Paths, and Namespaces (Win32)
-	// https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#file-and-directory-names
+  public LocalFileSystemProvider(IOptions<FileSystemProviderFactoryOptions> globalOptions, IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> folderOptions)
+  {
+    this.GlobalOptions = globalOptions;
+    this.FolderOptions = folderOptions;
+  }
 
+  /// <summary>
+  /// Sets the configuration for this instance.
+  /// </summary>
+  /// <param name="configSection"></param>
+  public override void Configure(IConfigurationSection configSection, string rootDirectory)
+  {
+    configSection.Bind(this.Options);
 
-	public class LocalFileSystemProvider : FileSystemProvider
-	{
-		private LocalFileSystemProviderOptions Options { get; } = new();
-		private IOptions<FileSystemProviderFactoryOptions> GlobalOptions { get; }
-		private IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> FolderOptions { get; }
-
-		public LocalFileSystemProvider(IOptions<FileSystemProviderFactoryOptions> globalOptions, IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> folderOptions)
-		{
-			this.GlobalOptions = globalOptions;
-			this.FolderOptions = folderOptions;
-		}
-
-		/// <summary>
-		/// Sets the configuration for this instance.
-		/// </summary>
-		/// <param name="configSection"></param>
-		public override void Configure(IConfigurationSection configSection, string rootDirectory)
-		{
-			configSection.Bind(this.Options);
-			
-			if (String.IsNullOrEmpty(this.Options.RootPath))
-			{
-				this.Options.RootPath = this.FolderOptions.Value.GetDataFolder("Content", true);
-			}			
-			
-			// Home directory is not used
-			//if (System.IO.Path.IsPathRooted(rootDirectory))
-			//{
-			//	throw new ArgumentException($"'{rootDirectory}' is not a valid root directory.  The home directory must not start with a backslash or a drive letter.");
-			//}
-			//if (!String.IsNullOrEmpty(rootDirectory))
-			//{
-			//	this.Options.RootFolder = System.IO.Path.Combine(this.FolderOptions.Value.ParseFolder(this.Options.RootFolder), rootDirectory);
-			//}
-			//else
-			//{
-				this.Options.RootPath = this.FolderOptions.Value.ParseFolder(this.Options.RootPath);
-			//}
-
-			if (!System.IO.Directory.Exists(this.Options.RootPath))
-			{
-				System.IO.Directory.CreateDirectory(this.Options.RootPath);
-			}
-		}
-
-    /// <inheritdoc />
-    public override string GetRootUri()
+    if (String.IsNullOrEmpty(this.Options.RootPath))
     {
-      // Local file system has the same root URI, as the site;
-      return "";
+      this.Options.RootPath = this.FolderOptions.Value.GetDataFolder("Content", true);
     }
 
-    private string BuildPath(string path)
-		{
-			if (String.IsNullOrEmpty(path))
-			{
-				return this.Options.RootPath;
-			}
-			else
-			{
-				return Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(System.IO.Path.Combine(this.Options.RootPath, path));
-			}
-		}
+    this.Options.RootPath = this.FolderOptions.Value.ParseFolder(this.Options.RootPath);
 
-		private string BuildRelativePath(string path)
-		{
-			if (String.IsNullOrEmpty(path))
-			{
-				return path;
-			}
-			else
-			{
-        //string relativePath = path.Replace(this.Options.RootPath, "").Replace(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
-        string relativePath = Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(path).Replace(this.Options.RootPath, "");
-        
-        if (relativePath.StartsWith('/'))
-				{
-					if (relativePath.Length > 1)
-					{
-						// remove leading "/"
-						return relativePath[1..];
-					}
-					else
-					{
-						// if the path "/" was passed in, return an empty string (for the LocalFileSystemProvider, an empty string is the "root" path)
-						return "";
-					}
-				}
-				else
-				{
-					return relativePath;
-				}
-			}
-		}
+    if (!System.IO.Directory.Exists(this.Options.RootPath))
+    {
+      System.IO.Directory.CreateDirectory(this.Options.RootPath);
+    }
+  }
 
-		public override Task<Folder> CreateFolder(string parentPath, string newFolder)
-		{
-			if (PathUtils.PathNavigatesAboveRoot(parentPath) || PathUtils.HasInvalidPathChars(parentPath))
-			{
-				throw new ArgumentException("Invalid parent path.", nameof(parentPath));
-			}
+  /// <inheritdoc />
+  public override string GetRootUri()
+  {
+    // Local file system has the same root URI as the site;
+    return "";
+  }
 
-			if (PathUtils.HasInvalidFileChars(newFolder) || PathUtils.HasInvalidPathChars(newFolder))
-			{
-				throw new ArgumentException("Invalid folder name.", nameof(newFolder));
-			}
+  private string BuildFullPath(string path)
+  {
+    string result;
 
-			System.IO.Directory.CreateDirectory(System.IO.Path.Combine(BuildPath(parentPath), newFolder));
-			return this.GetFolder(System.IO.Path.Combine(parentPath, newFolder));
-		}
+    if (String.IsNullOrEmpty(path))
+    {
+      result = this.Options.RootPath;
+    }
+    else
+    {
+      result = System.IO.Path.Combine(this.Options.RootPath, path);
+    }
 
-		public override Task DeleteFile(string path)
-		{
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+    return Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(result);
+  }
 
-			System.IO.File.Delete(BuildPath(path));
+  private string BuildRelativePath(string path)
+  {
+    if (String.IsNullOrEmpty(path))
+    {
+      return path;
+    }
+    else
+    {
+      System.IO.DirectoryInfo rootPath = new(this.Options.RootPath);
+      System.IO.FileInfo fileItem = new(path);
 
-			return Task.CompletedTask;
-		}
+      // validate that the file is within the configured root path, so that no matter what, we never return a file outside of the configured root.
+      if (!IsFileInRoot(rootPath, fileItem))
+      {
+        throw new InvalidOperationException($"File path '{fileItem.FullName}' is not within the configured root path '{rootPath.FullName}'.");
+      }
 
-		public override Task DeleteFolder(string path, Boolean recursive)
-		{
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+      string relativePath = Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(path).Replace(this.Options.RootPath, "");
 
-			System.IO.Directory.Delete(BuildPath(path), recursive);
+      if (relativePath.StartsWith('/'))
+      {
+        if (relativePath.Length > 1)
+        {
+          // remove leading "/"
+          return relativePath[1..];
+        }
+        else
+        {
+          // if the path "/" was passed in, return an empty string (for the LocalFileSystemProvider, an empty string is the "root" path)
+          return "";
+        }
+      }
+      else
+      {
+        return relativePath;
+      }
+    }
+  }
 
-			return Task.CompletedTask;
-		}
+  public override Task<Folder> CreateFolder(string parentPath, string newFolder)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(parentPath) || PathUtils.HasInvalidPathChars(parentPath))
+    {
+      throw new ArgumentException("Invalid parent path.", nameof(parentPath));
+    }
 
-		public override Task<Folder> GetFolder(string path)
-		{
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+    if (PathUtils.HasInvalidFileChars(newFolder) || PathUtils.HasInvalidPathChars(newFolder))
+    {
+      throw new ArgumentException("Invalid folder name.", nameof(newFolder));
+    }
 
-			System.IO.DirectoryInfo folderInfo = new(BuildPath(path));
+    System.IO.Directory.CreateDirectory(System.IO.Path.Combine(BuildFullPath(parentPath), newFolder));
+    return this.GetFolder(System.IO.Path.Combine(parentPath, newFolder));
+  }
 
-			if (folderInfo.Exists)
-			{
-				// item is a folder
-				return Task.FromResult(BuildFolder(folderInfo));
-			}
-			else
-			{
-				throw new System.IO.FileNotFoundException($"Could not find folder '{path}'.", path);
-			}
-		}
+  public override Task DeleteFile(string path)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-		public override Task<File> GetFile(string path)
-		{
-			if (path == null) return null;
+    System.IO.File.Delete(BuildFullPath(path));
 
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+    return Task.CompletedTask;
+  }
 
-			System.IO.FileInfo fileInfo = new(BuildPath(path));
-			if (fileInfo.Exists)
-			{
-				return Task.FromResult(BuildFile(fileInfo));
-			}
-			else
-			{
-				// file not found
-				throw new System.IO.FileNotFoundException($"Could not find file '{path}'.", path);
-			}
-		}
+  public override Task DeleteFolder(string path, Boolean recursive)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-		/// <summary>
-		/// Get a direct url for the file.
-		/// </summary>
-		/// <returns></returns>
-		/// <remarks>
-		/// Returns null to indicate that a direct url could not be returned by the provider.
-		/// </remarks>
-		public override Task<System.Uri> GetFileDirectUrl(string path, DateTime expiresOn)
-		{
-			return Task.FromResult<System.Uri>(null);
-		}
+    System.IO.Directory.Delete(BuildFullPath(path), recursive);
 
-		public override async Task<System.IO.Stream> GetFileContents(string path)
-		{
-			File file = await GetFile(path);
+    return Task.CompletedTask;
+  }
 
-			if (file == null)
-			{
-				throw new System.IO.FileNotFoundException($"Could not find file '{path}'.", path);
-			}
+  public override Task<Folder> GetFolder(string path)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-			System.IO.FileInfo fileInfo = new(BuildPath(path));
-			if (fileInfo.Exists)
-			{
-				return fileInfo.OpenRead();
-			}
-			else
-			{
-				throw new System.IO.FileNotFoundException($"Could not find file '{path}'.", path);
-			}
-		}
+    System.IO.DirectoryInfo folderInfo = new(BuildFullPath(path));
 
-		public override Task<Folder> ListFolder(string path)
-		{
-			return ListFolder(path, "");
-		}
+    if (!folderInfo.Exists)
+    {
+      folderInfo.Create();
+    }
 
-		public override Task<Folder> ListFolder(string path, string pattern)
-		{
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+    if (folderInfo.Exists)
+    {
+      // item is a folder
+      return Task.FromResult(BuildFolder(folderInfo));
+    }
+    else
+    {
+      throw new System.IO.FileNotFoundException($"Could not find folder '{path}'.", path);
+    }
+  }
 
-			System.IO.DirectoryInfo folderInfo = new(BuildPath(path));
-			Folder result = BuildFolder(folderInfo);
+  public override Task<File> GetFile(string path)
+  {
+    if (path == null) return null;
 
-			foreach (System.IO.DirectoryInfo subFolderInfo in folderInfo.GetDirectories())
-			{
-				result.Folders.Add(BuildFolder(subFolderInfo));
-			}
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-			foreach (System.IO.FileInfo item in folderInfo.GetFiles()
-				.Where(item => String.IsNullOrEmpty(pattern) || System.Text.RegularExpressions.Regex.IsMatch(item.Name, pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
-			{
-				//if (this.Options.AllowedTypes.Contains(item.Extension, StringComparer.OrdinalIgnoreCase))
-				if (this.GlobalOptions.Value.AllowedFileTypes.Where(allowed => allowed.FileExtensions.Contains(item.Extension, StringComparer.OrdinalIgnoreCase)).Any())
-				{
-					result.Files.Add(BuildFile(item));
-				}
-			}
+    System.IO.FileInfo fileInfo = new(BuildFullPath(path));
+    if (fileInfo.Exists)
+    {
+      return Task.FromResult(BuildFile(fileInfo));
+    }
+    else
+    {
+      // file not found
+      throw new System.IO.FileNotFoundException($"Could not find file '{path}'.", path);
+    }
+  }
 
-			return Task.FromResult(result);
-		}
+  /// <summary>
+  /// Get a direct url for the file.
+  /// </summary>
+  /// <returns></returns>
+  /// <remarks>
+  /// Returns null to indicate that a direct url could not be returned by the provider.
+  /// </remarks>
+  public override Task<System.Uri> GetFileDirectUrl(string path, DateTime expiresOn)
+  {
+    return Task.FromResult<System.Uri>(null);
+  }
 
-		public override Task<File> RenameFile(string path, string newName)
-		{
-			string newPath;
+  public override async Task<System.IO.Stream> GetFileContents(string path)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+    File file = await GetFile(path) ?? throw new System.IO.FileNotFoundException($"Could not find file '{path}'.", path);
+    
+    System.IO.FileInfo fileInfo = new(BuildFullPath(file.Path));
+    if (fileInfo.Exists)
+    {
+      return fileInfo.OpenRead();
+    }
+    else
+    {
+      throw new System.IO.FileNotFoundException($"Could not find file '{path}'.", path);
+    }
+  }
 
-			if (System.IO.Path.GetExtension(newName) != System.IO.Path.GetExtension(path))
-			{
-				throw new ArgumentException("Changing the file extension is not allowed.", nameof(newName));
-			}
+  public override Task<Folder> ListFolder(string path)
+  {
+    return ListFolder(path, "");
+  }
 
-			if (!this.GlobalOptions.Value.AllowedFileTypes.Where(allowed => allowed.FileExtensions.Contains(System.IO.Path.GetExtension(newName), StringComparer.OrdinalIgnoreCase)).Any())
-			{
-				throw new ArgumentException("Unsupported file extension", nameof(newName));
-			}
+  public override Task<Folder> ListFolder(string path, string pattern)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-			newPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), newName);
-			System.IO.File.Move(BuildPath(path), BuildPath(newPath));
+    System.IO.DirectoryInfo folderInfo = new(BuildFullPath(path));
+    Folder result = BuildFolder(folderInfo);
 
-			return this.GetFile(newPath);
-		}
+    if (folderInfo.Exists)
+    {
+      foreach (System.IO.DirectoryInfo subFolderInfo in folderInfo.GetDirectories())
+      {
+        result.Folders.Add(BuildFolder(subFolderInfo));
+      }
 
-		public override async Task<Folder> RenameFolder(string path, string newName)
-		{
-			string newPath;
+      foreach (System.IO.FileInfo item in folderInfo.GetFiles()
+        .Where(item => String.IsNullOrEmpty(pattern) || System.Text.RegularExpressions.Regex.IsMatch(item.Name, pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+      {
+        if (this.GlobalOptions.Value.AllowedFileTypes.Where(allowed => allowed.FileExtensions.Contains(item.Extension, StringComparer.OrdinalIgnoreCase)).Any())
+        {
+          result.Files.Add(BuildFile(item));
+        }
+      }
+    }
 
-			if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
-			{
-				throw new ArgumentException("Invalid path", nameof(path));
-			}
+    return Task.FromResult(result);
+  }
 
-			newPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), newName);
+  public override Task<File> RenameFile(string path, string newName)
+  {
+    string newPath;
 
-			System.IO.Directory.Move(BuildPath(path), BuildPath(newPath));
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-			return await this.GetFolder(newPath);
-		}
+    if (System.IO.Path.GetExtension(newName) != System.IO.Path.GetExtension(path))
+    {
+      throw new ArgumentException("Changing the file extension is not allowed.", nameof(newName));
+    }
 
-		public async override Task<File> SaveFile(string parentPath, string newFileName, System.IO.Stream content, Boolean overwrite)
-		{
-			if (PathUtils.PathNavigatesAboveRoot(parentPath) || PathUtils.HasInvalidPathChars(parentPath))
-			{
-				throw new ArgumentException("Invalid Path.");
-			}
+    if (!this.GlobalOptions.Value.AllowedFileTypes.Where(allowed => allowed.FileExtensions.Contains(System.IO.Path.GetExtension(newName), StringComparer.OrdinalIgnoreCase)).Any())
+    {
+      throw new ArgumentException("Unsupported file extension", nameof(newName));
+    }
 
-			if (PathUtils.HasInvalidFileChars(newFileName) || PathUtils.HasInvalidPathChars(newFileName))
-			{
-				throw new ArgumentException("Unsupported file name.");
-			}
+    newPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), newName);
+    System.IO.File.Move(BuildFullPath(path), BuildFullPath(newPath));
 
-			//if (!this.Options.AllowedTypes.Contains(System.IO.Path.GetExtension(newFileName), StringComparer.OrdinalIgnoreCase))
-			if (!this.GlobalOptions.Value.AllowedFileTypes.Where(allowed => allowed.FileExtensions.Contains(System.IO.Path.GetExtension(newFileName), StringComparer.OrdinalIgnoreCase)).Any())
-			{
-				throw new ArgumentException("Unsupported file type.");
-			}
+    return this.GetFile(newPath);
+  }
 
-			string targetPath = System.IO.Path.Combine(BuildPath(parentPath), newFileName);
+  public override async Task<Folder> RenameFolder(string path, string newName)
+  {
+    string newPath;
 
-			if (!overwrite && System.IO.File.Exists(targetPath))
-			{
-				throw new System.IO.IOException("The file already exists.");
-			}
+    if (PathUtils.PathNavigatesAboveRoot(path) || PathUtils.HasInvalidPathChars(path))
+    {
+      throw new ArgumentException("Invalid path", nameof(path));
+    }
 
-			using (System.IO.Stream outStream = System.IO.File.Open(targetPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
-			{
-				await content.CopyToAsync(outStream);
-			}
+    newPath = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path), newName);
 
-			return await GetFile(System.IO.Path.Combine(BuildRelativePath(targetPath)));
-		}
+    System.IO.Directory.Move(BuildFullPath(path), BuildFullPath(newPath));
 
-		private File BuildFile(System.IO.FileInfo fileItem)
-		{
-			return new File()
-			{
-				Provider = this.Key,
-				Path = BuildRelativePath(fileItem.FullName),
-				Name = fileItem.Name,
-				DateModified = fileItem.LastWriteTimeUtc,
-				Parent = new Folder() { Provider = this.Key, Path = BuildRelativePath(fileItem.DirectoryName) },
-				Size = fileItem.Length,
-				Capabilities = LocalFileCapabilities
-			};
-		}
+    return await this.GetFolder(newPath);
+  }
 
-		private Folder BuildFolder(System.IO.DirectoryInfo folderItem)
-		{
-			if (folderItem.Parent.FullName.Equals(this.Options.RootPath, StringComparison.OrdinalIgnoreCase))
-			{
-				// top level
-				return new Folder()
-				{
-					Provider = this.Key,
-					Path = "",
-					Name = "/",
-					DateModified = folderItem.LastWriteTimeUtc,
-					Parent = null, 
-					Capabilities = LocalFolderCapabilities,
-					FolderValidationRules = LocalFolderValidationRules,
-					FileValidationRules = LocalFileValidationRules
-				};
-			}
-			else
-			{
-				return new Folder()
-				{
-					Provider = this.Key,
-					Path = BuildRelativePath(folderItem.FullName),
-					Name = folderItem.Name,
-					DateModified = folderItem.LastWriteTimeUtc,
-					Parent = new Folder { Provider = this.Key, Path = BuildRelativePath(folderItem.Parent.FullName) },
-					Capabilities = LocalFolderCapabilities,
-					FolderValidationRules = LocalFolderValidationRules,
-					FileValidationRules = LocalFileValidationRules
-				};
-			}
-		}
+  public async override Task<File> SaveFile(string parentPath, string newFileName, System.IO.Stream content, Boolean overwrite)
+  {
+    if (PathUtils.PathNavigatesAboveRoot(parentPath) || PathUtils.HasInvalidPathChars(parentPath))
+    {
+      throw new ArgumentException("Invalid Path.");
+    }
 
-		private static FileSystemValidationRule[] LocalFolderValidationRules = new FileSystemValidationRule[]
-		{
-			new FileSystemValidationRule()
-			{
-				ValidationExpression = "^(?!CON|PRN|AUX|NUL|LPT|COM)" , ErrorMessage = "Folder names cannot start with CON, PRN, AUX, NUL, LPT or COM.",
-			},
-			new FileSystemValidationRule()
-			{
-				ValidationExpression = "^[^<>:\"|?*]+$" , ErrorMessage = "Folder names cannot contain any of the <, >, :, \" | ? or * characters.",
-			},
-			new FileSystemValidationRule()
-			{
-				ValidationExpression = "^[^\\/\\\\]+$" , ErrorMessage = "Folder names cannot contain the '/' or '\\' character.",
-			}
-		};
-		
+    if (PathUtils.HasInvalidFileChars(newFileName) || PathUtils.HasInvalidPathChars(newFileName))
+    {
+      throw new ArgumentException("Unsupported file name.");
+    }
 
-		private static FileSystemValidationRule[] LocalFileValidationRules = new FileSystemValidationRule[]
-		{
-			new FileSystemValidationRule()
-			{
-				ValidationExpression = "^(?!CON|PRN|AUX|NUL|LPT|COM)" , ErrorMessage = "File names cannot start with CON, PRN, AUX, NUL, LPT or COM.",
-			},
-			new FileSystemValidationRule()
-			{
-				ValidationExpression = "^[^<>:\"|?*]+$" , ErrorMessage = "File names cannot contain any of the <, >, :, \" | ? or * characters.",
-			},
-			new FileSystemValidationRule()
-			{
-				ValidationExpression = "^[^\\/\\\\]+$" , ErrorMessage = "File names cannot contain the '/' or '\\' character.",
-			}
-		};
-		
+    //if (!this.Options.AllowedTypes.Contains(System.IO.Path.GetExtension(newFileName), StringComparer.OrdinalIgnoreCase))
+    if (!this.GlobalOptions.Value.AllowedFileTypes.Where(allowed => allowed.FileExtensions.Contains(System.IO.Path.GetExtension(newFileName), StringComparer.OrdinalIgnoreCase)).Any())
+    {
+      throw new ArgumentException("Unsupported file type.");
+    }
 
-		private static FileSystemItemCapabilities LocalFolderCapabilities = new FileSystemItemCapabilities()
-		{
-			CanStoreFiles = true,
-			CanRename = true,
-			CanDelete = true
-		};
+    string targetPath = System.IO.Path.Combine(BuildFullPath(parentPath), newFileName);
 
-		private static FileSystemItemCapabilities LocalFileCapabilities = new FileSystemItemCapabilities()
-		{
-			CanStoreFiles = false,
-			CanRename = true,
-			CanDelete = true
-		};
-		
-	}
+    if (!overwrite && System.IO.File.Exists(targetPath))
+    {
+      throw new System.IO.IOException("The file already exists.");
+    }
+
+    using (System.IO.Stream outStream = System.IO.File.Open(targetPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
+    {
+      await content.CopyToAsync(outStream);
+    }
+
+    return await GetFile(System.IO.Path.Combine(BuildRelativePath(targetPath)));
+  }
+
+  private File BuildFile(System.IO.FileInfo fileItem)
+  {
+    return new File()
+    {
+      Provider = this.Key,
+      Path = BuildRelativePath(fileItem.FullName),
+      Name = fileItem.Name,
+      DateModified = fileItem.LastWriteTimeUtc,
+      Parent = new Folder() { Provider = this.Key, Path = BuildRelativePath(fileItem.DirectoryName) },
+      Size = fileItem.Length,
+      Capabilities = LocalFileCapabilities
+    };
+  }
+
+  private Folder BuildFolder(System.IO.DirectoryInfo folderItem)
+  {
+    System.IO.DirectoryInfo rootPath = new(this.Options.RootPath);
+
+    // validate that the folder is within the configured root path, so that no matter what, we never return a folder outside of the configured root.
+    if (!IsFolderInRoot(rootPath, folderItem))
+    {
+      throw new InvalidOperationException($"Folder path '{folderItem.FullName}' is not within the configured root path '{rootPath.FullName}'.");
+    }
+
+    if (folderItem.FullName.Equals(rootPath.FullName, StringComparison.OrdinalIgnoreCase))
+    {
+      // top level
+      return new Folder()
+      {
+        Provider = this.Key,
+        Path = "",
+        Name = "/",
+        DateModified = folderItem.LastWriteTimeUtc,
+        Parent = null,
+        Capabilities = LocalFolderCapabilities,
+        FolderValidationRules = LocalFolderValidationRules,
+        FileValidationRules = LocalFileValidationRules
+      };
+    }
+    else if (folderItem.Parent.FullName.Equals(rootPath.FullName, StringComparison.OrdinalIgnoreCase))
+    {
+      // parent is top level level
+      return new Folder()
+      {
+        Provider = this.Key,
+        Path = BuildRelativePath(folderItem.FullName),
+        Name = folderItem.Name,
+        DateModified = folderItem.LastWriteTimeUtc,
+        Parent = null,
+        Capabilities = LocalFolderCapabilities,
+        FolderValidationRules = LocalFolderValidationRules,
+        FileValidationRules = LocalFileValidationRules
+      };
+    }
+    else
+    {
+      return new Folder()
+      {
+        Provider = this.Key,
+        Path = BuildRelativePath(folderItem.FullName),
+        Name = folderItem.Name,
+        DateModified = folderItem.LastWriteTimeUtc,
+        Parent = new Folder { Provider = this.Key, Path = BuildRelativePath(folderItem.Parent.FullName) },
+        Capabilities = LocalFolderCapabilities,
+        FolderValidationRules = LocalFolderValidationRules,
+        FileValidationRules = LocalFileValidationRules
+      };
+    }
+  }
+
+  private static Boolean IsFolderInRoot(System.IO.DirectoryInfo rootPath, System.IO.DirectoryInfo folderItem)
+  {
+    // validate that the folder is within the configured root path, so that no matter what, we never return a folder outside of the configured root.
+    return folderItem.FullName.StartsWith(rootPath.FullName);
+  }
+
+  private static Boolean IsFileInRoot(System.IO.DirectoryInfo rootPath, System.IO.FileInfo folderItem)
+  {
+    // validate that the folder is within the configured root path, so that no matter what, we never return a folder outside of the configured root.
+    return folderItem.FullName.StartsWith(rootPath.FullName);
+  }
+
+  private static readonly FileSystemValidationRule[] LocalFolderValidationRules =
+  [
+    new()
+    {
+      ValidationExpression = "^(?!CON|PRN|AUX|NUL|LPT|COM)" , ErrorMessage = "Folder names cannot start with CON, PRN, AUX, NUL, LPT or COM.",
+    },
+    new()
+    {
+      ValidationExpression = "^[^<>:\"|?*]+$" , ErrorMessage = "Folder names cannot contain any of the <, >, :, \" | ? or * characters.",
+    },
+    new()
+    {
+      ValidationExpression = "^[^\\/\\\\]+$" , ErrorMessage = "Folder names cannot contain the '/' or '\\' character.",
+    }
+  ];
+
+  private static readonly FileSystemValidationRule[] LocalFileValidationRules =
+  [
+    new()
+    {
+      ValidationExpression = "^(?!CON|PRN|AUX|NUL|LPT|COM)" , ErrorMessage = "File names cannot start with CON, PRN, AUX, NUL, LPT or COM.",
+    },
+    new()
+    {
+      ValidationExpression = "^[^<>:\"|?*]+$" , ErrorMessage = "File names cannot contain any of the <, >, :, \" | ? or * characters.",
+    },
+    new()
+    {
+      ValidationExpression = "^[^\\/\\\\]+$" , ErrorMessage = "File names cannot contain the '/' or '\\' character.",
+    }
+  ];
+
+  private static readonly FileSystemItemCapabilities LocalFolderCapabilities = new()
+  {
+    CanStoreFiles = true,
+    CanRename = true,
+    CanDelete = true
+  };
+
+  private static readonly FileSystemItemCapabilities LocalFileCapabilities = new()
+  {
+    CanStoreFiles = false,
+    CanRename = true,
+    CanDelete = true
+  };
+
 }

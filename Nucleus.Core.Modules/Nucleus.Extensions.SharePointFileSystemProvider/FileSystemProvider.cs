@@ -866,6 +866,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
       Path = new PathUri(site.Id, file.ParentReference.DriveId, file.ParentReference.Id, file.Id).FullPath,
       DateModified = file.LastModifiedDateTime.HasValue ? file.LastModifiedDateTime.Value.DateTime : DateTime.UtcNow,
       Name = file.Name,
+      Size = file.Size.HasValue ? file.Size.Value : 0,
       Parent = new() { Provider = this.Key, Path = parent.FullPath },
       Capabilities = FileSystemCapabilities.File
     };

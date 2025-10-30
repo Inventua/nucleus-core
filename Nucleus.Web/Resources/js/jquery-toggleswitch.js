@@ -14,8 +14,8 @@
       // check to see if the toggleswitch is already initialized
       if (checkBoxControl.next().is('input[type=range]')) return;
 
-      let switchElement = jQuery('<input type="range" min="1" max="2" step="1"></input>');
-      switchElement
+      let rangeControl = jQuery('<input type="range" min="1" max="2" step="1"></input>');
+      rangeControl
         .addClass(checkBoxControl.attr('class'))
         .prop('disabled', checkBoxControl.prop('disabled'))
         .attr('value', checkBoxControl.is(':checked') ? "2" : "1")
@@ -23,18 +23,18 @@
 
       checkBoxControl
         .hide()
-        .after(switchElement);
+        .after(rangeControl);
 
       // handle clicks on the toggle control (range control)
-      switchElement.off('change.toggleswitch');
-      switchElement.on('change.toggleswitch', function (event)
+      rangeControl.off('change.toggleswitch');
+      rangeControl.on('change.toggleswitch', function (event)
       {
         event.preventDefault();
         event.stopImmediatePropagation();
 
         // trigger a change event. This is so that we can handle change events on the checkbox in extensions 
         // and elsewhere (change events are not be raised when we toggle the checkbox value with code)
-        checkBoxControl.prop('checked', switchElement.val() == '2');
+        checkBoxControl.prop('checked', rangeControl.val() == '2');
         checkBoxControl.trigger('change');
       });
 
@@ -45,8 +45,8 @@
       {
         // we must not call event.preventDefault() or event.stopImmediatePropagation()
         // because we want other code to be able to handle change events for the checkbox control.
-        switchElement.val(jQuery(this).is(':checked') ? '2' : '1');
-        switchElement.toggleClass('checked', toggleswitchControl.val() == '2');        
+        rangeControl.val(jQuery(this).is(':checked') ? '2' : '1');
+        rangeControl.toggleClass('checked', rangeControl.val() == '2');        
       });
     });
   }

@@ -1010,12 +1010,12 @@ public class ForumsController : Controller
 
     viewModel.CanEditPost = HttpContext.User.CanEditPost(this.ForumsManager, this.Context.Site, viewModel.Forum, viewModel.Post);
     viewModel.CanReply = HttpContext.User.CanReplyPost(this.ForumsManager, this.Context.Site, viewModel.Forum, viewModel.Post);
-    viewModel.CanAttach = HttpContext.User.CanAttach(this.ForumsManager, this.Context.Site, viewModel.Forum);// viewModel.Forum.EffectiveSettings().AllowAttachments && viewModel.Forum.EffectiveSettings().AttachmentsFolder != null && this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_ATTACH_POST);
-    viewModel.CanPinPost = HttpContext.User.CanPinPost(this.ForumsManager, this.Context.Site, viewModel.Forum); // viewModel.Forum.EffectiveSettings().Enabled && this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_PIN_POST);
-    viewModel.CanLockPost = HttpContext.User.CanLockPost(this.ForumsManager, this.Context.Site, viewModel.Forum); // viewModel.Forum.EffectiveSettings().Enabled && this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_LOCK_POST);
+    viewModel.CanAttach = HttpContext.User.CanAttach(this.ForumsManager, this.Context.Site, viewModel.Forum);
+    viewModel.CanPinPost = HttpContext.User.CanPinPost(this.ForumsManager, this.Context.Site, viewModel.Forum); 
+    viewModel.CanLockPost = HttpContext.User.CanLockPost(this.ForumsManager, this.Context.Site, viewModel.Forum); 
     viewModel.CanDeletePost = HttpContext.User.CanDeletePost(this.ForumsManager, this.Context.Site, viewModel.Forum, viewModel.Post);
-    viewModel.CanSubscribe = HttpContext.User.CanSubscribe(this.ForumsManager, this.Context.Site, viewModel.Forum); //viewModel.Forum.EffectiveSettings().Enabled && this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_SUBSCRIBE);
-    viewModel.CanApprovePost = HttpContext.User.CanApprovePost(this.ForumsManager, this.Context.Site, viewModel.Forum); //viewModel.Forum.EffectiveSettings().Enabled && this.ForumsManager.CheckPermission(this.Context.Site, HttpContext.User, viewModel.Forum, ForumsManager.PermissionScopes.FORUM_MODERATE);
+    viewModel.CanSubscribe = HttpContext.User.CanSubscribe(this.ForumsManager, this.Context.Site, viewModel.Forum); 
+    viewModel.CanApprovePost = HttpContext.User.CanApprovePost(this.ForumsManager, this.Context.Site, viewModel.Forum); 
     viewModel.Replies = readReplies ? await ListReplies(viewModel.Forum, viewModel.Post) : [];
     viewModel.AttachmentsFolder = viewModel.Forum.EffectiveSettings().AttachmentsFolder;
 

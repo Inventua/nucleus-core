@@ -592,9 +592,8 @@ public class FileSystemManager : IFileSystemManager
       folder = await provider.CreateFolder("", UseSiteHomeDirectory(provider, site, existingFolder.Path));
     }
 
-    await GetDatabaseProperties(site, folder);
-
     // we must get database properties for folders in order to retrieve permissions before calling CheckFolderPermission
+    await GetDatabaseProperties(site, folder);
     await GetDatabaseProperties(site, folder.Parent);
 
     CheckFolderPermissions(site, user, folder);

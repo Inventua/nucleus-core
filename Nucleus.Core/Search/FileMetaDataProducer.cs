@@ -65,7 +65,7 @@ public class FileMetaDataProducer : IContentMetaDataProducer
     }
     else
     {
-      if (!indexPublicFilesOnly || folder.Permissions.Where(permission => permission.IsFolderViewPermission() && permission.AllowAccess).Any())
+      if (!indexPublicFilesOnly || folder.Permissions.Where(permission => permission.IsFolderViewPermission() && permission.IsAccessAllowed()).Any())
       {
         foreach (File file in folder.Files)
         {
@@ -191,7 +191,7 @@ public class FileMetaDataProducer : IContentMetaDataProducer
   {
     return
       (await this.FileSystemManager.ListPermissions(folder))
-        .Where(permission => permission.AllowAccess && permission.IsFolderViewPermission())
+        .Where(permission => permission.IsAccessAllowed() && permission.IsFolderViewPermission())
         .Select(permission => permission.Role).ToList();
   }
 

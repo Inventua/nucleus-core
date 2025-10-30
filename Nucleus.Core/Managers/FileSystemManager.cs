@@ -375,10 +375,7 @@ public class FileSystemManager : IFileSystemManager
   /// <returns></returns>
   public async Task<List<PermissionType>> ListFolderPermissionTypes()
   {
-    //using (IPermissionsDataProvider provider = this.DataProviderFactory.CreateProvider<IPermissionsDataProvider>())
-    //{
-    return (await this.PermissionsManager.ListPermissionTypes(Folder.URN)).OrderBy(permissionType => permissionType.SortOrder).ToList();
-    //}
+    return (await this.PermissionsManager.ListPermissionTypes(Folder.URN)).OrderBy(permissionType => permissionType.SortOrder).ToList();   
   }
 
   private Boolean IsValidFolderName(Folder parentFolder, string name, ref string message)
@@ -1302,7 +1299,7 @@ public class FileSystemManager : IFileSystemManager
           if (permission.IsFolderViewPermission())
           {
 
-            if (permission.AllowAccess && permission.Role != null)
+            if (permission.IsAccessAllowed() && permission.Role != null)
             {
               if (userRoles.Any(role => role.Id == permission.Role.Id))
               {

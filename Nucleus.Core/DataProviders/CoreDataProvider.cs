@@ -19,6 +19,7 @@ using Nucleus.Abstractions.Models.Paging;
 using Nucleus.Abstractions.Models.TaskScheduler;
 using Nucleus.Abstractions.Search;
 using Nucleus.Extensions;
+using Nucleus.Extensions.Authorization;
 
 namespace Nucleus.Core.DataProviders;
 
@@ -631,7 +632,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         (
           userRoleIds == null
           ||
-          page.Permissions.Where(permission => permission.AllowAccess && userRoleIds.Contains(permission.Role.Id)).Any()
+          page.Permissions.Where(permission => permission.IsAccessAllowed() && userRoleIds.Contains(permission.Role.Id)).Any()
         )
       );
 
@@ -1318,13 +1319,12 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Where(user => user.SiteId == site.Id && user.UserName == userName)
       .Include(user => user.Secrets)
       .Include(user => user.Roles)
-      .ThenInclude(role => role.RoleGroup)
-    .Include(user => user.Profile)
+        .ThenInclude(role => role.RoleGroup)
+      .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
       .AsNoTracking()
       .AsSplitQuery()
       .FirstOrDefaultAsync();
-
   }
 
   public async Task<User> GetUserByEmail(Site site, string email)
@@ -1333,8 +1333,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Where(user => user.SiteId == site.Id && user.Profile.Where(value => value.UserProfileProperty.TypeUri == ClaimTypes.Email && value.Value == email).Any())
       .Include(user => user.Secrets)
       .Include(user => user.Roles)
-      .ThenInclude(role => role.RoleGroup)
-    .Include(user => user.Profile)
+        .ThenInclude(role => role.RoleGroup)
+      .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
       .AsSplitQuery()
       .AsNoTracking()
@@ -1641,6 +1641,34 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     return new Nucleus.Abstractions.Models.Paging.PagedResult<Role>(pagingSettings, results);
 
+  }
+
+  public async Task<Nucleus.Abstractions.Models.Paging.PagedResult<Role>> ListRolesSortedBySiteRoles(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings)
+  {
+    List<Role> results;
+
+    var query = this.Context.Roles
+      .Where(role => EF.Property<Guid>(role, "SiteId") == site.Id);
+
+    pagingSettings.TotalCount = await query
+      .CountAsync();
+
+    List<Guid> siteRoles = [];
+    if (site.AdministratorsRole != null || site.AdministratorsRole.Id != Guid.Empty) { siteRoles.Add(site.AdministratorsRole.Id); }
+    if (site.RegisteredUsersRole != null || site.RegisteredUsersRole.Id != Guid.Empty) { siteRoles.Add(site.RegisteredUsersRole.Id); }
+    if (site.AllUsersRole != null || site.AllUsersRole.Id != Guid.Empty) { siteRoles.Add(site.AllUsersRole.Id); }
+    if (site.AnonymousUsersRole != null || site.AnonymousUsersRole.Id != Guid.Empty) { siteRoles.Add(site.AnonymousUsersRole.Id); }
+
+    results = await query
+      .Include(role => role.RoleGroup)
+      .OrderByDescending(role => siteRoles.Contains(role.Id))
+        .ThenBy(role => role.Name)
+      .Skip(pagingSettings.FirstRowIndex)
+      .Take(pagingSettings.PageSize)
+      .AsNoTracking()
+      .ToListAsync();
+
+    return new Nucleus.Abstractions.Models.Paging.PagedResult<Role>(pagingSettings, results);
   }
 
   public async Task<List<Role>> ListRoleGroupRoles(Guid roleGroupId)
@@ -2429,7 +2457,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     }
     else
     {
-      this.EventManager.RaiseEvent<Folder, Update>(existing);
+      this.EventManager.RaiseEvent<Folder, Update>(folder);
     }
 
     return folder;
@@ -2473,24 +2501,44 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task<File> SaveFile(Site site, File file)
   {
-    Boolean exists = await this.Context.Files.Where(existing => existing.Id == file.Id)
-      .AsNoTracking()
-      .AnyAsync();
+    File existing =
+      await this.Context.Files.Where(existing => existing.Id == file.Id)
+        .FirstOrDefaultAsync();
 
-    if (!exists && file.Id == Guid.Empty)
+    if (existing == null)
+    {
+      existing = await this.Context.Files.Where
+      (
+        existing => EF.Property<Guid>(existing, "SiteId") == site.Id &&
+        existing.Provider == file.Provider &&
+        existing.Path == file.Path
+      ).FirstOrDefaultAsync();
+    }
+
+    if (existing == null && file.Id == Guid.Empty)
     {
       // we need to generate an Id for new files because we have disabled automatic Id generation in CoreDbContextBuilderExtensions
       // for files, so that we can use temporary File objects to store provider and parent with no file selected
       file.Id = Guid.NewGuid();
     }
 
-    this.Context.Attach(file);
-    this.Context.Entry(file).Property("SiteId").CurrentValue = site.Id;
-    this.Context.Entry(file).State = exists ? EntityState.Modified : EntityState.Added;
+    if (existing == null)
+    {
+      this.Context.Attach(file);
+      this.Context.Entry(file).Property("SiteId").CurrentValue = site.Id;
+      this.Context.Entry(file).State = EntityState.Added;
+    }
+    else
+    {
+      this.Context.Entry(existing).CurrentValues.SetValues(file);
+      this.Context.Entry(existing).Property<Guid?>("SiteId").CurrentValue = site.Id;
+      this.Context.Entry(existing).State = EntityState.Modified;
+      file = existing;
+    }
 
-    await this.Context.SaveChangesAsync();
+    await this.Context.SaveChangesAsync<File>();
 
-    if (exists)
+    if (existing == null)
     {
       this.EventManager.RaiseEvent<File, Update>(file);
     }

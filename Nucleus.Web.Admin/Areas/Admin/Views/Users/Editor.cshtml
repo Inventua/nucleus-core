@@ -235,6 +235,10 @@
                   <td>
                     @Html.HiddenFor(model => model.User.Roles[roleCount].Id)
                     @Html.HiddenFor(model => model.User.Roles[roleCount].Name)
+                    @if (Model.User.Roles[roleCount].Type.HasFlag(Nucleus.Abstractions.Models.Role.RoleType.Disabled))
+                    {
+                      <span class="text-danger nucleus-material-icon" title="This role has been disabled. Permissions assigned to this role awill be ignored.">&#xf236;</span>
+                    }
                     @Model.User.Roles[roleCount].Name
                   </td>
                   <td class="nucleus-small-cell"><input type="submit" formaction="@Url.AreaAction("RemoveUserRole", "Users", "Admin")?roleId=@Model.User.Roles[roleCount].Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete User Role" data-target=".UserEditor" /></td>

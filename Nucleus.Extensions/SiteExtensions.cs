@@ -32,7 +32,7 @@ public static class SiteExtensions
   /// <returns></returns>
   public static Site GetPrimarySite(this Site site)
   {
-    if (site.SiteGroup != null && site.SiteGroup.Id != Guid.Empty)
+    if (site?.SiteGroup != null && site.SiteGroup.Id != Guid.Empty)
     {
       return site.SiteGroup.PrimarySite;
     }

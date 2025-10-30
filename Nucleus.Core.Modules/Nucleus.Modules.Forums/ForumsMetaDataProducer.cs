@@ -161,7 +161,7 @@ namespace Nucleus.Modules.Forums
 		{
 			return
 				(forum.UseGroupSettings ? forum.Group.Permissions : forum.Permissions)
-					.Where(permission => permission.AllowAccess && permission.PermissionType.Scope == ForumsManager.PermissionScopes.FORUM_VIEW)
+					.Where(permission => permission.IsAccessAllowed() && permission.PermissionType.Scope == ForumsManager.PermissionScopes.FORUM_VIEW)
 					.Select(permission => permission.Role).ToList();
 		}
 

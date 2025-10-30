@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,7 +44,7 @@ public static class PermissionExtensions
       return true;
     }
 
-    if (permission.AllowAccess && permission.Role != null)
+    if (permission.IsAccessAllowed() && permission.Role != null)
     {
       if (user.IsInRole(permission.Role.Name))
       {
@@ -471,13 +472,23 @@ public static class PermissionExtensions
   {
     foreach (Permission permission in page.Permissions)
     {
-      if (permission.IsPageViewPermission() && permission.Role.Equals(role) && permission.AllowAccess)
+      if (permission.IsPageViewPermission() && permission.Role.Equals(role) && permission.IsAccessAllowed())
       {
         return true;
       }
     }
 
     return false;
+  }
+
+  /// <summary>
+  /// Returns a true/false value indicating whether the specified permission allows access and is not disabled.
+  /// </summary>
+  /// <param name="permission"></param>
+  /// <returns></returns>
+  public static Boolean IsAccessAllowed(this Permission permission)
+  {
+    return permission.AllowAccess && !permission.Role.Type.HasFlag(Role.RoleType.Disabled);
   }
 
   /// <summary>
@@ -583,7 +594,7 @@ public static class PermissionExtensions
   {
     foreach (Permission permission in moduleInfo.Permissions)
     {
-      if (permission.IsModuleViewPermission() && permission.Role.Equals(role) && permission.AllowAccess)
+      if (permission.IsModuleViewPermission() && permission.Role.Equals(role) && permission.IsAccessAllowed())
       {
         return true;
       }
@@ -698,7 +709,7 @@ public static class PermissionExtensions
 
     foreach (Permission permission in folder.Permissions)
     {
-      if (permission.IsFolderViewPermission() && permission.Role.Equals(role) && permission.AllowAccess)
+      if (permission.IsFolderViewPermission() && permission.Role.Equals(role) && permission.IsAccessAllowed())
       {
         return true;
       }

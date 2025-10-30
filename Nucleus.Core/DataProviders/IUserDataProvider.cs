@@ -47,7 +47,9 @@ namespace Nucleus.Core.DataProviders
 		abstract Task<List<Role>> ListRoleGroupRoles(Guid RoleGroupId);
 		abstract Task<IEnumerable<Role>> ListRoles(Site site);
 		abstract Task<Nucleus.Abstractions.Models.Paging.PagedResult<Role>> ListRoles(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings);
-		abstract Task<Role> GetRole(Guid roleId);
+    abstract Task<Nucleus.Abstractions.Models.Paging.PagedResult<Role>> ListRolesSortedBySiteRoles(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings);
+
+    abstract Task<Role> GetRole(Guid roleId);
 		abstract Task<Role> GetRoleByName(Site site, string name);
 		abstract Task SaveRole(Site site, Role role);
 		abstract Task DeleteRole(Role role);

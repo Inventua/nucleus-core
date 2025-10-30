@@ -116,7 +116,8 @@ namespace Nucleus.Data.EntityFramework
 				List<string> keys = match.Groups.Keys.ToList();
 				List<Group> values = match.Groups.Values.ToList();
 
-				for (int count=0; count < keys.Count; count++)
+        this.ExceptionMessageTokens.Clear();
+        for (int count=0; count < keys.Count; count++)
 				{
 					this.ExceptionMessageTokens.Add(keys[count], values[count].ToString());
 

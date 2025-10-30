@@ -311,7 +311,7 @@ namespace Nucleus.XmlDocumentation
     {
       return
         (await this.FileSystemManager.ListPermissions(folder))
-          .Where(permission => permission.AllowAccess && permission.IsFolderViewPermission())
+          .Where(permission => permission.CheckPermission() && permission.IsFolderViewPermission())
           .Select(permission => permission.Role).ToList();
     }
 
@@ -319,7 +319,7 @@ namespace Nucleus.XmlDocumentation
     {
       return
         (await this.PageModuleManager.ListPermissions(module))
-          .Where(permission => permission.AllowAccess && permission.IsModuleViewPermission())
+          .Where(permission => permission.CheckPermission() && permission.IsModuleViewPermission())
           .Select(permission => permission.Role).ToList();
     }
 

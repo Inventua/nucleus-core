@@ -80,39 +80,36 @@ namespace Nucleus.Modules.Forums.DataProviders
 		{
 			Action raiseEvent;
 
-			// We have to store/NULL/restore the permissions collection, otherwise EF tries to update it, and we want to handle saving permissions
-			// in .SavePermissions
-			List<Permission> permissions = group.Permissions;
-			group.Permissions = null;
-
-			//Boolean isNew = !this.Context.Groups.Where(existing => existing.Id == group.Id).AsNoTracking().Any();
 			Group existing = await this.Context.Groups
 				.Where(existing => existing.Id == group.Id)
 				.FirstOrDefaultAsync();
 
 			if (existing == null)
 			{
-				// new group record
-				this.Context.Add(group);
-				this.Context.Entry(group).Property("ModuleId").CurrentValue = module.Id;
-				group.SortOrder = await GetTopForumGroupSortOrder(module.Id) + 10;
-				this.Context.Entry(group).State = EntityState.Added;
+        // new group record
+        Group newGroup = this.Context.AttachClone(group);
+				this.Context.Entry(newGroup).Property("ModuleId").CurrentValue = module.Id;
+        newGroup.SortOrder = await GetTopForumGroupSortOrder(module.Id) + 10;
+				this.Context.Entry(newGroup).State = EntityState.Added;
 				raiseEvent = new(() => { this.EventManager.RaiseEvent<Group, Create>(group); });
-			}
+
+        group.Id = newGroup.Id;
+
+			  await this.Context.SaveChangesAsync<Group>();
+      }
 			else
 			{
 				// existing record
 				this.Context.Entry(existing).CurrentValues.SetValues(group);
 				this.Context.Entry(existing).Property("ModuleId").CurrentValue = module.Id;
 				this.Context.Entry(existing).State = EntityState.Modified;
+
+			  await this.Context.SaveChangesAsync<Group>();
+
 				raiseEvent = new(() => { this.EventManager.RaiseEvent<Group, Update>(existing); });
 			}
-
-			await this.Context.SaveChangesAsync<Group>();
-			
-			await SaveSettings(group.Id, group.Settings);
-
-			group.Permissions = permissions;
+     
+      await SaveSettings(group.Id, group.Settings);
 
 			raiseEvent.Invoke();
 		}
@@ -359,19 +356,28 @@ namespace Nucleus.Modules.Forums.DataProviders
 		{
 			Action raiseEvent;
 
-			Boolean isNew = !this.Context.Settings.Where(existing => EF.Property<Guid>(existing, "RelatedId") == relatedId).Any();
+			Boolean isNew = !this.Context.Settings.Where(existing => EF.Property<Guid>(existing, "RelatedId") == relatedId)
+        .AsNoTracking()
+        .Any();
 
-			this.Context.Attach(settings);
-			this.Context.Entry(settings).Property("RelatedId").CurrentValue = relatedId;
+      // we have to use .AttachClone to avoid issues with tracking the same entity (permission[].Role) multiple times in the same context
+      Settings cloned = this.Context.AttachClone(settings);
+			this.Context.Entry(cloned).Property("RelatedId").CurrentValue = relatedId;
 
-			if (isNew)
+      this.Context.Entry(cloned).Property("StatusListId").CurrentValue = settings.StatusList?.Id; 
+      this.Context.Entry(cloned).Property("StatusListId").IsModified = true;
+
+      this.Context.Entry(cloned).Property("AttachmentsFolderId").CurrentValue = settings.AttachmentsFolder?.Id;
+      this.Context.Entry(cloned).Property("AttachmentsFolderId").IsModified = true;
+
+      if (isNew)
 			{
-				this.Context.Entry(settings).State = EntityState.Added;
+				this.Context.Entry(cloned).State = EntityState.Added;
 				raiseEvent = new(() => { this.EventManager.RaiseEvent<Settings, Create>(settings); });
 			}
 			else
 			{
-				this.Context.Entry(settings).State = EntityState.Modified;
+				this.Context.Entry(cloned).State = EntityState.Modified;
 				raiseEvent = new(() => { this.EventManager.RaiseEvent<Settings, Update>(settings); });
 			}
 

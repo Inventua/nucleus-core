@@ -35,15 +35,18 @@ namespace Nucleus.Abstractions.Models
 		/// The <see cref="Role"/> that this permission applies to.
 		/// </summary>		
 		public Role Role { get; set; }
-		
-		/// <summary>
-		/// Flag indicating whether to allow access, or not.
-		/// </summary>
-		/// <remarks>
-		/// A False value for the permission does not automatically prevent access, a user may be granted access by belonging to another role
-		/// which has permission to access the resource.
-		/// </remarks>
-		public Boolean AllowAccess { get; set; }
+
+    /// <summary>
+    /// Flag indicating whether this permission allows access or not for the resource specified by <see cref="RelatedId"/>.
+    /// </summary>
+    /// <remarks>
+    /// A False value for the permission does not automatically prevent access, a user may be granted access by belonging to another role
+    /// which has permission to access the resource.
+    /// 
+    /// Extensions should call the Nucleus.Extensions.PermissionExtensions.IsAccessAllowed() extension method when checking
+    /// permissions rather than directly checking the AllowAccess property.
+    /// </remarks>
+    public Boolean AllowAccess { get; set; }
 
     /// <summary>
 		/// Flag indicating whether the permission is disabled for the specified role.

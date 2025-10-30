@@ -454,7 +454,8 @@ public class UsersController : Controller
       (
         role => !role.Type.HasFlag(Role.RoleType.Restricted) && !user.Roles?.Contains(role) == true
       )
-      .OrderBy(role => role.Name);
+      .OrderBy(role => SiteRolesSortOrder(role))
+      .ThenBy(role => role.Name);
 
     IEnumerable<string> roleGroups = availableRoles
       .Where(role => role.RoleGroup != null)
@@ -464,7 +465,7 @@ public class UsersController : Controller
 
     Dictionary<string, SelectListGroup> groups = roleGroups.ToDictionary(name => name, name => new SelectListGroup() { Name = name });
 
-    return availableRoles.Select(role => new SelectListItem(role.Name, role.Id.ToString())
+    return availableRoles.Select(role => new SelectListItem(role.Name + (role.Type.HasFlag(Role.RoleType.Disabled) ? " - [this Role has been disabled]" : ""), role.Id.ToString())
     {
       Group = groups.Where(group => role.RoleGroup != null && role.RoleGroup.Name == group.Key).FirstOrDefault().Value
     })
@@ -698,5 +699,33 @@ public class UsersController : Controller
     }
   }
 
+  private int SiteRolesSortOrder(Role role)
+  {
+    if (this.Context.Site.AllUsersRole?.Equals(role) == true)
+    {
+      return 1;
+    }
 
+    if (this.Context.Site.AnonymousUsersRole?.Equals(role) == true)
+    {
+      return 2;
+    }
+
+    if (this.Context.Site.RegisteredUsersRole?.Equals(role) == true)
+    {
+      return 3;
+    }
+
+    if (this.Context.Site.AdministratorsRole?.Equals(role) == true)
+    {
+      return 4;
+    }
+
+    if (role.Name == "-")
+    {
+      return 5;
+    }
+
+    return 1000;
+  }
 }

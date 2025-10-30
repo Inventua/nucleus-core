@@ -57,7 +57,7 @@ public class PageMetaDataProducer : IContentMetaDataProducer
         }
         else
         {
-          if (!indexPublicPagesOnly || page.Permissions.Where(permission => permission.IsPageViewPermission() && permission.AllowAccess).Any())
+          if (!indexPublicPagesOnly || page.Permissions.Where(permission => permission.IsPageViewPermission() && permission.IsAccessAllowed()).Any())
           {
             SearchIndexHistory historyItem = await this.SearchIndexHistoryManager.Get(site.Id, Page.URN, page.Id);
             if (historyItem == null || historyItem.LastIndexedDate < PageModifiedDate(page))
@@ -187,7 +187,7 @@ public class PageMetaDataProducer : IContentMetaDataProducer
   {
     return
       (await this.PageManager.ListPermissions(page))
-        .Where(permission => permission.AllowAccess && permission.IsPageViewPermission())
+        .Where(permission => permission.IsAccessAllowed() && permission.IsPageViewPermission())
         .Select(permission => permission.Role).ToList();
   }
 

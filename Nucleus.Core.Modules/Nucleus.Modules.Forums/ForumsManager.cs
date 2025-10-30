@@ -185,11 +185,11 @@ public class ForumsManager
     {
       if (forum.UseGroupSettings)
       {
-        permissions = forum.Group.Permissions.Where(permission => permission.PermissionType.Scope == ForumsManager.PermissionScopes.FORUM_MODERATE && permission.AllowAccess);
+        permissions = forum.Group.Permissions.Where(permission => permission.PermissionType.Scope == ForumsManager.PermissionScopes.FORUM_MODERATE && permission.IsAccessAllowed());
       }
       else
       {
-        permissions = forum.Permissions.Where(permission => permission.PermissionType.Scope == ForumsManager.PermissionScopes.FORUM_MODERATE && permission.AllowAccess);
+        permissions = forum.Permissions.Where(permission => permission.PermissionType.Scope == ForumsManager.PermissionScopes.FORUM_MODERATE && permission.IsAccessAllowed());
       }
     }
 
@@ -908,7 +908,7 @@ public class ForumsManager
   {
     foreach (Permission permission in forum.UseGroupSettings ? forum.Group.Permissions : forum.Permissions)
     {
-      if (permission.PermissionType.Scope == scope && permission.AllowAccess)
+      if (permission.PermissionType.Scope == scope && permission.IsAccessAllowed())
       {
         if (user.Roles.Any(role => role.Id == permission.Role.Id))
         {

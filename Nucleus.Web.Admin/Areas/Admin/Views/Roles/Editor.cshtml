@@ -4,107 +4,119 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 <Tab>
-	<TabItem active="true" target="#role-properties" caption="Properties"></TabItem>
-	@if (Model.Role.Id != Guid.Empty && !Model.Role.Type.HasFlag(Role.RoleType.Restricted))
-	{
-		<TabItem target="#role-users" caption="Users"></TabItem>
-	}
+  <TabItem active="true" target="#role-properties" caption="Properties"></TabItem>
+  @if (Model.Role.Id != Guid.Empty && !Model.Role.Type.HasFlag(Role.RoleType.Restricted))
+  {
+    <TabItem target="#role-users" caption="Users"></TabItem>
+  }
 </Tab>
 
 <TabContent>
-	<TabPanel id="role-properties" active="true">
+  <TabPanel id="role-properties" active="true">
 
-		@using (Html.BeginAreaForm("Save", "Roles", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage", @autocomplete = "off" }))
-		{
-			<fieldset role="group" aria-labelledby="heading">
-				<h2>Role</h2>
-				@Html.HiddenFor(model => model.Role.Id)
+    @using (Html.BeginAreaForm("Save", "Roles", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage", @autocomplete = "off" }))
+    {
+      <fieldset role="group" aria-labelledby="heading">
+        <h2>Role</h2>
+        @Html.HiddenFor(model => model.Role.Id)
 
-				<SettingsControl caption="Name" helptext="Role name.  This value is displayed in on-screen controls which refer to roles.">
+        <SettingsControl caption="Name" helptext="Role name.  This value is displayed in on-screen controls which refer to roles.">
           @Html.TextBoxFor(model => model.Role.Name, (Model.Role.Type.HasFlag(Role.RoleType.System) ? new { @disabled = "", @maxlength = 256 } : new { @maxlength = 256, @required = "true" }))
-				</SettingsControl>
+        </SettingsControl>
 
-				<SettingsControl caption="Description" helptext="The role description is for your reference in the control panel pages.">
-					@Html.TextAreaFor(model => model.Role.Description, (Model.Role.Type.HasFlag(Role.RoleType.System) ? new { @disabled = "", @maxlength = 512 } : new { @maxlength = 512 }))
-				</SettingsControl>
+        <SettingsControl caption="Description" helptext="The role description is for your reference in the control panel pages.">
+          @Html.TextAreaFor(model => model.Role.Description, new { @maxlength = 512 })
+        </SettingsControl>
 
-				@if (!Model.Role.Type.HasFlag(Role.RoleType.System))
-				{
-					<SettingsControl caption="Auto Role?" rendermode="LabelLast" class="inner-inline" helptext="Specifies whether the role is automatically assigned to new users.">
-						@Html.CheckBoxFor(model => model.IsAutoRole, new { @class = "ToggleSwitch" })
-					</SettingsControl>
-				}
+        @if (!Model.Role.Type.HasFlag(Role.RoleType.System) && !Model.Role.Type.HasFlag(Role.RoleType.Restricted))
+        {
+          <div class="nucleus-flex-fields">
+            <SettingsControl caption="Auto Role?" rendermode="LabelLast" class="inner-inline" helptext="Specifies whether the role is automatically assigned to new users.">
+              @Html.CheckBoxFor(model => model.IsAutoRole, new { @class = "ToggleSwitch" })
+            </SettingsControl>
 
-				<SettingsControl caption="Role Group" helptext="Role groups are used to group together in drop-down lists.">
-					@if (!Model.Role.Type.HasFlag(Role.RoleType.System))
-					{
-						@Html.DropDownListFor(model => model.Role.RoleGroup.Id, new SelectList(Model.RoleGroups, "Id", "Name"), "(none selected)")
-					}
-					else
-					{
-						<div>System</div>
-					}
+            <SettingsControl caption="Disable Role?" rendermode="LabelLast" class="inner-inline" helptext="Permissions assigned to disabled roles are ignored when checking permissions.">
+              @Html.CheckBoxFor(model => model.IsDisabled, new { @class = "ToggleSwitch" })
+            </SettingsControl>
+          </div>
+        }
 
-				</SettingsControl>
-			</fieldset>
+        <SettingsControl caption="Role Group" helptext="Role groups are used to group together in drop-down lists.">
+          @if (!Model.Role.Type.HasFlag(Role.RoleType.System))
+          {
+            @Html.DropDownListFor(model => model.Role.RoleGroup.Id, new SelectList(Model.RoleGroups, "Id", "Name"), "(none selected)")
+          }
+          else
+          {
+            <div>System</div>
+          }
 
-			@if (!Model.Role.Type.HasFlag(Role.RoleType.System))
-			{
-				<div class="nucleus-button-panel">
-					<input type="submit" class="btn btn-primary" value="Save Changes" />
+        </SettingsControl>
+      </fieldset>
 
-					@if (Model.Role.Id != Guid.Empty)
-					{
-						var prompt = "";
-						if (Model.Users?.Items?.Any() == true)
-						{
-							prompt = "This role has one or more users assigned. Deleting this role will automatically remove any user-role assignments and permissions which apply to the role.\n\nDo you want to delete this role?";
-						}
-						else
-						{
-							prompt = "This role has no users assigned. Deleting this role will automatically remove any permissions which apply to the role.\n\nDo you want to delete this role?";
-						}
+      @if (Model.Role.Type.HasFlag(Role.RoleType.System) || Model.Role.Type.HasFlag(Role.RoleType.Restricted) || Model.Role.Type.HasFlag(Role.RoleType.Disabled))
+      {
+        <div class="alert alert-warning">
+          @if (Model.Role.Type.HasFlag(Role.RoleType.System))
+          {
+            <div>This is a system role.  The only setting you can change is the description.</div>
+          }
 
-						<input type="submit" class="btn btn-danger" value="Delete Role" formaction="@Url.AreaAction("DeleteRole", "Roles", "Admin")" data-confirm="@prompt" data-confirm-title="Delete Role" />
-					}
-				</div>
-			}
-			
-			@if (Model.Role.Type.HasFlag(Role.RoleType.System) || Model.Role.Type.HasFlag(Role.RoleType.Restricted))
-			{
-				<div class="alert alert-warning">
-					@if (Model.Role.Type.HasFlag(Role.RoleType.System))
-					{
-						<div>This is a system role.  You can't change any settings for this role.</div>
-					}
+          @if (Model.Role.Type.HasFlag(Role.RoleType.Restricted))
+          {
+            <div>This is a restricted role.  You can't add or remove users from this role.</div>
+          }
 
-					@if (Model.Role.Type.HasFlag(Role.RoleType.Restricted))
-					{
-						<div>This is a restricted role.  You can't add or remove users from this role.</div>
-					}
-				</div>
-			}			
-		}
-	</TabPanel>
+          @if (Model.Role.Type.HasFlag(Role.RoleType.Disabled))
+          {
+            <div>This role is disabled, so permissions assigned to it are ignored.</div>
+          }
+        </div>
+      }
 
-	@if (Model.Role.Id != Guid.Empty && !Model.Role.Type.HasFlag(Role.RoleType.Restricted))
-	{
-		<TabPanel id="role-users">
-			@if (Model.Users?.Items?.Any() == true)
-			{
-				<div class="nucleus-form-tools">
-					<a href="@Url.AreaAction("ExportRoleUsers", "Roles", "Admin", new { id = Model.Role.Id} )" class="btn btn-secondary ms-auto" accesskey="X">Export Users</a>
-				</div>
-				<div class="nucleus-role-users d-flex overflow-auto">
-					@await Html.PartialAsync("_UsersList", Model)
-				</div>
-			}
-			else
-			{
-				<div class="alert alert-info">
-					There are no users in this role.
-				</div>
-			}
-		</TabPanel>
-	}
+      <div class="nucleus-button-panel">
+        <input type="submit" class="btn btn-primary" value="Save Changes" />
+        @if (!Model.Role.Type.HasFlag(Role.RoleType.System))
+        {
+          @if (Model.Role.Id != Guid.Empty)
+          {
+            var prompt = "";
+            if (Model.Users?.Items?.Any() == true)
+            {
+              prompt = "This role has one or more users assigned. Deleting this role will automatically remove any user-role assignments and permissions which apply to the role.\n\nDo you want to delete this role?";
+            }
+            else
+            {
+              prompt = "This role has no users assigned. Deleting this role will automatically remove any permissions which apply to the role.\n\nDo you want to delete this role?";
+            }
+
+            <input type="submit" class="btn btn-danger" value="Delete Role" formaction="@Url.AreaAction("DeleteRole", "Roles", "Admin")" data-confirm="@prompt" data-confirm-title="Delete Role" />
+          }
+        }
+
+      </div>
+
+    }
+  </TabPanel>
+
+  @if (Model.Role.Id != Guid.Empty && !Model.Role.Type.HasFlag(Role.RoleType.Restricted))
+  {
+    <TabPanel id="role-users">
+      @if (Model.Users?.Items?.Any() == true)
+      {
+        <div class="nucleus-form-tools">
+          <a href="@Url.AreaAction("ExportRoleUsers", "Roles", "Admin", new { id = Model.Role.Id} )" class="btn btn-secondary ms-auto" accesskey="X">Export Users</a>
+        </div>
+        <div class="nucleus-role-users d-flex overflow-auto">
+          @await Html.PartialAsync("_UsersList", Model)
+        </div>
+      }
+      else
+      {
+        <div class="alert alert-info">
+          There are no users in this role.
+        </div>
+      }
+    </TabPanel>
+  }
 </TabContent>

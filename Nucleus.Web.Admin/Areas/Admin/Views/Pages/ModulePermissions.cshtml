@@ -34,6 +34,10 @@ else
         {
           <tr>
             <td>
+              @if (item.Role.Type.HasFlag(Role.RoleType.Disabled))
+              {
+                <span class="text-danger nucleus-material-icon" title="This role has been disabled. Permissions assigned to this role awill be ignored.">&#xf236;</span>
+              }
               @item.Role.Name
             </td>
 

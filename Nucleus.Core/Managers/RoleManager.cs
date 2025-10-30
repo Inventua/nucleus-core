@@ -91,6 +91,21 @@ public class RoleManager : IRoleManager
     }
   }
 
+  public async Task<Nucleus.Abstractions.Models.Paging.PagedResult<Role>> List(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings, Boolean sortSiteRolesFirst)
+  {
+    if (!sortSiteRolesFirst)
+    {
+      return await this.List(site, pagingSettings);
+    }
+    else
+    {
+      using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+      {
+        return await provider.ListRolesSortedBySiteRoles(site.GetPrimarySite(), pagingSettings);
+      }
+    }
+  }
+
   /// <summary>
   /// Create or update the specified <see cref="Role"/>.
   /// </summary>
@@ -104,6 +119,12 @@ public class RoleManager : IRoleManager
     }
 
     this.CacheManager.RoleCache().Remove(role.Id);
+
+    // a change to a role could affect permissions for pages, modules and folders
+    this.CacheManager.PageCache().Clear();
+    this.CacheManager.PageMenuCache().Clear();
+    this.CacheManager.FolderCache().Clear();
+    this.CacheManager.PageModuleCache().Clear();
   }
 
   /// <summary>

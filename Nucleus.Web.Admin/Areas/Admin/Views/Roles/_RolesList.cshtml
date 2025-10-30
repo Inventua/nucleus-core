@@ -8,11 +8,30 @@
 	{
 		<li>
       <button type="button" title="@item.Description" class="item-selector" data-href="@Url.Content("~/Admin/Roles/Editor")?id=@item.Id" data-target=".RoleEditor">
-        <span>@item.Name</span>
-        @if (!String.IsNullOrEmpty(item.Description))
-        {
-          <span class="small">@item.Description</span>
-        }
+        <div class="role-details d-flex">
+          <div class="d-flex flex-column flex-1">
+            <span>@item.Name</span>
+          
+            @if (!String.IsNullOrEmpty(item.Description))
+            {
+              <span class="small">@item.Description</span>
+            }
+          </div>
+          <div class="nucleus-material-icon fs-5 role-icons">
+            @if (Model.SiteRoleIds.Contains(item.Id))
+            {
+              <div class="" title="This is a site role.">&#xe88a;</div>
+            }
+            @if (item.Type.HasFlag(Nucleus.Abstractions.Models.Role.RoleType.System))
+            {
+              <div class="text-warning-emphasis" title="System role.">&#xe8d0;</div>
+            }
+            @if (item.Type.HasFlag(Nucleus.Abstractions.Models.Role.RoleType.Disabled))
+            {
+              <div class="text-secondary" title="Disabled role.">&#xf236;</div>
+            }
+          </div>
+        </div>
       </button>      
     </li>
 	}

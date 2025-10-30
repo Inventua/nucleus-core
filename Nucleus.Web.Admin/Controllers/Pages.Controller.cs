@@ -1520,7 +1520,7 @@ public class PagesController : Controller
 
     Dictionary<string, SelectListGroup> groups = roleGroups.ToDictionary(name => name, name => new SelectListGroup() { Name = name });
 
-    return availableRoles.Select(role => new SelectListItem(role.Name, role.Id.ToString())
+    return availableRoles.Select(role => new SelectListItem(role.Name + (role.Type.HasFlag(Role.RoleType.Disabled) ? " - [this Role has been disabled]" : ""), role.Id.ToString())
     {
       Group = groups.Where(group => role.RoleGroup != null && role.RoleGroup.Name == group.Key).FirstOrDefault().Value
     })

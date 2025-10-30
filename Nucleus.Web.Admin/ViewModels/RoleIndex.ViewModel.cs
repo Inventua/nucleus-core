@@ -9,6 +9,7 @@ namespace Nucleus.Web.Admin.ViewModels
 	public class RoleIndex
 	{
 		public Nucleus.Abstractions.Models.Paging.PagedResult<Role> Roles { get; set; } = new() { PageSize = 20 };
+    public List<Guid> SiteRoleIds = [];
 
 	}
 }

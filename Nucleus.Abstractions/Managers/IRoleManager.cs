@@ -54,12 +54,22 @@ namespace Nucleus.Abstractions.Managers
 		/// <returns></returns>
 		public Task<Nucleus.Abstractions.Models.Paging.PagedResult<Role>> List(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings);
 
-		/// <summary>
-		/// Create or update the specified <see cref="Role"/>.
+    /// <summary>
+		/// List <see cref="Role"/>s for the specified site, sorted so that site roles are first.
 		/// </summary>
 		/// <param name="site"></param>
-		/// <param name="role"></param>
-		public Task Save(Site site, Role role);
+		/// <param name="pagingSettings"></param>
+    /// <param name="sortSiteRolesFirst"></param>
+		/// <returns></returns>
+		public Task<Nucleus.Abstractions.Models.Paging.PagedResult<Role>> List(Site site, Nucleus.Abstractions.Models.Paging.PagingSettings pagingSettings, Boolean sortSiteRolesFirst);
+
+
+    /// <summary>
+    /// Create or update the specified <see cref="Role"/>.
+    /// </summary>
+    /// <param name="site"></param>
+    /// <param name="role"></param>
+    public Task Save(Site site, Role role);
 
 		/// <summary>
 		/// Delete the specified <see cref="Role"/> from the database.

@@ -9,7 +9,7 @@
     <h2>Roles</h2>
     <div class="nucleus-form-tools">
       @Html.DropDownListFor(model => model.SelectedPageRoleId, Model.AvailablePageRoles, new { @class = "flex-fill" })
-      <input type="submit" formaction="@Url.AreaAction("AddPagePermissionRole", "Pages", "Admin")" value="Add Role" data-target=".nucleus-editor-panel" class="btn btn-secondary" />
+      <button type="submit" formaction="@Url.AreaAction("AddPagePermissionRole", "Pages", "Admin")" data-target=".nucleus-editor-panel" class="btn btn-secondary">Add Role</button>
     </div>
   }
   @if (!Model.PagePermissions.Values.Any())
@@ -35,8 +35,13 @@
           {
             <tr>
               <td>
+                @if (item.Role.Type.HasFlag(Role.RoleType.Disabled))
+                {
+                  <span class="text-danger nucleus-material-icon" title="This role has been disabled. Permissions assigned to this role awill be ignored.">&#xf236;</span>
+                }
                 @item.Role.Name
               </td>
+
               @for (int permissionsCount = 0; permissionsCount < Model.PagePermissions[item.Role.Id].Permissions.Count; permissionsCount++)
               {
                 <td class="text-center">

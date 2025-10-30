@@ -40,8 +40,13 @@ namespace Nucleus.Abstractions.Models
 			/// <summary>
 			/// Auto roles are automatically assigned to new users.
 			/// </summary>
-			AutoAssign = 4
-		}
+			AutoAssign = 4,
+
+      /// <summary>
+      /// Permissions for disabled roles are ignored when checking permissions.
+      /// </summary>
+      Disabled = 8
+    }
 
 		/// <summary>
 		/// Unique record identifier.

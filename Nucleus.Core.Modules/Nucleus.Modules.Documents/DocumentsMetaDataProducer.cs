@@ -131,14 +131,14 @@ public class DocumentsMetaDataProducer : IContentMetaDataProducer
     {
       return
         (await this.PageManager.ListPermissions(page))
-          .Where(permission => permission.AllowAccess && permission.IsPageViewPermission())
+          .Where(permission => permission.IsAccessAllowed() && permission.IsPageViewPermission())
           .Select(permission => permission.Role).ToList();
     }
     else
     {
       return
         (await this.PageModuleManager.ListPermissions(module))
-          .Where(permission => permission.AllowAccess && permission.IsModuleViewPermission())
+          .Where(permission => permission.IsAccessAllowed() && permission.IsModuleViewPermission())
           .Select(permission => permission.Role).ToList();
     }
   }

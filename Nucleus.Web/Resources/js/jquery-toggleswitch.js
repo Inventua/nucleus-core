@@ -7,57 +7,47 @@
     return this.each(function (index, value)
     {
       // initialize 
-      let targetControl = jQuery(this);
+      let checkBoxControl = jQuery(this);
 
-      if (!targetControl.is('input[type=checkbox]')) return;
+      if (!checkBoxControl.is('input[type=checkbox]')) return;
 
       // check to see if the toggleswitch is already initialized
-      if (targetControl.next().is('input[type=range]')) return;
+      if (checkBoxControl.next().is('input[type=range]')) return;
 
       let switchElement = jQuery('<input type="range" min="1" max="2" step="1"></input>');
-      switchElement.addClass(targetControl.attr('class'));
-      switchElement.prop('disabled', targetControl.prop('disabled'));
-      targetControl.hide();
-      switchElement.attr('value', targetControl.is(':checked') ? "2" : "1");
-      switchElement.addClass(targetControl.is(':checked') ? "checked" : "");
+      switchElement
+        .addClass(checkBoxControl.attr('class'))
+        .prop('disabled', checkBoxControl.prop('disabled'))
+        .attr('value', checkBoxControl.is(':checked') ? "2" : "1")
+        .addClass(checkBoxControl.is(':checked') ? "checked" : "");
+
+      checkBoxControl
+        .hide()
+        .after(switchElement);
 
       // handle clicks on the toggle control (range control)
-      switchElement.off('.toggleswitch');
+      switchElement.off('change.toggleswitch');
       switchElement.on('change.toggleswitch', function (event)
       {
         event.preventDefault();
         event.stopImmediatePropagation();
-        targetControl = jQuery(this).prev();
-        if (!(targetControl).is('input[type=checkbox]')) return;
-        toggle(targetControl, jQuery(this));
+
+        // trigger a change event. This is so that we can handle change events on the checkbox in extensions 
+        // and elsewhere (change events are not be raised when we toggle the checkbox value with code)
+        checkBoxControl.prop('checked', switchElement.val() == '2');
+        checkBoxControl.trigger('change');
       });
 
-      // handle clicks on an associated label control, which generates a click on the
-      // "real" check box
-      targetControl.off('.toggleswitch');
-      targetControl.on('change.toggleswitch', function (event)
+      // handle clicks on an associated label control( which generates a click on the "real" check box) 
+      // also handle the.trigger('change') line above, which is used so that both cases are handled by the same code
+      checkBoxControl.off('change.toggleswitch');
+      checkBoxControl.on('change.toggleswitch', function (event)
       {
         // we must not call event.preventDefault() or event.stopImmediatePropagation()
-        // because we do not want to prevent normal event propagation for label clicks.
-        let toggleControl = jQuery(this).next();
-        if (!(toggleControl).is('input[type=range]')) return;
-
-        toggleControl.val(jQuery(this).is(':checked') ? '2' : '1');
-        toggle(jQuery(this), toggleControl);
+        // because we want other code to be able to handle change events for the checkbox control.
+        switchElement.val(jQuery(this).is(':checked') ? '2' : '1');
+        switchElement.toggleClass('checked', toggleswitchControl.val() == '2');        
       });
-
-      targetControl.after(switchElement);
     });
-  }
-
-  function toggle(targetControl, toggleswitchControl)
-  {
-    targetControl.prop('checked', toggleswitchControl.val() > 1);
-
-    toggleswitchControl.toggleClass('checked', toggleswitchControl.val() > 1);
-    //if (targetControl !== null)
-    //{
-    //	targetControl.trigger('change');
-    //}
   }
 })(jQuery);

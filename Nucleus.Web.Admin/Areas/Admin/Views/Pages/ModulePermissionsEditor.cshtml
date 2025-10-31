@@ -6,9 +6,10 @@
 <h2 class="nucleus-modal-caption">@(String.IsNullOrEmpty(Model.Module.Title) ? "No Title" : @Model.Module.Title) Permissions</h2>
 @using (Html.BeginAreaForm("SaveModulePermissions", "Pages", "Admin", new { @mid = Model.Module.Id }, FormMethod.Post, new { @class = "d-flex overflow-auto flex-1", @data_target = "form.parent()" }))
 {
+  <h2>Roles</h2>
   <div class="nucleus-form-tools">
 		@Html.DropDownListFor((model) => model.SelectedModuleRoleId, new SelectList(Model.AvailableModuleRoles, "Id", "Name"), new { @class = "flex-fill" })
-    <button type="submit" class="btn btn-secondary" formaction="@Url.AreaAction("AddModulePermissionRole", "Pages", "Admin")?standalone=true" data-target="form.parent()">Add Role</button>
+    <button type="submit" class="btn btn-sm btn-secondary" formaction="@Url.AreaAction("AddModulePermissionRole", "Pages", "Admin")?standalone=true" data-target="form.parent()">Add Role</button>
 	</div>
 
 	@Html.HiddenFor(model => model.Module.Id)
@@ -18,5 +19,3 @@
 		<input type="submit" class="btn btn-primary" value="Save Changes" />
 	</div>
 }
-
-

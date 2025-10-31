@@ -235,6 +235,11 @@ body
   vertical-align: middle;
 }
 
+.nucleus-admin-content table.table-outer-border thead th
+{
+  background-color: var(--bs-secondary-bg-subtle);
+}
+
   .nucleus-admin-content table input[type=text]
   {
     width: 100%;
@@ -1242,7 +1247,7 @@ ul.nucleus-control-panel-items button
   right: initial;
 }
 
-.nucleus-adminpage .nucleus-file-system-table
+.nucleus-adminpage .nucleus-file-system-table, .nucleus-admin-content .permissions-table
 {
   font-size: 14px;
 }
@@ -1271,6 +1276,12 @@ ul.nucleus-control-panel-items button
   {
     float: right;
   }
+
+.nucleus-admin-content .permissions-table table th:not(:first-child):not(:last-child), 
+.nucleus-admin-content .permissions-table table td:not(:first-child):not(:last-child)
+{
+  width: clamp(4rem, 6rem, 20rem);
+}
 
 #system-database .database-connection-error
 {

@@ -389,7 +389,6 @@ table.table-sticky-headers
 {
 	width: 100%;
 	border-spacing: 0;
-	/*border-collapse: separate;*/
 }
 
 table.table-sticky-headers thead th
@@ -397,6 +396,11 @@ table.table-sticky-headers thead th
 	position: sticky;
 	top: 0;
 	z-index: 1;
+}
+
+table.table-outer-border
+{
+  border: solid 1px var(--bs-table-border-color);
 }
 
 /*  Extend bootstrap width classes to provide a "width 1", which is generally used for table cells to specify that the cell should be as small as */

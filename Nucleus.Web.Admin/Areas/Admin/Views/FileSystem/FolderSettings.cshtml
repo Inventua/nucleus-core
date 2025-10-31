@@ -1,6 +1,6 @@
 ﻿@model Nucleus.Web.Admin.ViewModels.FileSystem
 @using Nucleus.Abstractions.Models
-@using (Html.BeginAreaForm("SaveFolderSettings", "FileSystem", "Admin", FormMethod.Post, new { @data_target = "form.parent()" }))
+@using (Html.BeginAreaForm("SaveFolderSettings", "FileSystem", "Admin", FormMethod.Post, new { @class = "overflow-auto", @data_target = "form.parent()" }))
 {	
 	<h2 class="nucleus-modal-caption">Folder Settings</h2>
 	<Tab>
@@ -19,8 +19,7 @@
 		</TabPanel>
 
 		<TabPanel id="folder-permissions">
-			<fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
-				<h2>Permissions</h2>
+      <fieldset role="group" aria-labelledby="heading" class="d-flex overflow-auto flex-1">
 				@await Html.PartialAsync("_FolderPermissions", Model)
 			</fieldset>
 		</TabPanel>

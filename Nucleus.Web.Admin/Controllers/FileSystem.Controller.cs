@@ -886,9 +886,8 @@ public class FileSystemController : Controller
     (
       role => role.Id != this.Context.Site.AdministratorsRole?.Id && (existingPermissions == null || !existingPermissions.Where(item => item.Role.Id == role.Id).Any())
     )
-    .Append(new() { Id = Guid.NewGuid(), Name = "-" })
     .OrderBy(role => SiteRolesSortOrder(role))
-    .ThenBy(role => role.Name); ;
+    .ThenBy(role => role.Name); 
 
     IEnumerable<string> roleGroups = availableRoles
       .Where(role => role.RoleGroup != null)

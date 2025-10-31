@@ -35,8 +35,6 @@ else
             </tr>
           }          
           
-          @* var paneModules = Model.Page.Modules.Where(module => module.Pane == modulePaneItem.Pane).Select((Module, Index) => new { Module, Index }); *@
-         
           @foreach (var module in modules)
           {
             <tr>

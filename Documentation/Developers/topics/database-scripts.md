@@ -26,7 +26,7 @@ the .Net [System.Version](https://docs.microsoft.com/en-us/dotnet/api/system.ver
 form ==major.minor.build.revision==, where all parts are numbers.  
 
 > Script version numbers do not have to match your extension's assembly version number.  Version 0 is reserved, so you should start at 
-version 1.0.0.0.  The version number is used to sort your scripts, so that they are executed in the correct order, and are 
+version 01.00.00.  The version number is used to sort your scripts, so that they are executed in the correct order, and are 
 also used to track whether a script has already been run.
 
 ### Syntax

@@ -88,7 +88,7 @@ If your extension has settings which apply to the ==Site== rather than to a spec
 ==SiteSettings== table.  The process is similar to saving and retrieving values for module settings.
 
 Obtain a reference to the current [Site](/api-documentation/Nucleus.Abstractions.Models.Site/) by including a 
-[Context](/api-documentation/Nucleus.Abstractions.Models.Context/) parameter in your constructor.  Use the 
+[Context](/api-documentation/Nucleus.Abstractions.Models.Context/) parameter in your controller's constructor.  Use the 
 [Context.Site.SiteSettings](/api-documentation/Nucleus.Abstractions.Models.Site/#SiteSettings) property to
 read and write site settings. To save settings from an action in your controller class, use 
 [Site.SiteSettings.TrySetValue](/api-documentation/Nucleus.Extensions.SiteSettingsExtensions/#TrySetValue(ListSiteSettingStringNullableBoolean)) 
@@ -160,7 +160,7 @@ module instance in the ==Content== table. The default content type is text/html.
 you are saving plain text, set ContentType to text/plain.
 
 Obtain a reference to [IContentManager](/api-documentation/Nucleus.Abstractions.Managers.IContentManager/) by including a
-parameter in your constructor.  The ==Content Manager== has methods to Save, Get, List, Delete and manage content sort order.
+parameter in your controller's constructor.  The ==Content Manager== has methods to Save, Get, List, Delete and manage content sort order.
 
 If you use the [Content.ToHtml(Content)](/api-documentation/Nucleus.Extensions.xml/Nucleus.Extensions.ContentExtensions/) extension method from 
 Nucleus.Extensions.ContentExtensions to render your content, any of the three supported content types will be converted to Html.

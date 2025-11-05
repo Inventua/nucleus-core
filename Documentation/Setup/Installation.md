@@ -76,7 +76,7 @@ You can configure one or more file systems. This is where your site's content fi
 {.text-center}![File Systems](setup-wizard-filesystems.png)
 
 If you configure more than one file system, the file system management controls in Nucleus will display them in a drop-down list, and you can select 
-the file system that you want to work with. You can store different files in differernt file system if you need to.
+the file system that you want to work with. You can use multiple file systems with your site if you need to.
 
 - #### Local File System  
   You can use the local file system to store your site's files. By default in Windows, files are stored in 
@@ -85,22 +85,21 @@ need to edit your configuration files.  [Configuration Reference - Folder Option
 you are going to use Azure Blob Storage or Amazon S3, you can click 'Remove' to remove the local file system provider.
 - #### Azure Blob Storage  
   You will need a connection string to use Azure Blob Storage.  Select Azure Storage from the drop-down list in the setup wizard, then click ""Add"" to add the Azure storage provider.
-
-  **Connection string**: After you set up Azure storage in the Microsoft Azure Portal, select your storage service and click ""Access Keys"" in the ""Security + Networking"" 
+  - **Connection string**: After you set up Azure storage in the Microsoft Azure Portal, select your storage service and click ""Access Keys"" in the ""Security + Networking"" 
 menu to view your ""connection string"". Copy the value into the Azure Storage connection string text box.
 [Create an Azure storage account](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-portal).
 - #### Amazon S3  
   For Amazon S3, you need your S3 access key, secret, service Url and root path. Select Amazon S3 from the drop-down list and click ""Add"" to add the Amazon S3 storage provider 
-and enter your service information. 
+and enter your service information.
 
-  **Access Key and Secret**: Use the Amazon ""IAM Dashboard"" (identity and access managment) dashboard. Click ""Users"", and create an access key. Make sure to record your 
+  - **Access Key and Secret**: Use the Amazon ""IAM Dashboard"" (identity and access managment) dashboard. Click ""Users"", and create an access key. Make sure to record your 
 access key and secret, as the AWS control panel will not allow you to view the secret after you initially create it. 
 
-  **Service Url**: The service Url depends on what region you have set up your S3 service in. It is generally in the form "http://s3.region.amazonaws.com", where "region" 
+  - **Service Url**: The service Url depends on what region you have set up your S3 service in. It is generally in the form "http://s3.region.amazonaws.com", where "region" 
 is the Amazon code for your region.  
 [Amazon S3 endpoints list](https://docs.aws.amazon.com/general/latest/gr/s3.html).
 
-  **Root Path**: Use the S3 dashboard to view your ""buckets"". Choose an existing bucket or create a new one. The bucket name is your root path. 
+  - **Root Path**: Use the S3 dashboard to view your ""buckets"". Choose an existing bucket or create a new one. The bucket name is your root path. 
 
 Click Next to continue.
 

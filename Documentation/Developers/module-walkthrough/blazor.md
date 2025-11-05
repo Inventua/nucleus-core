@@ -40,9 +40,9 @@ the `.wasm` and `.wasm.gz` files to ensure that the compressed version is also a
 ```
 
 > When you compile a Blazor WebAssembly project, the compiler will generate a `.wasm` filename with a "fingerprint" suffix, which changes 
-when you make changes to your code. For example: `Nucleus.GuidGenerator.Client.3lfn6z8ve7.wasm`. You don't need to include the signature 
-in the package.xml file element. The Nucleus build tools will automatically detect and use the file name with the name of the "fingerprinted" 
-file name that .NET generates.
+when you make changes to your code and looks like random letters and numbers. For example: `Nucleus.GuidGenerator.Client.3lfn6z8ve7.wasm`. You 
+don't need to include the fingerprint in the package.xml file element. The Nucleus build tools will automatically detect and use the file name 
+which includes the "fingerprint" that .NET has generated.
 
 
 ### Example Razor View
@@ -53,14 +53,12 @@ Your Razor view will add required scripts and styles, and render the Blazor comp
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.GuidGenerator.Client.Components
 @Html.AddStyle("~#/viewer.css")
-@* 
-  blazor.web.js (WellKnownScripts.WELLKNOWN_BLAZOR_WEB) is used for both server-rendered and webassembly components. 
-*@
+@* blazor.web.js (WellKnownScripts.WELLKNOWN_BLAZOR_WEB) is used for both server-rendered and webassembly components. *@
 @Html.AddScript(AddScriptHtmlHelper.WellKnownScripts.BLAZOR_WEB)
 
 @* 
-  AddWebAssembly downloads and loads the specified WebAssemblies dynamically when the page is rendered. You can call Html.AddAssembly 
-  more than once to add more web assemblies.   Html.AddAssembly automatically detects and replaces the file name with the name of 
+  AddWebAssembly downloads and loads the specified WebAssemblies dynamically when the page is rendered. You can call Html.AddWebAssembly 
+  more than once to add more web assemblies.   Html.AddWebAssembly automatically detects and replaces the file name with the name of 
   the "fingerprinted" file that .net 9 Blazor generates.
   Use the Html.AddWebAssembly line below if your render mode is InteractiveWebAssembly or InteractiveAuto. If you are using 
   InteractiveServer render mode you would not use the Html.AddWebAssembly line below.  

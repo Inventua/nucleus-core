@@ -42,23 +42,56 @@ function GetVersion {
   param (
     [string]$path = ""
   )
-  if (Test-Path -Path $Path\Nucleus.*.zip)
+  if (Test-Path -Path $Path\Nucleus.Core\core.build.targets)
   {
-    $latestVersion = $null
+    [xml]$xml = Get-Content $Path\Nucleus.Core\core.build.targets
 
-    Get-ChildItem -Path $Path\Nucleus.*.*.zip | ForEach-Object {
-      if ($_.Name -match "^([A-Za-z_]+)\.(?<Version>[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.(?<Type>[A-Za-z]*)-{0,1}(?<platform>[A-Za-z_0-9]*)\.zip$")
-      {
-        $thisVersion = $matches.Version
-        $InstallType = $matches.Type
-        if (($ZipFile -eq "") -or ($latestVersion -eq $null) -or ([System.Version]$thisVersion -gt $latestVersion))
-        {
-          $ZipFile = $_.Name
-          $latestVersion = [System.Version]$thisVersion            
-        }
-      }
-    }    
-    return $latestVersion
+    $versionString = $xml.Project.PropertyGroup.Version[0]
+    if ($versionString -ne $null) 
+    {
+      return [System.Version]$versionString
+    }
+
+    $versionString = $xml.Project.PropertyGroup.VersionPrefix[0]
+    
+    if ($versionString -ne $null) 
+    {
+      return [System.Version]$versionString
+    }
+    else
+    {
+      throw "Could not find version information in $Path\Nucleus.Core\core.build.targets"  
+    }
+  }
+  else
+  {
+    throw "Could not find $Path\Nucleus.Core\core.build.targets"  
+  }
+}
+
+function IsDockerRunning 
+{
+  try 
+  {
+    # Attempt to run a simple Docker command like 'docker info'
+    # Redirect stderr to stdout to capture potential error messages
+    $result = docker info 2>&1 | Out-String
+
+    # Check if the output indicates an error (e.g., "error during connect")
+    if ($result -match "error during connect" -or $result -match "Cannot connect to the Docker daemon") 
+    {
+        Write-Host "Docker daemon is not running." -ForegroundColor Red
+        return $false
+    }
+    else 
+    {
+      return $true
+    }
+  } 
+  catch 
+  {
+    Write-Host "An error occurred while checking Docker status: $($_.Exception.Message)" -ForegroundColor Red
+    return $false
   }
 }
 
@@ -104,7 +137,7 @@ function BuildDockerImage {
   Set-Location -Path $PSScriptRoot
 
   # remove the docker build folder
-  Remove-Item -Path $dockerBuildPath -Force -Recurse -ErrorAction SilentlyContinue
+  Remove-Item -Path $dockerBuildPath -Force -Recurse -ErrorAction SilentlyContinue  
 }
 
 # ----------------------------------------------------------------------------------------------------
@@ -118,7 +151,7 @@ $publisharg = [Components]$publish
 
 $solutionDirectory = (get-item $PSScriptRoot).parent.fullname
 $developerToolsDirectory = ((get-item $PSScriptRoot).parent.parent.fullname + "\Developer Tools")
-$version = GetVersion ($solutionDirectory + "\..\Publish\Release")
+$version = GetVersion ($solutionDirectory)
 Write-Host "`nVersion:                        $version" 
 Write-Host "Application Solution directory: $solutionDirectory" 
 Write-Host "Developer Tools directory:      $developerToolsDirectory" 
@@ -154,11 +187,18 @@ if ($publisharg.HasFlag([Components]::profiles))
 
 if ($publisharg.HasFlag([Components]::docker))
 {
-  # build Docker images
-  Write-Host "`nPublishing Docker Images..."
-  BuildDockerImage -platform "x64" -version $version
-  BuildDockerImage -platform "arm64" -version $version  
-  Write-Host "Publish docker complete."
+  if (IsDockerRunning)
+  {
+    # build Docker images
+    Write-Host "`nPublishing Docker Images..."
+    BuildDockerImage -platform "x64" -version $version
+    BuildDockerImage -platform "arm64" -version $version  
+    Write-Host "Publish docker complete."
+  }  
+  else
+  {
+    Write-Host "Skipping Docker image build.  Docker is not running." -ForegroundColor Yellow
+  }
 }
 
 # ----------------------------------------------------------------------------------------------------

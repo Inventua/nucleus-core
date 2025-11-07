@@ -176,7 +176,6 @@ server {
     location / {
         proxy_pass         http://127.0.0.1:5000;
         proxy_connect_timeout 30s;
-        proxy_timeout 30s;
         proxy_http_version 1.1;
         proxy_set_header   Upgrade $http_upgrade;
         proxy_set_header   "Connection" "";
@@ -253,14 +252,14 @@ First, you will need to configure the nucleus-service user to allow logins.
 <br />
 <kbd>sudo usermod --shell /bin/bash nucleus-service</kbd>
 <br />
+<kbd>sudo systemctl stop nucleus</kbd>
+<br />
 <br />
 Then, login as the `nucleus-service` user and try running Nucleus interactively.  Log messages will be displayed on-screen.
 <br />
 <kbd>cd /home/nucleus/app</kbd>
 <br />
-<kbd>sudo systemctl stop nucleus</kbd>
-<br />
-<kbd>/usr/share/dotnet/dotnet Nucleus.Web.dll</kbd>
+<kbd>dotnet bin/Nucleus.Web.dll</kbd>
 <br /><br />
 After you have finished troubleshooting, you can disable login for the Nucleus service user with:  
 <kbd>sudo passwd --delete nucleus-service</kbd>

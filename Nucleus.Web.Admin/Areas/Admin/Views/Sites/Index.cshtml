@@ -10,7 +10,7 @@
       <li>
         <button type="button" formaction="@Url.AreaAction("AddSite", "Sites", "Admin")" class="dropdown-item d-flex fw-bold active new-page-blank" data-target=".SiteEditor">Empty Site</button>
       </li>
-      
+
       @if (Model.SiteTemplates != null)
       {
         <li><hr class="dropdown-divider"></li>
@@ -25,26 +25,56 @@
   </div>
 </div>
 <div class="nucleus-index-wrapper">
-	<div class="nucleus-index-items">
-		<ul>
-			@foreach (var item in Model.Sites)
-			{
-        <li>
-          <button type="button" class="item-selector flex-row" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @item.Id })" data-target=".SiteEditor">
+  <div class="nucleus-index-items">
+    <ul>
+      @foreach (var item in Model.Sites)
+      {
+        <li class="@(item.GroupSites.Any() ? "border" : "")">
+          @if (item.GroupSites.Any())
+          {
+            <h2 class="w-100 ms-1 ps-1 pt-2">@item.GroupSites.First().SiteGroup.Name</h2>
+          }
+          <button type="button" class="item-selector flex-row ps-2" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @item.Site.Id })" data-target=".SiteEditor">
             <div class="flex-1">
-              @item.Name
+              <span>@item.Site.Name</span>
+              @if (item.GroupSites.Any())
+              {
+                <div class="small">Primary Site</div>
+              }
             </div>
+
             <div class="nucleus-material-icon fs-5 mb-auto">
-              <div class="@(item.Disabled ? "text-secondary" : "text-success")" title="@(item.Disabled ? "Disabled" : "Enabled")">
-                @Html.Raw(item.Disabled ? "&#xf236;" : "&#xe86c;")
+              <div class="@(item.Site.Disabled ? "text-secondary" : "text-success")" title="@(item.Site.Disabled ? "Disabled" : "Enabled")">
+                @Html.Raw(item.Site.Disabled ? "&#xf236;" : "&#xe86c;")
               </div>
             </div>
           </button>
+
+          @if (item.GroupSites.Any())
+          {
+            <ul class="m-0 ps-1 pe-0">
+              @foreach (var groupSite in item.GroupSites)
+              {
+                <li class="">
+                  <button type="button" class="item-selector ps-2 flex-row" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @groupSite.Id })" data-target=".SiteEditor">
+                    <div class="flex-1">
+                      <span>@groupSite.Name</span>
+                    </div>
+                    <div class="nucleus-material-icon fs-5 mb-auto">
+                      <div class="@(groupSite.Disabled ? "text-secondary" : "text-success")" title="@(groupSite.Disabled ? "Disabled" : "Enabled")">
+                        @Html.Raw(groupSite.Disabled ? "&#xf236;" : "&#xe86c;")
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              }
+            </ul>
+          }          
         </li>
-			}
-		</ul>
-	</div>
-	<div class="SiteEditor nucleus-editor-panel"></div>
+      }
+    </ul>
+  </div>
+  <div class="SiteEditor nucleus-editor-panel"></div>
 </div>
 <script>
   jQuery('.site-template-select').on('change', function (event)

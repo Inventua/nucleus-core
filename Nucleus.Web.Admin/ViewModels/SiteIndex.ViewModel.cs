@@ -10,10 +10,16 @@ namespace Nucleus.Web.Admin.ViewModels
 {	
 	public class SiteIndex
 	{
-		public IEnumerable<Site> Sites { get; set; }
+
+		public IEnumerable<MainSite> Sites { get; set; }
 
     public string SelectedSiteTemplate { get; set; }
     public SelectList SiteTemplates { get; set; }
 
+    public class MainSite
+    {
+      public Site Site { get; set; }
+      public IEnumerable<Site> GroupSites { get; set; } = [];
+    }
   }
 }

@@ -708,16 +708,16 @@ ul.nucleus-control-panel-items button
       color: white !important;
     }
       
-    .nucleus-index-items li.selected .text-success,
-    .nucleus-index-items li:hover .text-success,
-    .nucleus-index-items li:focus .text-success
+    .nucleus-index-items li.selected > button .text-success,
+    .nucleus-index-items li > button:hover .text-success,
+    .nucleus-index-items li > button:focus  .text-success
     {
       color: #87F42E !important;
     }
 
-    .nucleus-index-items li.selected .text-secondary,
-    .nucleus-index-items li:hover .text-secondary,
-    .nucleus-index-items li:focus .text-secondary
+    .nucleus-index-items li.selected > button .text-secondary,
+    .nucleus-index-items li > button:hover .text-secondary,
+    .nucleus-index-items li > button:focus .text-secondary
     {
       color: #C7D6E2 !important;
     }

@@ -326,6 +326,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task<List<Site>> ListSites()
   {
     return await this.Context.Sites
+      .Include(site => site.SiteGroup)
+        .ThenInclude(siteGroup => siteGroup.PrimarySite)
       .AsNoTracking()
       .ToListAsync();
   }

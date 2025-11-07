@@ -657,10 +657,21 @@ public class SitesController : Controller
 
   private async Task<ViewModels.SiteIndex> BuildViewModel()
   {
+    IEnumerable<Site> sites = await this.SiteManager.List();
+
     ViewModels.SiteIndex viewModel = new()
     {
-      Sites = await this.SiteManager.List()
-    };
+      // group sites by main site/site groups
+      Sites = sites.Where(site => site.SiteGroup == null)
+        .OrderBy(site => site.Name)
+        .Select(site => new ViewModels.SiteIndex.MainSite() 
+        { 
+          Site = site,
+          GroupSites = sites.Where(groupSite => groupSite.SiteGroup != null && groupSite.SiteGroup.PrimarySite.Id == site.Id)
+            .OrderBy(site => site.Name)
+        })
+    };   
+        
 
     List<Tuple<string, string>> templates = [];
 
@@ -843,6 +854,7 @@ public class SitesController : Controller
 
     return await BuildViewModel(viewModel);
   }
+
   private DirectoryInfo TemplatesFolder()
   {
     string path = Path.Combine(Path.Combine(System.IO.Path.Combine(this.WebHostEnvironment.ContentRootPath, "Setup"), "Templates"), "Site");

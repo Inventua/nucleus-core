@@ -248,7 +248,7 @@ if [ "$AUTO_INSTALL" == false ]; then
   printf "  - %s Nucleus version %s.\n" "$INSTALL_MESSAGE" "$VERSION"
   printf "  - Set file and directory owner and permissions.\n"
   
-  if [ "$USE_SYSTEMD" == true]; then
+  if [ "$USE_SYSTEMD" == true ]; then
     printf "  - Configure Nucleus to automatically run as a service.\n\n"
   fi
 
@@ -269,7 +269,7 @@ if [ "$CREATE_USER" == true ]; then
     printf "Creating %s user...\n" "$SERVICE_ACCOUNT"
     useradd -r "$SERVICE_ACCOUNT" -d "$TARGET_DIRECTORY" -c "Service account for Nucleus" -s "/usr/sbin/nologin"
     # Add the current user (admin) to the group to allow them to traverse/read nucleus folders. $USER is a linux environment variable.
-    if [ "$USER" != ""]; then
+    if [ "$USER" != "" ]; then
       usermod -a -G "$SERVICE_ACCOUNT" "$USER"
     fi
   fi

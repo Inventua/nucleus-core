@@ -4,21 +4,22 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
 <fieldset role="group" aria-labelledby="heading" class="d-flex overflow-auto flex-1 p-1">
+  <h2>Roles</h2>
   @if (Model.AvailablePageRoles.Any())
   {
-    <h2>Roles</h2>
     <div class="nucleus-form-tools">
       @Html.DropDownListFor(model => model.SelectedPageRoleId, Model.AvailablePageRoles, new { @class = "flex-fill" })
       <button type="submit" formaction="@Url.AreaAction("AddPagePermissionRole", "Pages", "Admin")" data-target=".nucleus-editor-panel" class="btn btn-sm btn-secondary">Add Role</button>
     </div>
   }
-  @if (!Model.PagePermissions.Values.Any())
-  {
-    <div class="alert alert-primary" role="alert">This page does not have any permissions configured, so only administrators can see it. Select a role from the drop-down list and click "Add Role" to create a page permission.</div>
-  }
-  else
-  {
-    <div class="d-flex mb-auto align-items-start permissions-table overflow-auto">
+  <div class="d-flex mb-auto align-items-start permissions-table overflow-auto">
+    @if (!Model.PagePermissions.Values.Any())
+    {
+      <div class="alert alert-primary" role="alert">This page does not have any permissions configured, so only administrators can see it. Select a role from the drop-down list and click "Add Role" to create a page permission.</div>
+    }
+    else
+    {
+
       <table class="table table-sm table-sticky-headers table-outer-border">
         <thead>
           <tr>
@@ -63,8 +64,8 @@
           }
         </tbody>
       </table>
-    </div>
-  }
+    }
+  </div>
   @Html.HiddenFor(model => model.DisableCopyPagePermissions)
   <div class="btn-group align-self-start align-items-center mt-2" role="group">
     <button type="button" class="page-permissions-copy-dropdown btn btn-success btn-sm dropdown-toggle@(Model.DisableCopyPagePermissions ? " disabled" : "")" data-bs-toggle="dropdown" aria-expanded="false">

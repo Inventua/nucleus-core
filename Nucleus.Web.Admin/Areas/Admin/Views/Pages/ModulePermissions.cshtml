@@ -8,16 +8,16 @@
     @Html.CheckBoxFor(model => Model.Module.InheritPagePermissions, new { @class = "ToggleSwitch" })
   </SettingsControl>
 </div>
-@if (!Model.ModulePermissions.Values.Any())
-{
-  @if (!Model.Module.InheritPagePermissions)
+<div class="overflow-auto permissions-table">
+  @if (!Model.ModulePermissions.Values.Any())
   {
-    <div class="alert alert-primary" role="alert">This module does not have any permissions configured, so it is only visible in edit mode. Select a role from the drop-down list and click "Add Role" to create a page permission, or enable 'Inherit Page Permissions'.</div>
+    @if (!Model.Module.InheritPagePermissions)
+    {
+      <div class="alert alert-primary" role="alert">This module does not have any permissions configured, so it is only visible in edit mode. Select a role from the drop-down list and click "Add Role" to create a page permission, or enable 'Inherit Page Permissions'.</div>
+    }
   }
-}
-else
-{
-  <div class="overflow-auto permissions-table">
+  else
+  {
     <table class="table table-sm table-sticky-headers table-outer-border">
       <thead>
         <tr>
@@ -63,5 +63,5 @@ else
         }
       </tbody>
     </table>
-  </div>
-}
+  }
+</div>

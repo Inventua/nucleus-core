@@ -3,9 +3,35 @@
   "version": "01.00.31",
   "operations": [
     {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "dropForeignKey": 
+          {
+            "name": "FK_Folders_SiteId",
+            "Table": "Folders"
+          }          
+        }
+      }
+    },
+    {
       "dropIndex": {
         "name": "IX_Folders_Path",
         "table": "Folders"
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "exclude": [ "Sqlite" ],
+        "operation": {
+          "alterColumn": {
+            "table": "Folders",
+            "name": "Provider",
+            "clrType": "string",
+            "maxLength": 32,
+            "isNullable": false
+          }
+        }
       }
     },
     {
@@ -17,9 +43,51 @@
       }
     },
     {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "addForeignKey": 
+          {
+            "name": "FK_Folders_SiteId",
+            "Columns": [ "SiteId" ],
+            "table": "Folders",
+            "PrincipalTable": "Sites",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Cascade"
+          }          
+        }
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "dropForeignKey": 
+          {
+            "name": "FK_Files_SiteId",
+            "Table": "Files"
+          }          
+        }
+      }
+    },
+    {
       "dropIndex": {
         "name": "IX_Files_Path",
         "table": "Files"
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "exclude": [ "Sqlite" ],
+        "operation": {
+          "alterColumn": {
+            "table": "Files",
+            "name": "Provider",
+            "clrType": "string",
+            "maxLength": 32,
+            "isNullable": false
+          }
+        }
       }
     },
     {
@@ -28,6 +96,22 @@
         "table": "Files",
         "columns": [ "SiteId", "Provider", "Path" ],
         "IsUnique": true
+      }
+    },
+    {
+      "DatabaseProviderSpecificOperation": {
+        "include": [ "MySql" ],
+        "operation": {
+          "addForeignKey": 
+          {
+            "name": "FK_Files_SiteId",
+            "table": "Files",
+            "Columns": [ "SiteId" ],
+            "PrincipalTable": "Sites",
+            "PrincipalColumns": [ "Id" ],
+            "OnDelete": "Cascade"
+          }          
+        }
       }
     }
   ]

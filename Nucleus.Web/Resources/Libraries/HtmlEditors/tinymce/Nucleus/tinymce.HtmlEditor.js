@@ -96,7 +96,13 @@
         paste_as_text: true,
         external_plugins: external_plugins,
         style_formats: styles,
-        formats: formats
+        formats: formats,
+
+        table_toolbar: 'tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol',
+        
+        table_default_attributes: { 'class': 'table' },
+        table_default_styles: {},
+        object_resizing: false
       });
     });
   }

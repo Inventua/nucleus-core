@@ -55,7 +55,7 @@ tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (edit
 			onSubmit: function (api)
 			{
         var imgSrc = jQuery('.file-link').html();
-        var innerContent = '<img alt="' + api.getData().caption + '" src="' + imgSrc + '"/>';
+        var innerContent = '<img class="img-fluid" alt="' + api.getData().caption + '" src="' + imgSrc + '"/>';
         var content = '';
         if (api.getData().caption !== '')
         {

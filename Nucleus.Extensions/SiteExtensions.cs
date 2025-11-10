@@ -372,7 +372,7 @@ public static class SiteExtensions
     {
       if (!System.Text.RegularExpressions.Regex.IsMatch(site.HomeDirectory, "^[0-9a-z]{1}[0-9a-z-]{2,61}[0-9a-z]$"))
       {
-        modelState.AddModelError(key, "The site home directory must start and end with a letter or number, contain only letters, numbers and dashes, and must be lower case.");
+        modelState.AddModelError(key, "The site home directory must start and end with a letter or number, contain only letters, numbers and dashes, must be all lower case and at least 3 characters.");
       }
 
       if (!System.Text.RegularExpressions.Regex.IsMatch(site.HomeDirectory, "^(?!.*--)"))

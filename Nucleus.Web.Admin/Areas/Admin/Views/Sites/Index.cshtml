@@ -17,7 +17,7 @@
         <li>
           <div class="px-3 d-flex flex-column new-page-from-template">
             <div class="mb-2 text-nowrap">New site from template</div>
-            @Html.DropDownListFor(model => model.SelectedSiteTemplate, Model.SiteTemplates, "(select template)", new { @class = "form-select w-auto dropdown-toggle site-template-select" })
+            @Html.DropDownListFor(model => model.SelectedSiteTemplate, Model.SiteTemplates, "(select template)", new { @class = "form-select w-auto site-template-select" })
           </div>
         </li>
       }
@@ -29,21 +29,26 @@
     <ul>
       @foreach (var item in Model.Sites)
       {
-        <li class="@(item.GroupSites.Any() ? "border" : "")">
+        <li class="@(item.GroupSites.Any() ? "bg-secondary-subtle" : "")">
           @if (item.GroupSites.Any())
           {
-            <h2 class="w-100 ms-1 ps-1 pt-2">@item.GroupSites.First().SiteGroup.Name</h2>
+            <div class="w-100">
+              <h2 title="@item.GroupSites.First().SiteGroup.Name (site group)" class="d-flex m-0 px-2 py-2 text-white bg-dark">
+                <span class="flex-1">@item.GroupSites.First().SiteGroup.Name</span>
+                <span class="nucleus-material-icon fs-6 me-2" title="Site Group">&#xf0e3</span>
+              </h2>              
+            </div>
           }
-          <button type="button" class="item-selector flex-row ps-2" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @item.Site.Id })" data-target=".SiteEditor">
+          <button type="button" class="flex-row px-2@(item.GroupSites.Any() ? " sites-list-primary-site" : "") item-selector" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @item.Site.Id })" data-target=".SiteEditor">
             <div class="flex-1">
               <span>@item.Site.Name</span>
               @if (item.GroupSites.Any())
               {
-                <div class="small">Primary Site</div>
+                <div class="small">This is the Primary Site for the '@item.GroupSites.First().SiteGroup.Name' site group.</div>
               }
             </div>
 
-            <div class="nucleus-material-icon fs-5 mb-auto">
+            <div class="nucleus-material-icon fs-5 me-1">
               <div class="@(item.Site.Disabled ? "text-secondary" : "text-success")" title="@(item.Site.Disabled ? "Disabled" : "Enabled")">
                 @Html.Raw(item.Site.Disabled ? "&#xf236;" : "&#xe86c;")
               </div>
@@ -52,15 +57,15 @@
 
           @if (item.GroupSites.Any())
           {
-            <ul class="m-0 ps-1 pe-0">
+            <ul class="m-0 p-0">
               @foreach (var groupSite in item.GroupSites)
               {
                 <li class="">
-                  <button type="button" class="item-selector ps-2 flex-row" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @groupSite.Id })" data-target=".SiteEditor">
+                  <button type="button" class="flex-row px-2 item-selector" formaction="@Url.AreaAction("Editor", "Sites", "Admin", new { id = @groupSite.Id })" data-target=".SiteEditor">
                     <div class="flex-1">
                       <span>@groupSite.Name</span>
                     </div>
-                    <div class="nucleus-material-icon fs-5 mb-auto">
+                    <div class="nucleus-material-icon fs-5 me-1">
                       <div class="@(groupSite.Disabled ? "text-secondary" : "text-success")" title="@(groupSite.Disabled ? "Disabled" : "Enabled")">
                         @Html.Raw(groupSite.Disabled ? "&#xf236;" : "&#xe86c;")
                       </div>
@@ -77,20 +82,30 @@
   <div class="SiteEditor nucleus-editor-panel"></div>
 </div>
 <script>
-  jQuery('.site-template-select').on('change', function (event)
+
+  // hide the new site dropdown after the site property pages are displayed
+  jQuery(Page).on('ready', function(event, data)
+  {
+    jQuery('.new-page-dropdown-btn').dropdown('hide');
+  });
+
+  // this is a workaround for bootstrap dropdown focus "trap" behaviour, which pulls focus back to the "new site"
+  // button after creating a new site from template
+  jQuery('.new-page-dropdown-btn').parent().on('hidden.bs.dropdown', function() 
+  {
+    jQuery('.new-page-dropdown-btn').focus();
+    jQuery('.new-page-dropdown-btn').blur();
+  });
+
+  // handle site template selection
+  jQuery('.site-template-select').off('change.newsitetemplate');
+  jQuery('.site-template-select').on('change.newsitetemplate', function (event)
   {
     if (jQuery('.site-template-select').val() != '')
     {
-      jQuery('.new-page-dropdown-menu').dropdown('hide');
+      jQuery('.new-page-dropdown-btn').dropdown('hide');
       Page.LoadPartialContent(event, '@Url.AreaAction("AddSiteFromTemplate", "Sites", "Admin")' + '?templateName=' + jQuery('.site-template-select').val(), '.SiteEditor');
-      jQuery('.site-template-select').val('');
+      jQuery('.site-template-select').val('');      
     }
-  });
-
-  jQuery('.dropdown-group').on('hidden.bs.dropdown', function(event)
-  {
-    // this is to suppress bootstrap "focus capture", which otherwise tries to set the focus back to .new-page-dropdown-btn
-    // when the dropdown is closed.
-    event.preventDefault();
   });
 </script>

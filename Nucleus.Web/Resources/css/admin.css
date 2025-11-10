@@ -658,6 +658,11 @@ ul.nucleus-control-panel-items button
     border-bottom: solid 1px #eee;
   }
 
+  .sites-list-primary-site
+  {
+    border-bottom: solid 1px #eee!important;
+  }
+
     .nucleus-index-items li a, .nucleus-index-items li > button.item-selector
     {
       padding: 4px 8px;

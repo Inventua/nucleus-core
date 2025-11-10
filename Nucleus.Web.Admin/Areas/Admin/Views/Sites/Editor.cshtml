@@ -141,7 +141,7 @@
             </div>
           }
 
-          <SettingsControl caption="Site Logo" helptext="Site banner logo. Layouts typically use the '&lt;logo /&gt;' tag to display your site logo.">
+          <SettingsControl caption="Site Logo" helptext="Site banner logo. Layouts typically use the '<logo>' tag to display your site logo.">
             <div class="nucleus-flex-fields nucleus-fileselector">
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { Site = Model.Site, file = Model.SelectedLogoFile, PropertyName = "SelectedLogoFile", SelectAnotherActionName = "SelectAnotherLogo", Pattern = "(.gif|.png|.jpg|.jpeg|.bmp|.webp)" })
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { fSite = Model.Site, older = Model.SelectedLogoFile?.Parent, actionName = "UploadLogo", controlName = "logoFile", filter = "image/*" })

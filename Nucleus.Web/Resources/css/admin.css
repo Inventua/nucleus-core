@@ -711,6 +711,7 @@ ul.nucleus-control-panel-items button
       border-radius: 0;
       background-color: #3983a3;
       color: white !important;
+      align-self: stretch;
     }
       
     .nucleus-index-items li.selected > button .text-success,

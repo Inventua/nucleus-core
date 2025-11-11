@@ -513,8 +513,15 @@ public class FileSystemManager : IFileSystemManager
 
     foreach (var providerInfo in this.ListProviders())
     {
-      FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, providerInfo.Key);
-      result.Add(provider.GetRootUri());
+      try
+      {
+        FileSystemProvider provider = this.FileSystemProviderFactory.Get(site, providerInfo.Key);
+        result.Add(provider.GetRootUri());
+      }
+      catch (Exception ex)
+      {
+        Logger.LogError(ex, "Creating an instance of the '{providerInfoKey}' file system provider.", providerInfo.Key);
+      }
     }
 
     return result.Where(item => !String.IsNullOrEmpty(item));

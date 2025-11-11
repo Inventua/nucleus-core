@@ -1282,7 +1282,7 @@ namespace Nucleus.Modules.Forums.DataProviders
 
 		public async Task<int> TruncateMailQueue(TimeSpan sentBefore)
 		{
-			DateTime beforeDate = DateTime.Now.Add(-sentBefore);
+			DateTime beforeDate = DateTime.UtcNow.Add(-sentBefore);
 
 			return await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM ForumMailQueue WHERE Status = {MailQueue.MailQueueStatus.Sent} AND DateChanged < {beforeDate}");
 

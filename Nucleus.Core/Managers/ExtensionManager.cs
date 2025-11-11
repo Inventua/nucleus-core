@@ -434,7 +434,7 @@ namespace Nucleus.Core.Managers
       // clear out any old files
       foreach (string fileName in Directory.GetFiles(this.FolderOptions.Value.GetTempFolder()))
       {
-        if (new FileInfo(fileName).LastWriteTime < DateTime.Now.AddHours(-1))
+        if (new FileInfo(fileName).LastWriteTimeUtc < DateTime.UtcNow.AddHours(-1))
         {
           try
           {

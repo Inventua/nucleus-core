@@ -230,7 +230,7 @@ internal partial class TextFileLogger : ILogger
         {
           FileInfo objFileData = new(logFile);
 
-          if (objFileData.LastWriteTime < DateTime.Now.Date.Add(-this.TextFileLoggerOptions.Value.LogFileExpiry))
+          if (objFileData.LastWriteTimeUtc < DateTime.UtcNow.Date.Add(-this.TextFileLoggerOptions.Value.LogFileExpiry))
           {
             objFileData.Delete();
           }

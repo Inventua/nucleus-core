@@ -819,7 +819,7 @@ public class FileSystemController : Controller
     ControllerContext.HttpContext.Response.Cookies.Delete(CURRENT_FOLDER_COOKIE_NAME);
     ControllerContext.HttpContext.Response.Cookies.Append(CURRENT_FOLDER_COOKIE_NAME, viewModel.Folder.Id.ToString(), new CookieOptions()
     {
-      Expires = DateTime.Now.AddMinutes(5),
+      Expires = DateTime.UtcNow.AddMinutes(5),
       HttpOnly = true,
       Path = "/",
       Secure = ControllerContext.HttpContext.Request.IsHttps,

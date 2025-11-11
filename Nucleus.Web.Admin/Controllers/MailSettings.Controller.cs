@@ -120,8 +120,8 @@ public class MailSettingsController : Controller
         client.Site = site;
         await client.Send(new Abstractions.Models.Mail.MailTemplate()
         {
-          Subject = $"Email Configuration Test from {site.Name}, {DateTime.Now}",
-          Body = $"This email was generated as a test by the user {User.Identity.Name} at {DateTime.Now}.  If you received it, then your site's email configuration is working correctly."
+          Subject = $"Email Configuration Test from {site.Name}, {DateTime.UtcNow}",
+          Body = $"This email was generated as a test by the user {User.Identity.Name} at {DateTime.UtcNow}.  If you received it, then your site's email configuration is working correctly."
         },
           new object(),
           viewModel.MailSettings.SendTestTo);
@@ -171,8 +171,8 @@ public class MailSettingsController : Controller
         client.Site = site;
         await client.Send(new Abstractions.Models.Mail.MailTemplate()
         {
-          Subject = $"Sms Configuration Test from {site.Name}, {DateTime.Now}",
-          Body = $"This SMS was generated as a test by the user {User.Identity.Name} at {DateTime.Now}.  If you received it, then your site's SMS configuration is working correctly."
+          Subject = $"Sms Configuration Test from {site.Name}, {DateTime.UtcNow}",
+          Body = $"This SMS was generated as a test by the user {User.Identity.Name} at {DateTime.UtcNow}.  If you received it, then your site's SMS configuration is working correctly."
         },
           new object(),
           viewModel.SmsSettings.SendTestTo);

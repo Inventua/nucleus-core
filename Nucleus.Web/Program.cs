@@ -69,7 +69,7 @@ public class Program
       if (isRestart)
       {
         WebHost.Dispose();
-        WebHost?.Logger().LogInformation("Restarted at {now}.", DateTime.Now);
+        WebHost?.Logger().LogInformation("Restarted at {now}.", DateTime.UtcNow);
 
         Nucleus.Core.Plugins.AssemblyLoader.UnloadAll();
         WebHost.StopAsync().Wait();

@@ -211,7 +211,7 @@ public class RolesController : Controller
     exporter.Worksheet.Name = "Roles";
     exporter.Export(roles);
 
-    return File(exporter.GetOutputStream(), ExcelWorksheet.MIMETYPE_EXCEL, $"Roles Export {DateTime.Now}.xlsx");
+    return File(exporter.GetOutputStream(), ExcelWorksheet.MIMETYPE_EXCEL, $"Roles Export {DateTime.UtcNow}.xlsx");
   }
 
   /// <summary>
@@ -250,7 +250,7 @@ public class RolesController : Controller
     exporter.Worksheet.Name = "Users";
     exporter.Export(users);
 
-    return File(exporter.GetOutputStream(), ExcelWriter.MIMETYPE_EXCEL, $"Role {role.Name} Users Export {DateTime.Now}.xlsx");
+    return File(exporter.GetOutputStream(), ExcelWriter.MIMETYPE_EXCEL, $"Role {role.Name} Users Export {DateTime.UtcNow}.xlsx");
   }
 
   private async Task<ViewModels.RoleIndex> BuildViewModel()

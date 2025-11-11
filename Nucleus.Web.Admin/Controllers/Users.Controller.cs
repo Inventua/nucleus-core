@@ -115,7 +115,7 @@ public class UsersController : Controller
     exporter.Worksheet.Name = "Users";
     exporter.Export(users);
 
-    return File(exporter.GetOutputStream(), ExcelWriter.MIMETYPE_EXCEL, $"Users Export {DateTime.Now}.xlsx");
+    return File(exporter.GetOutputStream(), ExcelWriter.MIMETYPE_EXCEL, $"Users Export {DateTime.UtcNow}.xlsx");
   }
 
   /// <summary>

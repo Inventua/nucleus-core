@@ -68,6 +68,23 @@ public class SiteWizardController : Controller
     DefaultName = "Amazon"
   };
 
+  private static readonly FileSystemType GOOGLE_CLOUD = new()
+  {
+    PackageId = Guid.Parse("f83519f3-be1e-4749-b4f0-68685bc93581"),
+    FriendlyName = "Google Cloud Storage",
+    HelpLink = "https://www.nucleus-cms.com/other-extensions/google-cloud-storage/",
+    Overview = "You can get your Google Cloud storage service settings from the Google Cloud console.",
+    Properties =
+      [
+        new("Project ID", "ProjectId", "", true),
+        new("Credentials File (path)", "CredentialsFile", "", true),
+        new("Root Path", "RootPath", "", false)
+      ],
+    ProviderType = "Nucleus.Extensions.GoogleStorageCloudFileSystemProvider.FileSystemProvider,Nucleus.Extensions.GoogleStorageCloudFileSystemProvider",
+    DefaultKey = "googlecloud",
+    DefaultName = "GoogleCloud"
+  };
+
   private static readonly FileSystemType AZURE_STORAGE = new()
   {
     PackageId = Guid.Parse("e27c5782-df19-462f-806c-9b6897dd8ae9"),
@@ -988,7 +1005,7 @@ public class SiteWizardController : Controller
   /// <param name="viewModel"></param>
   private static List<FileSystemType> GetAvailableFileSystems()
   {
-    return [LOCAL_FILES, AZURE_STORAGE, AMAZON_S3, SHAREPOINT];
+    return [LOCAL_FILES, AZURE_STORAGE, AMAZON_S3, GOOGLE_CLOUD, SHAREPOINT];
   }
 
   private DirectoryInfo TemplatesFolder()

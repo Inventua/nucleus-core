@@ -89,7 +89,7 @@ param (
 
 Import-Module IISAdministration
 
-Set-Variable SHELL_SCRIPT_VERSION -Option Constant -Value "2024.05"
+Set-Variable SHELL_SCRIPT_VERSION -Option Constant -Value "2025.11"
 
 class WebSite
 {
@@ -167,10 +167,17 @@ class Application
 	{
 		try
 		{
-		  $val = ((& "dotnet" --list-runtimes | Out-String -Stream | Select-String "Microsoft.AspNetCore.App $($this.NetCoreVersion)") -match "Microsoft.AspNetCore.App $($this.NetCoreVersion)")
+		  $val = ((& "dotnet" --list-runtimes | Out-String -Stream | Select-String "Microsoft.AspNetCore.App") -match "Microsoft.AspNetCore.App")
 		
-			if ($val -eq $true)
+      $versions = $val | ForEach-Object {
+        if ($_ -match '^Microsoft.AspNetCore.App ([\d\.]+)\s+\[') { [version]$matches[1] }
+      }
+      
+      $found = $versions | Where-Object { ($_ -ge [version]$this.NetCoreVersion) -and ($_.Major -eq ([version]$this.NetCoreVersion).Major ) }
+
+			if ($found)
 			{
+        $this.NetCoreVersion = $found.ToString()
 				return $true
 			}
 		}
@@ -326,7 +333,7 @@ class Application
   }
 
   # return whether to install ASP.net
-  # That is, NetCoreVersion is not set to anm empty string, and the specified version is not already installed
+  # That is, NetCoreVersion is not set to an empty string, and the specified version is not already installed
   [boolean]DoInstallAspNet()
   {
     return (($this.NetCoreVersion -ne "") -and (-not ($this.IsDotNetInstalled())))

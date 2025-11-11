@@ -113,6 +113,8 @@ public partial class PageManager : IPageManager
   /// <returns></returns>
   private async Task<Page> FindPage(Site site, string path)
   {
+    if (IsReservedRoute(path)) return null;
+
     using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
     {
       Guid pageId = await provider.FindPage(site, path);
@@ -349,14 +351,10 @@ public partial class PageManager : IPageManager
     // check for reserved routes
     foreach (PageRoute route in page.Routes)
     {
-      string path = route.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-      if (!String.IsNullOrEmpty(path))
+      if (IsReservedRoute(route.Path))
       {
-        if (RoutingConstants.RESERVED_ROUTES.Contains(path, StringComparer.OrdinalIgnoreCase))
-        {
-          throw new InvalidOperationException($"Page routes starting with '{path}' are reserved.");
-        }
-      }
+        throw new InvalidOperationException($"Page routes starting with '{route.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()}' are reserved.");
+      }      
     }
 
     using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
@@ -367,6 +365,19 @@ public partial class PageManager : IPageManager
     await this.PermissionsManager.SavePermissions(page.Id, page.Permissions, currentPermissions);
 
     InvalidateCache(page.Id);
+  }
+
+  private Boolean IsReservedRoute(string routePath)
+  {    
+    string path = routePath.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+    if (!String.IsNullOrEmpty(path))
+    {
+      if (RoutingConstants.RESERVED_ROUTES.Contains(path, StringComparer.OrdinalIgnoreCase))
+      {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// <summary>

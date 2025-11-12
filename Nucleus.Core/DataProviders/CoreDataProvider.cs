@@ -414,7 +414,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Include(site => site.Aliases)
       .FirstOrDefaultAsync();
 
-    SiteAlias existingAlias = site.Aliases
+    SiteAlias existingAlias = site.Aliases?
       .Where(existing => existing.Id == alias.Id)
       .FirstOrDefault();
 
@@ -427,6 +427,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     else
     {
       // new alias
+      if (site.Aliases == null)
+      {
+        site.Aliases = [];
+      }
       site.Aliases.Add(alias);
       this.Context.Entry(alias).State = EntityState.Added;
     }
@@ -2261,17 +2265,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
-  //public async Task ScheduleNextRun(ScheduledTask scheduledTask, DateTime nextRunDateTime)
-  //{
-  //	ScheduledTask task = await this.Context.ScheduledTasks
-  //		.Where(task => task.Id == scheduledTask.Id)
-  //		.FirstOrDefaultAsync();
-
-  //	task.NextScheduledRun = nextRunDateTime;
-  //	await this.Context.SaveChangesAsync<ScheduledTask>();
-  //	this.EventManager.RaiseEvent<ScheduledTask, Update>(scheduledTask);
-  //}
-
   public async Task<ScheduledTaskHistory> GetMostRecentHistory(ScheduledTask scheduledTask, string server)
   {
     var query = this.Context.ScheduledTaskHistory
@@ -2415,42 +2408,37 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
-  //public async Task<List<Folder>> ListFolders(Site site, string provider, string path)
-  //{
-  //  return await this.Context.Folders
-  //    .Where(folder => EF.Property<Guid>(folder, "SiteId") == site.Id && folder.Provider == provider && folder.Path.StartsWith(path))
-  //    .AsNoTracking()
-  //    .ToListAsync();
-  //}
-
   public async Task<Folder> SaveFolder(Site site, Folder folder)
   {
     Folder existing =
-       await this.Context.Folders.Where(existing => existing.Id == folder.Id).FirstOrDefaultAsync();
+       await this.Context.Folders
+       .Where(existingFolder => existingFolder.Id == folder.Id)
+       .AsNoTracking()
+       .FirstOrDefaultAsync();
 
     if (existing == null)
     {
       existing = await this.Context.Folders.Where
       (
-        existing => EF.Property<Guid>(existing, "SiteId") == site.Id && 
-        existing.Provider == folder.Provider && 
-        existing.Path == folder.Path
-      ).FirstOrDefaultAsync();
+        existingFolder => 
+          EF.Property<Guid>(existingFolder, "SiteId") == site.Id &&
+          existingFolder.Provider == folder.Provider &&
+          existingFolder.Path == folder.Path
+      )
+      .AsNoTracking()
+      .FirstOrDefaultAsync();
+
+      if (existing != null)
+      {
+        // folder with same provider & path already exists - use existing folder Id
+        folder.Id = existing.Id;
+      }
     }
 
-    if (existing == null)
-    {
-      this.Context.Attach(folder);
-      this.Context.Entry(folder).Property("SiteId").CurrentValue = site.Id;
-      this.Context.Entry(folder).State = EntityState.Added;
-    }
-    else
-    {
-      this.Context.Entry(existing).CurrentValues.SetValues(folder);
-      this.Context.Entry(existing).Property<Guid?>("SiteId").CurrentValue = site.Id;
-      this.Context.Entry(existing).State = EntityState.Modified;
-      folder = existing;
-    }
+    this.Context.Attach(folder);
+    this.Context.Entry(folder).Property("SiteId").CurrentValue = site.Id;
+    this.Context.Entry(folder).State = (existing == null) ? EntityState.Added : EntityState.Modified;
+
     await this.Context.SaveChangesAsync();
 
     if (existing == null)
@@ -2465,7 +2453,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     return folder;
   }
 
-
   public async Task DeleteFolder(Folder folder)
   {
     this.Context.Folders.Remove(folder);
@@ -2474,7 +2461,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     this.EventManager.RaiseEvent<Folder, Delete>(folder);
   }
 
-
   public async Task<File> GetFile(Guid fileId)
   {
     return await this.Context.Files
@@ -2482,16 +2468,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .AsNoTracking()
       .FirstOrDefaultAsync();
   }
-
-
-  //public async Task<List<File>> ListFiles(Site site, string provider, string path)
-  //{
-  //  return await this.Context.Files
-  //    .Where(file => EF.Property<Guid>(file, "SiteId") == site.Id && file.Provider == provider && file.Path.StartsWith(path))
-  //    .AsNoTracking()
-  //    .ToListAsync();
-  //}
-
 
   public async Task<File> GetFile(Site site, string provider, string path)
   {
@@ -2505,16 +2481,26 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   {
     File existing =
       await this.Context.Files.Where(existing => existing.Id == file.Id)
+        .AsNoTracking().AsNoTracking()
         .FirstOrDefaultAsync();
 
     if (existing == null)
     {
       existing = await this.Context.Files.Where
       (
-        existing => EF.Property<Guid>(existing, "SiteId") == site.Id &&
-        existing.Provider == file.Provider &&
-        existing.Path == file.Path
-      ).FirstOrDefaultAsync();
+        existingFile => 
+          EF.Property<Guid>(existingFile, "SiteId") == site.Id &&
+          existingFile.Provider == file.Provider &&
+          existingFile.Path == file.Path
+      )
+      .AsNoTracking()
+      .FirstOrDefaultAsync();
+
+      if (existing != null)
+      {
+        // file with same provider & path already exists - use existing file Id
+        file.Id = existing.Id;
+      }
     }
 
     if (existing == null && file.Id == Guid.Empty)
@@ -2524,19 +2510,9 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       file.Id = Guid.NewGuid();
     }
 
-    if (existing == null)
-    {
-      this.Context.Attach(file);
-      this.Context.Entry(file).Property("SiteId").CurrentValue = site.Id;
-      this.Context.Entry(file).State = EntityState.Added;
-    }
-    else
-    {
-      this.Context.Entry(existing).CurrentValues.SetValues(file);
-      this.Context.Entry(existing).Property<Guid?>("SiteId").CurrentValue = site.Id;
-      this.Context.Entry(existing).State = EntityState.Modified;
-      file = existing;
-    }
+    this.Context.Attach(file);
+    this.Context.Entry(file).Property("SiteId").CurrentValue = site.Id;
+    this.Context.Entry(file).State = existing == null ? EntityState.Added : EntityState.Modified;
 
     await this.Context.SaveChangesAsync<File>();
 

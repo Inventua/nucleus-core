@@ -130,6 +130,7 @@ function BuildDockerImage {
   # create the image and copy it to the release directory
   $dockerImageFileName = "Nucleus." + $version.ToString() + ".Docker-linux_" + $platform + ".tar"
   $cmd = "docker build --quiet -f dockerfile --output type=docker,dest=" + $dockerImageFileName + " -t nucleus:" + $version + " ."
+  Write-Host "  $cmd" -ForegroundColor DarkGray
   invoke-Expression ". $cmd"
   Copy-Item -Path ($dockerBuildPath + "\" + $dockerImageFileName) -Destination "..\..\..\..\Publish\Release\"
 
@@ -163,12 +164,13 @@ Write-Host "Publishing:                     $publisharg"
 # build application runtime-specific and portable install sets
 if ($publisharg.HasFlag([Components]::profiles))
 {
-  Write-Host "`nPublishing Profiles..."
-  Get-ChildItem "Properties\PublishProfiles" -Filter *.pubxml | 
-  Foreach-Object {
+  $profiles = Get-ChildItem "Properties\PublishProfiles" -Filter *.pubxml
+
+  Write-Host "`nPublishing" $profiles.Count "Profiles..."
+  $profiles | Foreach-Object {
     $profile = $_.Name
 
-    Write-Host "`nPublishing $profile"
+    Write-Host "`n  Publishing $profile"
 
     # remove publish folder.  The DeleteExistingFiles property does not work from dotnet publish 
     Remove-Item "Publish" -Force -Recurse -ErrorAction SilentlyContinue
@@ -176,11 +178,11 @@ if ($publisharg.HasFlag([Components]::profiles))
     # create install/upgrade set.  -warnAsMessage:NETSDK1198 suppresses NETSDK1198 warning for the Nucleus.WebAssembly project, which is caused by command-line parameters being 
     # incorrectly propagated by msbuild to "inner" builds
     $cmd = "dotnet publish -nologo -c Release -verbosity:quiet -warnAsMessage:NETSDK1198 -property:PublishProfile=$profile ""-property:SolutionDir=$solutionDirectory"" Nucleus.Web.csproj"
-    Write-Host $cmd -ForegroundColor DarkGray
+    Write-Host "  $cmd" -ForegroundColor DarkGray
     Invoke-Expression ". $cmd"
-    Write-Host "Published $profile"
+    Write-Host "  Published $profile"
   }
-  Write-Host "Publish profiles complete."
+  Write-Host "`nCompleted Publishing" $profiles.Count "profiles."
 }
 
 # ----------------------------------------------------------------------------------------------------
@@ -193,7 +195,7 @@ if ($publisharg.HasFlag([Components]::docker))
     Write-Host "`nPublishing Docker Images..."
     BuildDockerImage -platform "x64" -version $version
     BuildDockerImage -platform "arm64" -version $version  
-    Write-Host "Publish docker complete."
+    Write-Host "`nCompleted Publishing docker images."
   }  
   else
   {
@@ -209,9 +211,9 @@ if ($publisharg.HasFlag([Components]::devtools))
   Write-Host "`nBuilding Developer Tools..."
   $developerToolsSolution = $developerToolsDirectory + "\Nucleus.DeveloperTools.sln"
   $devToolsCmd = "msbuild -nologo /t:Build /p:Configuration=Release -restore -verbosity:quiet ""$developerToolsSolution"""
-  Write-Host $devToolsCmd -ForegroundColor DarkGray
+  Write-Host "  $devToolsCmd" -ForegroundColor DarkGray
   Invoke-Expression ". $devToolsCmd"  
-  Write-Host "Publish devtools complete."
+  Write-Host "`nCompleted Publishing Developer tools."
 }
 
 # ----------------------------------------------------------------------------------------------------

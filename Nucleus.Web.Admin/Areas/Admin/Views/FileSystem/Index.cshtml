@@ -152,7 +152,7 @@
             {
               var isRecent = Math.Abs(Model.Files[fileCount].DateModified.Subtract(DateTime.UtcNow).TotalMinutes) < 5;
               <tr>
-                <td class="@(isRecent ? "fw-bold" : "")@(Model.SelectedFileId == Model.Files[fileCount].Id ? "fw-bold text-primary selected-file" : "")">
+                <td class="@(isRecent || Model.SelectedFileId == Model.Files[fileCount].Id ? "fw-bold " : "")@(Model.SelectedFileId == Model.Files[fileCount].Id ? "text-primary selected-file" : "")">
                   <label>
                     @Html.CheckBoxFor(model => Model.Files[fileCount].IsSelected, new { @class = "nucleus-filesystem-fileselector" })
                     <span title="@Model.Files[fileCount].Description">@Model.Files[fileCount].Name</span>

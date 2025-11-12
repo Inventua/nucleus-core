@@ -84,8 +84,9 @@ In your appSettings.{environment}.json file, you will need to add an entry to th
 ## Limitations
 
 ### Site Home Directory
-The SharePoint File System Provider does not support "Site Home Directory". The home directory setting for your
-site will be ignored. 
+The SharePoint File System Provider does not support the "Site Home Directory" property. The home directory setting for your
+site will be ignored. The RootPath configuration file setting is also not available for the SharePoint File System Provider. This 
+is because SharePoint document libraries are internally identified by an Id, not a user-friendly name or path.
 
 ### Direct Links
 The "download" link provided by the Graph API/Sharepoint is a short-lived URL that expires after a few minutes. Also, SharePoint 

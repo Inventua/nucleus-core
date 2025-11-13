@@ -574,7 +574,7 @@ public class FileSystemController : Controller
       await this.FileSystemManager.RenameFolder(this.Context.Site, existing as Folder, viewModel.SelectedItem.Name);
     }
 
-    viewModel = await BuildViewModel(viewModel, viewModel.Folder, viewModel.SelectedItem.Id);
+    viewModel = await BuildViewModel(new ViewModels.FileSystem() { SelectedProviderKey = existing.Provider }, viewModel.Folder, viewModel.SelectedItem.Id);
 
     return View("Index", viewModel);
   }

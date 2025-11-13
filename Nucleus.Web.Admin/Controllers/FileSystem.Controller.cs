@@ -406,7 +406,7 @@ public class FileSystemController : Controller
 
     if (!selectedFolders.Any() && !selectedFiles.Any())
     {
-      return NoContent();// (new { Title = "Download", Detail = "Please select one or more files or folders." });
+      return NoContent();
     }
 
     if (!selectedFolders.Any() && selectedFiles.Count() == 1)
@@ -414,11 +414,11 @@ public class FileSystemController : Controller
       // one file selected, download as-is
       Nucleus.Abstractions.Models.FileSystem.File downloadFile = await this.FileSystemManager.GetFile(this.Context.Site, selectedFiles.First().Id);
 
-      // Response.Headers.Add("Content-Disposition", "attachment;filename=" + file.Name);
       Response.GetTypedHeaders().ContentDisposition = new("attachment")
       {
         FileName = downloadFile.Name
       };
+
       return File(await this.FileSystemManager.GetFileContents(this.Context.Site, downloadFile), downloadFile.GetMIMEType(true));
     }
 
@@ -445,7 +445,7 @@ public class FileSystemController : Controller
 
     archive.Dispose();
     output.Position = 0;
-    //Response.Headers.Add("Content-Disposition", "attachment");
+
     Response.GetTypedHeaders().ContentDisposition = new("attachment");
     return File(output, "application/zip");
   }
@@ -516,12 +516,24 @@ public class FileSystemController : Controller
 
     if (viewModel.SelectedItem == null)
     {
-      //return BadRequest("Please select an item to rename.");
       return BadRequest(new ProblemDetails()
       {
         Title = "Rename",
         Detail = "Please select an item to rename."
       });
+    }
+
+    if (viewModel.SelectedItem != null)
+    {
+      if (!viewModel.SelectedItem.Capabilities.CanRename)
+      {
+        Abstractions.FileSystemProviders.FileSystemProviderInfo provider = this.FileSystemManager.ListProviders().Where(provider => provider.Key == viewModel.SelectedItem.Provider).FirstOrDefault();
+        return BadRequest(new ProblemDetails()
+        {
+          Title = "Rename",
+          Detail = $"The selected item cannot be renamed because the file system provider for '{provider?.Name}' does not support renaming {(viewModel.SelectedItem is Folder ? "folders": "files")}."
+        });
+      }
     }
 
     return View("Rename", viewModel);

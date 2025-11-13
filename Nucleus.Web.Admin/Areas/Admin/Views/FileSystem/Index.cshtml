@@ -264,29 +264,22 @@
         // manually create a progress spinner for the paging controls buttons
         if (jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').length === 0)
         {
-          var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-2 xx" role="status"/>');
+          var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-2" role="status"/>');
           progress.appendTo(jQuery('.nucleus-file-system-manager .nucleus-form-buttonrow'));
         }
       }, 600);
     });
 
     // remove the  progress spinner when the request completes
-    jQuery('.nucleus-file-system-manager form').off('ready.file-system-manager');
-    jQuery(Page).on("ready.file-system-manager", function (e, args)
-    {
-      _cancelProgress();
-      jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();
-    });
+    jQuery('.nucleus-file-system-manager form').off('success.file-system-manager');
+    jQuery('.nucleus-file-system-manager form').on("success.file-system-manager", _cancelProgress);
 
     jQuery('.nucleus-file-system-manager form').off('error.file-system-manager');
-    jQuery(Page).on("error.file-system-manager", function (e, args)
-    {
-      _cancelProgress();
-      jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();
-    });
+    jQuery('.nucleus-file-system-manager form').on("error.file-system-manager", _cancelProgress);
 
     function _cancelProgress()
     {
+      jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();
       if (typeof _progressTimeoutId === 'undefined') return;
       window.clearTimeout(_progressTimeoutId);
       _progressTimeoutId = -1;

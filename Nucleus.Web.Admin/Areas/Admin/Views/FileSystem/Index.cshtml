@@ -256,13 +256,13 @@
     _cancelProgress();
 
     jQuery(Page).off('progress.file-system-manager');
-    jQuery(Page).on('progress.file-system-manager', function (args)
+    jQuery(Page).on('progress.file-system-manager', function (event, args)
     {
       _cancelProgress();
       _progressTimeoutId = window.setTimeout(() =>
       {
         // manually create a progress spinner for the paging controls buttons
-        if (jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').length === 0)
+        if (jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').length === 0 && !args.url.includes('@Url.AreaAction("ViewFile", "FileSystem", "Admin")'))
         {
           var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-2" role="status"/>');
           progress.appendTo(jQuery('.nucleus-file-system-manager .nucleus-form-buttonrow'));

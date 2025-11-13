@@ -548,7 +548,7 @@ function _Page()
         xhr: function ()
         {
           var xhr = new window.XMLHttpRequest();
-          //Download progress
+          // upload progress
           xhr.upload.addEventListener("progress", function (evt)
           {
             if (evt.lengthComputable)

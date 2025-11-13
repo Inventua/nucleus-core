@@ -15,7 +15,7 @@ Azure Blob Storage file system provider is
 ### Limitations and Features:
 - In the Azure Blob Storage service, files are stored within `Containers`. The Nucleus Azure Blob Storage extension is able to create containers. Container names
 can contain only letters, numbers, and dashes.  
-- The Azure Blob Storage service does not support folder or file rename operations.
+- The Azure Blob Storage service does not support folder rename operations.
 - The Azure Blob Storage does not support the last-modified date for folders, so the last-modified column values will be blank in the file manager for folders.
 
 {.file-name}

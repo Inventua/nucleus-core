@@ -76,7 +76,7 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
     /// <param name="Key">Item key</param>
     public PathUri(string rootPath, string containerName, string key)
 		{
-			this.RootPath = RemoveDelimiter(rootPath);
+			this.RootPath = RemoveEndDelimiter(rootPath);
 			this.ContainerName = containerName;
 			this.Key = key;
 		}
@@ -94,11 +94,30 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 		/// <param name="Path">String representation of the path</param>
 		public PathUri(string rootPath, string path, Boolean isFolder)
 		{
-			this.RootPath = RemoveDelimiter(rootPath);
+			this.RootPath = RemoveEndDelimiter(rootPath);
 			Parse(isFolder && !String.IsNullOrEmpty(path) ? AddDelimiter(path) : path ?? "");
 		}
 
-		private void Parse(string path)
+
+    /// <summary>
+    /// Constructor
+    /// </summary>
+    /// <param name="rootPath"></param>
+    /// <param name="path">String representation of the path</param>
+    /// <param name="itemname"></param>
+    /// <param name="isFolder"></param>
+    public PathUri(string rootPath, string path, string itemName, Boolean isFolder) : this(rootPath, RemoveStartDelimiter(RemoveRootPath(rootPath, Combine(path, itemName))), isFolder) { }
+
+    private static string Combine(string path, string item)
+    {
+      if (!String.IsNullOrEmpty(path) && !String.IsNullOrEmpty(item))
+      {
+        return AddDelimiter(path) + item;
+      }
+      return path + item;
+    }
+
+    private void Parse(string path)
 		{
 			string fullPath;
 
@@ -175,7 +194,7 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 			{
 				if (this.PathUriType == PathUriTypes.File)
 				{
-					return RemoveDelimiter(this.Parts.Last());
+					return RemoveEndDelimiter(this.Parts.Last());
 				}
 				else
 				{
@@ -208,21 +227,21 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 			}
 		}
 
-		private string RemoveRootPath(string path)
+		private static string RemoveRootPath(string rootPath, string path)
 		{
 			if (String.IsNullOrEmpty(path))
 			{
 				return path;
 			}
-			else if (String.IsNullOrEmpty(this.RootPath))
+			else if (String.IsNullOrEmpty(rootPath))
 			{
 				return path;
 			}
 			else
 			{
-				if (path.StartsWith(this.RootPath, StringComparison.OrdinalIgnoreCase))
+				if (path.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
 				{
-					return path.Substring(this.RootPath.Length);
+					return path.Substring(rootPath.Length);
 				}
 				else
 				{
@@ -230,13 +249,12 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 				}
 			}
 		}
-
 		
 		public string RelativePath
 		{
 			get
 			{
-				string path = RemoveRootPath(this.FullPath);
+				string path = RemoveRootPath(this.RootPath, this.FullPath);
 
 				if (String.IsNullOrEmpty(path))
 				{
@@ -245,23 +263,6 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 				else
 				{
 					return Normalize(path).Trim(PATH_DELIMITER);
-					////if (relativePath.StartsWith(PATH_DELIMITER))
-					////{
-					////	if (relativePath.Length > 1)
-					////	{
-					////		// remove leading/trailing "/"
-					////		return (relativePath[1..]).Trim(PATH_DELIMITER);
-					////	}
-					////	else
-					////	{
-					////		// if the path "/" was passed in, return an empty string (an empty string is the "root" path)
-					////		return "";
-					////	}
-					////}
-					////else
-					////{
-					////	return System.IO.Path.TrimEndingDirectorySeparator(relativePath);
-					////}
 				}
 			} 
 		}
@@ -309,14 +310,14 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 		{
 			get
 			{
-				if (RemoveRootPath(this.FullPath) == PATH_DELIMITER.ToString())
+				if (RemoveRootPath(this.RootPath, this.FullPath) == PATH_DELIMITER.ToString())
 				{
 					// this is the top-level "root", return "self"
 					return this;
 				}
 				else
 				{
-					string path = RemoveRootPath(this.FullPath).TrimStart(PATH_DELIMITER);
+					string path = RemoveRootPath(this.RootPath, this.FullPath).TrimStart(PATH_DELIMITER);
 					int parentPathEnd = path.LastIndexOf(PathUri.PATH_DELIMITER, path.Length - 2);
 					return new PathUri(this.RootPath, PathUri.AddDelimiter(path.Substring(0, parentPathEnd + 1)));
 				}
@@ -420,12 +421,26 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 			return path;
 		}
 
-		/// <summary>
-		/// Remove path delimiter from the end of the specified path, if present.
-		/// </summary>
-		/// <param name="path"></param>
-		/// <returns></returns>
-		public static string RemoveDelimiter(string path)
+    /// <summary>
+    /// Remove path delimiter from the start of the specified path, if present.
+    /// </summary>
+    /// <param name="path"></param>
+    /// <returns></returns>
+    public static string RemoveStartDelimiter(string path)
+    {
+      if (path.StartsWith(PATH_DELIMITER))
+      {
+        return path.TrimStart(PATH_DELIMITER);
+      }
+      return path;
+    }
+
+    /// <summary>
+    /// Remove path delimiter from the end of the specified path, if present.
+    /// </summary>
+    /// <param name="path"></param>
+    /// <returns></returns>
+    public static string RemoveEndDelimiter(string path)
 		{
 			if (path.EndsWith(PATH_DELIMITER))
 			{

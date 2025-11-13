@@ -22,6 +22,7 @@ public class LocalFileSystemProvider : FileSystemProvider
   private LocalFileSystemProviderOptions Options { get; } = new();
   private IOptions<FileSystemProviderFactoryOptions> GlobalOptions { get; }
   private IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> FolderOptions { get; }
+  private string RootPath { get; set; }
 
   public LocalFileSystemProvider(IOptions<FileSystemProviderFactoryOptions> globalOptions, IOptions<Nucleus.Abstractions.Models.Configuration.FolderOptions> folderOptions)
   {
@@ -33,20 +34,25 @@ public class LocalFileSystemProvider : FileSystemProvider
   /// Sets the configuration for this instance.
   /// </summary>
   /// <param name="configSection"></param>
-  public override void Configure(IConfigurationSection configSection, string rootDirectory)
+  public override void Configure(IConfigurationSection configSection, string homeDirectory)
   {
     configSection.Bind(this.Options);
 
     if (String.IsNullOrEmpty(this.Options.RootPath))
     {
-      this.Options.RootPath = this.FolderOptions.Value.GetDataFolder("Content", true);
+      this.RootPath = this.FolderOptions.Value.GetDataFolder("Content", true);
+    }
+    else
+    {
+      this.RootPath = System.IO.Path.Join(this.FolderOptions.Value.GetDataFolder("Content", true), this.Options.RootPath);
     }
 
-    this.Options.RootPath = this.FolderOptions.Value.ParseFolder(this.Options.RootPath);
+    // ParseFolder resolves environment variables and also normalizes path separators
+    this.RootPath = this.FolderOptions.Value.ParseFolder(this.RootPath);
 
-    if (!System.IO.Directory.Exists(this.Options.RootPath))
+    if (!System.IO.Directory.Exists(this.RootPath))
     {
-      System.IO.Directory.CreateDirectory(this.Options.RootPath);
+      System.IO.Directory.CreateDirectory(this.RootPath);
     }
   }
 
@@ -63,11 +69,11 @@ public class LocalFileSystemProvider : FileSystemProvider
 
     if (String.IsNullOrEmpty(path))
     {
-      result = this.Options.RootPath;
+      result = this.RootPath;
     }
     else
     {
-      result = System.IO.Path.Combine(this.Options.RootPath, path);
+      result = System.IO.Path.Join(this.RootPath, path);
     }
 
     return Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(result);
@@ -81,7 +87,7 @@ public class LocalFileSystemProvider : FileSystemProvider
     }
     else
     {
-      System.IO.DirectoryInfo rootPath = new(this.Options.RootPath);
+      System.IO.DirectoryInfo rootPath = new(this.RootPath);
       System.IO.FileInfo fileItem = new(path);
 
       // validate that the file is within the configured root path, so that no matter what, we never return a file outside of the configured root.
@@ -90,7 +96,7 @@ public class LocalFileSystemProvider : FileSystemProvider
         throw new InvalidOperationException($"File path '{fileItem.FullName}' is not within the configured root path '{rootPath.FullName}'.");
       }
 
-      string relativePath = Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(path).Replace(this.Options.RootPath, "");
+      string relativePath = Nucleus.Abstractions.Models.Configuration.FolderOptions.NormalizePath(path).Replace(this.RootPath, "");
 
       if (relativePath.StartsWith('/'))
       {
@@ -355,7 +361,7 @@ public class LocalFileSystemProvider : FileSystemProvider
 
   private Folder BuildFolder(System.IO.DirectoryInfo folderItem)
   {
-    System.IO.DirectoryInfo rootPath = new(this.Options.RootPath);
+    System.IO.DirectoryInfo rootPath = new(this.RootPath.TrimEnd(['/', '\\']));
 
     // validate that the folder is within the configured root path, so that no matter what, we never return a folder outside of the configured root.
     if (!IsFolderInRoot(rootPath, folderItem))
@@ -363,7 +369,7 @@ public class LocalFileSystemProvider : FileSystemProvider
       throw new InvalidOperationException($"Folder path '{folderItem.FullName}' is not within the configured root path '{rootPath.FullName}'.");
     }
 
-    if (folderItem.FullName.Equals(rootPath.FullName, StringComparison.OrdinalIgnoreCase))
+    if (folderItem.FullName.TrimEnd(['/', '\\']).Equals(rootPath.FullName, StringComparison.OrdinalIgnoreCase))
     {
       // top level
       return new Folder()
@@ -378,16 +384,16 @@ public class LocalFileSystemProvider : FileSystemProvider
         FileValidationRules = LocalFileValidationRules
       };
     }
-    else if (folderItem.Parent.FullName.Equals(rootPath.FullName, StringComparison.OrdinalIgnoreCase))
+    else if (folderItem.Parent.FullName.TrimEnd(['/', '\\']).Equals(rootPath.FullName, StringComparison.OrdinalIgnoreCase))
     {
-      // parent is top level level
+      // folder's parent is top level 
       return new Folder()
       {
         Provider = this.Key,
         Path = BuildRelativePath(folderItem.FullName),
         Name = folderItem.Name,
         DateModified = folderItem.LastWriteTimeUtc,
-        Parent = null,
+        Parent = new Folder { Provider = this.Key, Path = "" },
         Capabilities = LocalFolderCapabilities,
         FolderValidationRules = LocalFolderValidationRules,
         FileValidationRules = LocalFileValidationRules

@@ -2432,6 +2432,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       {
         // folder with same provider & path already exists - use existing folder Id
         folder.Id = existing.Id;
+        folder.Description = existing.Description;
       }
     }
 

@@ -14,7 +14,7 @@ provider.  The provider type name for the Azure Blob Storage file system provide
 - Amazon S3 is case-sensitive.  To avoid confusion, the Amazon S3 File System Provider extension always converts new folder names and uploaded file names to lower 
 case.  Any pre-existing or manually-updated folders or files in your S3 bucket are not changed.
 - The Amazon S3 service does not support objects (other than "buckets") at the "top level", you must navigate within a bucket to create folders and upload files.
-- The Amazon S3 service does not support folder or file rename operations.
+- The Amazon S3 service does not support folder rename operations.
 - The Amazon S3 service does not support the last-modified date for folders, so the last-modified column values will be blank in the file manager for folders.
 
 {.file-name}

@@ -29,7 +29,7 @@ internal class FileSystemCapabilities
   internal static FileSystemItemCapabilities File = new()
   {
     CanStoreFiles = false,
-    CanRename = false,
+    CanRename = true,
     CanDelete = true,
     CanDirectLink = true
   };

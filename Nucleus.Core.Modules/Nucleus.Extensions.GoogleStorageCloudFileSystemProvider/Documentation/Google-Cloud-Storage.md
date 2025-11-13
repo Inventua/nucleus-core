@@ -49,4 +49,4 @@ The provider type name for the Google Cloud Storage file system provider is
 ### Limitations and Features:
 - In the Google Cloud Storage service, files are stored within `Buckets`. You must create a bucket and set its properties in the 
 Google Cloud Console. You can't create or change buckets from Nucleus, only the files and folders within the bucket.
-- The Google Cloud Storage service does not support folder or file rename operations.
+- The Google Cloud Storage service does not support folder rename operations.

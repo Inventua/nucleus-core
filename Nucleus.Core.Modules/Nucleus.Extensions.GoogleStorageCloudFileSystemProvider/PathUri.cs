@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel;
-using System.Globalization;
 
 namespace Nucleus.Extensions.GoogleStorageCloudFileSystemProvider;
 
@@ -98,7 +94,7 @@ public class PathUri
   /// <param name="isFolder"></param>
   public PathUri(string rootPath, string path, Boolean isFolder)
   {
-    this.RootPath = RemoveDelimiter(rootPath);
+    this.RootPath = RemoveEndDelimiter(rootPath);
     Parse(isFolder && !String.IsNullOrEmpty(path) ? AddDelimiter(path) : path ?? "");
   }
 
@@ -109,7 +105,7 @@ public class PathUri
   /// <param name="path">String representation of the path</param>
   /// <param name="itemname"></param>
   /// <param name="isFolder"></param>
-  public PathUri(string rootPath, string path, string itemName, Boolean isFolder) : this(rootPath, Combine(path, itemName), isFolder) { }
+  public PathUri(string rootPath, string path, string itemName, Boolean isFolder) : this(rootPath, RemoveStartDelimiter(RemoveRootPath(rootPath, Combine(path, itemName))), isFolder) { }
 
   private static string Combine(string path, string item)
   {
@@ -197,7 +193,7 @@ public class PathUri
     {
       if (this.PathUriType == PathUriTypes.File)
       {
-        return RemoveDelimiter(this.Key);
+        return RemoveEndDelimiter(this.Key);
       }
       else
       {
@@ -388,11 +384,25 @@ public class PathUri
   }
 
   /// <summary>
+  /// Remove path delimiter from the start of the specified path, if present.
+  /// </summary>
+  /// <param name="path"></param>
+  /// <returns></returns>
+  public static string RemoveStartDelimiter(string path)
+  {
+    if (path.StartsWith(PATH_DELIMITER))
+    {
+      return path.TrimStart(PATH_DELIMITER);
+    }
+    return path;
+  }
+
+  /// <summary>
   /// Remove path delimiter from the end of the specified path, if present.
   /// </summary>
   /// <param name="path"></param>
   /// <returns></returns>
-  public static string RemoveDelimiter(string path)
+  public static string RemoveEndDelimiter(string path)
   {
     if (path.EndsWith(PATH_DELIMITER))
     {

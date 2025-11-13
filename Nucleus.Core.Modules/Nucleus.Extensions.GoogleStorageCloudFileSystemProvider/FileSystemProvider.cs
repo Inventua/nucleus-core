@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Google.Api.Gax;
+using Google.Api.Gax.ResourceNames;
 using Google.Apis.Auth.OAuth2;
 using Google.Cloud.Storage.V1;
 using Microsoft.Extensions.Configuration;
@@ -310,16 +311,36 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
     return folder;
   }
 
-  public override Task<Abstractions.Models.FileSystem.File> RenameFile(string path, string newName)
+  public override async Task<Abstractions.Models.FileSystem.File> RenameFile(string path, string newName)
   {
-    // Google Cloud Storage does not support renames, and the Build[Folder/File]Capabilities functions all signal that
-    // renames are not supported, so this function should never be called.
-    throw new NotImplementedException();
+    PathUri originalPathUri = new(this.RootPath, path);
+    PathUri newPathUri = new(this.RootPath, originalPathUri.Parent.FullPath, newName, false);
+
+    using (StorageClient client = BuildClient())
+    {
+      // 1. Copy the object to the new name
+      await client.CopyObjectAsync
+      (
+        sourceBucket: originalPathUri.BucketName,
+        sourceObjectName: originalPathUri.Key,
+        destinationBucket: newPathUri.BucketName,
+        destinationObjectName: newPathUri.Key
+      );
+
+      // 2. Delete the original object
+      await client.DeleteObjectAsync
+      (
+        bucket: originalPathUri.BucketName,
+        objectName: originalPathUri.Key
+      );
+    }
+
+    return BuildFile(newPathUri);    
   }
 
   public override Task<Folder> RenameFolder(string path, string newName)
   {
-    // Google Cloud Storage does not support renames, and the Build[Folder/File]Capabilities functions all signal that
+    // Google Cloud Storage does not support folder renames, and the Build[Folder/File]Capabilities functions all signal that
     // renames are not supported, so this function should never be called.
     throw new NotImplementedException();
   }
@@ -496,6 +517,19 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         FolderValidationRules = FileSystemValidationRules.Root
       };
     }
+    else if (path.PathUriType == PathUri.PathUriTypes.Bucket && path.BucketName.Equals(this.RootPath, StringComparison.OrdinalIgnoreCase))
+    {
+      // root path is a bucket
+      return new Folder()
+      {
+        Provider = this.Key,
+        Path = "",
+        Name = "/",
+        Parent = null,
+        Capabilities = FileSystemCapabilities.Bucket,
+        FolderValidationRules = FileSystemValidationRules.Bucket
+      };
+    }
     else if (path.PathUriType == PathUri.PathUriTypes.Bucket)
     {
       // top level
@@ -509,6 +543,20 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         FolderValidationRules = FileSystemValidationRules.Bucket
       };
     }
+    else if (path.PathUriType == PathUri.PathUriTypes.Folder && path.FullPath.Equals(PathUri.AddDelimiter(this.RootPath), StringComparison.OrdinalIgnoreCase))
+    {
+      // root path is a folder
+      return new Folder()
+      {
+        Provider = this.Key,
+        Path = "",
+        Name = "/",
+        Parent = null,
+        Capabilities = FileSystemCapabilities.Folder,
+        FolderValidationRules = FileSystemValidationRules.Folder,
+        FileValidationRules = FileSystemValidationRules.Folder
+      };
+    }
     else
     {
       return new Folder()
@@ -519,24 +567,29 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         Parent = new Folder { Provider = this.Key, Path = path.Parent.RelativePath },
         Capabilities = FileSystemCapabilities.Folder,
         FolderValidationRules = FileSystemValidationRules.Folder,
-        FileValidationRules = FileSystemValidationRules.File
+        FileValidationRules = FileSystemValidationRules.Folder
       };
     }
   }
 
   private Folder BuildFolder(Google.Apis.Storage.v1.Data.Object folder)
   {
-    PathUri path = new(this.RootPath, PathUri.RemoveRootPath(this.RootPath, folder.Bucket), folder.Name, true);
-    return new Folder()
-    {
-      Provider = this.Key,
-      Path = path.RelativePath,
-      Name = path.DisplayName,
-      DateModified = folder.UpdatedDateTimeOffset.HasValue ? folder.UpdatedDateTimeOffset.Value.DateTime.ToUniversalTime() : DateTime.MinValue,
-      Parent = new Folder { Provider = this.Key, Path = path.Parent.RelativePath },
-      Capabilities = FileSystemCapabilities.Folder,
-      FolderValidationRules = FileSystemValidationRules.Folder,
-      FileValidationRules = FileSystemValidationRules.File
-    };
+    PathUri path = new(this.RootPath, folder.Bucket, folder.Name, true);
+    Folder result = BuildFolder(path);
+    result.DateModified = folder.UpdatedDateTimeOffset.HasValue ? folder.UpdatedDateTimeOffset.Value.DateTime.ToUniversalTime() : DateTime.MinValue;
+    
+    return result;
+
+    ////return new Folder()
+    ////{
+    ////  Provider = this.Key,
+    ////  Path = path.RelativePath,
+    ////  Name = path.DisplayName,
+    ////  DateModified = folder.UpdatedDateTimeOffset.HasValue ? folder.UpdatedDateTimeOffset.Value.DateTime.ToUniversalTime() : DateTime.MinValue,
+    ////  Parent = new Folder { Provider = this.Key, Path = path.Parent.RelativePath },
+    ////  Capabilities = FileSystemCapabilities.Folder,
+    ////  FolderValidationRules = FileSystemValidationRules.Folder,
+    ////  FileValidationRules = FileSystemValidationRules.File
+    ////};
   }
 }

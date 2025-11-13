@@ -36,7 +36,7 @@ namespace Nucleus.Extensions.AzureBlobStorageFileSystemProvider
 		internal static FileSystemItemCapabilities File = new FileSystemItemCapabilities()
 		{
 			CanStoreFiles = false,
-			CanRename = false,
+			CanRename = true,
 			CanDelete = true,
 			CanDirectLink = true
 		};

@@ -17,6 +17,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   private FileSystemProviderOptions Options { get; } = new();
 
   private static readonly string[] SCOPES = ["https://graph.microsoft.com/.default"];
+  private ILogger Logger { get; }
 
   /// <summary>
   /// These are sites that we want to exclude from the list of sites available to the user. This list is from
@@ -36,12 +37,10 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   /// <summary>
   /// Constructor. We set the capabilities of this file system provider to indicate that it does not support the site home directory.
   /// </summary>
-  public FileSystemProvider()
+  public FileSystemProvider(ILogger<FileSystemProvider> logger)
   {
-    this.Capabilities = new()
-    {
-      SupportsSiteHomeDirectory = false
-    };
+    this.Capabilities = new() { SupportsSiteHomeDirectory = false };
+    this.Logger = logger;
   }
 
   /// <summary>
@@ -197,6 +196,10 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
   public override void Configure(IConfigurationSection configSection, string homeDirectory)
   {
+    if (!String.IsNullOrEmpty(homeDirectory))
+    {
+      this.Logger.LogWarning("SharePoint File System Provider does not support Site Home Directory. The configured home directory '{homedir}' for this site will be ignored.", homeDirectory);
+    }
     configSection.Bind(this.Options);
   }
 

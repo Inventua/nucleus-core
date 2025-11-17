@@ -1743,7 +1743,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       try
       {
         // UserRoles is a shadow table
-        await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM UserRoles WHERE RoleId={role.Id}");
+        await this.Context.DeleteAsync("UserRoles", new Dictionary<string, object>
+        { 
+          ["RoleId"] = role.Id 
+        });
 
         //await this.Context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Permissions WHERE RoleId={role.Id}");
         await this.Context.Permissions

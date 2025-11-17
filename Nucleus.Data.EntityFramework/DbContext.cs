@@ -1,12 +1,16 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions.Authorization;
@@ -126,6 +130,53 @@ public abstract class DbContext : Microsoft.EntityFrameworkCore.DbContext
     configurationBuilder
         .Properties<DateTime?>()
         .HaveConversion<NullableDateTimeUtcConverter>();
+  }
+
+  /// <summary>
+  /// Delimit an identifier (table name, column name ) according to the rules of the current database
+  /// provider.
+  /// </summary>
+  /// <param name="name"></param>
+  /// <returns></returns>
+  public string DelimitIdentifier(string name)
+  {
+    ISqlGenerationHelper helper = this.GetService<ISqlGenerationHelper>();
+    return helper.DelimitIdentifier(name);  
+  }
+    
+  /// <summary>
+  /// Execute a DELETE statement against the specified table using the specified 
+  /// parameters in the WHERE clause.
+  /// </summary>
+  /// <param name="table"></param>
+  /// <param name="parameters"></param>
+  /// <returns></returns>
+  /// <exception cref="ArgumentException"></exception>
+  /// <remarks>
+  /// This function is for use when deleting records from tables which do not have an associated entity.  
+  /// </remarks>
+  public Task<int> DeleteAsync(string table, IDictionary<string, object> parameters)
+  {
+    if (parameters == null || parameters.Count == 0)
+      throw new ArgumentException("At least one parameter is required.", nameof(parameters));
+
+    string quotedTable = DelimitIdentifier(table);
+
+    // Build WHERE clause parts: [Col1] = {0}, [Col2] = {1}, etc.
+    string[] whereParts = parameters
+        .Select((pair, index) =>
+            $"{DelimitIdentifier(pair.Key)} = {{{index}}}")
+        .ToArray();
+
+    string sqlTemplate = $"DELETE FROM {quotedTable} WHERE {string.Join(" AND ", whereParts)}";
+
+    // Values become SQL parameters
+    object[] args = parameters.Values.ToArray();
+
+    // Wrap in FormattableString so values are parameterized, identifiers stay raw
+    FormattableString fs = FormattableStringFactory.Create(sqlTemplate, args);
+
+    return this.Database.ExecuteSqlInterpolatedAsync(fs);
   }
 
   /// <summary>

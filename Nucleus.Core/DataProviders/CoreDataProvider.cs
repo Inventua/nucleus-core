@@ -1751,7 +1751,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
           .ExecuteDeleteAsync();
 
         this.Context.Remove(role);
-        await this.Context.SaveChangesAsync();
+        await this.Context.SaveChangesAsync<Role>();
 
         transaction.Commit();
 

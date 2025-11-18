@@ -58,7 +58,7 @@
                 @if (Model.CanDeletePost)
                 {
                   <li>
-                    @Html.SubmitButton("", "Delete Post", Url.NucleusAction("DeleteForumPost", "Forums", "Forums"), new { @class = "btn btn-danger btn-sm dropdown-item", @data_target = "form.parent()", @data_confirm = "Delete this post?" })
+                    @Html.SubmitButton("", "Delete Post", Url.NucleusAction("DeleteForumPost", "Forums", "Forums"), new { @class = "btn btn-danger btn-sm dropdown-item", @data_target = "form.parent()", @data_confirm = "Delete this post?", @data_useurl = @Url.PageLink(Model.Page, Model.Forum.Name.FriendlyEncode()) })
                   </li>
                 }
                 @if (Model.CanLockPost && !Model.Post.IsLocked)

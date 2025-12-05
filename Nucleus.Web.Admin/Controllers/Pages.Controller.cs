@@ -385,12 +385,12 @@ public class PagesController : Controller
   }
 
   /// <summary>
-  /// Display the page editor
+  /// Select a link file folder and fisplay the page editor
   /// </summary>
   /// <returns></returns>
   [HttpPost]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.PAGE_EDIT_POLICY)]
-  public async Task<ActionResult> Select(ViewModels.PageEditor viewModel)
+  public async Task<ActionResult> SelectLinkFile(ViewModels.PageEditor viewModel)
   {
     Nucleus.Abstractions.Models.FileSystem.File selectedLinkFile = null;
 
@@ -399,11 +399,36 @@ public class PagesController : Controller
       selectedLinkFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedLinkFile);
     }
 
-    viewModel = await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, true);
+    viewModel = await BuildPageEditorViewModel(viewModel, false);
 
     if (selectedLinkFile != null)
     {
       viewModel.SelectedLinkFile = selectedLinkFile;
+    }
+
+    return View("Editor", viewModel);
+  }
+
+  /// <summary>
+  /// Select a link file folder and fisplay the page editor
+  /// </summary>
+  /// <returns></returns>
+  [HttpPost]
+  [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.PAGE_EDIT_POLICY)]
+  public async Task<ActionResult> SelectPageCssFile(ViewModels.PageEditor viewModel)
+  {
+    Nucleus.Abstractions.Models.FileSystem.File selectedPageCssFile = null;
+
+    if (viewModel.SelectedCssFile != null)
+    {
+      selectedPageCssFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedCssFile);
+    }
+
+    viewModel = await BuildPageEditorViewModel(viewModel, false);
+
+    if (selectedPageCssFile != null)
+    {
+      viewModel.SelectedCssFile = selectedPageCssFile;
     }
 
     return View("Editor", viewModel);
@@ -414,15 +439,82 @@ public class PagesController : Controller
   public async Task<ActionResult> SelectAnotherLinkFile(ViewModels.PageEditor viewModel)
   {
     viewModel.SelectedLinkFile.ClearSelection();
-    return View("Editor", await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, true));
+    return View("Editor", await BuildPageEditorViewModel(viewModel, false));
   }
+
+  [HttpPost]
+  public async Task<ActionResult> SelectAnotherCssFile(ViewModels.PageEditor viewModel)
+  {    
+    viewModel.SelectedCssFile.ClearSelection();
+    return View("Editor", await BuildPageEditorViewModel(viewModel, false));
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> UploadCssFile(ViewModels.PageEditor viewModel, [FromForm] IFormFile cssFile)
+  {
+    Nucleus.Abstractions.Models.FileSystem.File selectedCssFile;
+
+    if (cssFile != null)
+    {
+      viewModel.SelectedCssFile.Parent = await this.FileSystemManager.GetFolder(viewModel.Site, viewModel.SelectedCssFile.Parent.Id);
+      using (System.IO.Stream fileStream = cssFile.OpenReadStream())
+      {
+        selectedCssFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path ?? "/", cssFile.FileName, fileStream, true);
+      }
+    }
+    else
+    {
+      return BadRequest();
+    }
+
+    viewModel = await BuildPageEditorViewModel(viewModel, false);
+
+    if (selectedCssFile != null)
+    {
+      viewModel.SelectedCssFile = selectedCssFile;
+    }
+
+    return View("Editor", viewModel);    
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> EditPageCss(ViewModels.PageEditor viewModel)
+  {
+    ModelState.Clear();
+
+    using (System.IO.Stream cssContent = await this.FileSystemManager.GetFileContents(this.Context.Site, viewModel.SelectedCssFile))
+    {
+      System.IO.StreamReader reader = new(cssContent);
+
+      viewModel.CssContent = await reader.ReadToEndAsync();
+    }
+
+    return View("_CssEditor", viewModel);
+  }
+
+
+  [HttpPost]
+  public async Task<ActionResult> SavePageCss(ViewModels.PageEditor viewModel)
+  {
+    byte[] editedCss = System.Text.Encoding.UTF8.GetBytes(viewModel.CssContent);
+    System.IO.MemoryStream content = new();
+    content.Write(editedCss, 0, editedCss.Length);
+
+    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(this.Context.Site, viewModel.SelectedCssFile);
+    viewModel.SelectedCssFile = await this.FileSystemManager.SaveFile(this.Context.Site, viewModel.SelectedCssFile.Provider, viewModel.SelectedCssFile.Parent.Path, viewModel.SelectedCssFile.Name, content, true);
+
+    content.Close();
+
+    return View("Editor", await BuildPageEditorViewModel(viewModel, false));
+  }
+
 
   [HttpPost]
   [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.PAGE_EDIT_POLICY)]
   public async Task<ActionResult> DeletePage(ViewModels.PageEditor viewModel)
   {
     await this.PageManager.Delete(viewModel.Page);
-   
+
     return View("Index", await BuildIndexViewModel());
   }
 
@@ -432,7 +524,7 @@ public class PagesController : Controller
   {
     viewModel.Page.Routes.Add(new PageRoute() { Id = Guid.NewGuid() });
 
-    return View("Editor", await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, true));
+    return View("Editor", await BuildPageEditorViewModel(viewModel, false));
   }
 
   /// <summary>
@@ -460,7 +552,7 @@ public class PagesController : Controller
       }
     }
 
-    return View("Editor", await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, true));
+    return View("Editor", await BuildPageEditorViewModel(viewModel, false));
   }
 
   [HttpPost]
@@ -479,7 +571,7 @@ public class PagesController : Controller
 
     viewModel.PagePermissions = viewModel.Page.Permissions.ToPermissionsList(this.Context.Site);
 
-    viewModel = await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false);
+    viewModel = await BuildPageEditorViewModel(viewModel, false);
 
     // once a role has been removed in the UI, the copy permissions function won't work properly until the page is saved, so disable it
     viewModel.DisableCopyPagePermissions = true;
@@ -527,7 +619,7 @@ public class PagesController : Controller
   {
     ViewModels.PageModuleMove pageModuleMove = new();
     pageModuleMove.Module = await this.PageModuleManager.Get(id);
-    pageModuleMove.OriginalPage= await this.PageManager.Get(pageModuleMove.Module.PageId);
+    pageModuleMove.OriginalPage = await this.PageManager.Get(pageModuleMove.Module.PageId);
 
     pageModuleMove.TargetPageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, pageModuleMove.Module.PageId);
     pageModuleMove.TargetPage = await this.PageManager.Get(pageModuleMove.Module.PageId);
@@ -553,16 +645,20 @@ public class PagesController : Controller
 
     // prevent validation errors when a link file is not selected
     ControllerContext.ModelState.Remove<ViewModels.PageEditor>(viewModel => viewModel.SelectedLinkFile.Id);
+    ControllerContext.ModelState.Remove<ViewModels.PageEditor>(viewModel => viewModel.SelectedCssFile.Id);
 
     if (!ControllerContext.ModelState.IsValid)
     {
       return BadRequest(ControllerContext.ModelState);
     }
 
+
+    viewModel.Page.PageCssFileId = viewModel.SelectedCssFile?.Id;
+
     viewModel.Page.Permissions = await RebuildPermissions(viewModel.PagePermissions);
     viewModel.Page.LinkFileId = viewModel.SelectedLinkFile?.Id;
 
-    foreach (var item in viewModel.Page.Routes.Select((route, index) => new { route, index}))
+    foreach (var item in viewModel.Page.Routes.Select((route, index) => new { route, index }))
     {
       if (!IsRouteAvailable(item.route.Path, out string message))
       {
@@ -598,7 +694,7 @@ public class PagesController : Controller
 
   private Boolean IsRouteAvailable(string route, out string message)
   {
-    message = null; 
+    message = null;
 
     if (!route.StartsWith('/'))
     {
@@ -615,7 +711,7 @@ public class PagesController : Controller
     LinkGenerator linkGenerator = HttpContext.RequestServices.GetRequiredService<LinkGenerator>();
 
     foreach (RouteEndpoint endpoint in routeEndpoints)
-    {      
+    {
       RouteValueDictionary values = new();
       RouteTemplate template = TemplateParser.Parse(endpoint.RoutePattern.RawText);
       TemplateMatcher matcher = new(template, values);
@@ -624,12 +720,12 @@ public class PagesController : Controller
       {
         // we have matched the pattern of the endpoint, but more than one endpoint may match the same pattern, so we need to
         // check the route values to get the right data for the error message
-        ControllerActionDescriptor descriptor =  endpoint.Metadata.OfType<ControllerActionDescriptor>().FirstOrDefault();
-        
+        ControllerActionDescriptor descriptor = endpoint.Metadata.OfType<ControllerActionDescriptor>().FirstOrDefault();
+
         if (descriptor == null || !this.IsEqual(values, descriptor.RouteValues))
         {
           // the template matches, but the route values do not
-          continue;         
+          continue;
         }
 
         message = $"Route '{route}' is already in use by {GetEndpointDisplayName(endpoint)}.";
@@ -669,13 +765,13 @@ public class PagesController : Controller
     if (controllers.Any())
     {
       TypeInfo type = controllers.First().ControllerTypeInfo;
-      
+
       // if the controller has a display name, use it
       System.ComponentModel.DisplayNameAttribute displayAttribute = type.GetCustomAttribute<System.ComponentModel.DisplayNameAttribute>();
       if (displayAttribute != null)
       {
         // display name
-        return $"'{displayAttribute.DisplayName}'";      
+        return $"'{displayAttribute.DisplayName}'";
       }
 
       // otherwise try the Nucleus extension name
@@ -1065,7 +1161,7 @@ public class PagesController : Controller
 
     viewModel.PagePermissions = viewModel.Page.Permissions.ToPermissionsList(this.Context.Site);
 
-    viewModel = await BuildPageEditorViewModel(viewModel.Page, viewModel.PagePermissions, false);
+    viewModel = await BuildPageEditorViewModel(viewModel, false);
 
     // once a role has been added in the UI, the copy permissions function won't work properly until the page is saved, so disable it
     viewModel.DisableCopyPagePermissions = true;
@@ -1321,9 +1417,25 @@ public class PagesController : Controller
   {
     ViewModels.PageEditor viewModel = new()
     {
+      Site = this.Context.Site,
       Page = page,
       PagePermissions = pagePermissions
     };
+
+    return await BuildPageEditorViewModel(viewModel, getPermissions);
+  }
+
+  private async Task<ViewModels.PageEditor> BuildPageEditorViewModel(ViewModels.PageEditor viewModel, Boolean getPermissions)
+  {
+    viewModel.Site = this.Context.Site;
+    viewModel.SelectedCssFile = await this.FileSystemManager.RefreshProperties(viewModel.Site, viewModel.SelectedCssFile);
+    if (viewModel.SelectedCssFile == null)
+    {
+      if (viewModel.Page.PageCssFileId.HasValue && viewModel.Page.PageCssFileId != Guid.Empty)
+      {
+        viewModel.SelectedCssFile = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.Page.PageCssFileId.Value);
+      }
+    }
 
     // if the page was populated by MVC, it won't have any modules.  Checking Modules.Any() before calling .ListModules is a small improvement in performance
     if (viewModel.Page.Modules == null || viewModel.Page.Modules.Count == 0)
@@ -1331,9 +1443,9 @@ public class PagesController : Controller
       viewModel.Page.Modules = await this.PageManager.ListModules(viewModel.Page);
     }
 
-    viewModel.ParentPageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, page.ParentId);
+    viewModel.ParentPageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, viewModel.Page.ParentId);
     // prevent selection of a child page as "parent" to prevent recursive relationship
-    RemoveChildren(viewModel.ParentPageMenu, page.Id);
+    RemoveChildren(viewModel.ParentPageMenu, viewModel.Page.Id);
 
     viewModel.LinkPageMenu = await this.PageManager.GetAdminMenu(this.Context.Site, null, this.ControllerContext.HttpContext.User, viewModel.Page.LinkPageId);
 
@@ -1355,8 +1467,8 @@ public class PagesController : Controller
     if (getPermissions)
     {
       // read permissions from the database to initialize the viewModel
-      page.Permissions = await this.PageManager.ListPermissions(page);
-      viewModel.PagePermissions = page.Permissions.ToPermissionsList(this.Context.Site);
+      viewModel.Page.Permissions = await this.PageManager.ListPermissions(viewModel.Page);
+      viewModel.PagePermissions = viewModel.Page.Permissions.ToPermissionsList(this.Context.Site);
     }
     else
     {
@@ -1385,7 +1497,7 @@ public class PagesController : Controller
     viewModel.Layouts = (await this.LayoutManager.List()).InsertDefaultListItem("(site default)");
     viewModel.PageContainers = (await this.ContainerManager.List()).InsertDefaultListItem("(site default)");
 
-    viewModel.PagePanes = (await this.LayoutManager.ListLayoutPanes(page.LayoutDefinition ?? this.Context.Site.DefaultLayoutDefinition)).Append("None");
+    viewModel.PagePanes = (await this.LayoutManager.ListLayoutPanes(viewModel.Page.LayoutDefinition ?? this.Context.Site.DefaultLayoutDefinition)).Append("None");
 
     // Set modules with an invalid pane to "Missing Pane"
     foreach (PageModule moduleMissingPane in viewModel.Page.Modules.Where(module => !viewModel.PagePanes.Contains(module.Pane)))
@@ -1393,9 +1505,9 @@ public class PagesController : Controller
       moduleMissingPane.Pane = "None";
     }
 
-    if (page.Routes.Count == 0)
+    if (viewModel.Page.Routes.Count == 0)
     {
-      page.Routes.Add(new PageRoute());
+      viewModel.Page.Routes.Add(new PageRoute());
     }
 
     return viewModel;

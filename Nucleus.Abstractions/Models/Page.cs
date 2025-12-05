@@ -182,6 +182,11 @@ namespace Nucleus.Abstractions.Models
     public Guid? LinkFileId { get; set; }
 
     /// <summary>
+    /// Page CSS file Id
+    /// </summary>
+    public Guid? PageCssFileId { get; set; }
+    
+    /// <summary>
     /// Specifies whether the page is the first in the sort order of its parents children
     /// </summary>
     [System.Xml.Serialization.XmlIgnore]

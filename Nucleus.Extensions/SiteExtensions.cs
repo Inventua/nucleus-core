@@ -176,7 +176,7 @@ public static class SiteExtensions
   }
 
   /// <summary>
-  /// Return the relative path to the site's icon image file.
+  /// Return the relative path to the site's CSS file.
   /// </summary>
   /// <param name="site"></param>
   /// <param name="fileSystemManager"></param>
@@ -212,7 +212,7 @@ public static class SiteExtensions
   /// If the file system provider does not support a direct link, a link to the FileController with an encoded file id parameter
   /// is returned, with a ~/ prefix.  Callers must call IUrlHelper.Content on the result of this function.
   /// </remarks>
-  private async static Task<string> GetDirectFilePath(this Site site, Guid fileId, IFileSystemManager fileSystemManager)
+  internal async static Task<string> GetDirectFilePath(this Site site, Guid fileId, IFileSystemManager fileSystemManager)
   {
     File file = await fileSystemManager.GetFile(site, fileId);
     // render a direct link if the file system provider supports it (because it is faster than returning a redirect to remote storage).  This "skips"

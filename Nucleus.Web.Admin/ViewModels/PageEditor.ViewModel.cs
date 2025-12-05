@@ -13,6 +13,8 @@ public class PageEditor
     Standalone
   }
 
+  public Site Site { get; set; }
+
   public string UseLayout { get; set; }
 
   public PageEditorModes PageEditorMode { get; set; } = PageEditorModes.Default;
@@ -43,4 +45,10 @@ public class PageEditor
 
   public Nucleus.Abstractions.Models.FileSystem.File SelectedLinkFile { get; set; }
 
+  public Nucleus.Abstractions.Models.FileSystem.File SelectedCssFile { get; set; }
+
+  /// <summary>
+  /// CSS content for the site, used by the CSS editor.
+  /// </summary>
+  public string CssContent { get; set; }
 }

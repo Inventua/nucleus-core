@@ -56,12 +56,18 @@ namespace Nucleus.ViewFeatures.ViewModels
 		/// selected for the site.
 		/// </summary>
 		public string SiteCssFilePath { get; set; }
-		
-		/// <summary>
-		/// Create a new instance of this class.
-		/// </summary>
-		/// <param name="context"></param>
-		public Layout(Context context)
+
+    /// <summary>
+    /// Gets the current request's page custom CSS file.  This value can be empty, which means that no CSS file has been 
+    /// selected for the page.
+    /// </summary>
+    public string PageCssFilePath { get; set; }
+
+    /// <summary>
+    /// Create a new instance of this class.
+    /// </summary>
+    /// <param name="context"></param>
+    public Layout(Context context)
 		{			
 			this.Context = context;
 

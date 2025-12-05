@@ -3,13 +3,15 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
 @using Nucleus.Abstractions.Models
+@using Nucleus.Extensions
+@using Nucleus.Extensions.Authorization
 <div class="d-flex overflow-auto flex-column h-100@(Model.PageEditorMode != Nucleus.Web.Admin.ViewModels.PageEditor.PageEditorModes.Default ? " nucleus-editor-panel" : "")">
   @if (Model.PageEditorMode != Nucleus.Web.Admin.ViewModels.PageEditor.PageEditorModes.Default)
   {
     <h1 class="nucleus-control-panel-heading">Page Settings</h1>
     <a class="nucleus-help-url" href="https://www.nucleus-cms.com/managing-pages/">&#xe887;</a>
   }
-  @using (Html.BeginAreaForm("Select", "Pages", "Admin", FormMethod.Post, new { @class = "overflow-auto flex-1", @data_target = Model.PageEditorMode != Nucleus.Web.Admin.ViewModels.PageEditor.PageEditorModes.Default ? ".nucleus-adminpage" : "#nucleus-page-editor", @autocomplete = "off" }))
+  @using (Html.BeginAreaForm("Select", "Pages", "Admin", FormMethod.Post, new { @class = "overflow-auto flex-1", @data_target = Model.PageEditorMode != Nucleus.Web.Admin.ViewModels.PageEditor.PageEditorModes.Default ? ".nucleus-adminpage" : "#nucleus-page-editor", @autocomplete = "off", @enctype = "multipart/form-data" }))
   {
     <div class="position-absolute m-1 top-0 end-0">
       @if (Model.Page.Id != Guid.Empty && !Model.Page.Disabled)
@@ -83,7 +85,7 @@
 
           <SettingsControl caption="Link File" class="page-link-file collapse@(Model.Page.LinkType == Page.LinkTypes.File? " show" : "")" helptext="Select the file to display.">
             <div class="nucleus-flex-fields nucleus-fileselector">
-              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedLinkFile, PropertyName = "SelectedLinkFile", SelectAnotherActionName = "SelectAnotherLinkFile" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { file = Model.SelectedLinkFile, PropertyName = "SelectedLinkFile", SelectActionName="SelectLinkFile", SelectAnotherActionName = "SelectAnotherLinkFile" })
             </div>
           </SettingsControl>
         </fieldset>
@@ -122,6 +124,26 @@
               @Html.CheckBoxFor(model => model.Page.DisableInMenu, new { @class = "ToggleSwitch" })
             </SettingsControl>
           </div>
+
+          <SettingsControl caption="Site CSS" helptext="Create, select or edit a CSS stylesheet with styles that are applied to your site.">
+            <div class="nucleus-flex-fields nucleus-fileselector">
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new { Site = Model.Site, file = Model.SelectedCssFile, PropertyName = "SelectedCssFile", SelectActionName = "SelectPageCssFile", SelectAnotherActionName = "SelectAnotherCssFile", Pattern = "(.css)" })
+              @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileUpload), new { Site = Model.Site, folder = Model.SelectedCssFile?.Parent, actionName = "UploadCssFile", controlName = "CssFile", filter = ".css" })
+              @if (Model.SelectedCssFile != null && Model.SelectedCssFile.Id != Guid.Empty)
+              {
+                <button type="submit" class="btn btn-success btn-sm" formaction="@Url.AreaAction("EditPageCss", "Pages", "Admin")" data-target="#page-css-editor-dialog">Edit</button>
+              }
+            </div>
+          </SettingsControl>
+
+          @if (Model.SelectedCssFile != null && Model.SelectedCssFile.Id != Guid.Empty && !Model.Site.AllUsersRole.HasViewPermission(Model.SelectedCssFile.Parent))
+          {
+            <div class="alert alert-warning" role="alert">
+              <h4>Permissions Warning</h4>
+              The CSS file that you have selected is in a folder (@Model.SelectedCssFile.Parent.Path) that is not visible to all users.  Some users may encounter a broken link.
+            </div>
+          }
+
         </fieldset>
 
         <fieldset role="group" aria-labelledby="heading" class="border-top pt-2 mt-2">
@@ -177,6 +199,7 @@
 
     <Modal id="page-layout-selector-dialog" title="Layout Selector"></Modal>
     <Modal id="page-container-selector-dialog" title="Container Selector"></Modal>
+    <Modal id="page-css-editor-dialog" title="Page CSS"></Modal>
 
     <div class="nucleus-button-panel">
       <button type="submit" class="btn btn-primary nucleus-dialogresult" data-target=".nucleus-adminpage" formaction="@Url.AreaAction("Save", "Pages", "Admin")">Save Changes</button>
@@ -216,7 +239,7 @@
 
   jQuery('.PageName').focus();  
   // when a new page is created (or copied, or created from a template), it will have no routes.  We want the user to enter the page name 
-  if (@Model.Page.Routes.Count == 0)
+  if (@Model.Page.Routes.Count === 0)
   {
     jQuery('.PageName').select();
   }

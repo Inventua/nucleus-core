@@ -1,0 +1,14 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.33",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "Pages",
+        "name": "PageCssFileId",
+        "clrType": "Guid",
+        "isnullable": true
+      }
+    }
+  ]
+}

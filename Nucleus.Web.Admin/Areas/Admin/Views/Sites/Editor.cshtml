@@ -95,26 +95,7 @@
           @Html.HiddenFor(model => model.ErrorPageId)
           @Html.HiddenFor(model => model.NotFoundPageId)
 
-          @await Html.PartialAsync("_SiteRoles.cshtml", Model)
-@* 
-          @if (Model.Site.SiteGroupId == null)
-          {
-            <SettingsControl caption="Administrators Role" helptext="Administrators Role.  Users in this role can edit all site-related values, including users, roles, mail templates, files and lists.">
-              @Html.TextBoxFor(model => model.Site.AdministratorsRole.Name, new { @maxlength = 256, @required = "true" })
-            </SettingsControl>
-
-            <SettingsControl caption="Registered Users Role" helptext="Registered users role.  This role represents logged-in users.">
-              @Html.TextBoxFor(model => model.Site.RegisteredUsersRole.Name, new { @maxlength = 256, @required = "true" })
-            </SettingsControl>
-
-            <SettingsControl caption="Anonymous Users Role" helptext="Anonymous users role.  This role represents users who are not logged in.">
-              @Html.TextBoxFor(model => model.Site.AnonymousUsersRole.Name, new { @maxlength = 256, @required = "true" })
-            </SettingsControl>
-
-            <SettingsControl caption="All Users Role" helptext="All users role.  This role represents all users, whether logged in or not.">
-              @Html.TextBoxFor(model => model.Site.AllUsersRole.Name, new { @maxlength = 256, @required = "true" })
-            </SettingsControl>
-          } *@
+          @await Html.PartialAsync("_SiteRoles.cshtml", Model)          
         }
         else
         {
@@ -137,7 +118,7 @@
           {
             <div class="alert alert-warning" role="alert">
               <h4>Permissions Warning</h4>
-              The CSS file that you have selected is not visible to all users.  Some users may encounter a broken link.
+              The CSS file that you have selected is in a folder (@Model.SelectedCssFile.Parent.Path) that is not visible to all users.  Some users may encounter a broken link.
             </div>
           }
 

@@ -200,6 +200,16 @@ public class DefaultController : Controller
       logger?.LogError(ex, "Error reading site css file path.");
     }
 
+    try
+    {
+      viewModel.PageCssFilePath = url.Content(await context.Page.GetCssFilePath(context.Site, fileSystemManager));
+    }
+    catch (Exception ex)
+    {
+      // an exception reading the Page css file should not be a fatal error
+      logger?.LogError(ex, "Error reading Page css file path.");
+    }
+
     viewModel.ControlPanelDockingCssClass = viewModel.CanEdit && httpContext.IsTopDockSelected() ? "control-panel-dock-top" : "";
     
     if (viewModel.IsEditing)

@@ -48,6 +48,10 @@
 	{
     @Html.AddStyle(Model.SiteCssFilePath, AddStyleHtmlHelper.WellKnownSortOrders.SITE_STYLES_SORT_INDEX)
 	}
+  @if (!String.IsNullOrEmpty(Model.PageCssFilePath))
+  {
+    @Html.AddStyle(Model.PageCssFilePath, AddStyleHtmlHelper.WellKnownSortOrders.SITE_STYLES_SORT_INDEX)
+  }
 	@RenderSection("scripts", false)
 	@Html.RenderStyles()
 	@Html.RenderScripts()

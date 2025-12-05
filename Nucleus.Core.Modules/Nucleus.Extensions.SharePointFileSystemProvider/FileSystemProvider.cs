@@ -17,20 +17,26 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   private FileSystemProviderOptions Options { get; } = new();
 
   private static readonly string[] SCOPES = ["https://graph.microsoft.com/.default"];
+
+  // Keep track of home directories that have been logged, so we don't log the same warning multiple times. We use 
+  // the home directory as the key because it is easily available, rather than a site ID.
+  private static List<string> WarningsLogged = [];
+
   private ILogger Logger { get; }
 
   /// <summary>
-  /// These are sites that we want to exclude from the list of sites available to the user. This list is from
+  /// These are sites that we want to exclude from the list of SharePoint sites available to the user. This list is from
   /// https://learn.microsoft.com/en-us/sharepoint/manage-sites-in-new-admin-center
   /// </summary>
-  private static readonly List<string> SPECIAL_SITE_PREFIXES = [
-      "/sites/appCatalog",              // 
-      "/sites/ContentTypeHub",          // Content hub host
-      "/sites/CompliancePolicyCenter",  // Policy center
-      "/portal/hub",                    // PointPublishing hub
-      "/search",                        // Search site
-      "/personal/"                      // OneDrive sites
-    ];
+  private static readonly List<string> SPECIAL_SITE_PREFIXES = 
+  [
+    "/sites/appCatalog",              // App catalog
+    "/sites/ContentTypeHub",          // Content hub host
+    "/sites/CompliancePolicyCenter",  // Policy center
+    "/portal/hub",                    // PointPublishing hub
+    "/search",                        // Search site
+    "/personal/"                      // OneDrive sites
+  ];
 
   private static readonly Dictionary<string, GraphServiceClient> ClientCache = [];
 
@@ -198,7 +204,11 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   {
     if (!String.IsNullOrEmpty(homeDirectory))
     {
-      this.Logger.LogWarning("SharePoint File System Provider does not support Site Home Directory. The configured home directory '{homedir}' for this site will be ignored.", homeDirectory);
+      if (!WarningsLogged.Contains(homeDirectory))
+      {
+        WarningsLogged.Add(homeDirectory);
+        this.Logger.LogWarning("The SharePoint File System Provider does not support Site Home Directory. The configured home directory '{homedir}' for this site will be ignored.", homeDirectory);
+      }
     }
     configSection.Bind(this.Options);
   }

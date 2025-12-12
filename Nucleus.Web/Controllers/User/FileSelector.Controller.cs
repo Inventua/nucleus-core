@@ -24,6 +24,27 @@ public class FileSelectorController : Controller
   }
 
   [HttpGet]
+  [IgnoreAntiforgeryToken]
+  public async Task <ActionResult> Index(string? encodedFileId, string pattern, Boolean showUpload = false, string uploadFilter = "", Boolean showImagePreview = true, Boolean showSelectAnother = true, string noFilesMessage = "(no files)")
+  {
+    ViewModels.User.FileSelector viewModel = new();
+    
+    if (!String.IsNullOrEmpty(encodedFileId))
+    {
+      Guid fileId = Guid.Parse(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(encodedFileId)));
+      viewModel.File = await this.FileSystemManager.GetFile(this.Context.Site, fileId);
+    }
+
+    viewModel.Pattern = pattern;
+    viewModel.ShowSelectAnother = showSelectAnother;
+    viewModel.NoFilesMessage = noFilesMessage;
+    viewModel.ShowImagePreview = showImagePreview;
+    viewModel.ShowUpload = showUpload;
+    viewModel.UploadFilter = uploadFilter;
+
+    return View("Index", viewModel);
+  }
+
   [HttpPost]
   [IgnoreAntiforgeryToken]
   public ActionResult Index(ViewModels.User.FileSelector viewModel, string pattern, Boolean showUpload = false, string uploadFilter = "", Boolean showImagePreview = true, Boolean showSelectAnother = true, string noFilesMessage = "(no files)")

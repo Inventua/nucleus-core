@@ -1,9 +1,34 @@
 ﻿/*! tinymce.images | Nucleus "insert image" plugin for TinyMCE | (c) Inventua Pty Ltd.  www.nucleus-cms.com */
 tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (editor, url)
 {
+  var getSelectedImageFileId = function ()
+  {
+    var PREFIX = '/files/';
+    var selectedNode = editor.selection.getNode();
+    if (selectedNode && selectedNode.tagName === 'IMG')
+    {
+      var url = new URL(selectedNode.src);
+      if (url.pathname.startsWith(PREFIX))
+      {
+        return url.pathname.substring(PREFIX.length);
+      }
+    }
+    else
+    {
+      // No image is currently selected
+      return null;
+    }
+  }
+
 	var buildInsertImageModal = function (targetSelector)
 	{
     var url = document.baseURI + 'User/FileSelector/Index?pattern=(.gif)|(.png)|(.jpg)|(.jpeg)|(.bmp)|(.webp)|(.svg)&showSelectAnother=true&applicationAbsoluteUrl=false&noFilesMessage=(no image files)&showImagePreview=true&showUpload=true&uploadFilter=image/*';
+    var selectedImageFileId = getSelectedImageFileId();
+    if (selectedImageFileId != null)
+    {
+      url += '&encodedFileId=' + selectedImageFileId;
+    }
+
 		jQuery.ajax({
       url: url,
       async: true,
@@ -22,9 +47,17 @@ tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (edit
 	};
 
 	var openDialog = function ()
-	{
+  {
+    var title = 'Insert Image';
+    var buttonCaption = 'Insert Image';
+
+    if (getSelectedImageFileId() != null)
+    {
+      title = 'Image';
+      buttonCaption = 'Change Image';
+    }
 		editor.windowManager.open({
-			title: "Insert Image",
+			title: title,
 			size: "medium",
 			body: {
 				type: "panel",
@@ -45,7 +78,7 @@ tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (edit
 			},
 			buttons: [
 				{
-					type: "submit", name: "save", text: "Insert Image", primary: true
+          type: "submit", name: "save", text: buttonCaption, primary: true
 				},
 				{
 					type: "cancel", name: "cancel", text: "Cancel"
@@ -75,7 +108,7 @@ tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (edit
 
 	/* Add a button that opens a window */
 	editor.ui.registry.addButton('images', {
-		tooltip: 'Insert Image',
+		tooltip: 'Insert/edit Image',
 		icon: 'image',
 		onAction: function ()
 		{
@@ -88,7 +121,7 @@ tinymce.util.Tools.resolve("tinymce.PluginManager").add("images", function (edit
 		getMetadata: function ()
 		{
 			return {
-				name: 'Insert Image'
+				name: 'Insert/edit Image'
 			};
 		}
 	};

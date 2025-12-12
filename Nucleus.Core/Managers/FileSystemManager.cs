@@ -1077,6 +1077,7 @@ public class FileSystemManager : IFileSystemManager
     catch (System.IO.FileNotFoundException)
     {
       // underlying file has been deleted
+      file = new();
     }
 
     return file;

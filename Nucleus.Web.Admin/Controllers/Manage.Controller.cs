@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -52,12 +53,15 @@ public class ManageController : Controller
 
   private async Task<ViewModels.Manage> BuildViewModel()
   {
+    IEnumerable<ControlPanelExtensionDefinition> extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
+        .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
+        .OrderBy(extension => extension.FriendlyName);
+
     return new ViewModels.Manage()
     {
       SiteGroup = this.Context.Site.SiteGroup,
-      Extensions = (await this.ExtensionManager.ListControlPanelExtensions(ControlPanelExtensionDefinition.ControlPanelExtensionScopes.Site))
-        .Where(extension => User.HasEditPermission(this.Context.Site, extension, GetType(extension)))
-        .OrderBy(extension => extension.FriendlyName)
+      Extensions = extensions,
+      GroupedExtensions = GroupControlPanelExtensionDefinitions(extensions)
     };
   }
 
@@ -101,4 +105,32 @@ public class ManageController : Controller
     return false;
   }
 
+  private IEnumerable<KeyValuePair<string, IOrderedEnumerable<ControlPanelExtensionDefinition>>> GroupControlPanelExtensionDefinitions(IEnumerable<ControlPanelExtensionDefinition> controlPanelExtensions)
+  {
+    List<SelectListItem> results = [];
+
+    // get a list of distinct category names
+    IEnumerable<string> controlPanelExtensionCategories = controlPanelExtensions
+      .SelectMany(controlPanelExtension => String.IsNullOrEmpty(controlPanelExtension.Categories) ? [""] : controlPanelExtension.Categories.Split(','))
+      .Distinct()
+      .OrderBy(category => category);
+
+    // create a keyed list of SelectListGroup items for each category.  This is so that we can assign each module in the same category to the same 
+    // SelectListGroup object. 
+    Dictionary<string, SelectListGroup> selectListGroups =
+      controlPanelExtensionCategories.ToDictionary(category => category, category => new SelectListGroup() { Name = category });
+
+    // get a list of modules for each control panel extension.  Control panel extensions can appear in more than one category.
+    Dictionary<string, IOrderedEnumerable<ControlPanelExtensionDefinition>> categories = controlPanelExtensionCategories
+      .ToDictionary
+      (
+        category => category,
+        category =>
+          controlPanelExtensions
+            .Where(module => (module.Categories ?? "").Split(',').Contains(category))
+            .OrderBy(module => module.FriendlyName ?? "")
+      );
+
+    return categories;
+  }
 }

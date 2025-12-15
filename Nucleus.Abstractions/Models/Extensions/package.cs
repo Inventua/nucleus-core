@@ -243,6 +243,9 @@ namespace Nucleus.Abstractions.Models.Extensions
     public string icon;
 
     /// <remarks/>
+    public string categories;
+
+    /// <remarks/>
     [System.Xml.Serialization.XmlAttributeAttribute()]
     public string id;
   }

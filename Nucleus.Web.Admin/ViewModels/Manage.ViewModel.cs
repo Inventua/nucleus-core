@@ -8,5 +8,7 @@ public class Manage
   public string PrimarySiteName { get; set; }
 
   public IEnumerable<ControlPanelExtensionDefinition> Extensions { get; set; }
+  public IEnumerable<KeyValuePair<string, IOrderedEnumerable<ControlPanelExtensionDefinition>>> GroupedExtensions { get; set; }
+
   public ControlPanelExtensionDefinition ControlPanelExtension { get; set; }
 }

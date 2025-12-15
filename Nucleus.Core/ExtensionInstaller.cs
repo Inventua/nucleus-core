@@ -270,7 +270,8 @@ public class ExtensionInstaller : IDisposable
               ExtensionName = controlPanelExtensionDef.extensionName,
               Scope = (ControlPanelExtensionDefinition.ControlPanelExtensionScopes)System.Enum.Parse(typeof(ControlPanelExtensionDefinition.ControlPanelExtensionScopes), controlPanelExtensionDef.scope.ToString(), true),
               EditAction = controlPanelExtensionDef.editAction,
-              Icon = controlPanelExtensionDef.icon
+              Icon = controlPanelExtensionDef.icon,
+              Categories = controlPanelExtensionDef.categories
             };
 
             await this.ExtensionManager.SaveControlPanelExtensionDefinition(extensionDefinition);
@@ -360,7 +361,8 @@ public class ExtensionInstaller : IDisposable
                 ControllerName = controlPanelExtensionDef.controllerName,
                 ExtensionName = controlPanelExtensionDef.extensionName,
                 Scope = (ControlPanelExtensionDefinition.ControlPanelExtensionScopes)System.Enum.Parse(typeof(ControlPanelExtensionDefinition.ControlPanelExtensionScopes), controlPanelExtensionDef.scope.ToString(), true),
-                EditAction = controlPanelExtensionDef.editAction
+                EditAction = controlPanelExtensionDef.editAction,
+                Categories = controlPanelExtensionDef.categories
               };
 
               await this.ExtensionManager.DeleteControlPanelExtensionDefinition(extensionDefinition);
@@ -457,7 +459,8 @@ public class ExtensionInstaller : IDisposable
           ControllerName = controlPanelDef.controllerName,
           ExtensionName = controlPanelDef.extensionName,
           Scope = (ControlPanelExtensionDefinition.ControlPanelExtensionScopes)System.Enum.Parse(typeof(ControlPanelExtensionDefinition.ControlPanelExtensionScopes), controlPanelDef.scope.ToString(), true),
-          EditAction = controlPanelDef.editAction
+          EditAction = controlPanelDef.editAction,
+          Categories = controlPanelDef.categories
         };
 
         this.ExtensionManager.DeleteControlPanelExtensionDefinition(extensionDefinition);

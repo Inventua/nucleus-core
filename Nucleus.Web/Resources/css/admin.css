@@ -443,18 +443,28 @@ body
   display: none;
 }
 
+h3.nucleus-control-panel-category
+{
+  display: block;
+  color: #777;
+  border-bottom: solid 1px #babfc4;
+  font-size: 1.25rem;
+  margin: 0;
+}
+
 .nucleus-control-panel-items
 {
   white-space: initial;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: 1rem;
+  gap: 0.5rem;
   padding-left: 0;
-  margin-top: 1rem;
+  margin: 0.5rem 0;
 }
 
 ul.nucleus-control-panel-items li
 {
+  display: flex;
   font-size: 0.75rem;
   list-style-type: none;
   vertical-align: top;
@@ -463,8 +473,9 @@ ul.nucleus-control-panel-items li
 
 ul.nucleus-control-panel-items button
 {
+  flex: 1;
   min-width: 20rem;
-  min-height: 6rem;
+  min-height: 5rem;
   border-radius: 4px;
   display: flex;
   background-color: transparent;

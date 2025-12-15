@@ -17,6 +17,7 @@
         <extensionName>OAuthServer</extensionName>
         <scope>Site</scope>
         <editAction>Settings</editAction>
+        <categories>Authentication</categories>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />
       <file name="license.md" />

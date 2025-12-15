@@ -28,8 +28,18 @@
 	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Lists", "Lists", "Create and Manage Lists, which can be used by modules or other parts of the system.", "~/Admin/Lists/Index", "L", "&#xe7ef;", "ListsIcon"))
 	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Search Settings", "Search Settings", "Manage search settings.", "~/Admin/SearchSettings/Settings", "R", "&#xe8b6;", "SearchSettingsIcon"))
 	
-	@foreach (var extension in Model.Extensions)
-	{
-    @await Html.PartialAsync("_ManageIcon", new ManageIcon(@extension.FriendlyName, @extension.FriendlyName, @extension.Description, @Url.AreaAction("View", "Manage", "Admin", new { id = extension.Id }), @extension.FriendlyName.Substring(0, 1), extension.Icon, "ExtensionIcon"))
-	}
 </ul>
+
+@foreach (var extensionGroup in Model.GroupedExtensions)
+{
+  @if (!String.IsNullOrEmpty(extensionGroup.Key))
+  {
+    <h3 class="nucleus-control-panel-category">@extensionGroup.Key</h3>
+  }
+  <ul class="nucleus-control-panel-items">
+    @foreach (var extension in extensionGroup.Value)
+    {
+      @await Html.PartialAsync("_ManageIcon", new ManageIcon(@extension.FriendlyName, @extension.FriendlyName, @extension.Description, @Url.AreaAction("View", "Manage", "Admin", new { id = extension.Id }), @extension.FriendlyName.Substring(0, 1), extension.Icon, "ExtensionIcon"))
+    }
+  </ul>
+}

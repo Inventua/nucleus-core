@@ -15,6 +15,7 @@
         <extensionName>ChangeTracker</extensionName>
         <scope>Site</scope>
         <editAction>Index</editAction>
+        <categories>Content</categories>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />
       <!-- 

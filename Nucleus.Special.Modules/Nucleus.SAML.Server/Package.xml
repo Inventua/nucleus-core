@@ -9,7 +9,7 @@
 	</description>
   <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
   <components>
-    <component folderName="SAMLServer" optional="false">
+    <component folderName="SAML Server" optional="false">
       <controlPanelExtensionDefinition id="01CC95F7-20AD-4776-97A9-40B32F6D0968">
         <friendlyName>SAML Server</friendlyName>
         <description>Configure SAML server.</description>
@@ -17,6 +17,7 @@
         <extensionName>SAMLServer</extensionName>
         <scope>Site</scope>
         <editAction>Settings</editAction>
+        <categories>Authentication</categories>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />
       <file name="license.md" />

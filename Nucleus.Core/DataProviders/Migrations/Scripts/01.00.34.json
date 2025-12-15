@@ -1,0 +1,15 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.34",
+  "operations": [    
+    {
+      "addColumn": {
+        "table": "ControlPanelExtensionDefinitions",
+        "name": "Categories",
+        "clrType": "string",
+        "maxLength": 512,
+        "isnullable": true
+      }
+    }
+  ]
+}

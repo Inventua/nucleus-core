@@ -17,6 +17,7 @@
         <extensionName>GoogleAnalytics</extensionName>
         <scope>Site</scope>
         <editAction>Settings</editAction>
+        <categories>Metrics</categories>
         <icon><![CDATA[&#xef3e;]]></icon>
       </controlPanelExtensionDefinition>
       <file name="readme.txt" />

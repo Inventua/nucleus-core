@@ -9,6 +9,15 @@
         "clrType": "Guid",
         "isnullable": true
       }
+    },
+    {
+      "addColumn": {
+        "table": "ControlPanelExtensionDefinitions",
+        "name": "Categories",
+        "clrType": "string",
+        "maxLength": 512,
+        "isnullable": true
+      }
     }
   ]
 }

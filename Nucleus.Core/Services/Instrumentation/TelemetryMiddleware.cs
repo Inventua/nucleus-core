@@ -82,7 +82,7 @@ public class TelemetryMiddleware : IMiddleware
           Microsoft.AspNetCore.Routing.RouteEndpoint endPoint = context.GetEndpoint() as Microsoft.AspNetCore.Routing.RouteEndpoint;
           if (endPoint != null)
           {
-            string routeName = endPoint?.Metadata.OfType<RouteNameMetadata>().SingleOrDefault()?.RouteName;
+            string routeName = endPoint?.Metadata.OfType<RouteNameMetadata>().FirstOrDefault()?.RouteName;
             routeType = routeName switch
             {
               RoutingConstants.ROBOTS_ROUTE_NAME => TelemetryRouteTypes.Robots,

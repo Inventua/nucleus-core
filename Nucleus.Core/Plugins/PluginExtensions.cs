@@ -33,7 +33,7 @@ public static class PluginExtensions
   /// <internal>
   /// This method is intended for use by Nucleus.Web.Startup.
   /// </internal>
-  public static IMvcBuilder AddPlugins(this IMvcBuilder builder, string contentRootPath)
+  public static IMvcBuilder AddNucleusExtensions(this IMvcBuilder builder, string contentRootPath)
   {
     builder.AddExternalControllers();
     builder.AddCompiledRazorViews();

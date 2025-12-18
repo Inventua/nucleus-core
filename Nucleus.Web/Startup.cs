@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -334,7 +333,7 @@ public class Startup
       services.AddScoped<IContainerController, Nucleus.Web.Controllers.ContainerController>();
 
       services.Logger().LogInformation("Adding Plugins");
-      builder.AddPlugins(Environment.ContentRootPath);
+      builder.AddNucleusExtensions(Environment.ContentRootPath);
 
       services.Logger().LogInformation("Adding Converters");
       services.AddConverters();
@@ -349,7 +348,10 @@ public class Startup
           .PersistKeysToFileSystem(new DirectoryInfo(Nucleus.Abstractions.Models.Configuration.FolderOptions.Parse(this.Configuration.GetValue<String>($"{Nucleus.Abstractions.Models.Configuration.FolderOptions.Section}:DataFolder"))));
       }
 
-      services.AddRazorPages();
+      builder.Services.AddRazorPages(options =>
+      {
+        options.RootDirectory = "/" + RoutingConstants.EXTENSIONS_ROUTE_PATH_PREFIX;
+      });
 
       services.AddCoreAuthentication(this.Configuration);
       services.AddCoreAuthorization();
@@ -432,13 +434,12 @@ public class Startup
       app.UseMiddleware<Nucleus.Core.FileSystemProviders.FileIntegrityCheckerMiddleware>();
       app.UseMiddleware<ModuleRoutingMiddleware>();
 
-
       app.UseAuthorization();
       app.UseControlPanel(this.Configuration.GetSection("Nucleus:ControlPanel:Name").Value);
 
       // this makes output caching available to controllers, it does not do anything automatically
       app.UseOutputCache();
-
+      
       app.UseEndpoints(routes =>
       {
         // All routes that don't match a controller/action or other defined endpoint go to the index controller and are

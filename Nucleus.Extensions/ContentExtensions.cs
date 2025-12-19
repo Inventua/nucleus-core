@@ -9,6 +9,8 @@ namespace Nucleus.Extensions;
 /// </summary>
 public static class ContentExtensions
 {
+  private readonly static Ganss.Xss.HtmlSanitizer HtmlSanitizer = BuildHtmlSanitizer();
+
   private readonly static MarkdownPipeline MarkdownPipeline = new Markdig.MarkdownPipelineBuilder()
     .UseAdvancedExtensions()
     .UsePipeTables()
@@ -193,6 +195,58 @@ public static class ContentExtensions
       default:  // "text/plain"
         return content;
     }
+  }
+
+
+  /// <summary>
+  /// Sanitize the Html in content.Value.
+  /// </summary>
+  /// <param name="content"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// If the ContentType of the Content object is not "text/html", this function does nothing and returns the 
+  /// passed-in content object, unchanged.
+  /// </remarks>
+  public static Content SanitizeHtml(this Content content)
+  {
+    if (content.ContentType == "text/html")
+    {
+      content.Value = SanitizeHtml(content.Value);
+    }
+    
+    return content;
+  }
+
+  /// <summary>
+  /// Build an HtmlSanitizer instance with the desired configuration.
+  /// </summary>
+  /// <returns></returns>
+  private static Ganss.Xss.HtmlSanitizer BuildHtmlSanitizer()
+  {
+    Ganss.Xss.HtmlSanitizer sanitizer = new();
+
+    // allow use of the class attribute
+    sanitizer.AllowedAttributes.Add("class");
+    // allow all classes
+    sanitizer.AllowedClasses.Clear();
+    // prevent inline styles
+    sanitizer.AllowedAttributes.Remove("style");
+    // allow mailto urls
+    sanitizer.AllowedSchemes.Add("mailto");
+
+    return sanitizer;
+  }
+
+  /// <summary>
+  /// Sanitize the specified Html string.
+  /// </summary>
+  /// <param name="content"></param>
+  /// <returns></returns>
+  public static string SanitizeHtml(this string content)
+  {
+    if (string.IsNullOrEmpty(content)) return content;
+
+    return HtmlSanitizer.Sanitize(content);
   }
 }
 

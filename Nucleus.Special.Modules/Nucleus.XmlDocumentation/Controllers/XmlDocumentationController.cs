@@ -58,7 +58,8 @@ namespace Nucleus.XmlDocumentation.Controllers
 
 			await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
 
-			await this.ContentManager.Save(this.Context.Module, viewModel.WelcomeMessage);
+      viewModel.WelcomeMessage.SanitizeHtml();
+      await this.ContentManager.Save(this.Context.Module, viewModel.WelcomeMessage);
 
 			this.CacheManager.XmlDocumentationCache().Remove(this.Context.Module.Id);
 

@@ -11,7 +11,6 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Nucleus.Modules.MultiContent.Controllers;
 
@@ -78,6 +77,7 @@ public class MultiContentSettingsController : Controller
   [HttpPost]
   public ActionResult ChangeFormat(ViewModels.Editor viewModel, string format)
   {
+    viewModel.Content.SanitizeHtml();
     viewModel.Content.ConvertTo(format);
     this.ModelState.Clear();
 
@@ -88,6 +88,7 @@ public class MultiContentSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> SaveContent(ViewModels.Editor viewModel)
   {
+    viewModel.Content.SanitizeHtml();
     await this.ContentManager.Save(this.Context.Module, viewModel.Content);
 
     return View("_ContentList", await BuildSettingsViewModel(new ViewModels.Settings()));
@@ -114,6 +115,7 @@ public class MultiContentSettingsController : Controller
 
     content.Value = value;
     content.ContentType = "text/html";
+    content.SanitizeHtml();
 
     content.ConvertTo(originalContentType);
 

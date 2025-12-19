@@ -34,6 +34,7 @@ public class TextHtmlSettingsController : Controller
   [HttpPost]
   public ActionResult ChangeFormat(ViewModels.Settings viewModel, string format)
   {
+    viewModel.Content.SanitizeHtml();
     viewModel.Content.ConvertTo(format);
     this.ModelState.Clear();
 
@@ -55,6 +56,8 @@ public class TextHtmlSettingsController : Controller
 
     // Text/Html only ever has one item
     viewModel.Content.SortOrder = 10;
+    viewModel.Content.SanitizeHtml();
+
     await this.ContentManager.Save(this.Context.Module, viewModel.Content);
 
     return Ok();

@@ -43,6 +43,7 @@ namespace Nucleus.Modules.AcceptTerms.Controllers
       viewModel.SetSettings(this.Context.Module, this.HttpContext.Request.GetUserTimeZone());
       await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
 
+      viewModel.AgreementBody.SanitizeHtml();
       await this.ContentManager.Save(this.Context.Module, viewModel.AgreementBody);
 
       return Ok();

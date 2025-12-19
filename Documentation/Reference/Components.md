@@ -22,6 +22,8 @@ This document was updated to include references which are part of Nucleus versio
 | [SkiaSharp](https://github.com/mono/SkiaSharp)  |	SkiaSharp is a cross-platform 2D graphics API for .NET platforms. |	[MIT](https://github.com/mono/SkiaSharp/blob/main/LICENSE.md) |
 | [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json)  |	Popular high-performance JSON framework for .NET. |	[MIT](https://github.com/JamesNK/Newtonsoft.Json/blob/master/LICENSE.md) |
 | [OpenTelemetry](https://opentelemetry.io/) |OpenTelemetry is a vendor-neutral open source observability framework for instrumenting, generating, collecting, and exporting telemetry data. | [Apache2.0](https://github.com/open-telemetry/opentelemetry-dotnet/blob/main/LICENSE.TXT) |
+| [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer)  |	HtmlSanitizer is a .NET library for cleaning HTML fragments and documents from constructs that can lead to XSS attacks. |	[MIT](https://github.com/mganss/HtmlSanitizer?tab=MIT-1-ov-file#readme) |
+| [AngleSharp](https://github.com/AngleSharp/AngleSharp)  |	AngleSharp is a .NET library that gives you the ability to parse angle bracket based hyper-texts like HTML, SVG, and MathML. Used by HtmlSanitizer. |	[MIT](https://github.com/AngleSharp/AngleSharp?tab=MIT-1-ov-file#readme) |
 
 <br/>  
 
@@ -40,6 +42,8 @@ This document was updated to include references which are part of Nucleus versio
 |----------------------------------|--------------------------------------------------------------------------------------|
 | [Azure Blob Storage](https://learn.microsoft.com/en-au/azure/storage/blobs/storage-blobs-overview) | Azure Storage Blobs client library for .NET. |	[MIT](https://licenses.nuget.org/MIT) |
 | [AWS SDK](https://github.com/aws/aws-sdk-net/) | Amazon Web Services SDK, used by the Amazon S3 file system provider. |	[Apache 2.0](https://aws.amazon.com/apache-2-0/) |
+| [Google Cloud Libraries for .NET](https://github.com/googleapis/google-cloud-dotnet) | Client Libraries for Google services. |	[Apache 2.0](https://github.com/googleapis/google-cloud-dotnet?tab=Apache-2.0-1-ov-file#readme) |
+| [Microsoft Graph SDK](https://github.com/microsoftgraph/msgraph-sdk-dotnet) | The Microsoft Graph SDK is used to build apps that access, analyze, and augment data from Microsoft 365. | [MIT](https://github.com/microsoftgraph/msgraph-sdk-dotnet?tab=License-1-ov-file#readme) |
 
 <br/>  
 
@@ -101,11 +105,11 @@ This document was updated to include references which are part of Nucleus versio
 
 <br/>
 
-## Material Icons
+## Material Symbols
 {.table-0-75-0}
 |                                  |                                                             | License                         |
 |----------------------------------|--------------------------------------------------------------------------------------|
-| [Google Material Icons](https://developers.google.com/fonts/docs/material_icons) | Material Icons font.	| [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0.txt) |	
+| [Google Material Symbols](https://developers.google.com/fonts/docs/material_symbols) | Material Symbols font.	| [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |	
 
 <br/>
 

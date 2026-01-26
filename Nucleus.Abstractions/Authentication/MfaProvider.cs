@@ -129,8 +129,9 @@ public abstract class MfaProvider
   /// <param name="site"></param>
   /// <param name="user"></param>
   /// <param name="userMfaProviderConfiguration"></param>
+  /// <param name="requestArgs"
   /// <returns></returns>
-  public abstract Task<String> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration, Dictionary<string, string> requestArgs);
+  public abstract Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration, Dictionary<string, string> requestArgs);
 
   /// <summary>
   /// Verifies the challenge response (often one-time password).

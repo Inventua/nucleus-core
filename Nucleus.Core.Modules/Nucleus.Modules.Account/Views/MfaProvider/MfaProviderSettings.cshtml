@@ -1,0 +1,49 @@
+﻿@model Nucleus.Modules.Account.MfaProviders.ViewModels.Settings
+@using Nucleus.Modules.Account.MfaProviders.Models
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
+@Html.AddStyle("~!/settings.css")
+<h1 class="nucleus-modal-caption">Setup</h1>
+@using (Html.BeginNucleusForm("Settings", "MfaProvider", "Account", FormMethod.Post, new { @enctype = "multipart/form-data", @class = "d-flex flex-column authenticator-app-settings" }))
+{
+  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Enable Multifactor Authentication?" rendermode="LabelLast" class="inner-inline EnableMfa" helptext="Enable Multifactor Authentication to add extra security to your login.">
+        @Html.CheckBoxFor(model => model.ProviderSettings.MfaEnabled, new { @class = "ToggleSwitch" })
+      </SettingsControl>
+      <SettingsControl caption="Enforce Multifactor Authentication?" rendermode="LabelLast" class="inner-inline EnforceMfa" helptext="Enforce Multifactor Authentication.">
+        @Html.CheckBoxFor(model => model.ProviderSettings.MfaEnforced, new { @class = "ToggleSwitch" })
+      </SettingsControl>
+    </div>
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Provider" helptext="Select multi-factor authentication provider.">
+        @Html.DropDownListFor(model => model.MfaProviderTypeName, new SelectList(Model.AvailableMfaProviders, "TypeName", "Name"), new { @data_autopostbackevent = "change" })
+      </SettingsControl>
+    </div>
+    <div class="nucleus-flex-fields">
+      <SettingsControl caption="Encryption Algorithm" helptext="Select the encryption algorithm.">
+        @Html.DropDownListFor(model => model.ProviderSettings.EncryptionAlgorithm, Html.GetEnumSelectList<MfaProviderSettings.EncryptionAlgorithms>())
+      </SettingsControl>
+      <SettingsControl caption="Previous Time Step Delay" helptext="Select the number of previous time steps to allow when verifying a one-time password.">
+        @Html.TextBoxFor(model => model.ProviderSettings.PreviousTimeStepDelay, new { @size = "1", @type = "number", @inputmode = "numeric", @min = 0, @max = "3" })
+      </SettingsControl>
+      <SettingsControl caption="Future Time Step Delay" helptext="Select the number of future time steps to allow when verifying a one-time password.">
+        @Html.TextBoxFor(model => model.ProviderSettings.FutureTimeStepDelay, new { @size = "1", @type = "number", @inputmode = "numeric", @min = 0, @max = "3" })
+      </SettingsControl>
+    </div>
+    @{
+      ViewDataDictionary providerSettings = new ViewDataDictionary(ViewData);
+      providerSettings.TemplateInfo.HtmlFieldPrefix = Html.NameFor(model => model.ProviderSettings);
+    }
+    @if (Model.MfaProvider != null)
+    {
+      @await Html.PartialAsync(Model.ProviderSettings.SiteSettingsView(), Model.ProviderSettings, providerSettings)
+      
+    }
+  </fieldset>
+  <div class="nucleus-form-buttonrow">
+    <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveSettings", "MfaProvider", "Account")">Save Settings</button>
+  </div>
+}

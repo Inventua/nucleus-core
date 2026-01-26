@@ -9,6 +9,7 @@ using Nucleus.Abstractions.Authentication;
 using Nucleus.Modules.Account.MfaProviders;
 using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp;
 using Nucleus.Modules.Account.MfaProviders.Email;
+using Nucleus.Modules.Account.MfaProviders.Models;
 
 [assembly: HostingStartup(typeof(Nucleus.Modules.Account.Startup))]
 

@@ -46,13 +46,16 @@
 
   <ItemGroup>
     <Content Include="license.txt" />
-    <Content Include="MfaProviders\AuthenticatorApp\Views\_Settings.cshtml" />
+    <Content Include="MfaProviders\AuthenticatorApp\Views\Reset.cshtml" />
+    <Content Include="Views\MfaProvider\MfaProviderSettings.cshtml" />
+    <Content Include="MfaProviders\AuthenticatorApp\Views\_UserSettings.cshtml" />
     <Content Include="MfaProviders\AuthenticatorApp\Views\Settings.cshtml" />
     <Content Include="MfaProviders\AuthenticatorApp\Views\Challenge.cshtml" />
     <Content Include="MfaProviders\Email\Views\Challenge.cshtml" />
     <Content Include="MfaProviders\Email\Views\Settings.cshtml" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
+    <Content Include="Views\MfaProvider\_AuthenticatorAppSettings.cshtml" />
     <Content Include="Views\_VerifyOtp.cshtml" />
     <EmbeddedResource Include="MfaProviders\AuthenticatorApp\Views\settings.css" />
     <EmbeddedResource Include="MfaProviders\Email\Views\settings.css" />
@@ -73,18 +76,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.6-alpha-3" />
-    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.6-alpha-3" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.6-alpha-3" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.6-alpha-12" />
+    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.6-alpha-12" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.6-alpha-12" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="9.0.1" />
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />
     <PackageReference Include="Net.Codecrete.QrCodeGenerator" Version="2.0.7" />
     <PackageReference Include="Otp.NET" Version="1.4.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="MfaProviders\Models\" />
   </ItemGroup>
 
   <ItemGroup>

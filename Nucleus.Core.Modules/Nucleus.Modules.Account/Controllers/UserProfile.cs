@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Authentication;
+using Nucleus.Abstractions.Mail;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
@@ -28,9 +29,11 @@ public class UserProfileController : Controller
   private IListManager ListManager { get; }
   private ISiteManager SiteManager { get; }
   private IEnumerable<MfaProvider> MfaProviders { get; }
+  private IMailClientFactory MailClientFactory { get; }
+  private IMailTemplateManager MailTemplateManager { get; }
 
 
-  public UserProfileController(Context context, IEnumerable<MfaProvider> mfaProviders, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, ILogger<LoginController> Logger)
+  public UserProfileController(Context context, IEnumerable<MfaProvider> mfaProviders, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, ILogger<LoginController> Logger)
   {
     this.Context = context;
     this.MfaProviders = mfaProviders;
@@ -39,6 +42,8 @@ public class UserProfileController : Controller
     this.PageManager = pageManager;
     this.ListManager = listManager;
     this.SiteManager = siteManager;
+    this.MailClientFactory = mailClientFactory;
+    this.MailTemplateManager = mailTemplateManager;
     this.Logger = Logger;
   }
 
@@ -110,13 +115,13 @@ public class UserProfileController : Controller
 
     UserMfaProviderConfiguration config = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
 
-    await this.UserManager.SaveUserMfaConfiguration(loginUser, config);
+    //await this.UserManager.SaveUserMfaConfiguration(loginUser, config);
 
     return await mfaProvider.BeginAddConfiguration(this, this.Context.Site, loginUser, config);
   }
 
   [HttpPost]
-  public async Task<ActionResult> ConfirmUserMfaProviderConfiguration([FromForm] string returnUrl, Guid id)
+  public async Task<ActionResult> EditMfaProviderConfiguration([FromForm] string returnUrl, Guid id)
   {
     User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
 
@@ -133,8 +138,9 @@ public class UserProfileController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> SaveMfaSettings([FromForm] Guid mfaConfigurationId, [FromForm] string oneTimePassword, [FromForm] string returnUrl)
+  public async Task<ActionResult> ProcessRequest(ViewModels.UserProfile viewModel, [FromForm] Guid mfaConfigurationId) //, [FromForm(Name = nameof(ViewModels.UserProfile. ))] Dictionary<string, string> settings)
   {
+    string emailAddress = "";
     User loginUser = await this.UserManager.Get(User.GetUserId());
     if (loginUser == null)
     {
@@ -150,20 +156,95 @@ public class UserProfileController : Controller
     {
       MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
 
-      if (await mfaProvider.VerifyResponse(oneTimePassword, mfaConfiguration))
+      if (mfaConfiguration.ProviderTypeName == "Nucleus.Modules.Account.MfaProviders.Email.EmailMfaProvider")
       {
-        mfaConfiguration.Verified = true;
-        await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
-
-        //View("UserProfile", await BuildUserProfileViewModel(returnUrl));
-        return Ok();
+        emailAddress = Request.Form["EmailAddress"];
       }
       else
       {
-        ModelState.AddModelError("OneTimePassword", "Invalid one time password");
-        return BadRequest(ModelState);
+        emailAddress = loginUser.Profile.Where(profile => profile.UserProfileProperty.TypeUri == System.Security.Claims.ClaimTypes.Email).FirstOrDefault().Value;
       }
+
+        //Dictionary<string, string> args = new()
+        //{
+        //  { "email", emailAddress }
+        //};
+
+        //return await mfaProvider.ProcessRequest(this, this.Context.Site, loginUser, mfaConfiguration, args);
+      string responseCode = await mfaProvider.GetResponse(this.Context.Site, mfaConfiguration);
+
+      using (IMailClient client = this.MailClientFactory.Create(this.Context.Site))
+      {
+        try
+        {
+          client.Site = this.Context.Site;
+          await client.Send(new Abstractions.Models.Mail.MailTemplate()
+          {
+            Subject = $"Your multi-factor sign in code to {this.Context.Site.Name} ",
+            Body = $"Your sign in code is \n\n" +
+            $"  {responseCode} \n\n" +
+            $"{User.Identity.Name}, use this code to complete your sign in.  If this wasn't you, please change your password."
+          },
+            new object(),
+            emailAddress);
+
+          //this.Logger.LogInformation("Test email sent to {EmailAddress}", viewModel.MailSettings.SendTestTo);
+        }
+        catch (Exception ex)
+        {
+          this.Logger.LogError(ex, "Error sending multi-factor authentication email.");
+          return BadRequest(ex.Message);
+        }
+      }
+
+      return Json(new { Title = "Test Email Settings", Message = $"A test email was sent successfully to '{emailAddress}'.", Icon = "alert" });
+
     }
+
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> SaveMfaSettings([FromForm] Guid mfaConfigurationId, [FromForm] string mfaProviderTypeName, [FromForm] string returnUrl) //[FromForm] string oneTimePassword,
+  {
+    User loginUser = await this.UserManager.Get(User.GetUserId());
+    if (loginUser == null)
+    {
+      return BadRequest();
+    }
+
+    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+    MfaProvider mfaProvider = this.GetMfaProvider(mfaProviderTypeName);
+    if (mfaConfiguration == null)
+    {
+      mfaConfiguration = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
+    }
+
+    Dictionary<string, string> args = new();
+    foreach (KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues> formData in Request.Form)
+    {
+      args.Add(formData.Key, formData.Value);
+    }
+
+    await mfaProvider.ProcessRequest(this, this.Context.Site, loginUser, mfaConfiguration, args);
+      
+    await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+
+    return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+    //return Ok();
+    //if (await mfaProvider.VerifyResponse(this.Context.Site, oneTimePassword, mfaConfiguration))
+    //{
+    //  mfaConfiguration.Verified = true;
+    //  await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+
+    //  //View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+    //  return Ok();
+    //}
+    //else
+    //{
+    //  ModelState.AddModelError("OneTimePassword", "Invalid one time password");
+    //  return BadRequest(ModelState);
+    //}
+    //}
   }
 
   [HttpPost]
@@ -192,7 +273,7 @@ public class UserProfileController : Controller
 
       await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
-      return await mfaProvider.BeginResetConfiguration(this, this.Context.Site, loginUser, mfaConfiguration); 
+      return await mfaProvider.BeginResetConfiguration(this, this.Context.Site, loginUser, mfaConfiguration);
     }
   }
 
@@ -224,8 +305,25 @@ public class UserProfileController : Controller
   private MfaProvider GetMfaProvider(string providerTypeName)
   {
     return this.MfaProviders
-      .Where(provider => provider.GetType().ShortTypeName().Equals(providerTypeName))
+      .Where(provider => provider.GetType().FullName.Equals(providerTypeName))
       .FirstOrDefault();
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> Verify(ViewModels.UserProfile viewModel, [FromForm] Guid mfaConfigurationId, [FromForm] string oneTimePassword, [FromForm] string returnUrl)
+  {
+    User loginUser = await this.UserManager.Get(User.GetUserId());
+    if (loginUser == null)
+    {
+      return BadRequest();
+    }
+
+    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+
+    MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+
+    // debug why verify is not working.
+    return await mfaProvider.VerifyResponse(this, this.Context.Site, oneTimePassword, mfaConfiguration);
   }
 
   private void Validate(ViewModels.UserProfile viewModel)
@@ -318,31 +416,34 @@ public class UserProfileController : Controller
       ReturnUrl = returnUrl
     };
 
-    if (viewModel.User.Profile.Where(propertyValue => propertyValue.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List).Any())
+    if (viewModel.User != null)
     {
-      // Populate all lists.
-      foreach (UserProfileValue item in viewModel.User.Profile.Where(value => value.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List))
+      if (viewModel.User.Profile.Where(propertyValue => propertyValue.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List).Any())
       {
-        if (item.UserProfileProperty.ValuesListId != null)
+        // Populate all lists.
+        foreach (UserProfileValue item in viewModel.User.Profile.Where(value => value.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List))
         {
-          var list = await this.ListManager.Get(item.UserProfileProperty.ValuesListId.Value);
-          if (list != null)
+          if (item.UserProfileProperty.ValuesListId != null)
           {
-            viewModel.ValuesList.TryAdd(item.UserProfileProperty.Id, list);
+            var list = await this.ListManager.Get(item.UserProfileProperty.ValuesListId.Value);
+            if (list != null)
+            {
+              viewModel.ValuesList.TryAdd(item.UserProfileProperty.Id, list);
+            }
           }
         }
       }
-    }
 
-    foreach (MfaProvider provider in this.MfaProviders)
-    {
-      // TODO! set conditions where it's enabled by admin. Get the list of available mfa providers.
-      viewModel.AvailableMfaProviders.Add(new(provider));
-    }
+      foreach (MfaProvider provider in this.MfaProviders)
+      {
+        // TODO! set conditions where it's enabled by admin. Get the list of available mfa providers.
+        viewModel.AvailableMfaProviders.Add(new(provider));
+      }
 
-    foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(viewModel.User)))
-    {
-      viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
+      foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(viewModel.User)))
+      {
+        viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
+      }
     }
 
     return viewModel;

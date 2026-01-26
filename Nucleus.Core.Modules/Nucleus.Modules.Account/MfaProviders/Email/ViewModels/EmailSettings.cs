@@ -3,16 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Nucleus.Modules.Account.MfaProviders.ViewModels;
 
 namespace Nucleus.Modules.Account.MfaProviders.Email.ViewModels;
 
-public class EmailSettings
+public class EmailSettings : MfaProviders.ViewModels.Settings
 {
-  public Guid MfaProviderId { get; set; }
+  public Guid MfaConfigurationId { get; set; }
 
   public string Name { get; set; }
+
+  public string EmailAddress { get; set; }
+
+  public Boolean UseAccountEmailAddress { get; set; }
 
   public string ReturnUrl { get; set; }
 
   public string OneTimePassword { get; set; }
+
+  public string VerificationStatusMessage { get; set; }
 }

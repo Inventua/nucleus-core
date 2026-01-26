@@ -62,7 +62,7 @@
 
 ////  private MfaProvider GetMfaProvider()
 ////  {
-////    return this.MfaProviders.Where(provider => provider.GetType().ShortTypeName().Equals(typeof(MfaProviders.AuthenticatorApp.AuthenticatorAppMfaProvider).FullName)).FirstOrDefault();
+////    return this.MfaProviders.Where(provider => provider.GetType().FullName.Equals(typeof(MfaProviders.AuthenticatorApp.AuthenticatorAppMfaProvider).FullName)).FirstOrDefault();
 ////  }
 
 ////  private async Task SaveUserMfaProviderConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)

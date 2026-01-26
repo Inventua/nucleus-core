@@ -90,8 +90,9 @@
                   </td>
                   <td>@(activeProvider.Configuration.Verified ? "Yes" : "No")</td>
                   <td class="text-end">
+                    <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("EditMfaProviderConfiguration", "UserProfile", "Account", new { id = activeProvider.Configuration.Id })">Edit</button>
                     <button type="submit" class="btn btn-danger btn-sm" data-confirm="This will remove the '@(activeProvider.Configuration.Name)' multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "UserProfile", "Account", new { mfaConfigurationId = activeProvider.Configuration.Id, returnUrl = Model.ReturnUrl, refresh = true })">Remove</button>
-                    @if (activeProvider.Configuration.Verified)
+ @*                    @if (activeProvider.Configuration.Verified)
                     {
                       <button type="submit" class="btn btn-secondary btn-sm" formaction="@Url.NucleusAction("ResetMfaConfiguration", "UserProfile", "Account", new { provider = activeProvider.Configuration.ProviderTypeName })">Reset</button>
                     }
@@ -99,7 +100,7 @@
                     {
                       <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("ConfirmUserMfaProviderConfiguration", "UserProfile", "Account", new { id = activeProvider.Configuration.Id })">Verify</button>
                     }
-                  </td>
+ *@                  </td>
                 </tr>
               }
             </tbody>

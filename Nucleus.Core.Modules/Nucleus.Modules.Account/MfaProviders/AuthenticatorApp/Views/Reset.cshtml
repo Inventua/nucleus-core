@@ -1,0 +1,21 @@
+﻿@model Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels.AuthenticatorAppUserSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
+@Html.AddStyle("~!/settings.css")
+<h1 class="nucleus-modal-caption">Authenticator App Setup</h1>
+@using (Html.BeginNucleusForm("SaveSettings", "AuthenticatorApp", FormMethod.Post, new { @class = "d-flex flex-column authenticator-app-settings", data_target = "form.parent()" }))
+{
+    @await Html.PartialAsync("_Settings.cshtml", Model)
+
+    <div class="account-buttons-wrapper">
+      <div class="mt-2 account-main-buttons">
+        <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveMfaSettings", "UserProfile", "Account")" data-target="form.parent()">Confirm</button>
+
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Finish Later</button>
+
+        @* <button type="submit" class="btn btn-secondary" data-confirm="This will remove the multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "UserProfile", "Account", new { mfaConfigurationId = Model.MfaConfigurationId, returnUrl = Model.ReturnUrl, refresh = false })">Cancel</button> *@
+      </div>
+    </div>
+}

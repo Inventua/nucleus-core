@@ -54,7 +54,7 @@ public class UserProfile : IUserProfileViewModel
   {
     public AvailableMfaProvider(MfaProvider provider)
     {
-      this.ProviderTypeName = provider.GetType().ShortTypeName();
+      this.ProviderTypeName = provider.GetType().FullName;
 
       System.ComponentModel.DisplayNameAttribute nameAttribute = provider
         .GetType()

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels;
 
-public class AuthenticatorAppSettings
+public class AuthenticatorAppUserSettings : MfaProviders.ViewModels.Settings
 {
   public Guid MfaConfigurationId { get; set; }
 
@@ -17,5 +17,7 @@ public class AuthenticatorAppSettings
   public string QrCodeAsSvg { get; set; }
 
   public string OneTimePassword { get; set; }
+
+  public string VerificationStatusMessage { get; set; }
 
 }

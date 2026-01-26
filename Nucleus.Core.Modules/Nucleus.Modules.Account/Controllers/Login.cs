@@ -252,16 +252,28 @@ public class LoginController : Controller
 
           if (!Url.IsLocalUrl(viewModel.ReturnUrl)) viewModel.ReturnUrl = "";
 
-          //this.Context.Site.MultifactorAuthenticationOption = Site.MultifactorAuthenticationOptions.Allow;
-          ////if (this.Context.Site.MultifactorAuthenticationOption == Site.MultifactorAuthenticationOptions.Allow && String.IsNullOrEmpty(loginUser.Secrets.EncryptedTotpSecretKey) && !loginUser.IsSystemAdministrator)
-          ////{
-          ////  UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
+          this.Context.Site.MultifactorAuthenticationOption = Site.MultifactorAuthenticationOptions.Allow;
+          if (this.Context.Site.MultifactorAuthenticationOption == Site.MultifactorAuthenticationOptions.Allow && !loginUser.IsSystemAdministrator)
+          {
+            UserMfaProviderConfiguration userProviderConfiguration = await this.GetUserMfaProviderConfiguration(loginUser);
 
-          ////  await this.SessionManager.Save(otpSession);
+            // for testing purposes, to disable MFA, uncomment the following line
+            userProviderConfiguration = null;
 
-          ////  MfaProvider provider = GetMfaProvider(loginUser);
-          ////  return await provider.BeginChallenge(this, viewModel.ReturnUrl, otpSession.Id);
-          ////}
+            if (userProviderConfiguration != null)
+            {
+              // display challenge
+              UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
+
+              await this.SessionManager.Save(otpSession);
+
+              MfaProvider mfaProvider = this.MfaProviders
+                .Where(provider => provider.GetType().FullName.Equals(userProviderConfiguration.ProviderTypeName))
+                .FirstOrDefault();
+
+              return await mfaProvider.BeginChallenge(this, this.Context.Site, viewModel.ReturnUrl, otpSession.Id);
+            }
+          }
 
           UserSession session = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
           await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
@@ -273,18 +285,35 @@ public class LoginController : Controller
     }
   }
 
-  private MfaProvider GetMfaProvider(User loginUser)
+  [HttpPost]
+  public async Task<ActionResult> ConfirmChallenge(ViewModels.Login viewModel)
   {
-    // TODO! Get the MFA provider based on the user's settings, if any.
-    //IMfaProvider mfaProvider = this.MfaProviders.FirstOrDefault(provider => provider.GetType().Name.Equals(loginUser.Secrets.MfaProviderTypeName, StringComparison.OrdinalIgnoreCase));
-    //if (mfaProvider == null)
-    //{
-    //  // default to the first provider
-    //  mfaProvider = this.MfaProviders.FirstOrDefault();
-    //}
-    //return mfaProvider;
-    return this.MfaProviders.FirstOrDefault();
+    User loginUser;
+    viewModel.ReadSettings(this.Context.Module);
+
+    loginUser = await this.UserManager.Get(this.Context.Site, viewModel.Username);
+
+    UserSession session = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
+    await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
+
+    string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
+    return ControllerContext.HttpContext.NucleusRedirect(location);
   }
+
+  private async Task<UserMfaProviderConfiguration> GetUserMfaProviderConfiguration(User loginUser)
+  {
+    foreach(MfaProvider mfaProvider in this.MfaProviders)
+    {
+      UserMfaProviderConfiguration mfaProviderConfiguration = await this.UserManager.GetVerifiedUserMfaConfigurationByProviderTypeName(loginUser, mfaProvider.GetType().FullName);
+      if (mfaProviderConfiguration != null)
+      {
+        return mfaProviderConfiguration;
+      }
+    }
+
+    return null;
+  }
+
 
   [HttpPost]
   public async Task<ActionResult> ResendVerificationCode(ViewModels.Login viewModel)

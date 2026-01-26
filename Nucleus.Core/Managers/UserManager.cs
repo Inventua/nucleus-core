@@ -689,6 +689,20 @@ public class UserManager : IUserManager
   }
 
   /// <summary>
+  /// Retrieve the verified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
+  /// </summary>
+  /// <param name="user"></param>
+  /// <param name="providerTypeName"></param>
+  /// <returns></returns>
+  public async Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  {
+    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
+    {
+      return await provider.GetVerifiedUserMfaConfigurationByProviderTypeName(user, providerTypeName);
+    }
+  }
+
+  /// <summary>
   /// Save the specified <see cref="UserMfaProviderConfiguration"/>.
   /// </summary>
   /// <param name="user"></param>

@@ -2941,6 +2941,17 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
+  public async Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  {
+    return await this.Context.UserMfaProviderConfigurations
+      .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName && config.Verified)
+      .Include(config => config.Settings)
+      .AsNoTracking()
+      .AsSplitQuery()
+      .FirstOrDefaultAsync();
+  }
+
+
   public async Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     Boolean isNew = !await this.Context.UserMfaProviderConfigurations

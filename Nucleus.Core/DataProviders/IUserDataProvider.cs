@@ -60,6 +60,8 @@ namespace Nucleus.Core.DataProviders
 
     abstract Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName);
 
+    abstract Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName);
+
     abstract Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
 
     abstract Task DeleteUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration);

@@ -9,13 +9,28 @@ namespace Nucleus.Abstractions.Authentication;
 /// <summary>
 /// Base class for multi-factor authentication (MFA) providers.
 /// </summary>
-public abstract class MfaProvider 
+public abstract class MfaProvider
 {
   /// <summary>
   /// Keys for user MFA configuration settings.
   /// </summary>
   public static class MfaProviderSettingKeys
   {
+    /// <summary>
+    /// Selected MFA provider typename.
+    /// </summary>
+    public const string MFA_SETTING_MFAPROVIDER_TYPENAME = "mfasetting:mfaprovider";
+
+    /// <summary>
+    /// Flag used to indicate that MFA is enabled for the site.
+    /// </summary>
+    public const string MFA_SETTING_ENABLED = "mfasetting:enabled";
+
+    /// <summary>
+    /// Flag used to indicate that MFA is enabled for the site.
+    /// </summary>
+    public const string MFA_SETTING_ENFORCED = "mfasetting:enforced";
+
     /// <summary>
     /// Encrypted secret key
     /// </summary>
@@ -35,6 +50,16 @@ public abstract class MfaProvider
     /// Time period (in seconds) that a one-time password is valid.
     /// </summary>
     public const string MFA_SETTING_PERIOD = "mfasetting:period";
+
+    /// <summary>
+    /// Number of previous time steps to allow when verifying a one-time password.
+    /// </summary>
+    public const string MFA_SETTING_PREVIOUS_TIMESTEP_DELAY = "mfasetting:previous-timestep-delay";
+
+    /// <summary>
+    /// Number of future time steps to allow when verifying a one-time password.
+    /// </summary>
+    public const string MFA_SETTING_FUTURE_TIMESTEP_DELAY = "mfasetting:future-timestep-delay";
   }
 
 
@@ -76,22 +101,67 @@ public abstract class MfaProvider
   /// <returns></returns>
   public abstract Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
 
+  ///// <summary>
+  ///// Completes the process for the specified MFA provider configuration.
+  ///// </summary>
+  ///// <param name="controller"></param>
+  ///// <param name="site"></param>
+  ///// <param name="user"></param>
+  ///// <param name="userMfaProviderConfiguration"></param>
+  ///// <returns></returns>
+  //public abstract Task<ActionResult> CompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
   /// <summary>
   /// Begins the challenge process for the MFA provider (often by displaying a challenge user interface), 
   /// typically used to verify a user's identity.
   /// </summary>
   /// <param name="controller"></param>
+  /// <param name="site"></param>
   /// <param name="returnUrl"></param>
   /// <param name="sessionId"></param>
   /// <returns></returns>
-  public abstract Task<ActionResult> BeginChallenge(Controller controller, string returnUrl, Guid sessionId);
+  public abstract Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId);
+
+  /// <summary>
+  /// Completes the process for the specified MFA provider configuration.
+  /// </summary>
+  /// <param name="controller"></param>
+  /// <param name="site"></param>
+  /// <param name="user"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
+  /// <returns></returns>
+  public abstract Task<String> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration, Dictionary<string, string> requestArgs);
 
   /// <summary>
   /// Verifies the challenge response (often one-time password).
   /// </summary>
+  /// <param name="site"></param>
   /// <param name="response"></param>
   /// <param name="userMfaProviderConfiguration"></param>
   /// <returns></returns>
-  public abstract Task<bool> VerifyResponse(string response, UserMfaProviderConfiguration userMfaProviderConfiguration);
+  public abstract Task<bool> VerifyResponse(Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration);
 
+  /// <summary>
+  /// Verifies the challenge response (often one-time password).
+  /// </summary>
+  /// <param name="controller"></param>
+  /// <param name="site"></param>
+  /// <param name="response"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
+  /// <returns></returns>
+  public abstract Task<ActionResult> VerifyResponse(Controller controller, Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+  /// <summary>
+  /// Generates the challenge response (often one-time password).
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
+  /// <returns></returns>
+  public abstract Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+  /////// <summary>
+  /////// Returns the name of the view used to display provider-specific settings for site management.
+  /////// </summary>
+  /////// <returns></returns>
+  ////public abstract string SiteSettingsView();
 }

@@ -264,6 +264,14 @@ namespace Nucleus.Abstractions.Managers
     public Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName);
 
     /// <summary>
+    /// Retrieve the verified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/> by provider name.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <param name="providerTypeName"></param>
+    /// <returns></returns>
+    public Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName);
+
+    /// <summary>
     /// Save the specified <see cref="UserMfaProviderConfiguration"/>.
     /// </summary>
     /// <param name="user"></param>

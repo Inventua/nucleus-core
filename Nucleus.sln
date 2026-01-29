@@ -267,6 +267,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.SharePoi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.GoogleStorageCloudFileSystemProvider", "Nucleus.Core.Modules\Nucleus.Extensions.GoogleStorageCloudFileSystemProvider\Nucleus.Extensions.GoogleStorageCloudFileSystemProvider.csproj", "{543BEB52-9F9E-4311-8902-54ECA90B6261}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "White Papers", "White Papers", "{C9AEAF31-8A9C-4C5B-AB26-5E3D2FDB4B9B}"
+	ProjectSection(SolutionItems) = preProject
+		Documentation\White Papers\Security-Features.md = Documentation\White Papers\Security-Features.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -589,6 +594,7 @@ Global
 		{1F6ADFA5-AF12-452D-D67B-466A8705FFF7} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{6304DB35-FF61-47E2-84CF-45848684273E} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
 		{543BEB52-9F9E-4311-8902-54ECA90B6261} = {B2A29AB0-1E90-4829-ADB4-7C343C0A41B8}
+		{C9AEAF31-8A9C-4C5B-AB26-5E3D2FDB4B9B} = {800D8125-BD40-410A-B1E9-C1E62224DC03}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D84CD364-9C8E-400E-84AA-45562061ED44}

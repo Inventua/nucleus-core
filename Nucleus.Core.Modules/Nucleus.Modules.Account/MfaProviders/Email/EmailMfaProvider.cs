@@ -22,14 +22,18 @@ public class EmailMfaProvider : MfaProvider
 
   //private const string MAIL_TEMPLATE_NAME = "MfaEmailVerification";
 
-  //private IMailTemplateManager MailTemplateManager { get; }
-  //private IMailClientFactory MailClientFactory { get; }
+  private IMailTemplateManager MailTemplateManager { get; }
+  private IMailClientFactory MailClientFactory { get; }
+  private IUserManager UserManager { get; }
+  private ISessionManager SessionManager { get; }
 
-  //public EmailMfaProvider(Context context, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory)
-  //{
-  //  this.MailTemplateManager = mailTemplateManager;
-  //  this.MailClientFactory = mailClientFactory;
-  //}
+  public EmailMfaProvider(Context context, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IUserManager userManager, ISessionManager sessionManager)
+  {
+    this.MailTemplateManager = mailTemplateManager;
+    this.MailClientFactory = mailClientFactory;
+    this.UserManager = userManager;
+    this.SessionManager = sessionManager;
+  }
 
 
   public override Task<UserMfaProviderConfiguration> CreateConfiguration(Site site, User user)
@@ -93,12 +97,12 @@ public class EmailMfaProvider : MfaProvider
     return (Task<ActionResult>)Task.CompletedTask;
   }
 
-  public override Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId)
+  public override async Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     // Send OTP code to email
+    await this.SendMail(site, userMfaProviderConfiguration, sessionId);
 
-
-    return Task.FromResult<ActionResult>
+    return await Task.FromResult<ActionResult>
     (
       controller.View("~/Extensions/Account/MfaProviders/Email/Views/Challenge.cshtml",
         new ViewModels.EmailChallenge
@@ -274,6 +278,43 @@ public class EmailMfaProvider : MfaProvider
     userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, futureTimeStepDelay));
 
     return userMfaProviderConfiguration;
+  }
+
+  private async Task SendMail(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration, Guid sessionId)
+  {
+    UserSession session = await this.SessionManager.Get(sessionId);
+    if (session != null)
+    {
+      User user = await this.UserManager.Get(session.UserId);
+      
+      string emailAddress = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, "EmailAddress");
+      string responseCode = await this.GetResponse(site, userMfaProviderConfiguration);
+
+      using (IMailClient client = this.MailClientFactory.Create(site))
+      {
+        try
+        {
+          client.Site = site;
+          await client.Send(new Abstractions.Models.Mail.MailTemplate()
+          {
+            Subject = $"Your multi-factor sign in code to {site.Name} ",
+            Body = $"Your sign in code is \n\n" +
+            $"  {responseCode} \n\n" +
+            $"{user.UserName}, use this code to complete your sign in.  If this wasn't you, please change your password."
+          },
+            new object(),
+            emailAddress);
+
+          //this.Logger.LogInformation("Test email sent to {EmailAddress}", viewModel.MailSettings.SendTestTo);
+        }
+        catch (Exception ex)
+        {
+          //this.Logger.LogError(ex, "Error sending multi-factor authentication email.");
+          //return BadRequest(ex.Message);
+
+        }
+      }
+    }
   }
 
   /// <summary>

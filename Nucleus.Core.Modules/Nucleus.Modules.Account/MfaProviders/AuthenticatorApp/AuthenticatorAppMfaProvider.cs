@@ -21,9 +21,8 @@ namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp;
 [Description("Third-party identity provider offering an extra layer of security.")]
 public class AuthenticatorAppMfaProvider : MfaProvider
 {
-  public override Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId)
+  public override Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId, User user, UserMfaProviderConfiguration userMfaConfiguration)
   {
-    //UserMfaProviderConfiguration userMfaProviderConfiguration = await this.GetUserMfaProviderConfiguration(user, userMfaConfigurationId);
 
     return Task.FromResult<ActionResult>
     (

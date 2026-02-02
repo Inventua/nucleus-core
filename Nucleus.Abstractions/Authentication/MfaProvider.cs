@@ -119,8 +119,10 @@ public abstract class MfaProvider
   /// <param name="site"></param>
   /// <param name="returnUrl"></param>
   /// <param name="sessionId"></param>
+  /// <param name="user"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
   /// <returns></returns>
-  public abstract Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId);
+  public abstract Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, User user, Guid sessionId, UserMfaProviderConfiguration userMfaProviderConfiguration);
 
   /// <summary>
   /// Completes the process for the specified MFA provider configuration.
@@ -129,7 +131,7 @@ public abstract class MfaProvider
   /// <param name="site"></param>
   /// <param name="user"></param>
   /// <param name="userMfaProviderConfiguration"></param>
-  /// <param name="requestArgs"
+  /// <param name="requestArgs"></param>
   /// <returns></returns>
   public abstract Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration, Dictionary<string, string> requestArgs);
 

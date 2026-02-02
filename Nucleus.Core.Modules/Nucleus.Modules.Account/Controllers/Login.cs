@@ -258,7 +258,7 @@ public class LoginController : Controller
             UserMfaProviderConfiguration userProviderConfiguration = await this.GetUserMfaProviderConfiguration(loginUser);
 
             // for testing purposes, to disable MFA, uncomment the following line
-            userProviderConfiguration = null;
+            //userProviderConfiguration = null;
 
             if (userProviderConfiguration != null)
             {
@@ -271,7 +271,7 @@ public class LoginController : Controller
                 .Where(provider => provider.GetType().FullName.Equals(userProviderConfiguration.ProviderTypeName))
                 .FirstOrDefault();
 
-              return await mfaProvider.BeginChallenge(this, this.Context.Site, viewModel.ReturnUrl, otpSession.Id);
+              return await mfaProvider.BeginChallenge(this, this.Context.Site, viewModel.ReturnUrl, loginUser, userProviderConfiguration);
             }
           }
 

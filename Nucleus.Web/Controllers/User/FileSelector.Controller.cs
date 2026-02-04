@@ -60,6 +60,7 @@ public class FileSelectorController : Controller
   }
 
   [HttpPost]
+  [IgnoreAntiforgeryToken]
   public ActionResult SelectAnother(ViewModels.User.FileSelector viewModel)
   {
     viewModel.File.ClearSelection();

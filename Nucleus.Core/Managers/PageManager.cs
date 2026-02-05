@@ -34,9 +34,8 @@ public partial class PageManager : IPageManager
     Both = View | Edit
   }
 
-  [GeneratedRegexAttribute(@"({\$guid[0-9]+})", RegexOptions.ECMAScript)]
+  [GeneratedRegex(@"({\$guid[0-9]+})", RegexOptions.ECMAScript)]
   private static partial System.Text.RegularExpressions.Regex GuidTokenRegEx();
-
 
   [GeneratedRegex(@"<(.+)>\s*<(.+)>([\w]{8}-[\w]{4}-[\w]{4}-[\w]{4}-[\w]{12})", RegexOptions.ECMAScript)]
   private static partial Regex FindGuidRegEx();
@@ -117,22 +116,9 @@ public partial class PageManager : IPageManager
 
     using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
     {
-      Guid pageId = await provider.FindPage(site, path);
-
-      if (pageId == Guid.Empty && String.IsNullOrEmpty(path))
-      {
-        // treat empty local path as "/"
-        pageId = await provider.FindPage(site, "/");
-      }
-
-      if (pageId == Guid.Empty)
-      {
-        return null;
-      }
-      else
-      {
-        return await Get(pageId);
-      }
+      // treat empty local path as "/"
+      Guid pageId = await provider.FindPage(site, String.IsNullOrEmpty(path) ? "/" : path);
+      return pageId == Guid.Empty ? null : await Get(pageId);
     }
   }
 
@@ -351,6 +337,10 @@ public partial class PageManager : IPageManager
     // check for reserved routes
     foreach (PageRoute route in page.Routes)
     {
+      if (route.Path.EndsWith('/'))
+      {
+        throw new InvalidOperationException($"Invalid route: '{route.Path}'. Page routes cannot end with '/'.");
+      }
       if (IsReservedRoute(route.Path))
       {
         throw new InvalidOperationException($"Page routes starting with '{route.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()}' are reserved.");

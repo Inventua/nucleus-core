@@ -55,7 +55,7 @@
         @Html.AddAllowedSource(AllowedSourceTypes.FrameSrc, Model.AllowedUrl())
       }
 
-      <iframe controls src="@Model.SourceUrl" data-aspect-ratio="@Model.AspectRatio" frameborder="0" title="@Model.AlternateText" data-height="@Model.Height" data-width="@Model.Width" allow="autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>
+      <iframe controls src="@Model.SourceUrl" referrerpolicy="strict-origin-when-cross-origin" data-aspect-ratio="@Model.AspectRatio" frameborder="0" title="@Model.AlternateText" data-height="@Model.Height" data-width="@Model.Width" allow="autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>
       
       break;
 	}

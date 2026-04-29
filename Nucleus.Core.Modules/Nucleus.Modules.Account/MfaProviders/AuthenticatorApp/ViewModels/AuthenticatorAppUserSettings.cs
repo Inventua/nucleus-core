@@ -1,4 +1,5 @@
-﻿using Nucleus.Modules.Account.ViewModels;
+﻿using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.Models;
+using Nucleus.Modules.Account.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,8 @@ public class AuthenticatorAppUserSettings //: MultifactorAuthenticationSiteSetti
 {
   public Guid MfaConfigurationId { get; set; }
 
+  public int VerificationCodeLength { get; set; }
+
   public string MfaProviderTypeName { get; set; }
 
   public string Name { get; set; } 
@@ -18,6 +21,8 @@ public class AuthenticatorAppUserSettings //: MultifactorAuthenticationSiteSetti
   public string ReturnUrl { get; set; }
 
   public string QrCodeAsSvg { get; set; }
+
+  public string SecretKey { get; set; }
 
   public string OneTimePassword { get; set; }
 

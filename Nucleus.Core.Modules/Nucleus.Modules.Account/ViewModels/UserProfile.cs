@@ -21,8 +21,6 @@ public class UserProfile : IUserProfileViewModel
 
   public Dictionary<Guid, Nucleus.Abstractions.Models.List> ValuesList { get; set; } = [];
 
-  //public IEnumerable<MfaProvider> AvailableMfaProviders { get; set; } = [];
-
   public List<AvailableMfaProvider> AvailableMfaProviders { get; set; } = [];
 
   public List<ActiveMfaProvider> ActiveMfaProviders { get; set; } = [];

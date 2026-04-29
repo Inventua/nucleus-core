@@ -437,10 +437,16 @@ public class UserProfileController : Controller
         }
       }
 
+      // user multi-factor authentication settings
       foreach (IMfaProvider provider in this.MfaProviders)
       {
-        // TODO! set conditions where it's enabled by admin. Get the list of available mfa providers.
-        viewModel.AvailableMfaProviders.Add(new(provider));
+        MfaProviderSiteSettingsBase settings = await provider.CreateSiteSettings();
+        settings.GetSettings(this.Context.Site);
+
+        if (settings.Enabled)
+        {
+          viewModel.AvailableMfaProviders.Add(new(provider));
+        }
       }
 
       foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(viewModel.User)))

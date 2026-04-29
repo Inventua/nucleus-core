@@ -50,7 +50,6 @@
     <Content Include="MfaProviders\Email\Views\SiteSettings.cshtml" />
     <Content Include="Views\_MfaSiteSettingsEditor.cshtml" />
     <Content Include="Views\MfaSiteSettings.cshtml" />
-    <Content Include="MfaProviders\AuthenticatorApp\Views\_UserSettings.cshtml" />
     <Content Include="MfaProviders\AuthenticatorApp\Views\UserSettings.cshtml" />
     <Content Include="MfaProviders\AuthenticatorApp\Views\Challenge.cshtml" />
     <Content Include="MfaProviders\Email\Views\Challenge.cshtml" />

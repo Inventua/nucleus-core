@@ -7,14 +7,55 @@
 <h1 class="nucleus-modal-caption">Authenticator App Setup</h1>
 @using (Html.BeginNucleusForm("SaveSettings", "UserProfile", FormMethod.Post, new { @class="d-flex flex-column authenticator-app-settings", data_target = "form.parent()" }))
 {
-  @await Html.PartialAsync("_UserSettings.cshtml", Model)
-
-  <div class="nucleus-form-buttonrow account-buttons-wrapper">
-    <div class="mt-2 account-main-buttons">
-      <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveMfaSettings", "UserProfile", "Account")" data-target="form.parent()">Save Settings</button>
-      @* @Html.SubmitButton("", "Save Settings", @Url.NucleusAction("SaveMfaSettings", "UserProfile", "Account"), new { @class = "btn btn-primary" }) *@
-      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-      @* <button type="submit" class="btn btn-secondary" data-confirm="This will remove the multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "UserProfile", "Account", new { mfaConfigurationId = Model.MfaConfigurationId, returnUrl = Model.ReturnUrl, refresh = false })">Cancel</button> *@
+  <div class="d-flex flex-column flex-1">
+    <fieldset aria-label="Authenticator App Settings">
+      @* @Html.HiddenFor(model => model.ReturnUrl) *@
+      @Html.HiddenFor(model => model.MfaConfigurationId)
+      @Html.HiddenFor(model => model.MfaProviderTypeName)
+      <div class="nucleus-flex-fields mb-4 gap-2">
+        @if (!String.IsNullOrEmpty(Model.QrCodeAsSvg))
+        {
+          <div class="qrcode-wrapper">
+            @Html.Raw(Model.QrCodeAsSvg)
+          </div>
+          <div class="flex-1 align-self-start">            
+            <h3>Download and Install an Authenticator App</h3>
+            <p>
+              To set up multi-factor authentication with an App using a QR code, start by downloading and installing the authenticator
+              app on your mobile device, if you don't already have one. Authenticator apps include 
+              <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2">Google Authenticator</a>, 
+              <a href="https://www.microsoft.com/en-us/account/authenticator">Microsoft Authenticator</a>
+              or <a href="https://authy.com/">Twilio Authy</a>. Once you have installed an Authenticator App, scan the QR code in your
+              device's camera App.
+            </p>
+            <p>
+              Most Authenticator Apps also have a function where you can add an account manually by entering a secret key. The secret key is displayed below.
+            </p>
+          </div>
+        }
+      </div>
+      <SettingsControl caption="Name" helptext="Enter a name for your authenticator app setup. This is for your reference, and should identify the device and authenticator app that you are using, like 'Microsoft Authenticator on My iPhone'.">
+        @Html.TextBoxFor(model => model.Name)
+      </SettingsControl>
+      
+      <SettingsControl caption="One Time Password" helptext="Enter the code from your authenticator app to verify the connection.">
+        <div class="d-flex gap-1">
+          @Html.TextBoxFor(model => model.OneTimePassword, new { @maxlength = Model.VerificationCodeLength, @type="number", @inputmode = "numeric" })
+          @Html.SubmitButton("", "Verify", @Url.NucleusAction("Verify", "UserProfile", "Account"), new { @class = "btn btn-secondary btn-sm mb-auto" })
+        </div>
+      </SettingsControl>
+      
+      <div>
+        <h4>Manual Setup - Secret Key</h4>
+        <span>@Model.SecretKey</span>
+      </div>
+    </fieldset>
+    <div class="flex-1 align-self-start">
+      @Model.VerificationStatusMessage
     </div>
+  </div>
+  <div class="nucleus-form-buttonrow mt-auto">
+    <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveMfaSettings", "UserProfile", "Account")" data-target="form.parent()">Save Settings</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>      
   </div>
 }

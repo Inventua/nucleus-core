@@ -7,17 +7,22 @@ using OtpNet;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Globalization;
-using System.IO;
-using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp;
 
 [DisplayName("Authenticator App")]
-[Description("Third-party identity provider offering an extra layer of security.")]
+[Description("Multi-factor authentication provider offering an extra layer of security.")]
 public class AuthenticatorAppMfaProvider : IMfaProvider
 {
+  private SiteSettings GetSiteSettings(Site site)
+  {
+    SiteSettings siteSettings = new();
+    siteSettings.GetSettings(site);
+    return siteSettings;
+  }
 
   public Task<MfaProviderSiteSettingsBase> CreateSiteSettings()
   {
@@ -59,7 +64,9 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
         {
           MfaConfigurationId = (userMfaConfiguration?.Id) == null || (userMfaConfiguration?.Id) == Guid.Empty ? Guid.NewGuid() : userMfaConfiguration.Id,
           MfaProviderTypeName = this.GetType().FullName,
-          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration) // Generated QR code as SVG
+          VerificationCodeLength = GetSiteSettings(site).Digits,
+          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration), // Generated QR code as SVG
+          SecretKey = GetUserSettings(user, userMfaConfiguration).GetSecretKey(site)
         })
     );
   }
@@ -72,7 +79,9 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
         new ViewModels.AuthenticatorAppUserSettings
         {
           MfaConfigurationId = userMfaConfiguration.Id,
-          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration) // Generated QR code as SVG
+          VerificationCodeLength = GetSiteSettings(site).Digits,
+          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration), // Generated QR code as SVG
+          SecretKey = GetUserSettings(user, userMfaConfiguration).GetSecretKey(site)
         })
     );
   }
@@ -88,8 +97,10 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
         {
           MfaConfigurationId = userMfaConfiguration.Id,
           IsVerified = userMfaConfiguration.Verified,
+          VerificationCodeLength = GetSiteSettings(site).Digits,
           MfaProviderTypeName = this.GetType().FullName,
-          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration) // Generated QR code as SVG
+          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration), // Generated QR code as SVG
+          SecretKey = GetUserSettings(user, userMfaConfiguration).GetSecretKey(site)
         })
     );
   }
@@ -144,39 +155,48 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
     };
 
     UserSettings settings = new();
-    settings.GetSettings(userMfaProviderConfiguration);
-    //{
-    //  EncryptedSecretKey="?",
-
-    //};
-
-
-    // Get default settings
-    //string secretKey = userMfaProviderConfiguration.GetMfaSettingValue(UserSettings.SettingsKeys.ENCRYPTED_SECRET_KEY, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
-    //string encryptionAlgorithm = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.ENCRYPTION_ALGORITHM, "SHA1");
-    //int totpDigits = userMfaProviderConfiguration.GetMfaSettingValue(UserSettings.SettingsKeys.DIGITS, 6);
-    //totpDigits = (totpDigits != 6 || totpDigits != 8) ? 6 : totpDigits;
-
-    //int totpPeriod = userMfaProviderConfiguration.GetMfaSettingValue(UserSettings.SettingsKeys.PERIOD, 30);
-    //totpPeriod = (totpPeriod != 30 || totpPeriod != 60) ? 30 : totpPeriod;
-
-    //int previousTimeStepDelay = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.PREVIOUS_TIMESTEP_DELAY, 1);
-    //int futureTimeStepDelay = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.FUTURE_TIMESTEP_DELAY, 1);
-
-    //// Store settings in the configuration object
-    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.SddMfaSetting(UserSettings.SettingsKeys.ENCRYPTED_SECRET_KEY, secretKey));
-    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.ENCRYPTION_ALGORITHM, encryptionAlgorithm));
-    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.DIGITS, totpDigits));
-    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.PERIOD, totpPeriod));
-
-    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.PREVIOUS_TIMESTEP_DELAY, previousTimeStepDelay));
-    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.FUTURE_TIMESTEP_DELAY, futureTimeStepDelay));
+    settings.GetSettings(userMfaProviderConfiguration);        
+    settings.SetSecretKey (site, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(GenerateToken(12))));
+    settings.SetSettings(userMfaProviderConfiguration);
 
     return userMfaProviderConfiguration;
   }
 
+  private static readonly char[] chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
 
-  #region "  Private static methods  "
+  /// <summary>
+  /// Generate a random string token.
+  /// </summary>
+  /// <param name="size"></param>
+  /// <returns></returns>
+  private static string GenerateToken(int size)
+  {
+    byte[] data = new byte[4 * size];
+    using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
+    {
+      generator.GetBytes(data);
+    }
+
+    StringBuilder result = new(size);
+    for (int index = 0; index < size; index++)
+    {
+      var rnd = BitConverter.ToUInt32(data, index * 4);
+      var idx = rnd % chars.Length;
+
+      result.Append(chars[idx]);
+    }
+
+    return result.ToString();
+  }
+
+
+  private static UserSettings GetUserSettings(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  {
+    UserSettings settings = new();
+    settings.GetSettings(userMfaProviderConfiguration);
+    return settings;
+  }
+
   private static String SetupQrCode(Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     UserSettings settings = new();
@@ -278,98 +298,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
 
     return totp.VerifyTotp(DateTime.UtcNow, oneTimePassword, out long timeWindowUsed, window);    
 
-    //Boolean verified1 = totp1.VerifyTotp(oneTimePassword, out long timeWindowUsed1, window);
-
-    //return verified;
   }
 
-  private static DateTime GetCorrectDateTime()
-  {
-    DateTime localDateTime;
-    TcpClient client = new TcpClient("time.nist.gov", 13);
-
-    try
-    {
-      using (StreamReader streamReader = new StreamReader(client.GetStream()))
-      {
-        string response = streamReader.ReadToEnd();
-        string utcDateTimeString = response.Substring(7, 17);
-        localDateTime = DateTime.ParseExact(utcDateTimeString, "yy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
-      }
-    }
-    catch
-    {
-      localDateTime = DateTime.UtcNow;
-    }
-    finally
-    {
-      client.Close();
-    }
-
-    return localDateTime;
-  }
-
-  ////private static string GetSiteSetting(Site site, string settingName)
-  ////{
-  ////  return GetSiteSetting(site, settingName, "");
-  ////}
-
-  ////private static string GetSiteSetting(Site site, string settingName, string defaultValue = "")
-  ////{
-  ////  return MfaProviderExtensions.GetMfaSiteSettingValue(site, settingName, defaultValue);
-  ////}
-
-  ////private static int GetSiteSetting(Site site, string settingName, int defaultValue = 0)
-  ////{
-  ////  return MfaProviderExtensions.GetMfaSiteSettingValue(site, settingName, defaultValue);
-  ////}
-
-  ////private static OtpHashMode GetOtpHashMode(string algorithm)
-  ////{
-  ////  return algorithm
-  ////  switch
-  ////  {
-  ////    "SHA1" => OtpHashMode.Sha1,
-  ////    "SHA256" => OtpHashMode.Sha256,
-  ////    "SHA512" => OtpHashMode.Sha512,
-  ////    _ => OtpHashMode.Sha1, // Default to SHA1 if not specified
-  ////  };
-  ////}
-
-  ////private static UserMfaProviderSetting AddMfaSetting(string settingName, string settingValue)
-  ////{
-  ////  return new UserMfaProviderSetting
-  ////  {
-  ////    SettingName = settingName,
-  ////    SettingValue = settingValue
-  ////  };
-  ////}
-
-  ////private static UserMfaProviderSetting AddMfaSetting(string settingName, int settingValue)
-  ////{
-  ////  return AddMfaSetting(settingName, settingValue.ToString());
-  ////}
-
-  ////private static string GetMfaSettingValue(UserMfaProviderConfiguration userMfaProviderConfiguration, string settingName)
-  ////{
-  ////  return userMfaProviderConfiguration.Settings
-  ////    .Where(setting => setting.SettingName == settingName)
-  ////    .FirstOrDefault()?.SettingValue;
-  ////}
-
-  ////private static string GetMfaSettingValue(UserMfaProviderConfiguration userMfaProviderConfiguration, string settingName, string defaultValue = "")
-  ////{
-  ////  string value = GetMfaSettingValue(userMfaProviderConfiguration, settingName);
-
-  ////  return String.IsNullOrEmpty(value) ? defaultValue : value;
-  ////}
-
-  ////private static int GetMfaSettingValue(UserMfaProviderConfiguration userMfaProviderConfiguration, string settingName, int defaultValue = 0)
-  ////{
-  ////  string value = GetMfaSettingValue(userMfaProviderConfiguration, settingName);
-
-  ////  return String.IsNullOrEmpty(value) ? defaultValue : Convert.ToInt32(value);
-  ////}
-  #endregion
 
 }

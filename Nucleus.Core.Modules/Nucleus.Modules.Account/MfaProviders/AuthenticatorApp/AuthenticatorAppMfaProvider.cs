@@ -1,27 +1,35 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using Net.Codecrete.QrCodeGenerator;
+using Nucleus.Abstractions.Authentication;
+using Nucleus.Abstractions.Models;
+using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.Models;
+using OtpNet;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Net.Sockets;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using Net.Codecrete.QrCodeGenerator;
-using Nucleus.Abstractions.Authentication;
-using Nucleus.Abstractions.Managers;
-using Nucleus.Abstractions.Models;
-using Nucleus.Extensions;
-using OtpNet;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp;
 
 [DisplayName("Authenticator App")]
 [Description("Third-party identity provider offering an extra layer of security.")]
-public class AuthenticatorAppMfaProvider : MfaProvider
+public class AuthenticatorAppMfaProvider : IMfaProvider
 {
-  public override Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId, User user, UserMfaProviderConfiguration userMfaConfiguration)
+
+  public Task<MfaProviderSiteSettingsBase> CreateSiteSettings()
+  {
+    return Task.FromResult<MfaProviderSiteSettingsBase>(new SiteSettings());
+  }
+
+  public Task<MfaProviderUserSettingsBase> CreateUserSettings()
+  {
+    return Task.FromResult<MfaProviderUserSettingsBase>(new UserSettings());
+  }
+
+  public Task<ActionResult> BeginChallenge(Controller controller, Site site, User user, Guid sessionId, UserMfaProviderConfiguration userMfaConfiguration, string returnUrl)
   {
 
     return Task.FromResult<ActionResult>
@@ -35,18 +43,18 @@ public class AuthenticatorAppMfaProvider : MfaProvider
     );
   }
 
-  public override Task<UserMfaProviderConfiguration> CreateConfiguration(Site site, User user)
+  public Task<UserMfaProviderConfiguration> CreateConfiguration(Site site, User user)
   {
     UserMfaProviderConfiguration userMfaProviderConfiguration = this.CreateUserMfaProviderConfiguration(site, user);
 
     return Task.FromResult(userMfaProviderConfiguration);
   }
 
-  public override Task<ActionResult> BeginAddConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public Task<ActionResult> BeginAddConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
   {
     return Task.FromResult<ActionResult>
     (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Settings.cshtml",
+      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
         new ViewModels.AuthenticatorAppUserSettings
         {
           MfaConfigurationId = (userMfaConfiguration?.Id) == null || (userMfaConfiguration?.Id) == Guid.Empty ? Guid.NewGuid() : userMfaConfiguration.Id,
@@ -56,11 +64,11 @@ public class AuthenticatorAppMfaProvider : MfaProvider
     );
   }
 
-  public override Task<ActionResult> BeginResetConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public Task<ActionResult> BeginResetConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
   {
     return Task.FromResult<ActionResult>
     (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Settings.cshtml",
+      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
         new ViewModels.AuthenticatorAppUserSettings
         {
           MfaConfigurationId = userMfaConfiguration.Id,
@@ -69,13 +77,13 @@ public class AuthenticatorAppMfaProvider : MfaProvider
     );
   }
 
-  public override Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
   {
 
     // TODO! work out the name of the complete form
     return Task.FromResult<ActionResult>
     (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Settings.cshtml",
+      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
         new ViewModels.AuthenticatorAppUserSettings
         {
           MfaConfigurationId = userMfaConfiguration.Id,
@@ -86,7 +94,7 @@ public class AuthenticatorAppMfaProvider : MfaProvider
     );
   }
 
-  public override Task<ActionResult> VerifyResponse(Controller controller, Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  public Task<ActionResult> VerifyResponse(Controller controller, Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     ViewModels.AuthenticatorAppUserSettings viewModel = new();
 
@@ -105,22 +113,22 @@ public class AuthenticatorAppMfaProvider : MfaProvider
     );
   }
 
-  public override Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration, Dictionary<string, string> requestArgs)
+  public Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration, Dictionary<string, string> requestArgs)
   {
     return Task.FromResult(userMfaConfiguration);
   }
 
-  public override Task<bool> VerifyResponse(Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  public Task<bool> VerifyResponse(Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     throw new NotImplementedException();
   }
 
-  public override Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration) 
+  public Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration) 
   {
     return Task.FromResult("");
   }
  
-  public string SiteSettingsView() => $"~/Extensions/Account/Views/MfaProvider/_AuthenticatorAppSettings.cshtml";
+  public string SiteSettingsView() => $"~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/SiteSettings.cshtml";
 
 
   /// <summary>
@@ -135,26 +143,34 @@ public class AuthenticatorAppMfaProvider : MfaProvider
       ProviderTypeName = this.GetType().FullName
     };
 
+    UserSettings settings = new();
+    settings.GetSettings(userMfaProviderConfiguration);
+    //{
+    //  EncryptedSecretKey="?",
+
+    //};
+
+
     // Get default settings
-    string secretKey = userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
-    string encryptionAlgorithm = site.GetMfaSiteSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM, "SHA1");
-    int totpDigits = userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_DIGITS, 6);
-    totpDigits = (totpDigits != 6 || totpDigits != 8) ? 6 : totpDigits;
+    //string secretKey = userMfaProviderConfiguration.GetMfaSettingValue(UserSettings.SettingsKeys.ENCRYPTED_SECRET_KEY, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
+    //string encryptionAlgorithm = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.ENCRYPTION_ALGORITHM, "SHA1");
+    //int totpDigits = userMfaProviderConfiguration.GetMfaSettingValue(UserSettings.SettingsKeys.DIGITS, 6);
+    //totpDigits = (totpDigits != 6 || totpDigits != 8) ? 6 : totpDigits;
 
-    int totpPeriod = userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PERIOD, 30);
-    totpPeriod = (totpPeriod != 30 || totpPeriod != 60) ? 30 : totpPeriod;
+    //int totpPeriod = userMfaProviderConfiguration.GetMfaSettingValue(UserSettings.SettingsKeys.PERIOD, 30);
+    //totpPeriod = (totpPeriod != 30 || totpPeriod != 60) ? 30 : totpPeriod;
 
-    int previousTimeStepDelay = site.GetMfaSiteSettingValue(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY , 1);
-    int futureTimeStepDelay = site.GetMfaSiteSettingValue(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, 1);
+    //int previousTimeStepDelay = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.PREVIOUS_TIMESTEP_DELAY, 1);
+    //int futureTimeStepDelay = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.FUTURE_TIMESTEP_DELAY, 1);
 
-    // Store settings in the configuration object
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY, secretKey));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM, encryptionAlgorithm));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_DIGITS, totpDigits));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_PERIOD, totpPeriod));
+    //// Store settings in the configuration object
+    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.SddMfaSetting(UserSettings.SettingsKeys.ENCRYPTED_SECRET_KEY, secretKey));
+    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.ENCRYPTION_ALGORITHM, encryptionAlgorithm));
+    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.DIGITS, totpDigits));
+    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.PERIOD, totpPeriod));
 
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY , previousTimeStepDelay));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, futureTimeStepDelay));
+    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.PREVIOUS_TIMESTEP_DELAY, previousTimeStepDelay));
+    //userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.FUTURE_TIMESTEP_DELAY, futureTimeStepDelay));
 
     return userMfaProviderConfiguration;
   }
@@ -163,15 +179,18 @@ public class AuthenticatorAppMfaProvider : MfaProvider
   #region "  Private static methods  "
   private static String SetupQrCode(Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
+    UserSettings settings = new();
+    settings.GetSettings(userMfaProviderConfiguration);
+
     // Generate the QR code for the user
     return GenerateUserMfaQrCodeSetup
     (
       site.Name,
       user.UserName,
-      userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY),
-      userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM),
-      Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_DIGITS)),
-      Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PERIOD))
+      settings.EncryptedSecretKey,
+      settings.Algorithm,
+      settings.Digits,
+      settings.Period
     );
   }
 
@@ -183,7 +202,7 @@ public class AuthenticatorAppMfaProvider : MfaProvider
   /// <param name="user"></param>
   /// <param name="oneTimePassword"></param>
   /// <returns></returns>
-  private static string GenerateUserMfaQrCodeSetup(string issuer, string userName, string totpSecretKey, string totpSecretKeyEncryptionAlgorithm, int totpDigits, int totpPeriod)
+  private static string GenerateUserMfaQrCodeSetup(string issuer, string userName, string totpSecretKey, OtpHashMode totpSecretKeyEncryptionAlgorithm, int totpDigits, int totpPeriod)
   {
     // Creates url format as "otpauth://totp/{issuerName}:{userName}?secret={secret}&issuer={issuerName}" and correctly encodes the values
     QrCode qrCode = QrCode.EncodeText($"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(userName)}?secret={totpSecretKey}&issuer={Uri.EscapeDataString(issuer)}&algorithm={totpSecretKeyEncryptionAlgorithm}&digits={totpDigits}&period={totpPeriod}", QrCode.Ecc.Medium);
@@ -203,30 +222,35 @@ public class AuthenticatorAppMfaProvider : MfaProvider
   /// <returns></returns>
   private static Boolean VerifyTotp(Site site, string oneTimePassword, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
+    UserSettings settings = new();
+    settings.GetSettings(userMfaProviderConfiguration);
+
     // Try to verify with the stored settings
-    if (!VerifyTOTP(
-          oneTimePassword,
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY),
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM),
-          Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_DIGITS)),
-          Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PERIOD)),
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY, 1),
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, 1)
-        ))
+    if (!VerifyTOTP
+    (
+      oneTimePassword,
+      settings.EncryptedSecretKey,
+      settings.Algorithm,
+      settings.Digits,
+      settings.Period,
+      settings.PreviousTimeStepDelay,
+      settings.FutureTimeStepDelay          
+    ))
     {
       // Verify failed with stored settings, try with hardcoded settings for third party apps that only support specific settings
       // Google Authenticator, Microsoft Authenticator, Twilio Authy ignore stored settings and use the settings to verify
       // algorithm to SHA1, 30 second period, 6 digits.
       // totpPeriod = 30, totpDigits = 6, algorithm = "SHA1";
-      return VerifyTOTP(
-          oneTimePassword,
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY),
-          "SHA1",
-          6,
-          30,
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY, 1),
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, 1)
-        );
+      return VerifyTOTP
+      (
+        oneTimePassword,
+        settings.EncryptedSecretKey,
+        OtpHashMode.Sha1,
+        6,
+        30,
+        settings.PreviousTimeStepDelay,
+        settings.FutureTimeStepDelay
+      );
     }
     else
     {
@@ -235,14 +259,14 @@ public class AuthenticatorAppMfaProvider : MfaProvider
   }
 
 
-  private static Boolean VerifyTOTP(string oneTimePassword, string secretKey, string algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
+  private static Boolean VerifyTOTP(string oneTimePassword, string secretKey, OtpHashMode algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
   {
     byte[] secret = Base32Encoding.ToBytes(secretKey);
 
     //DateTime correctDatetime = GetCorrectDateTime();
     //TimeCorrection correction = new OtpNet.TimeCorrection(correctDatetime);
 
-    Totp totp = new(secret, step: totpPeriod, mode: MfaProviderExtensions.GetOtpHashMode(algorithm), totpSize: totpDigits); //, timeCorrection: correction);
+    Totp totp = new(secret, step: totpPeriod, mode: algorithm, totpSize: totpDigits); //, timeCorrection: correction);
 
     VerificationWindow window = new(previous: previousTimeStepDelay, future: futureTimeStepDelay);
 
@@ -284,7 +308,6 @@ public class AuthenticatorAppMfaProvider : MfaProvider
 
     return localDateTime;
   }
-
 
   ////private static string GetSiteSetting(Site site, string settingName)
   ////{

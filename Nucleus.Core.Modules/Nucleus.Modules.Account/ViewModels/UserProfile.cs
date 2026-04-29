@@ -52,7 +52,7 @@ public class UserProfile : IUserProfileViewModel
 
   public class AvailableMfaProvider
   {
-    public AvailableMfaProvider(MfaProvider provider)
+    public AvailableMfaProvider(IMfaProvider provider)
     {
       this.ProviderTypeName = provider.GetType().FullName;
 

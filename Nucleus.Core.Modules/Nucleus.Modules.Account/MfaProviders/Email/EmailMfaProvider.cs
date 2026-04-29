@@ -1,21 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions.Authentication;
 using Nucleus.Abstractions.Mail;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.Mail;
 using Nucleus.Extensions;
+using Nucleus.Modules.Account.MfaProviders.Email.Models;
 using OtpNet;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.MfaProviders.Email;
 
 [DisplayName("Email Verification")]
 [Description("Add an additional layer of security by leveraging multi-factor authentication via email.")]
-public class EmailMfaProvider : MfaProvider
+public class EmailMfaProvider : IMfaProvider
 {
   private const int MINIMUM_TIME_PERIOD = 300; // 5 minutes
   private const int MAXIMUM_TIME_PERIOD = 900; // 15 minutes
@@ -27,7 +27,7 @@ public class EmailMfaProvider : MfaProvider
   private IUserManager UserManager { get; }
   private ISessionManager SessionManager { get; }
 
-  public EmailMfaProvider(Context context, IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IUserManager userManager, ISessionManager sessionManager)
+  public EmailMfaProvider(IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IUserManager userManager, ISessionManager sessionManager)
   {
     this.MailTemplateManager = mailTemplateManager;
     this.MailClientFactory = mailClientFactory;
@@ -35,19 +35,30 @@ public class EmailMfaProvider : MfaProvider
     this.SessionManager = sessionManager;
   }
 
+  public string SiteSettingsView() => $"~/Extensions/Account/MfaProviders/Email/Views/SiteSettings.cshtml";
 
-  public override Task<UserMfaProviderConfiguration> CreateConfiguration(Site site, User user)
+  public Task<MfaProviderSiteSettingsBase> CreateSiteSettings()
+  {
+    return Task.FromResult<MfaProviderSiteSettingsBase>(new SiteSettings());
+  }
+
+  public Task<MfaProviderUserSettingsBase> CreateUserSettings()
+  {
+    return Task.FromResult<MfaProviderUserSettingsBase>(new UserSettings());
+  }
+
+  public Task<UserMfaProviderConfiguration> CreateConfiguration(Site site, User user)
   {
     UserMfaProviderConfiguration userMfaProviderConfiguration = this.CreateUserMfaProviderConfiguration(site, user);
 
     return Task.FromResult(userMfaProviderConfiguration);
   }
 
-  public override Task<ActionResult> BeginAddConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public Task<ActionResult> BeginAddConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
   {
     return Task.FromResult<ActionResult>
     (
-      controller.View("~/Extensions/Account/MfaProviders/Email/Views/Settings.cshtml",
+      controller.View("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml",
         new ViewModels.EmailSettings
         {
           MfaConfigurationId = (userMfaConfiguration?.Id) == null || (userMfaConfiguration?.Id) == Guid.Empty ? Guid.NewGuid() : userMfaConfiguration.Id,
@@ -56,17 +67,17 @@ public class EmailMfaProvider : MfaProvider
     );
   }
 
-  public override Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
   {
     return Task.FromResult<ActionResult>
     (
-      controller.View("~/Extensions/Account/MfaProviders/Email/Views/Settings.cshtml",
+      controller.View("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml",
         new ViewModels.EmailSettings
         {
           MfaConfigurationId = userMfaConfiguration.Id,
           IsVerified = userMfaConfiguration.Verified,
           Name = userMfaConfiguration.Name,
-          EmailAddress = MfaProviderExtensions.GetMfaSettingValue(userMfaConfiguration, "EmailAddress")
+          EmailAddress = MfaProviderUserSettingsExtensions.GetUserSettingValue(userMfaConfiguration, "EmailAddress")
         })
     );
   }
@@ -85,19 +96,19 @@ public class EmailMfaProvider : MfaProvider
   //  //      MfaConfigurationId = userMfaConfiguration.Id,
   //  //      Name = userMfaConfiguration.Name
   //  //      //EmailAddress = userMfaConfiguration.ema
-  //  //      //EmailAddress = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_DIGITS)),
+  //  //      //EmailAddress = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, UserSettings.SettingsKeys.MFA_SETTING_DIGITS)),
 
   //  //    })
   //  //);
   //}
 
 
-  public override Task<ActionResult> BeginResetConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  public Task<ActionResult> BeginResetConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     return (Task<ActionResult>)Task.CompletedTask;
   }
 
-  public override async Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, Guid sessionId, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  public async Task<ActionResult> BeginChallenge(Controller controller, Site site, User user, Guid sessionId, UserMfaProviderConfiguration userMfaProviderConfiguration, string returnUrl)
   {
     // Send OTP code to email
     await this.SendMail(site, userMfaProviderConfiguration, sessionId);
@@ -113,7 +124,7 @@ public class EmailMfaProvider : MfaProvider
     );
   }
 
-  public override Task<ActionResult> VerifyResponse(Controller controller, Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  public Task<ActionResult> VerifyResponse(Controller controller, Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     ViewModels.EmailSettings viewModel = new();
 
@@ -132,16 +143,23 @@ public class EmailMfaProvider : MfaProvider
     );
   }
 
-  public override Task<bool> VerifyResponse(Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  public Task<bool> VerifyResponse(Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
     throw new NotImplementedException();
     //return Task.FromResult<Boolean>(true);
   }
 
-  public override Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration, Dictionary<string, string> requestArgs)
+  public Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration, Dictionary<string, string> requestArgs)
   {
     userMfaConfiguration.Name = requestArgs.TryGetValue("Name");
-    userMfaConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting("EmailAddress", requestArgs.TryGetValue("EmailAddress")));
+
+    UserSettings settings = new();
+    settings.GetSettings(userMfaConfiguration);
+    settings.EmailAddress = requestArgs.TryGetValue("EmailAddress");
+
+    settings.SetSettings(userMfaConfiguration); 
+
+    //userMfaConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting("EmailAddress", requestArgs.TryGetValue("EmailAddress")));
 
     return Task.FromResult(userMfaConfiguration);
   }
@@ -217,27 +235,30 @@ public class EmailMfaProvider : MfaProvider
   //  return Json(new { Title = "Test Email Settings", Message = $"A test email was sent successfully to '{viewModel.MailSettings.SendTestTo}'.", Icon = "alert" });
   //}
 
-  public override Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration) //, Guid sessionId)
+  public Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration) //, Guid sessionId)
   {
+    UserSettings settings = new();
+    settings.GetSettings(userMfaProviderConfiguration);
+
     return Task.FromResult
     (
       GetTotp
       (
-        MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY),
-        MfaProviderExtensions.GetMfaSiteSettingValue(site, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM),
-        Convert.ToInt32(MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_DIGITS)),
-        Convert.ToInt32(MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_PERIOD)),
-        Convert.ToInt32(MfaProviderExtensions.GetMfaSiteSettingValue(site, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY)),
-        Convert.ToInt32(MfaProviderExtensions.GetMfaSiteSettingValue(site, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY))
+        settings.EncryptedSecretKey,
+        settings.Algorithm,
+        settings.Digits,
+        settings.Period,
+        settings.PreviousTimeStepDelay,
+        settings.FutureTimeStepDelay
       )
     );
   }
 
-  private static string GetTotp(string secretKey, string algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
+  private static string GetTotp(string secretKey, OtpHashMode algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
   {
     byte[] secret = Base32Encoding.ToBytes(secretKey);
 
-    Totp totp = new(secret, step: totpPeriod, mode: MfaProviderExtensions.GetOtpHashMode(algorithm), totpSize: totpDigits);
+    Totp totp = new(secret, step: totpPeriod, mode: algorithm, totpSize: totpDigits);
     VerificationWindow window = new(previous: previousTimeStepDelay, future: futureTimeStepDelay);
 
     // Compute the current TOTP value
@@ -257,25 +278,26 @@ public class EmailMfaProvider : MfaProvider
       ProviderTypeName = this.GetType().FullName
     };
 
-    string secretKey = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
-    string encryptionAlgorithm = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM, "SHA512");
-    int totpDigits = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_DIGITS, 6);
-    totpDigits = (totpDigits != 6 || totpDigits != 8) ? 6 : totpDigits;
 
-    // Set default period to minimum period.
-    int totpPeriod = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, MfaProvider.MfaProviderSettingKeys.MFA_SETTING_PERIOD, MINIMUM_TIME_PERIOD);
-    totpPeriod = (totpPeriod != MINIMUM_TIME_PERIOD || totpPeriod != MAXIMUM_TIME_PERIOD) ? MINIMUM_TIME_PERIOD : totpPeriod;
+    ////string secretKey = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, UserSettings.SettingsKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
+    ////string encryptionAlgorithm = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, UserSettings.SettingsKeys.MFA_SETTING_ENCRYPTION_ALGORITHM, "SHA512");
+    ////int totpDigits = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, UserSettings.SettingsKeys.MFA_SETTING_DIGITS, 6);
+    ////totpDigits = (totpDigits != 6 || totpDigits != 8) ? 6 : totpDigits;
 
-    int previousTimeStepDelay = site.GetMfaSiteSettingValue(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY, 1);
-    int futureTimeStepDelay = site.GetMfaSiteSettingValue(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, 5);
+    ////// Set default period to minimum period.
+    ////int totpPeriod = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, UserSettings.SettingsKeys.MFA_SETTING_PERIOD, MINIMUM_TIME_PERIOD);
+    ////totpPeriod = (totpPeriod != MINIMUM_TIME_PERIOD || totpPeriod != MAXIMUM_TIME_PERIOD) ? MINIMUM_TIME_PERIOD : totpPeriod;
 
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY, secretKey));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM, encryptionAlgorithm));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProvider.MfaProviderSettingKeys.MFA_SETTING_DIGITS, totpDigits));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProvider.MfaProviderSettingKeys.MFA_SETTING_PERIOD, totpPeriod));
+    ////int previousTimeStepDelay = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY, 1);
+    ////int futureTimeStepDelay = site.GetMfaSiteSettingValue(UserSettings.SettingsKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, 5);
 
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY, previousTimeStepDelay));
-    userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, futureTimeStepDelay));
+    ////userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY, secretKey));
+    ////userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.MFA_SETTING_ENCRYPTION_ALGORITHM, encryptionAlgorithm));
+    ////userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.MFA_SETTING_DIGITS, totpDigits));
+    ////userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.MFA_SETTING_PERIOD, totpPeriod));
+
+    ////userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY, previousTimeStepDelay));
+    ////userMfaProviderConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting(UserSettings.SettingsKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY, futureTimeStepDelay));
 
     return userMfaProviderConfiguration;
   }
@@ -287,7 +309,7 @@ public class EmailMfaProvider : MfaProvider
     {
       User user = await this.UserManager.Get(session.UserId);
       
-      string emailAddress = MfaProviderExtensions.GetMfaSettingValue(userMfaProviderConfiguration, "EmailAddress");
+      string emailAddress = MfaProviderUserSettingsExtensions.GetUserSettingValue(userMfaProviderConfiguration, "EmailAddress");
       string responseCode = await this.GetResponse(site, userMfaProviderConfiguration);
 
       using (IMailClient client = this.MailClientFactory.Create(site))
@@ -329,19 +351,23 @@ public class EmailMfaProvider : MfaProvider
   /// <returns></returns>
   private static Boolean VerifyTotp(Site site, string oneTimePassword, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {
-    return VerifyTOTP(
-          oneTimePassword,
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY),
-          userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_ENCRYPTION_ALGORITHM),
-          Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_DIGITS)),
-          Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PERIOD)),
-          Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_PREVIOUS_TIMESTEP_DELAY)),
-          Convert.ToInt32(userMfaProviderConfiguration.GetMfaSettingValue(MfaProviderSettingKeys.MFA_SETTING_FUTURE_TIMESTEP_DELAY))
-        );
+    UserSettings settings = new();
+    settings.GetSettings(userMfaProviderConfiguration);
+
+    return VerifyTOTP
+    (
+      oneTimePassword,
+      settings.EncryptedSecretKey,
+      settings.Algorithm,
+      settings.Digits,
+      settings.Period,
+      settings.PreviousTimeStepDelay,
+      settings.FutureTimeStepDelay
+    );
   }
 
 
-  private static Boolean VerifyTOTP(string oneTimePassword, string secretKey, string algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
+  private static Boolean VerifyTOTP(string oneTimePassword, string secretKey, OtpHashMode algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
   {
     byte[] secret = Base32Encoding.ToBytes(secretKey);
 
@@ -349,7 +375,7 @@ public class EmailMfaProvider : MfaProvider
     //TimeCorrection correction = new OtpNet.TimeCorrection(correctDatetime);
 
     //Totp totp = new(secret, step: totpPeriod, mode: MfaProviderExtensions.GetOtpHashMode(algorithm), totpSize: totpDigits, timeCorrection: correction);
-    Totp totp = new(secret, step: totpPeriod, mode: MfaProviderExtensions.GetOtpHashMode(algorithm), totpSize: totpDigits);
+    Totp totp = new(secret, step: totpPeriod, mode: algorithm, totpSize: totpDigits);
 
     VerificationWindow window = new(previous: previousTimeStepDelay, future: futureTimeStepDelay);
 

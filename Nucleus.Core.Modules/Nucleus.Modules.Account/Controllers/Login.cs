@@ -39,9 +39,9 @@ public class LoginController : Controller
   private IMailClientFactory MailClientFactory { get; }
   private IMailTemplateManager MailTemplateManager { get; }
   private AuthenticationProtocols AuthenticationProtocols { get; }
-  private IEnumerable<MfaProvider> MfaProviders { get; }
+  private IEnumerable<IMfaProvider> MfaProviders { get; }
 
-  public LoginController(Context context, IEnumerable<MfaProvider> mfaProviders, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IPageModuleManager pageModuleManager, IOptions<AuthenticationProtocols> authenticationProtocols, ILogger<LoginController> logger)
+  public LoginController(Context context, IEnumerable<IMfaProvider> mfaProviders, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IPageModuleManager pageModuleManager, IOptions<AuthenticationProtocols> authenticationProtocols, ILogger<LoginController> logger)
   {
     this.Context = context;
     this.MfaProviders = mfaProviders;
@@ -267,11 +267,11 @@ public class LoginController : Controller
 
               await this.SessionManager.Save(otpSession);
 
-              MfaProvider mfaProvider = this.MfaProviders
+              IMfaProvider mfaProvider = this.MfaProviders
                 .Where(provider => provider.GetType().FullName.Equals(userProviderConfiguration.ProviderTypeName))
                 .FirstOrDefault();
 
-              return await mfaProvider.BeginChallenge(this, this.Context.Site, viewModel.ReturnUrl, loginUser, userProviderConfiguration);
+              return await mfaProvider.BeginChallenge(this, this.Context.Site, loginUser, otpSession.Id, userProviderConfiguration, viewModel.ReturnUrl);
             }
           }
 
@@ -302,7 +302,7 @@ public class LoginController : Controller
 
   private async Task<UserMfaProviderConfiguration> GetUserMfaProviderConfiguration(User loginUser)
   {
-    foreach(MfaProvider mfaProvider in this.MfaProviders)
+    foreach(IMfaProvider mfaProvider in this.MfaProviders)
     {
       UserMfaProviderConfiguration mfaProviderConfiguration = await this.UserManager.GetVerifiedUserMfaConfigurationByProviderTypeName(loginUser, mfaProvider.GetType().FullName);
       if (mfaProviderConfiguration != null)

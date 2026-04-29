@@ -6,7 +6,7 @@
   <description>
 		This module retreives data from a configurable source and displays the results.
 	</description>
-  <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.8" maxVersion="3.*" />
   <components>
     <component folderName="DataViewer" optional="false">
       <moduleDefinition id="72d5b2b9-c593-4516-9203-d8fd6c357228">

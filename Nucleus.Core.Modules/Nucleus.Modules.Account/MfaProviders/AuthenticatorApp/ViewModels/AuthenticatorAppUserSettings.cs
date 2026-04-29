@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Nucleus.Modules.Account.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,9 +7,11 @@ using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels;
 
-public class AuthenticatorAppUserSettings : MfaProviders.ViewModels.Settings
+public class AuthenticatorAppUserSettings //: MultifactorAuthenticationSiteSettings
 {
   public Guid MfaConfigurationId { get; set; }
+
+  public string MfaProviderTypeName { get; set; }
 
   public string Name { get; set; } 
 
@@ -19,5 +22,7 @@ public class AuthenticatorAppUserSettings : MfaProviders.ViewModels.Settings
   public string OneTimePassword { get; set; }
 
   public string VerificationStatusMessage { get; set; }
+
+  public Boolean IsVerified { get; set; }
 
 }

@@ -5,7 +5,7 @@
   <description>
 		Adds support for sending emails using a Azure Email Communications service.
 	</description>
-  <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
+  <compatibility minVersion="3.0.0.8" maxVersion="3.*" />
   <components>
     <component folderName="AzureEmailCommunications" optional="false">
       <file name="readme.txt" />

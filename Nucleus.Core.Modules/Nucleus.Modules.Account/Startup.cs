@@ -1,15 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Nucleus.Abstractions.Authentication;
-using Nucleus.Modules.Account.MfaProviders;
 using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp;
 using Nucleus.Modules.Account.MfaProviders.Email;
-using Nucleus.Modules.Account.MfaProviders.Models;
+using Nucleus.ViewFeatures.ModelBinding;
 
 [assembly: HostingStartup(typeof(Nucleus.Modules.Account.Startup))]
 
@@ -21,8 +15,15 @@ public class Startup : IHostingStartup
   {
     builder.ConfigureServices((context, services) =>
     {
-      services.AddSingleton<MfaProvider, AuthenticatorAppMfaProvider>();
-      services.AddSingleton<MfaProvider, EmailMfaProvider>();
+      services.AddSingleton<IMfaProvider, AuthenticatorAppMfaProvider>();
+      services.AddSingleton<IMfaProvider, EmailMfaProvider>();
+
+      services.AddControllers(options =>
+      {
+        // we must insert our Model Binder Provider first in the list so that it gets called before the default providers
+        options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderSiteSettingsBase>($"{nameof(ViewModels.MultifactorAuthenticationSiteSettings.SettingsClassType)}"));
+        
+      });
     });
   }
 }

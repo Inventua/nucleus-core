@@ -28,12 +28,12 @@ public class UserProfileController : Controller
   private IPageManager PageManager { get; }
   private IListManager ListManager { get; }
   private ISiteManager SiteManager { get; }
-  private IEnumerable<MfaProvider> MfaProviders { get; }
+  private IEnumerable<IMfaProvider> MfaProviders { get; }
   private IMailClientFactory MailClientFactory { get; }
   private IMailTemplateManager MailTemplateManager { get; }
 
 
-  public UserProfileController(Context context, IEnumerable<MfaProvider> mfaProviders, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, ILogger<LoginController> Logger)
+  public UserProfileController(Context context, IEnumerable<IMfaProvider> mfaProviders, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, ILogger<LoginController> Logger)
   {
     this.Context = context;
     this.MfaProviders = mfaProviders;
@@ -105,7 +105,7 @@ public class UserProfileController : Controller
   [HttpPost]
   public async Task<ActionResult> AddUserMfaProviderConfiguration(string provider)
   {
-    MfaProvider mfaProvider = this.GetMfaProvider(provider);
+    IMfaProvider mfaProvider = this.GetMfaProvider(provider);
     if (mfaProvider == null)
     {
       return BadRequest("Invalid provider.");
@@ -132,7 +132,7 @@ public class UserProfileController : Controller
     }
     else
     {
-      MfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
+      IMfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
       return await mfaProvider.BeginCompleteConfiguration(this, this.Context.Site, loginUser, config);
     }
   }
@@ -154,7 +154,7 @@ public class UserProfileController : Controller
     }
     else
     {
-      MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+      IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
 
       if (mfaConfiguration.ProviderTypeName == "Nucleus.Modules.Account.MfaProviders.Email.EmailMfaProvider")
       {
@@ -213,7 +213,7 @@ public class UserProfileController : Controller
     }
 
     UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
-    MfaProvider mfaProvider = this.GetMfaProvider(mfaProviderTypeName);
+    IMfaProvider mfaProvider = this.GetMfaProvider(mfaProviderTypeName);
     if (mfaConfiguration == null)
     {
       mfaConfiguration = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
@@ -263,17 +263,20 @@ public class UserProfileController : Controller
     }
     else
     {
-      MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+      IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
 
       // Update the secret key in the existing settings collection
-      mfaConfiguration.Settings
-        .Where(setting => setting.SettingName == MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY)
-        .ToList()
-        .ForEach(setting => setting.SettingValue = OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
+     
+      //mfaConfiguration.Settings
+      //  .Where(setting => setting.SettingName == MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY)
+      //  .ToList()
+      //  .ForEach(setting => setting.SettingValue = OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
+
+      ActionResult response = await mfaProvider.BeginResetConfiguration(this, this.Context.Site, loginUser, mfaConfiguration);
 
       await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
-      return await mfaProvider.BeginResetConfiguration(this, this.Context.Site, loginUser, mfaConfiguration);
+      return response;
     }
   }
 
@@ -302,7 +305,7 @@ public class UserProfileController : Controller
     }
   }
 
-  private MfaProvider GetMfaProvider(string providerTypeName)
+  private IMfaProvider GetMfaProvider(string providerTypeName)
   {
     return this.MfaProviders
       .Where(provider => provider.GetType().FullName.Equals(providerTypeName))
@@ -320,7 +323,7 @@ public class UserProfileController : Controller
 
     UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
 
-    MfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+    IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
 
     // debug why verify is not working.
     return await mfaProvider.VerifyResponse(this, this.Context.Site, oneTimePassword, mfaConfiguration);
@@ -434,7 +437,7 @@ public class UserProfileController : Controller
         }
       }
 
-      foreach (MfaProvider provider in this.MfaProviders)
+      foreach (IMfaProvider provider in this.MfaProviders)
       {
         // TODO! set conditions where it's enabled by admin. Get the list of available mfa providers.
         viewModel.AvailableMfaProviders.Add(new(provider));

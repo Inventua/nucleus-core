@@ -9,59 +9,19 @@ namespace Nucleus.Abstractions.Authentication;
 /// <summary>
 /// Base class for multi-factor authentication (MFA) providers.
 /// </summary>
-public abstract class MfaProvider
+public interface IMfaProvider
 {
   /// <summary>
-  /// Keys for user MFA configuration settings.
+  /// Creates a new instance of the site settings for the MFA provider.
   /// </summary>
-  public static class MfaProviderSettingKeys
-  {
-    /// <summary>
-    /// Selected MFA provider typename.
-    /// </summary>
-    public const string MFA_SETTING_MFAPROVIDER_TYPENAME = "mfasetting:mfaprovider";
+  /// <returns></returns>
+  public abstract Task<MfaProviderSiteSettingsBase> CreateSiteSettings();
 
-    /// <summary>
-    /// Flag used to indicate that MFA is enabled for the site.
-    /// </summary>
-    public const string MFA_SETTING_ENABLED = "mfasetting:enabled";
-
-    /// <summary>
-    /// Flag used to indicate that MFA is enabled for the site.
-    /// </summary>
-    public const string MFA_SETTING_ENFORCED = "mfasetting:enforced";
-
-    /// <summary>
-    /// Encrypted secret key
-    /// </summary>
-    public const string MFA_SETTING_ENCRYPTED_SECRET_KEY = "mfasetting:encrypted-secret-key";
-
-    /// <summary>
-    /// Encryption algorithm used to encrypt the secret key.
-    /// </summary>
-    public const string MFA_SETTING_ENCRYPTION_ALGORITHM = "mfasetting:encryption-algorithm";
-
-    /// <summary>
-    /// Number of digits in the one-time password.
-    /// </summary>
-    public const string MFA_SETTING_DIGITS = "mfasetting:digits";
-
-    /// <summary>
-    /// Time period (in seconds) that a one-time password is valid.
-    /// </summary>
-    public const string MFA_SETTING_PERIOD = "mfasetting:period";
-
-    /// <summary>
-    /// Number of previous time steps to allow when verifying a one-time password.
-    /// </summary>
-    public const string MFA_SETTING_PREVIOUS_TIMESTEP_DELAY = "mfasetting:previous-timestep-delay";
-
-    /// <summary>
-    /// Number of future time steps to allow when verifying a one-time password.
-    /// </summary>
-    public const string MFA_SETTING_FUTURE_TIMESTEP_DELAY = "mfasetting:future-timestep-delay";
-  }
-
+  /// <summary>
+  /// Creates a new instance of the user settings for the MFA provider.
+  /// </summary>
+  /// <returns></returns>
+  public abstract Task<MfaProviderUserSettingsBase> CreateUserSettings();
 
   /// <summary>
   /// Creates a new MFA provider configuration.
@@ -101,16 +61,6 @@ public abstract class MfaProvider
   /// <returns></returns>
   public abstract Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
 
-  ///// <summary>
-  ///// Completes the process for the specified MFA provider configuration.
-  ///// </summary>
-  ///// <param name="controller"></param>
-  ///// <param name="site"></param>
-  ///// <param name="user"></param>
-  ///// <param name="userMfaProviderConfiguration"></param>
-  ///// <returns></returns>
-  //public abstract Task<ActionResult> CompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration);
-
   /// <summary>
   /// Begins the challenge process for the MFA provider (often by displaying a challenge user interface), 
   /// typically used to verify a user's identity.
@@ -122,7 +72,7 @@ public abstract class MfaProvider
   /// <param name="user"></param>
   /// <param name="userMfaProviderConfiguration"></param>
   /// <returns></returns>
-  public abstract Task<ActionResult> BeginChallenge(Controller controller, Site site, string returnUrl, User user, Guid sessionId, UserMfaProviderConfiguration userMfaProviderConfiguration);
+  public abstract Task<ActionResult> BeginChallenge(Controller controller, Site site, User user, Guid sessionId, UserMfaProviderConfiguration userMfaProviderConfiguration, string returnUrl);
 
   /// <summary>
   /// Completes the process for the specified MFA provider configuration.
@@ -162,9 +112,9 @@ public abstract class MfaProvider
   /// <returns></returns>
   public abstract Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration);
 
-  /////// <summary>
-  /////// Returns the name of the view used to display provider-specific settings for site management.
-  /////// </summary>
-  /////// <returns></returns>
-  ////public abstract string SiteSettingsView();
+  /// <summary>
+  /// Returns the name of the view used to display provider-specific settings for the site.
+  /// </summary>
+  /// <returns></returns>
+  public abstract string SiteSettingsView();
 }

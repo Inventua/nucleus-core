@@ -1,0 +1,35 @@
+﻿@model Nucleus.Modules.Account.ViewModels.MultifactorAuthenticationSiteSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
+@using (Html.BeginNucleusForm("Settings", "MfaProvider", "Account", FormMethod.Post, new { @enctype = "multipart/form-data", @class = "d-flex flex-column authenticator-app-settings" }))
+{
+  <fieldset role="group" aria-labelledby="heading" class="flex-grow-1">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Provider</th>
+          <th>Enabled?</th>
+          <th>Enforced?</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var availableProvider in Model.AvailableMfaProviders)
+        {
+          <tr>
+            <td>@availableProvider.Name</td>
+            <td>@(availableProvider.Enabled ? "Yes" : "No")</td>
+            <td>@(availableProvider.Enabled ? (availableProvider.Enforced ? "Yes" : "No") : "-")</td>
+            <td class="nucleus-small-cell">
+              <button type="submit" formaction="@Url.NucleusAction("EditProviderSettings", "MfaProvider", "Account")?id=@availableProvider.TypeName" class="nucleus-material-icon btn btn-primary" data-target="#MfaProviderSettingsEditor" title="Edit">&#xe3c9;</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </fieldset>
+
+  <modal id="MfaProviderSettingsEditor"></modal>
+}

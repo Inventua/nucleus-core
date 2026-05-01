@@ -14,7 +14,7 @@ public class MultifactorAuthenticationSiteSettings //: Models.SiteMultifactorAut
 
   //public Boolean IsVerified { get; set; }
 
-  public MfaProviderSiteSettingsBase ProviderSettings { get; set; }
+  public MfaProviderSiteSettings ProviderSettings { get; set; }
   public string SettingsClassType { get; set; }
     
   public List<AvailableMfaProvider> AvailableMfaProviders { get; set; }

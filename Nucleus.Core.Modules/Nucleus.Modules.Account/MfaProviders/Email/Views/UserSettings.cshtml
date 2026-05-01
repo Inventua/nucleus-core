@@ -5,51 +5,45 @@
 @Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
 @Html.AddStyle("~!/settings.css")
 <h1 class="nucleus-modal-caption">Email Settings</h1>
-@using (Html.BeginNucleusForm("SaveSettings", "EmailController", FormMethod.Post, new { @class="d-flex flex-column authenticator-app-settings", data_target = "form.parent()" }))
-{
-  @Html.HiddenFor(model => model.ReturnUrl)
-  @Html.HiddenFor(model => model.MfaConfigurationId)
-  @Html.HiddenFor(model => model.MfaProviderTypeName)
 
-  <fieldset aria-label="Name" class="flex-grow-1">
-    <SettingsControl caption="Name" helptext="Enter a name for your authenticator app setup">
-      @Html.TextBoxFor(model => model.Name)
-    </SettingsControl>
+@Html.HiddenFor(model => model.ReturnUrl)
 
-    <SettingsControl caption="Email Address" helptext="Enter an email address to send the code for verification.">
-      @Html.TextBoxFor(model => model.EmailAddress, new { @type = "email", @required = "true" })
-    </SettingsControl>
+<fieldset aria-label="Name" class="flex-grow-1">
+  <SettingsControl caption="Name" helptext="Enter a name for your authenticator app setup">
+    @Html.TextBoxFor(model => model.Name)
+  </SettingsControl>
 
-    <SettingsControl caption="Use account email address" rendermode="LabelLast" class="inner-inline align-self-end" helptext="Use the current account profile email address.">
-      @Html.CheckBoxFor(model => model.UseAccountEmailAddress, new { @class = "ToggleSwitch" })
-    </SettingsControl>
+  <SettingsControl caption="Email Address" helptext="Enter an email address to send the code for verification.">
+    @Html.TextBoxFor(model => model.EmailAddress, new { @type = "email", @required = "true" })
+  </SettingsControl>
 
-    <div class="nucleus-flex-fields">
-      <SettingsControl caption="One Time Password" helptext="Enter the code from your authenticator app to verify the connection.">
-        <div class="d-flex gap-1">
-          @if (Model.IsVerified)
-          {
+  <SettingsControl caption="Use account email address" rendermode="LabelLast" class="inner-inline align-self-end" helptext="Use the current account profile email address.">
+    @Html.CheckBoxFor(model => model.UseAccountEmailAddress, new { @class = "ToggleSwitch" })
+  </SettingsControl>
 
-            @Html.SubmitButton("", "Reset", @Url.NucleusAction("ResetMfaConfiguration", "UserProfile", "Account"), new { @class = "btn btn-secondary btn-sm mb-auto" })
-          }
-          else
-          {
-            @Html.TextBoxFor(model => model.OneTimePassword, new { @size = "6", @inputmode = "numeric" })
-            @Html.SubmitButton("", "Verify", @Url.NucleusAction("Verify", "UserProfile", "Account"), new { @class = "btn btn-secondary btn-sm mb-auto" })
-          }
-        </div>
-      </SettingsControl>
-      <div class="flex-1 align-self-start">
-        @Model.VerificationStatusMessage
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="One Time Password" helptext="Enter the code from your authenticator app to verify the connection.">
+      <div class="d-flex gap-1">
+        @if (Model.IsVerified)
+        {
+
+          @Html.SubmitButton("", "Reset", @Url.NucleusAction("ResetMfaConfiguration", "UserProfile", "Account"), new { @class = "btn btn-secondary btn-sm mb-auto" })
+        }
+        else
+        {
+          @Html.TextBoxFor(model => model.OneTimePassword, new { @size = "6", @inputmode = "numeric" })
+          @Html.SubmitButton("", "Verify", @Url.NucleusAction("Verify", "UserProfile", "Account"), new { @class = "btn btn-secondary btn-sm mb-auto" })
+        }
       </div>
-    </div>
-  </fieldset>
-  <div class="nucleus-form-buttonrow account-buttons-wrapper">
-    <div class="mt-2 account-main-buttons">
-      <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveMfaSettings", "UserProfile", "Account")" data-target="form.parent()">Save Settings</button>
-      <button type="submit" class="btn btn-primary nucleus-login" formaction="@Url.NucleusAction("ProcessRequest", "UserProfile", "Account")" data-target="form.parent()">Send Code</button>
-      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-      @* <a href="@Url.Content("~/")" class="btn btn-secondary">Cancel</a> *@
+    </SettingsControl>
+    <div class="flex-1 align-self-start">
+      @Model.VerificationStatusMessage
     </div>
   </div>
-}
+</fieldset>
+<div class="nucleus-form-buttonrow mt-auto">
+    <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveMfaProviderUserSettings", "UserProfile", "Account")" data-target="form.parent()">Save Settings</button>
+    <button type="submit" class="btn btn-primary nucleus-login" formaction="@Url.NucleusAction("ProcessRequest", "UserProfile", "Account")" data-target="form.parent()">Send Code</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+    @* <a href="@Url.Content("~/")" class="btn btn-secondary">Cancel</a> *@
+</div>

@@ -10,7 +10,7 @@ namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.Models;
 /// Site settings for the Authenticator App MFA provider.
 /// </summary>
 [DisplayName("Authenticator App Settings")]
-public class UserSettings : MfaProviderUserSettingsBase
+public class UserSettings : MfaProviderUserSettings
 {
   private class SettingsKeys
   {

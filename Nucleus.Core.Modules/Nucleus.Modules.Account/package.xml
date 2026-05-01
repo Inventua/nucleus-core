@@ -12,7 +12,7 @@
         <friendlyName>Multifactor Authentication Settings</friendlyName>
         <helpUrl></helpUrl>
         <description>Configure multifactor authentication settings.</description>
-        <controllerName>MfaProviderController</controllerName>
+        <controllerName>MultiFactorAuthenticationSiteSettingsController</controllerName>
         <extensionName>Account</extensionName>
         <scope>Site</scope>
         <editAction>Settings</editAction>

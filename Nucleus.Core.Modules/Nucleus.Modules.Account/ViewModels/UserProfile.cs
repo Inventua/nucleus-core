@@ -1,21 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.Models.Configuration;
-using System.ComponentModel.DataAnnotations;
-using Nucleus.Modules.Account.MfaProviders;
-using System.Reflection;
-using Nucleus.Abstractions.Authentication;
+﻿using Nucleus.Abstractions.Authentication;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
+using System;
+using System.Collections.Generic;
+using System.Reflection;
 
 namespace Nucleus.Modules.Account.ViewModels;
 
-public class UserProfile : IUserProfileViewModel
+public class UserProfile : IUserProfileViewModel//, IUserMfaProviderViewModel
 {
   public string ReturnUrl { get; set; }
+
+  ////public Guid ConfigurationId { get; set;  }
+
+  ////public string ConfigurationName { get; set; }
+
+  ////public string ProviderTypeName { get; set; }
+
+  ////public MfaProviderUserSettings ProviderUserSettings { get; set; }
+ 
+  ////public string ProviderUserSettingsTypeName { get; set; }
 
   public Nucleus.Abstractions.Models.User User { get; set; }
 
@@ -24,7 +28,12 @@ public class UserProfile : IUserProfileViewModel
   public List<AvailableMfaProvider> AvailableMfaProviders { get; set; } = [];
 
   public List<ActiveMfaProvider> ActiveMfaProviders { get; set; } = [];
-  
+
+  //public string MfaProviderTypeName { get; set; }
+
+  //public MfaProviderUserSettings MfaProviderUserSettings { get; set; }
+  //public string MfaProviderUserSettingsTypeName { get; set; }
+
   public class ActiveMfaProvider
   {
     //public Guid Id { get; set; }
@@ -52,7 +61,7 @@ public class UserProfile : IUserProfileViewModel
   {
     public AvailableMfaProvider(IMfaProvider provider)
     {
-      this.ProviderTypeName = provider.GetType().FullName;
+      this.ProviderTypeName = provider.GetType().ShortTypeName();
 
       System.ComponentModel.DisplayNameAttribute nameAttribute = provider
         .GetType()

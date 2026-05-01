@@ -66,8 +66,8 @@
   </ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.8-alpha-5" />
-		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.8-alpha-5" />
+		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.8-alpha-7" />
+		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.8-alpha-7" />
 
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="8.0.5" />

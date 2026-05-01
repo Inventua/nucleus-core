@@ -2,10 +2,11 @@
 using Net.Codecrete.QrCodeGenerator;
 using Nucleus.Abstractions.Authentication;
 using Nucleus.Abstractions.Models;
+using Nucleus.Extensions;
+using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels;
 using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.Models;
 using OtpNet;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Security.Cryptography;
 using System.Text;
@@ -17,99 +18,122 @@ namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp;
 [Description("Multi-factor authentication provider offering an extra layer of security.")]
 public class AuthenticatorAppMfaProvider : IMfaProvider
 {
-  private SiteSettings GetSiteSettings(Site site)
+  public string SiteSettingsView() => $"~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/SiteSettings.cshtml";
+
+  public Task<MfaProviderSiteSettings> GetSiteSettings(Site site)
   {
     SiteSettings siteSettings = new();
     siteSettings.GetSettings(site);
-    return siteSettings;
+    return Task.FromResult<MfaProviderSiteSettings>(siteSettings);
   }
 
-  public Task<MfaProviderSiteSettingsBase> CreateSiteSettings()
+  public Task<MfaProviderUserSettings> GetUserSettings(UserMfaProviderConfiguration userMfaConfiguration)
   {
-    return Task.FromResult<MfaProviderSiteSettingsBase>(new SiteSettings());
+    UserSettings settings = new();
+    settings.GetSettings(userMfaConfiguration);
+    return Task.FromResult<MfaProviderUserSettings>(settings);
   }
 
-  public Task<MfaProviderUserSettingsBase> CreateUserSettings()
+  public async Task<MfaProviderView> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
   {
-    return Task.FromResult<MfaProviderUserSettingsBase>(new UserSettings());
+    UserSettings userSettings = (UserSettings)await GetUserSettings(config);
+
+    return new ViewModels.AuthenticatorAppChallenge
+    {
+      ViewName = "~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Challenge.cshtml",
+      ConfigurationId = config.Id,
+      ConfigurationName = config.Name,
+      ProviderTypeName = this.GetType().ShortTypeName(),
+      ProviderUserSettings = userSettings,
+      ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+
+      SessionId = sessionId,
+      ReturnUrl = returnUrl
+    };
+
+    //return Task.FromResult<ActionResult>
+    //(
+    //  controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Challenge.cshtml",
+    //    new ViewModels.AuthenticatorAppChallenge
+    //    {
+    //      SessionId = sessionId,
+    //      ReturnUrl = returnUrl, 
+    //      ProviderTypeName = this.GetType().ShortTypeName(), 
+    //      ProviderUserSettings = userSettings,
+    //      ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName()
+    //    })
+    //);
   }
 
-  public Task<ActionResult> BeginChallenge(Controller controller, Site site, User user, Guid sessionId, UserMfaProviderConfiguration userMfaConfiguration, string returnUrl)
+  public Task<MfaProviderUserSettings> CreateUserConfiguration(Site site, User user)
   {
 
-    return Task.FromResult<ActionResult>
-    (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Challenge.cshtml",
-        new ViewModels.AuthenticatorAppChallenge
-        {
-          SessionId = sessionId,
-          ReturnUrl = returnUrl
-        })
-    );
+    //UserMfaProviderConfiguration userMfaProviderConfiguration = new()
+    //{
+    //  ProviderTypeName = this.GetType().ShortTypeName()
+    //};
+
+    UserSettings settings = new();
+    
+   // settings.GetSettings(userMfaProviderConfiguration);
+    settings.SetSecretKey(site, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(GenerateToken(12))));
+    //settings.SetSettings(userMfaProviderConfiguration);
+
+    return Task.FromResult((MfaProviderUserSettings)settings);
   }
 
-  public Task<UserMfaProviderConfiguration> CreateConfiguration(Site site, User user)
+  public async Task<MfaProviderView> BeginAddUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-    UserMfaProviderConfiguration userMfaProviderConfiguration = this.CreateUserMfaProviderConfiguration(site, user);
+    //SiteSettings siteSettings = (SiteSettings) await this.GetSiteSettings(site);
+    //(userMfaConfiguration?.Id) == null || (userMfaConfiguration?.Id) == Guid.Empty ? Guid.NewGuid() : userMfaConfiguration.Id
 
-    return Task.FromResult(userMfaProviderConfiguration);
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml", site, user, config);
+
+    //return 
+    //(
+    //  controller.View
+    //  (
+    //    "~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
+    //    await BuildViewModel(site, user, userSettings)
+    //  )
+    //);
   }
 
-  public Task<ActionResult> BeginAddConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public async Task<MfaProviderView> BeginResetUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-    return Task.FromResult<ActionResult>
-    (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
-        new ViewModels.AuthenticatorAppUserSettings
-        {
-          MfaConfigurationId = (userMfaConfiguration?.Id) == null || (userMfaConfiguration?.Id) == Guid.Empty ? Guid.NewGuid() : userMfaConfiguration.Id,
-          MfaProviderTypeName = this.GetType().FullName,
-          VerificationCodeLength = GetSiteSettings(site).Digits,
-          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration), // Generated QR code as SVG
-          SecretKey = GetUserSettings(user, userMfaConfiguration).GetSecretKey(site)
-        })
-    );
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml", site, user, config);
+    //SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+
+    //return 
+    //(
+    //  controller.View
+    //  (
+    //    "~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
+    //    await BuildViewModel(site, user, config)
+    //  )
+    //);
   }
 
-  public Task<ActionResult> BeginResetConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public async Task<MfaProviderView> BeginEditUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-    return Task.FromResult<ActionResult>
-    (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
-        new ViewModels.AuthenticatorAppUserSettings
-        {
-          MfaConfigurationId = userMfaConfiguration.Id,
-          VerificationCodeLength = GetSiteSettings(site).Digits,
-          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration), // Generated QR code as SVG
-          SecretKey = GetUserSettings(user, userMfaConfiguration).GetSecretKey(site)
-        })
-    );
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml", site, user, config);
+    //// TODO! work out the name of the complete form
+    //return 
+    //(
+    //  controller.View
+    //  (
+    //    "~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
+    //    await BuildViewModel(site, user, userSettings)
+    //  )
+    //);
   }
 
-  public Task<ActionResult> BeginCompleteConfiguration(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration)
+  public async Task<MfaProviderView> VerifyResponse(Site site, User user, MfaProviderView response, UserMfaProviderConfiguration config)
   {
-
-    // TODO! work out the name of the complete form
-    return Task.FromResult<ActionResult>
-    (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml",
-        new ViewModels.AuthenticatorAppUserSettings
-        {
-          MfaConfigurationId = userMfaConfiguration.Id,
-          IsVerified = userMfaConfiguration.Verified,
-          VerificationCodeLength = GetSiteSettings(site).Digits,
-          MfaProviderTypeName = this.GetType().FullName,
-          QrCodeAsSvg = SetupQrCode(site, user, userMfaConfiguration), // Generated QR code as SVG
-          SecretKey = GetUserSettings(user, userMfaConfiguration).GetSecretKey(site)
-        })
-    );
-  }
-
-  public Task<ActionResult> VerifyResponse(Controller controller, Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
-  {
+    UserSettings userSettings = (UserSettings) await this.GetUserSettings(config);
     ViewModels.AuthenticatorAppUserSettings viewModel = new();
 
-    if (VerifyTotp(site, response, userMfaProviderConfiguration))
+    if (VerifyTotp(site, ((AuthenticatorAppChallenge)response).OneTimePassword, userSettings))
     {
       viewModel.VerificationStatusMessage = "Your account was verified successfully.";
     }
@@ -118,49 +142,72 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
       viewModel.VerificationStatusMessage = "The one-time password you entered is invalid. Please try again.";
     }
 
-    return Task.FromResult<ActionResult>
-    (
-      controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Settings.cshtml", viewModel)        
-    );
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml", site, user, config);
+
+    //return Task.FromResult<ActionResult>
+    //(
+    //  controller.View("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/Settings.cshtml", viewModel)        
+    //);
   }
 
-  public Task<UserMfaProviderConfiguration> ProcessRequest(Controller controller, Site site, User user, UserMfaProviderConfiguration userMfaConfiguration, Dictionary<string, string> requestArgs)
+  public async Task<Boolean> SendChallenge(Site site, User user, UserMfaProviderConfiguration config)
   {
-    return Task.FromResult(userMfaConfiguration);
+    UserSettings userSettings =(UserSettings) await this.GetUserSettings(config);
+    return false;
   }
 
-  public Task<bool> VerifyResponse(Site site, string response, UserMfaProviderConfiguration userMfaProviderConfiguration)
-  {
-    throw new NotImplementedException();
-  }
+  //public Task<bool> VerifyResponse(Site site, string response, MfaProviderUserSettings userSettings)
+  //{
+  //  throw new NotImplementedException();
+  //}
 
-  public Task<String> GetResponse(Site site, UserMfaProviderConfiguration userMfaProviderConfiguration) 
+  public Task<String> GetResponse(Site site, MfaProviderUserSettings userSettings) 
   {
     return Task.FromResult("");
   }
- 
-  public string SiteSettingsView() => $"~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/SiteSettings.cshtml";
 
 
-  /// <summary>
-  /// Creates a new UserMfaProviderConfiguration object with default settings.
-  /// </summary>
-  /// <param name="user"></param>
-  /// <returns></returns>
-  private UserMfaProviderConfiguration CreateUserMfaProviderConfiguration(Site site, User user)
+  private async Task<ViewModels.AuthenticatorAppUserSettings> BuildViewModel(string viewName, Site site, User user, UserMfaProviderConfiguration config)
   {
-    UserMfaProviderConfiguration userMfaProviderConfiguration = new()
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+    UserSettings userSettings = GetUserSettings(user, config);
+
+    return new ViewModels.AuthenticatorAppUserSettings
     {
-      ProviderTypeName = this.GetType().FullName
+      ViewName = viewName,
+
+      ConfigurationId = config.Id,
+      ConfigurationName = config.Name,
+      ProviderTypeName = this.GetType().ShortTypeName(),
+      ProviderUserSettings = userSettings,
+      ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+
+      VerificationCodeLength = siteSettings.Digits,
+      QrCodeAsSvg = SetupQrCode(site, user, (UserSettings)userSettings), // Generated QR code as SVG
+      SecretKey = ((UserSettings)userSettings).GetSecretKey(site)
     };
-
-    UserSettings settings = new();
-    settings.GetSettings(userMfaProviderConfiguration);        
-    settings.SetSecretKey (site, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(GenerateToken(12))));
-    settings.SetSettings(userMfaProviderConfiguration);
-
-    return userMfaProviderConfiguration;
   }
+
+
+  ///// <summary>
+  ///// Creates a new UserMfaProviderConfiguration object with default settings.
+  ///// </summary>
+  ///// <param name="user"></param>
+  ///// <returns></returns>
+  //private UserMfaProviderConfiguration CreateUserMfaProviderConfiguration(Site site, User user)
+  //{
+  //  UserMfaProviderConfiguration userMfaProviderConfiguration = new()
+  //  {
+  //    ProviderTypeName = this.GetType().ShortTypeName()
+  //  };
+
+  //  UserSettings settings = new();
+  //  settings.GetSettings(userMfaProviderConfiguration);        
+  //  settings.SetSecretKey (site, OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(GenerateToken(12))));
+  //  settings.SetSettings(userMfaProviderConfiguration);
+
+  //  return userMfaProviderConfiguration;
+  //}
 
   private static readonly char[] chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
 
@@ -197,11 +244,8 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
     return settings;
   }
 
-  private static String SetupQrCode(Site site, User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
-  {
-    UserSettings settings = new();
-    settings.GetSettings(userMfaProviderConfiguration);
-
+  private static String SetupQrCode(Site site, User user, UserSettings settings)
+  {   
     // Generate the QR code for the user
     return GenerateUserMfaQrCodeSetup
     (
@@ -240,10 +284,9 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
   /// <param name="oneTimePassword"></param>
   /// <param name="userMfaProviderConfiguration"></param>
   /// <returns></returns>
-  private static Boolean VerifyTotp(Site site, string oneTimePassword, UserMfaProviderConfiguration userMfaProviderConfiguration)
+  private static Boolean VerifyTotp(Site site, string oneTimePassword, MfaProviderUserSettings userSettings)
   {
-    UserSettings settings = new();
-    settings.GetSettings(userMfaProviderConfiguration);
+    UserSettings settings = (UserSettings)userSettings;
 
     // Try to verify with the stored settings
     if (!VerifyTOTP

@@ -8,7 +8,7 @@ namespace Nucleus.Abstractions.Authentication;
 /// <summary>
 /// Base class provider settings for user settings ( move to abstract?) 
 /// </summary>
-public abstract class MfaProviderSiteSettingsBase
+public abstract class MfaProviderSiteSettings
 {
   private class SettingsKeys
   {

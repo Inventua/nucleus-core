@@ -5,7 +5,7 @@ using OtpNet;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.Models;
 
-public class SiteSettings : MfaProviderSiteSettingsBase
+public class SiteSettings : MfaProviderSiteSettings
 {
   public class SettingsKeys
   {

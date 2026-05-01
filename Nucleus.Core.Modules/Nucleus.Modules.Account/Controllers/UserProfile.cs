@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Logging;
@@ -15,6 +11,10 @@ using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Extensions.Logging;
 using Nucleus.ViewFeatures;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.Controllers;
 
@@ -102,233 +102,242 @@ public class UserProfileController : Controller
   }
 
 
-  [HttpPost]
-  public async Task<ActionResult> AddUserMfaProviderConfiguration(string provider)
-  {
-    IMfaProvider mfaProvider = this.GetMfaProvider(provider);
-    if (mfaProvider == null)
-    {
-      return BadRequest("Invalid provider.");
-    }
+  ////[HttpPost]
+  ////public async Task<ActionResult> AddUserMfaProviderConfiguration(string provider)
+  ////{
+  ////  IMfaProvider mfaProvider = this.GetMfaProvider(provider);
+  ////  if (mfaProvider == null)
+  ////  {
+  ////    return BadRequest("Invalid provider.");
+  ////  }
 
-    User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
+  ////  User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
 
-    UserMfaProviderConfiguration config = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
+  ////  //UserMfaProviderConfiguration config = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
+  ////  MfaProviderUserSettings settings = await mfaProvider.CreateUserConfiguration(this.Context.Site, loginUser);
 
-    //await this.UserManager.SaveUserMfaConfiguration(loginUser, config);
+  ////  //await this.UserManager.SaveUserMfaConfiguration(loginUser, config);
 
-    return await mfaProvider.BeginAddConfiguration(this, this.Context.Site, loginUser, config);
-  }
+  ////  return await mfaProvider.BeginAddUserConfiguration(this, this.Context.Site, loginUser, settings);
+  ////}
 
-  [HttpPost]
-  public async Task<ActionResult> EditMfaProviderConfiguration([FromForm] string returnUrl, Guid id)
-  {
-    User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
+  ////[HttpPost]
+  ////public async Task<ActionResult> EditMfaProviderConfiguration(Guid id, [FromForm] string returnUrl)
+  ////{
+  ////  User loginUser = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
 
-    UserMfaProviderConfiguration config = await this.UserManager.GetUserMfaConfiguration(loginUser, id);
-    if (config == null)
-    {
-      return BadRequest("Invalid provider configuration.");
-    }
-    else
-    {
-      IMfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
-      return await mfaProvider.BeginCompleteConfiguration(this, this.Context.Site, loginUser, config);
-    }
-  }
+  ////  UserMfaProviderConfiguration config = await this.UserManager.GetUserMfaConfiguration(loginUser, id);
+  ////  if (config == null)
+  ////  {
+  ////    return BadRequest("Invalid provider configuration.");
+  ////  }
+  ////  else
+  ////  {
+  ////    IMfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
+  ////    return await mfaProvider.BeginEditUserConfiguration(this, this.Context.Site, loginUser, await mfaProvider.GetUserSettings(config));
+  ////  }
+  ////}
 
-  [HttpPost]
-  public async Task<ActionResult> ProcessRequest(ViewModels.UserProfile viewModel, [FromForm] Guid mfaConfigurationId) //, [FromForm(Name = nameof(ViewModels.UserProfile. ))] Dictionary<string, string> settings)
-  {
-    string emailAddress = "";
-    User loginUser = await this.UserManager.Get(User.GetUserId());
-    if (loginUser == null)
-    {
-      return BadRequest();
-    }
+  ////[HttpPost]
+  ////public async Task<ActionResult> ProcessRequest(ViewModels.UserProfile viewModel) //, [FromForm(Name = nameof(ViewModels.UserProfile. ))] Dictionary<string, string> settings)
+  ////{
+  ////  //string emailAddress = "";
+  ////  User loginUser = await this.UserManager.Get(User.GetUserId());
+  ////  if (loginUser == null)
+  ////  {
+  ////    return BadRequest();
+  ////  }
 
-    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
-    if (mfaConfiguration == null)
-    {
-      return BadRequest("Invalid provider configuration.");
-    }
-    else
-    {
-      IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+  ////  UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, viewModel.MfaProviderUserSettings.MfaConfigurationId);
+  ////  if (mfaConfiguration == null)
+  ////  {
+  ////    return BadRequest("Invalid provider configuration.");
+  ////  }
+  ////  else
+  ////  {
+  ////    IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+  ////    await mfaProvider.SendChallenge(this, this.Context.Site, loginUser, viewModel.MfaProviderUserSettings);
 
-      if (mfaConfiguration.ProviderTypeName == "Nucleus.Modules.Account.MfaProviders.Email.EmailMfaProvider")
-      {
-        emailAddress = Request.Form["EmailAddress"];
-      }
-      else
-      {
-        emailAddress = loginUser.Profile.Where(profile => profile.UserProfileProperty.TypeUri == System.Security.Claims.ClaimTypes.Email).FirstOrDefault().Value;
-      }
+  ////    ////if (mfaConfiguration.ProviderTypeName == "Nucleus.Modules.Account.MfaProviders.Email.EmailMfaProvider")
+  ////    ////{
+  ////    ////  emailAddress = Request.Form["EmailAddress"];
+  ////    ////}
+  ////    ////else
+  ////    ////{
+  ////    ////  emailAddress = loginUser.Profile.Where(profile => profile.UserProfileProperty.TypeUri == System.Security.Claims.ClaimTypes.Email).FirstOrDefault().Value;
+  ////    ////}
 
-        //Dictionary<string, string> args = new()
-        //{
-        //  { "email", emailAddress }
-        //};
+  ////    ////  //Dictionary<string, string> args = new()
+  ////    ////  //{
+  ////    ////  //  { "email", emailAddress }
+  ////    ////  //};
 
-        //return await mfaProvider.ProcessRequest(this, this.Context.Site, loginUser, mfaConfiguration, args);
-      string responseCode = await mfaProvider.GetResponse(this.Context.Site, mfaConfiguration);
+  ////    ////  //return await mfaProvider.ProcessRequest(this, this.Context.Site, loginUser, mfaConfiguration, args);
+  ////    ////string responseCode = await mfaProvider.GetResponse(this.Context.Site, await mfaProvider.GetUserSettings(mfaConfiguration));
 
-      using (IMailClient client = this.MailClientFactory.Create(this.Context.Site))
-      {
-        try
-        {
-          client.Site = this.Context.Site;
-          await client.Send(new Abstractions.Models.Mail.MailTemplate()
-          {
-            Subject = $"Your multi-factor sign in code to {this.Context.Site.Name} ",
-            Body = $"Your sign in code is \n\n" +
-            $"  {responseCode} \n\n" +
-            $"{User.Identity.Name}, use this code to complete your sign in.  If this wasn't you, please change your password."
-          },
-            new object(),
-            emailAddress);
+  ////    ////using (IMailClient client = this.MailClientFactory.Create(this.Context.Site))
+  ////    ////{
+  ////    ////  try
+  ////    ////  {
+  ////    ////    client.Site = this.Context.Site;
+  ////    ////    await client.Send(new Abstractions.Models.Mail.MailTemplate()
+  ////    ////    {
+  ////    ////      Subject = $"Your multi-factor sign in code to {this.Context.Site.Name} ",
+  ////    ////      Body = $"Your sign in code is \n\n" +
+  ////    ////      $"  {responseCode} \n\n" +
+  ////    ////      $"{User.Identity.Name}, use this code to complete your sign in.  If this wasn't you, please change your password."
+  ////    ////    },
+  ////    ////      new object(),
+  ////    ////      emailAddress);
 
-          //this.Logger.LogInformation("Test email sent to {EmailAddress}", viewModel.MailSettings.SendTestTo);
-        }
-        catch (Exception ex)
-        {
-          this.Logger.LogError(ex, "Error sending multi-factor authentication email.");
-          return BadRequest(ex.Message);
-        }
-      }
+  ////    ////    //this.Logger.LogInformation("Test email sent to {EmailAddress}", viewModel.MailSettings.SendTestTo);
+  ////    ////  }
+  ////    ////  catch (Exception ex)
+  ////    ////  {
+  ////    ////    this.Logger.LogError(ex, "Error sending multi-factor authentication email.");
+  ////    ////    return BadRequest(ex.Message);
+  ////    ////  }
+  ////    ////}
 
-      return Json(new { Title = "Test Email Settings", Message = $"A test email was sent successfully to '{emailAddress}'.", Icon = "alert" });
+  ////    ////return Json(new { Title = "Test Email Settings", Message = $"A test email was sent successfully to '{emailAddress}'.", Icon = "alert" });
+  ////    return Ok();
+  ////  }
 
-    }
+  ////}
 
-  }
+  ////[HttpPost]
+  //////public async Task<ActionResult> SaveMfaSettings([FromForm] Guid mfaConfigurationId, [FromForm] string mfaProviderTypeName, [FromForm] string returnUrl) //[FromForm] string oneTimePassword,
+  ////public async Task<ActionResult> SaveMfaProviderUserSettings(ViewModels.UserProfile viewModel) 
+  ////{
+  ////  User loginUser = await this.UserManager.Get(User.GetUserId());
+  ////  if (loginUser == null)
+  ////  {
+  ////    return BadRequest();
+  ////  }
 
-  [HttpPost]
-  public async Task<ActionResult> SaveMfaSettings([FromForm] Guid mfaConfigurationId, [FromForm] string mfaProviderTypeName, [FromForm] string returnUrl) //[FromForm] string oneTimePassword,
-  {
-    User loginUser = await this.UserManager.Get(User.GetUserId());
-    if (loginUser == null)
-    {
-      return BadRequest();
-    }
+  ////  UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, viewModel.MfaConfigurationId);
+  ////  IMfaProvider mfaProvider = this.GetMfaProvider(viewModel.MfaProviderTypeName);
+  ////  if (mfaConfiguration == null)
+  ////  {
+  ////    mfaConfiguration = new();// await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
+  ////  }
 
-    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
-    IMfaProvider mfaProvider = this.GetMfaProvider(mfaProviderTypeName);
-    if (mfaConfiguration == null)
-    {
-      mfaConfiguration = await mfaProvider.CreateConfiguration(this.Context.Site, loginUser);
-    }
+  ////  //Dictionary<string, string> args = new();
+  ////  //foreach (KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues> formData in Request.Form)
+  ////  //{
+  ////  //  args.Add(formData.Key, formData.Value);
+  ////  //}
 
-    Dictionary<string, string> args = new();
-    foreach (KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues> formData in Request.Form)
-    {
-      args.Add(formData.Key, formData.Value);
-    }
+  ////  //await mfaProvider.ProcessRequest(this, this.Context.Site, loginUser, viewModel.MfaProviderUserSettings);
+  ////  viewModel.MfaProviderUserSettings.SetSettings(mfaConfiguration);
 
-    await mfaProvider.ProcessRequest(this, this.Context.Site, loginUser, mfaConfiguration, args);
-      
-    await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+  ////  await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
-    return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
-    //return Ok();
-    //if (await mfaProvider.VerifyResponse(this.Context.Site, oneTimePassword, mfaConfiguration))
-    //{
-    //  mfaConfiguration.Verified = true;
-    //  await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+  ////  return View("UserProfile", await BuildUserProfileViewModel(viewModel.ReturnUrl));
+  ////  //return Ok();
+  ////  //if (await mfaProvider.VerifyResponse(this.Context.Site, oneTimePassword, mfaConfiguration))
+  ////  //{
+  ////  //  mfaConfiguration.Verified = true;
+  ////  //  await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
-    //  //View("UserProfile", await BuildUserProfileViewModel(returnUrl));
-    //  return Ok();
-    //}
-    //else
-    //{
-    //  ModelState.AddModelError("OneTimePassword", "Invalid one time password");
-    //  return BadRequest(ModelState);
-    //}
-    //}
-  }
+  ////  //  //View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+  ////  //  return Ok();
+  ////  //}
+  ////  //else
+  ////  //{
+  ////  //  ModelState.AddModelError("OneTimePassword", "Invalid one time password");
+  ////  //  return BadRequest(ModelState);
+  ////  //}
+  ////  //}
+  ////}
 
-  [HttpPost]
-  public async Task<ActionResult> ResetMfaConfiguration(Guid mfaConfigurationId, string returnUrl)
-  {
-    User loginUser = await this.UserManager.Get(User.GetUserId());
-    if (loginUser == null)
-    {
-      return BadRequest();
-    }
+  ////[HttpPost]
+  ////public async Task<ActionResult> ResetMfaConfiguration(Guid mfaConfigurationId, string returnUrl)
+  ////{
+  ////  User loginUser = await this.UserManager.Get(User.GetUserId());
+  ////  if (loginUser == null)
+  ////  {
+  ////    return BadRequest();
+  ////  }
 
-    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
-    if (mfaConfiguration == null)
-    {
-      return BadRequest("Invalid provider configuration.");
-    }
-    else
-    {
-      IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+  ////  UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+  ////  if (mfaConfiguration == null)
+  ////  {
+  ////    return BadRequest("Invalid provider configuration.");
+  ////  }
+  ////  else
+  ////  {
+  ////    IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
 
-      // Update the secret key in the existing settings collection
-     
-      //mfaConfiguration.Settings
-      //  .Where(setting => setting.SettingName == MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY)
-      //  .ToList()
-      //  .ForEach(setting => setting.SettingValue = OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
+  ////    // Update the secret key in the existing settings collection
 
-      ActionResult response = await mfaProvider.BeginResetConfiguration(this, this.Context.Site, loginUser, mfaConfiguration);
+  ////    //mfaConfiguration.Settings
+  ////    //  .Where(setting => setting.SettingName == MfaProvider.MfaProviderSettingKeys.MFA_SETTING_ENCRYPTED_SECRET_KEY)
+  ////    //  .ToList()
+  ////    //  .ForEach(setting => setting.SettingValue = OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString())));
 
-      await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
+  ////    MfaProviderUserSettings settings = await mfaProvider.GetUserSettings(mfaConfiguration);
 
-      return response;
-    }
-  }
+  ////    ActionResult response = await mfaProvider.BeginResetUserConfiguration(this, this.Context.Site, loginUser, settings);
 
-  [HttpPost]
-  public async Task<ActionResult> RemoveMfaConfiguration(Guid mfaConfigurationId, string returnUrl, Boolean refresh)
-  {
-    User loginUser = await this.UserManager.Get(User.GetUserId());
-    if (loginUser == null)
-    {
-      return BadRequest();
-    }
+  ////    settings.SetSettings(mfaConfiguration);
 
-    UserMfaProviderConfiguration userMfaProviderConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
-    if (userMfaProviderConfiguration != null)
-    {
-      await this.UserManager.DeleteUserMfaConfiguration(loginUser, userMfaProviderConfiguration);
-    }
+  ////    await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
-    if (refresh)
-    {
-      return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
-    }
-    else
-    {
-      return Ok();
-    }
-  }
+  ////    return response;
+  ////  }
+  ////}
 
-  private IMfaProvider GetMfaProvider(string providerTypeName)
-  {
-    return this.MfaProviders
-      .Where(provider => provider.GetType().FullName.Equals(providerTypeName))
-      .FirstOrDefault();
-  }
+  ////[HttpPost]
+  ////public async Task<ActionResult> RemoveMfaConfiguration(Guid mfaConfigurationId, string returnUrl, Boolean refresh)
+  ////{
+  ////  User loginUser = await this.UserManager.Get(User.GetUserId());
+  ////  if (loginUser == null)
+  ////  {
+  ////    return BadRequest();
+  ////  }
 
-  [HttpPost]
-  public async Task<ActionResult> Verify(ViewModels.UserProfile viewModel, [FromForm] Guid mfaConfigurationId, [FromForm] string oneTimePassword, [FromForm] string returnUrl)
-  {
-    User loginUser = await this.UserManager.Get(User.GetUserId());
-    if (loginUser == null)
-    {
-      return BadRequest();
-    }
+  ////  UserMfaProviderConfiguration userMfaProviderConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+  ////  if (userMfaProviderConfiguration != null)
+  ////  {
+  ////    await this.UserManager.DeleteUserMfaConfiguration(loginUser, userMfaProviderConfiguration);
+  ////  }
 
-    UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+  ////  if (refresh)
+  ////  {
+  ////    return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+  ////  }
+  ////  else
+  ////  {
+  ////    return Ok();
+  ////  }
+  ////}
 
-    IMfaProvider mfaProvider = this.GetMfaProvider(mfaConfiguration.ProviderTypeName);
+  ////[HttpPost]
+  ////public async Task<ActionResult> Verify(ViewModels.UserProfile viewModel, [FromForm] string oneTimePassword)
+  ////{
+  ////  User loginUser = await this.UserManager.Get(User.GetUserId());
+  ////  if (loginUser == null)
+  ////  {
+  ////    return BadRequest();
+  ////  }
 
-    // debug why verify is not working.
-    return await mfaProvider.VerifyResponse(this, this.Context.Site, oneTimePassword, mfaConfiguration);
-  }
+  ////  UserMfaProviderConfiguration mfaConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, viewModel.MfaConfigurationId);
 
+  ////  IMfaProvider mfaProvider = this.GetMfaProvider(viewModel.MfaProviderTypeName);
+
+  ////  // debug why verify is not working.
+  ////  return await mfaProvider.VerifyResponse(this, this.Context.Site, new UserInput() {  OneTimePassword = oneTimePassword }, await mfaProvider.GetUserSettings(mfaConfiguration));
+  ////}
+
+  ////private IMfaProvider GetMfaProvider(string providerTypeName)
+  ////{
+  ////  return this.MfaProviders
+  ////    .Where(provider => provider.GetType().ShortTypeName().Equals(providerTypeName))
+  ////    .FirstOrDefault();
+  ////}
+
+  // moved to UserProfilePropertyExtensions
   private void Validate(ViewModels.UserProfile viewModel)
   {
     foreach (var item in viewModel.User.Profile.Select((value, index) => new { Property = value, Index = index }))
@@ -438,10 +447,10 @@ public class UserProfileController : Controller
       }
 
       // user multi-factor authentication settings
+      
       foreach (IMfaProvider provider in this.MfaProviders)
       {
-        MfaProviderSiteSettingsBase settings = await provider.CreateSiteSettings();
-        settings.GetSettings(this.Context.Site);
+        MfaProviderSiteSettings settings = await provider.GetSiteSettings(this.Context.Site);
 
         if (settings.Enabled)
         {

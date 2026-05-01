@@ -1,0 +1,12 @@
+﻿@model Nucleus.Abstractions.Authentication.MfaProviderView
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using (Html.BeginNucleusForm("EditMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", FormMethod.Post, new { @class = "d-flex flex-column authenticator-app-settings", data_target = "form.parent()" }))
+{
+  @Html.HiddenFor(Model => Model.ConfigurationId)
+  @Html.HiddenFor(Model => Model.ProviderTypeName)
+  @Html.HiddenFor(Model => Model.ProviderUserSettingsTypeName)
+  @Html.HiddenFor(Model => Model.MfaProviderViewTypeName)
+  @await Html.PartialAsync(Model.ViewName, Model)
+}

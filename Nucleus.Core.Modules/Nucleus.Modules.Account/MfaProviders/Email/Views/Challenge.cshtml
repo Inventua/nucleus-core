@@ -13,11 +13,9 @@
     <span>@Html.TextBoxFor(model => model.OneTimePassword, new { @size = "6", @type = "text", @inputmode = "numeric" })</span>
   </label>
 </div>
-<div class="account-buttons-wrapper">
-  <div class="mt-2 account-main-buttons">
+<div class="nucleus-form-buttonrow mt-auto">
     @* <button type="submit" class="btn btn-primary nucleus-login" data-target="form.parent()">Confirm</button> *@
     @Html.SubmitButton("", "Verify", @Url.NucleusAction("ConfirmChallenge", "Login", "Account"), new { @class = "btn btn-secondary mb-auto" })
 @*     <button type="submit" class="btn btn-primary nucleus-login" action="" data-target="form.parent()">Setup</button> *@    
     <a href="@Url.Content("~/")" class="btn btn-secondary">Cancel</a>
-  </div>
 </div>

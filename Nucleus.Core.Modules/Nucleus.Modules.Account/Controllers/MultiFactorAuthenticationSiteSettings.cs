@@ -13,15 +13,18 @@ using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.Controllers;
 
+/// <summary>
+/// Controller used to display the control panel extension (user interface) for managing MFA providers site settings. 
+/// </summary>
 [Extension("Account")]
 [Authorize(Policy = Nucleus.Abstractions.Authorization.Constants.SITE_ADMIN_POLICY)]
-public class MfaProviderController : Controller
+public class MultiFactorAuthenticationSiteSettingsController : Controller
 {
   private Context Context { get; }
   private ISiteManager SiteManager { get; }
   private IEnumerable<IMfaProvider> MfaProviders { get; }
 
-  public MfaProviderController(Context Context, ISiteManager siteManager, IEnumerable<IMfaProvider> mfaProviders)
+  public MultiFactorAuthenticationSiteSettingsController(Context Context, ISiteManager siteManager, IEnumerable<IMfaProvider> mfaProviders)
   {
     this.Context = Context;
     this.SiteManager = siteManager;
@@ -61,9 +64,9 @@ public class MfaProviderController : Controller
     ViewModels.MultifactorAuthenticationSiteSettings viewModel = await BuildSettingsViewModel(null);
 
     viewModel.MfaProvider = this.GetMfaProvider(id);
-    viewModel.ProviderSettings = await viewModel.MfaProvider?.CreateSiteSettings();
+    viewModel.ProviderSettings = await viewModel.MfaProvider?.GetSiteSettings(this.Context.Site);
     viewModel.SettingsClassType = viewModel.ProviderSettings?.GetType().ShortTypeName();
-    viewModel.ProviderSettings?.GetSettings(this.Context.Site);
+    //viewModel.ProviderSettings?.GetSettings(this.Context.Site);
 
     return View("_MfaSiteSettingsEditor", viewModel);
   }
@@ -109,14 +112,13 @@ public class MfaProviderController : Controller
       .Select(provider => new MultifactorAuthenticationSiteSettings.AvailableMfaProvider()
       {
         Name = provider.GetType().GetFriendlyName(),
-        TypeName = provider.GetType().FullName
+        TypeName = provider.GetType().ShortTypeName()
       }).ToList();
 
     foreach (MultifactorAuthenticationSiteSettings.AvailableMfaProvider availableProvider in viewModel.AvailableMfaProviders)
     {
       IMfaProvider provider = GetMfaProvider(availableProvider.TypeName);
-      MfaProviderSiteSettingsBase settings = await provider?.CreateSiteSettings();
-      settings.GetSettings(this.Context.Site);
+      MfaProviderSiteSettings settings = await provider?.GetSiteSettings(this.Context.Site);
 
       availableProvider.Enabled = settings?.Enabled ?? false;
       availableProvider.Enforced = settings?.Enforced ?? false;
@@ -136,7 +138,7 @@ public class MfaProviderController : Controller
   private IMfaProvider GetMfaProvider(string providerTypeName)
   {
     return this.MfaProviders
-      .Where(provider => provider.GetType().FullName.Equals(providerTypeName))
+      .Where(provider => provider.GetType().ShortTypeName().Equals(providerTypeName))
       .FirstOrDefault();
   }
 }

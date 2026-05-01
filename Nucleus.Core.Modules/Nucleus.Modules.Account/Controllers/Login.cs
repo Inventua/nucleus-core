@@ -268,10 +268,10 @@ public class LoginController : Controller
               await this.SessionManager.Save(otpSession);
 
               IMfaProvider mfaProvider = this.MfaProviders
-                .Where(provider => provider.GetType().FullName.Equals(userProviderConfiguration.ProviderTypeName))
+                .Where(provider => provider.GetType().ShortTypeName().Equals(userProviderConfiguration.ProviderTypeName))
                 .FirstOrDefault();
 
-              return await mfaProvider.BeginChallenge(this, this.Context.Site, loginUser, otpSession.Id, userProviderConfiguration, viewModel.ReturnUrl);
+              return View("MfaProviderUserSettingsEditor", await mfaProvider.BeginChallenge(this.Context.Site, loginUser, otpSession.Id, userProviderConfiguration, viewModel.ReturnUrl));
             }
           }
 
@@ -304,7 +304,7 @@ public class LoginController : Controller
   {
     foreach(IMfaProvider mfaProvider in this.MfaProviders)
     {
-      UserMfaProviderConfiguration mfaProviderConfiguration = await this.UserManager.GetVerifiedUserMfaConfigurationByProviderTypeName(loginUser, mfaProvider.GetType().FullName);
+      UserMfaProviderConfiguration mfaProviderConfiguration = await this.UserManager.GetVerifiedUserMfaConfigurationByProviderTypeName(loginUser, mfaProvider.GetType().ShortTypeName());
       if (mfaProviderConfiguration != null)
       {
         return mfaProviderConfiguration;

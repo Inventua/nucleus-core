@@ -10,7 +10,7 @@ namespace Nucleus.Modules.Account.MfaProviders.Email.Models;
 /// Site settings for the Authenticator App MFA provider.
 /// </summary>
 [DisplayName("Email Settings")]
-public class SiteSettings : MfaProviderSiteSettingsBase
+public class SiteSettings : MfaProviderSiteSettings
 {
   private class SettingsKeys
   {

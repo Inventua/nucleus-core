@@ -1,0 +1,20 @@
+﻿@model Nucleus.Abstractions.Authentication.MfaProviderChallenge
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using (Html.BeginNucleusForm("Verify", "MultiFactorAuthenticationUserSettings", FormMethod.Post, new { @class = "d-flex flex-column mfa-provider-challenge", data_target = "form.parent()" }))
+{
+  @Html.HiddenFor(Model => Model.ConfigurationId)
+  @Html.HiddenFor(Model => Model.ProviderTypeName)
+  @Html.HiddenFor(Model => Model.MfaProviderViewTypeName)
+
+  @Html.HiddenFor(model => model.ReturnUrl)
+  @Html.HiddenFor(model => model.SessionId)
+
+  @await Html.PartialAsync(Model.ViewName, Model)
+
+  <div class="nucleus-form-buttonrow">
+    <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("VerifyChalllenge", "Login", "Account")" data-target="form.parent()">Confirm</button>
+    <a href="@Url.Content(Model.ReturnUrl)" class="btn btn-secondary">Cancel</a>
+  </div>
+}

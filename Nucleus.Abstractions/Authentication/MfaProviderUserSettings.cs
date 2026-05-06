@@ -8,11 +8,6 @@ namespace Nucleus.Abstractions.Authentication;
 /// </summary>
 public abstract class MfaProviderUserSettings
 {
-  ///// <summary>
-  ///// Id of the MFA provider configuration (the database entries).
-  ///// </summary>
-  //public Guid MfaConfigurationId { get; private set;  }
-
   /// <summary>
   /// Populate the provider settings from the user MFA provider configuration.  
   /// </summary>

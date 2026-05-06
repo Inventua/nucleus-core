@@ -2,20 +2,11 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
-@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
-<h1 class="nucleus-modal-caption">Verify 2-step authentication</h1>
-@Html.HiddenFor(model => model.ReturnUrl)
-@Html.HiddenFor(model => model.SessionId)
-<div>Please enter the One Time Password (OTP) sent to your email address.</div>
-<div>
-  <label>
-    <span>One Time Password:</span>
-    <span>@Html.TextBoxFor(model => model.OneTimePassword, new { @size = "6", @type = "text", @inputmode = "numeric" })</span>
-  </label>
-</div>
-<div class="nucleus-form-buttonrow mt-auto">
-    @* <button type="submit" class="btn btn-primary nucleus-login" data-target="form.parent()">Confirm</button> *@
-    @Html.SubmitButton("", "Verify", @Url.NucleusAction("ConfirmChallenge", "Login", "Account"), new { @class = "btn btn-secondary mb-auto" })
-@*     <button type="submit" class="btn btn-primary nucleus-login" action="" data-target="form.parent()">Setup</button> *@    
-    <a href="@Url.Content("~/")" class="btn btn-secondary">Cancel</a>
-</div>
+<fieldset aria-label="Multi-factor Verification">
+  <h3>@Model.ConfigurationName</h3>
+  <div class="my-2">Please enter the One Time Password (OTP) sent to your email.</div>
+
+  <SettingsControl caption="One Time Password:">
+    @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4", @maxlength = Model.VerificationCodeLength, @size = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+  </SettingsControl>
+</fieldset>

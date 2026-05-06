@@ -9,7 +9,7 @@
   <components>
     <component folderName="Account" optional="false">
       <controlPanelExtensionDefinition id="2c91fc26-f5b2-4e01-ae59-fd6304777339">
-        <friendlyName>Multifactor Authentication Settings</friendlyName>
+        <friendlyName>Multi-factor Authentication Settings</friendlyName>
         <helpUrl></helpUrl>
         <description>Configure multifactor authentication settings.</description>
         <controllerName>MultiFactorAuthenticationSiteSettingsController</controllerName>

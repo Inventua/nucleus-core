@@ -1,38 +1,38 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.Authentication;
 using Nucleus.Abstractions.Mail;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Mail;
 using Nucleus.Extensions;
-using Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels;
 using Nucleus.Modules.Account.MfaProviders.Email.Models;
 using Nucleus.Modules.Account.MfaProviders.Email.ViewModels;
-using OtpNet;
-using ReverseMarkdown;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.MfaProviders.Email;
 
 [DisplayName("Email Verification")]
-[Description("Add an additional layer of security by leveraging multi-factor authentication via email.")]
+[Description("The email multi-factor authentication provider sends a one-time password (OTP) to the user's email address.")]
 public class EmailMfaProvider : IMfaProvider
-{  
+{
+  private const int SECRET_TOKEN_LENGTH = 32;
+
   private IMailTemplateManager MailTemplateManager { get; }
+
   private IMailClientFactory MailClientFactory { get; }
-  private IUserManager UserManager { get; }
-  private ISessionManager SessionManager { get; }
+ 
+  private IPageManager PageManager { get; }
+
   private ILogger Logger { get; }
 
-  public EmailMfaProvider(IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IUserManager userManager, ISessionManager sessionManager, ILogger<EmailMfaProvider> logger)
+  public EmailMfaProvider(IMailTemplateManager mailTemplateManager, IMailClientFactory mailClientFactory, IPageManager pageManager, ILogger<EmailMfaProvider> logger)
   {
     this.MailTemplateManager = mailTemplateManager;
     this.MailClientFactory = mailClientFactory;
-    this.UserManager = userManager;
-    this.SessionManager = sessionManager;
+    this.PageManager = pageManager;
+
     this.Logger = logger;
   }
 
@@ -52,42 +52,59 @@ public class EmailMfaProvider : IMfaProvider
     return Task.FromResult<MfaProviderUserSettings>(settings);
   }
 
-  public Task<MfaProviderUserSettings> CreateUserConfiguration(Site site, User user)
+  public async Task<MfaProviderUserSettings> SetUserSettings(Site site, User user, MfaProviderView viewModel, UserMfaProviderConfiguration userMfaConfiguration)
   {
-    UserSettings settings = new();
-    //UserMfaProviderConfiguration userMfaProviderConfiguration = new()
-    //{
-    //  ProviderTypeName = this.GetType().ShortTypeName()
-    //};
+    UserSettings settings = await this.GetEffectiveSettings(site, userMfaConfiguration);
 
-    return Task.FromResult((MfaProviderUserSettings)settings);
+    ViewModels.EmailSettings userSettingsViewModel = viewModel as ViewModels.EmailSettings;
+
+    if (!String.IsNullOrEmpty(userSettingsViewModel.SecretKey))
+    {
+      settings.SetSecretKey(site, userSettingsViewModel.SecretKey);
+    }
+    
+    settings.EmailAddress = userSettingsViewModel.EmailAddress;
+
+    settings.SetSettings(userMfaConfiguration);
+
+    return settings;
+  }
+
+  public async Task<MfaProviderUserSettings> CreateUserConfiguration(Site site, User user)
+  {
+    UserSettings userSettings = new();
+
+    // we  generate a secret key before the Email App config is created(saved) to be consistent with the Authenticator app provider. 
+    userSettings.SetSecretKey(site, Encryption.GenerateToken(SECRET_TOKEN_LENGTH));
+
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+
+    // This is a new setup, use site settings
+    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
+    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+    userSettings.Algorithm = siteSettings.Algorithm;
+    userSettings.Digits = siteSettings.Digits;
+    userSettings.Period = siteSettings.Period;
+
+    // default to email from user profile
+    userSettings.EmailAddress = user.Profile.GetProperty(System.Security.Claims.ClaimTypes.Email)?.Value;
+
+    return userSettings;
   }
 
   public async Task<MfaProviderView> BeginAddUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-    return await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config);
+    EmailSettings viewModel = await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config, null);
+    UserSettings settings = (UserSettings) await this.GetUserSettings(config);
 
-    //return 
-    //(
-    //  controller.View
-    //  (
-    //    "~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml",
-    //    await BuildViewModel(site, user, userSettings)
-    //  )
-    //);
+    viewModel.SecretKey = settings.GetSecretKey(site);
+
+    return viewModel;
   }
 
   public async Task<MfaProviderView> BeginEditUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-    return await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config);
-    //return 
-    //(
-    //  controller.View
-    //  (
-    //    "~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml",
-    //    await BuildViewModel(site, user, userSettings)
-    //  )
-    //);
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config, null);
   }
 
 
@@ -99,11 +116,11 @@ public class EmailMfaProvider : IMfaProvider
   public async Task<MfaProviderView> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
   {
     UserSettings userSettings = (UserSettings)await this.GetUserSettings(config);
-
+    
     // Send OTP code to email
-    await this.SendMail(site, (UserSettings)userSettings, sessionId);
+    await this.SendMail(site, user, userSettings);
 
-    return new AuthenticatorAppChallenge
+    return new EmailChallenge
     {
       ViewName = "~/Extensions/Account/MfaProviders/Email/Views/Challenge.cshtml",
 
@@ -112,112 +129,88 @@ public class EmailMfaProvider : IMfaProvider
       ProviderTypeName = this.GetType().ShortTypeName(),
       ProviderUserSettings = userSettings,
       ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+
+      VerificationCodeLength = userSettings.Digits,
 
       SessionId = sessionId,
       ReturnUrl = returnUrl
     };
-    
-    //return await Task.FromResult<ActionResult>
-    //(
-    //  controller.View("~/Extensions/Account/MfaProviders/Email/Views/Challenge.cshtml",
-    //    new ViewModels.EmailChallenge
-    //    {
-    //      SessionId = sessionId,
-    //      ReturnUrl = returnUrl
-    //    })
-    //);
   }
 
-  public async Task<MfaProviderView> VerifyResponse(Site site, User user, MfaProviderView response, UserMfaProviderConfiguration config)
+  public async Task<MfaProviderView> VerifyConfigurationResponse(Site site, User user, MfaProviderView response, UserMfaProviderConfiguration config)
   {
     string message;
-    UserSettings userSettings = (UserSettings) await this.GetUserSettings(config);
+    UserSettings userSettings = await GetEffectiveSettings(site, config);
 
-    if (VerifyTotp(site, ((EmailChallenge)response).OneTimePassword, userSettings))
+    if (VerifyTotp(site, response.ChallengeResponse, userSettings))
     {
       message = "Your account was verified successfully.";
+      config.Verified = true;
     }
     else
     {
       message = "The one-time password you entered is invalid. Please try again.";
+      config.Verified = false;
     }
 
-    return new EmailSettings
-    {
-      ViewName = "~/Extensions/Account/MfaProviders/Email/Views/Challenge.cshtml",
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config, message);
 
-      ConfigurationId = config.Id,
-      ConfigurationName = config.Name,
-      ProviderTypeName = this.GetType().ShortTypeName(),
-      ProviderUserSettings = userSettings,
-      ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+    //////return new EmailSettings
+    //////{
+    //////  ViewName = "~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml",
 
-      VerificationStatusMessage = message
-    };
+    //////  ConfigurationId = config.Id,
+    //////  ConfigurationName = config.Name,
 
-    //return Task.FromResult<ActionResult>
-    //(
-    //  controller.View("~/Extensions/Account/MfaProviders/Email/Views/Settings.cshtml", viewModel)
-    //);
+    //////  ProviderTypeName = this.GetType().ShortTypeName(),
+    //////  ProviderUserSettings = userSettings,
+    //////  ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+    //////  MfaProviderViewTypeName = typeof(EmailChallenge).ShortTypeName(),
+            
+    //////  Verified = config.Verified,
+    //////  Message = message,
+
+    //////  VerificationStatusMessage = message
+    //////};
   }
 
-  public Task<bool> VerifyResponse(Site site, string response, MfaProviderUserSettings userSettings)
+  public async Task<Boolean> VerifyChallengeResponse(Site site, User user, MfaProviderChallenge response, UserMfaProviderConfiguration config)
   {
-    throw new NotImplementedException();
-    //return Task.FromResult<Boolean>(true);
+    UserSettings userSettings = await GetEffectiveSettings(site, config);
+
+    return VerifyTotp(site, response.ChallengeResponse, userSettings);
   }
 
-  public async Task<Boolean> SendChallenge(Site site, User user, UserMfaProviderConfiguration config)
+  public async Task<Boolean> SendChallengeData(Site site, User user, UserMfaProviderConfiguration config)
+  {
+    UserSettings userSettings = await GetEffectiveSettings(site, config);
+
+    await SendMail(site, user, userSettings);
+
+    return true;
+  }
+
+  private async Task<UserSettings> GetEffectiveSettings(Site site, UserMfaProviderConfiguration config)
   {
     UserSettings userSettings = (UserSettings) await this.GetUserSettings(config);
+    SiteSettings siteSettings = (SiteSettings) await this.GetSiteSettings(site);
 
-    ////settings.Name = requestArgs.TryGetValue("Name");
-    //settings.EmailAddress = userSettings.EmailAddress; // requestArgs.TryGetValue("EmailAddress");
+    if (!config.Verified)
+    {
+      // This is a new setup, use site settings
+      userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
+      userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+      userSettings.Algorithm = siteSettings.Algorithm;
+      userSettings.Digits = siteSettings.Digits;
+      userSettings.Period = siteSettings.Period;
+    }
 
-    //settings.SetSettings(userMfaConfiguration); 
-
-    //userMfaConfiguration.Settings.Add(MfaProviderExtensions.AddMfaSetting("EmailAddress", requestArgs.TryGetValue("EmailAddress")));
-
-    //return Task.FromResult(userSettings);// Task.FromResult(userMfaConfiguration);
-    return false;
+    return userSettings;
   }
 
-
-  public Task<String> GetResponse(Site site, MfaProviderUserSettings userSettings) 
+  private async Task<ViewModels.EmailSettings> BuildViewModel(string viewName, Site site, User user, UserMfaProviderConfiguration config, string message)
   {
-    UserSettings settings = (UserSettings)userSettings;
-
-    return Task.FromResult
-    (
-      GetTotp
-      (
-        settings.EncryptedSecretKey,
-        settings.Algorithm,
-        settings.Digits,
-        settings.Period,
-        settings.PreviousTimeStepDelay,
-        settings.FutureTimeStepDelay
-      )
-    );
-  }
-
-  private static string GetTotp(string secretKey, OtpHashMode algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
-  {
-    byte[] secret = Base32Encoding.ToBytes(secretKey);
-
-    Totp totp = new(secret, step: totpPeriod, mode: algorithm, totpSize: totpDigits);
-    VerificationWindow window = new(previous: previousTimeStepDelay, future: futureTimeStepDelay);
-
-    // Compute the current TOTP value
-    return totp.ComputeTotp(); // Defaults to DateTime.UtcNow
-  }
-
-
-
-  private async Task<ViewModels.EmailSettings> BuildViewModel(string viewName, Site site, User user, UserMfaProviderConfiguration config)
-  {
-    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
-    UserSettings userSettings = (UserSettings)await GetUserSettings(config);
+    UserSettings userSettings = await GetEffectiveSettings(site, config);
 
     return new ViewModels.EmailSettings
     {
@@ -229,49 +222,68 @@ public class EmailMfaProvider : IMfaProvider
       ProviderUserSettings = userSettings,
       ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
 
-      VerificationCodeLength = siteSettings.Digits,
-      EmailAddress=((UserSettings)userSettings).EmailAddress
+      Verified = config.Verified,
+      Message = message,
+      VerificationCodeLength = ((UserSettings)userSettings).Digits,
+      EmailAddress=((UserSettings)userSettings).EmailAddress,
+      SecretKey = ((UserSettings)userSettings).GetSecretKey(site)
     };
   }
+  
+  private async Task SendMail(Site site, User user, UserSettings settings)
+  {      
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+    SitePages sitePages = site.GetSitePages();
 
-  private async Task SendMail(Site site, UserSettings settings, Guid sessionId)
-  {
-    UserSession session = await this.SessionManager.Get(sessionId);
-    if (session != null)
+    string responseCode = Totp.GetTotp
+    (
+      settings.GetSecretKey(site),
+      settings.Algorithm,
+      settings.Digits,
+      settings.Period,
+      settings.PreviousTimeStepDelay,
+      settings.FutureTimeStepDelay
+    );
+
+    using (IMailClient client = this.MailClientFactory.Create(site))
     {
-      User user = await this.UserManager.Get(session.UserId);
-      
-      string emailAddress =settings.EmailAddress;
-      string responseCode = await this.GetResponse(site, settings);
-
-      using (IMailClient client = this.MailClientFactory.Create(site))
+      try
       {
-        try
+        MailTemplateData mailTemplateData = new MailTemplateData
         {
-          client.Site = site;
-          await client.Send(new Abstractions.Models.Mail.MailTemplate()
+          Site = site,
+          User = user.GetCensored(),
+          LoginPage = sitePages.LoginPageId.HasValue ? await this.PageManager.Get(sitePages.LoginPageId.Value) : null,
+          PrivacyPage = sitePages.PrivacyPageId.HasValue ? await this.PageManager.Get(sitePages.PrivacyPageId.Value) : null,
+          TermsPage = sitePages.TermsPageId.HasValue ? await this.PageManager.Get(sitePages.TermsPageId.Value) : null,
+
+          OneTimePassword = responseCode
+        };
+
+        MailTemplate template = await this.MailTemplateManager.Get(siteSettings.MailTemplateId);
+        if (template == null)
+        {
+          // generate default template
+          template = new Abstractions.Models.Mail.MailTemplate()
           {
-            Subject = $"Your multi-factor sign in code to {site.Name} ",
-            Body = $"Your sign in code is \n\n" +
-            $"  {responseCode} \n\n" +
-            $"{user.UserName}, use this code to complete your sign in.  If this wasn't you, please change your password."
-          },
-            new object(),
-            emailAddress);
-
-          //this.Logger.LogInformation("Test email sent to {EmailAddress}", viewModel.MailSettings.SendTestTo);
+            Subject = $"Your multi-factor sign in code to @Model.Site.Name ",
+            Body = "@Model.User.UserName," +
+            "<p>You are receiving this email because you have configured multi-factor authentication using this address at <a href=\"@Model.Site.AbsoluteUrl(true)\">@Model.Site.Name</a>, and a sign-in is in progrress.</p>" +
+            "<p>Your sign in code is <strong>@Model.OneTimePassword</strong></p>" +
+            "Use this code to complete your sign in. If this wasn't you, please change your password."
+          };
         }
-        catch (Exception ex)
-        {
-          this.Logger.LogError(ex, "Error sending multi-factor authentication email.");
-          throw;
-          //return BadRequest(ex.Message);
 
-        }
+        await client.Send(template, mailTemplateData, settings.EmailAddress);
+      }
+      catch (Exception ex)
+      {
+        this.Logger.LogError(ex, "Error sending multi-factor authentication email.");
+        throw;
       }
     }
   }
-
+  
   /// <summary>
   /// Verifies the TOTP code provided by the user.
   /// </summary>
@@ -284,30 +296,15 @@ public class EmailMfaProvider : IMfaProvider
   /// <returns></returns>
   private static Boolean VerifyTotp(Site site, string oneTimePassword, UserSettings settings)
   {
-    return VerifyTOTP
+    return Totp.VerifyTOTP
     (
       oneTimePassword,
-      settings.EncryptedSecretKey,
+      settings.GetSecretKey(site),
       settings.Algorithm,
       settings.Digits,
       settings.Period,
       settings.PreviousTimeStepDelay,
       settings.FutureTimeStepDelay
     );
-  }
-
-
-  private static Boolean VerifyTOTP(string oneTimePassword, string secretKey, OtpHashMode algorithm, int totpDigits, int totpPeriod, int previousTimeStepDelay, int futureTimeStepDelay)
-  {
-    byte[] secret = Base32Encoding.ToBytes(secretKey);
-
-    Totp totp = new(secret, step: totpPeriod, mode: algorithm, totpSize: totpDigits);
-
-    VerificationWindow window = new(previous: previousTimeStepDelay, future: futureTimeStepDelay);
-
-    //Boolean verified = totp.VerifyTotp(oneTimePassword, out long timeWindow, window);
-
-    // Currently not verifying. One time password and totp value not matching.
-    return totp.VerifyTotp(oneTimePassword, out long timeWindowUsed, window);
-  }
+  }   
 }

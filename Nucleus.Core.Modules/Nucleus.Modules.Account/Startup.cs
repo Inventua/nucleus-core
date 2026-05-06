@@ -24,6 +24,7 @@ public class Startup : IHostingStartup
         options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderSiteSettings>($"{nameof(ViewModels.MultifactorAuthenticationSiteSettings.SettingsClassType)}"));
         options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderUserSettings>($"{nameof(MfaProviderView.ProviderUserSettingsTypeName)}"));
         options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderView>($"{nameof(MfaProviderView.MfaProviderViewTypeName)}"));
+        options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderChallenge>($"{nameof(MfaProviderView.MfaProviderViewTypeName)}"));
       });
     });
   }

@@ -1,0 +1,26 @@
+﻿@model Nucleus.Abstractions.Authentication.MfaProviderView
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@Html.AddStyle("~!/MfaProviderUserSettings.css")
+@using (Html.BeginNucleusForm("EditMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", FormMethod.Post, new { @class = "d-flex flex-column mfa-provider-settings", data_target = "form.parent()" }))
+{
+  @Html.HiddenFor(Model => Model.ConfigurationId)
+  @Html.HiddenFor(Model => Model.ProviderTypeName)
+  @Html.HiddenFor(Model => Model.ProviderUserSettingsTypeName)
+  @Html.HiddenFor(Model => Model.MfaProviderViewTypeName)
+
+  @await Html.PartialAsync(Model.ViewName, Model)
+  <div class="nucleus-form-buttonrow mt-auto">
+    @if (Model.Verified)
+    {
+      <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveMfaProviderUserSettings", "MultiFactorAuthenticationUserSettings", "Account")" data-target="form.parent()">Save Settings</button>
+    }
+    else
+    {
+      <button type="button" class="btn btn-secondary" disabled="disabled">Save Settings</button>
+    }
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+  </div>
+
+}

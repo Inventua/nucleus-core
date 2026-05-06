@@ -1,0 +1,59 @@
+﻿@model Nucleus.Modules.Account.ViewModels.UserProfile
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Extensions
+@using Nucleus.Abstractions
+@using Nucleus.Abstractions.Models.Configuration
+@using Nucleus.Modules.Account
+<div class="available-mfa-providers">
+  @foreach (var provider in Model.AvailableMfaProviders)
+  {
+    <div class="available-mfa-provider">
+      <h4>@provider.DisplayName</h4>
+      @if (!String.IsNullOrEmpty(provider.Description))
+      {
+        <div>@provider.Description</div>
+      }
+      <button type="submit" class="btn btn-success btn-sm mt-auto ms-auto mb-1" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("AddUserMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { provider = provider.ProviderTypeName })">
+        Add @(provider.DisplayName)
+      </button>
+    </div>
+  }
+</div>
+@if (Model.ActiveMfaProviders.Count > 0)
+{
+  <div class="user-mfa-providers mt-2">
+    <h3>Configured Multi-factor Authentication Providers</h3>
+    <div class="flex-1 text-overflow">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Provider</th>
+            <th>Verified</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var activeProvider in Model.ActiveMfaProviders)
+          {
+            <tr>
+              <td>@activeProvider.Configuration.Name</td>
+              <td>@activeProvider.DisplayName</td>
+              <td>@(activeProvider.Configuration.Verified ? "Yes" : "No")</td>
+              <td class="text-end">
+                <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("EditMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { id = activeProvider.Configuration.Id })">Edit</button>
+                @if (activeProvider.Configuration.Verified)
+                {
+                  <button type="submit" class="btn btn-secondary btn-sm" formaction="@Url.NucleusAction("ResetMfaConfiguration", " MultiFactorAuthenticationUserSettings", "Account", new { provider = activeProvider.Configuration.ProviderTypeName })">Reset</button>
+                }
+                <button type="submit" class="btn btn-danger btn-sm" data-confirm="This will remove the '@(activeProvider.Configuration.Name)' multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { mfaConfigurationId = activeProvider.Configuration.Id, returnUrl = Model.ReturnUrl, refresh = true })">Remove</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }

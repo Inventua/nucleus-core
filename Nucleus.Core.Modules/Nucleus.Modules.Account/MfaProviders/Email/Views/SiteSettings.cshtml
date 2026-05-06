@@ -25,3 +25,8 @@
     @Html.TextBoxFor(model => model.FutureTimeStepDelay, new { type = "number", min = 0, max = 30, required = true })
   </SettingsControl>
 </div>
+
+
+<SettingsControl caption="Mail Template" helptext="Select the mail template to use when sending a one-time password to the user.">
+  @Html.DropDownListFor(model => model.MailTemplateId, new SelectList(await Nucleus.Modules.Account.MfaProviders.Email.SiteSettingsHelper.GetMailTemplates(this.Context), "Id", "Name"), "(none selected)")
+</SettingsControl>

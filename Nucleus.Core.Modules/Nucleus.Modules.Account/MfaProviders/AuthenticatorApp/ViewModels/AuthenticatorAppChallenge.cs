@@ -6,24 +6,9 @@ using System;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels;
 
-public class AuthenticatorAppChallenge : Nucleus.Abstractions.Authentication.MfaProviderView
+public class AuthenticatorAppChallenge : Nucleus.Abstractions.Authentication.MfaProviderChallenge
 {
-  public Guid SessionId { get; set; }
-
-  public string ReturnUrl { get; set; }
-
-  //public string ProviderTypeName { get; set; }
-
-  //public Guid ConfigurationId { get; set; }
-
-  //public string ConfigurationName { get; set; }
-
-  //public MfaProviderUserSettings ProviderUserSettings { get; set; }
-
-  //public string ProviderUserSettingsTypeName { get; set; }
-
-  //public Models.UserInput UserInput { get; set; }
-  public string OneTimePassword { get; set; }
+  public int VerificationCodeLength { get; set; }
 
   public AuthenticatorAppChallenge()
   {

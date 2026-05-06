@@ -1,5 +1,7 @@
 ﻿using Nucleus.Abstractions.Models;
 using System;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Nucleus.Modules.Account.MfaProviders;
 
@@ -85,5 +87,33 @@ internal class Encryption
 
     // Convert to string and return result value
     return System.Text.Encoding.UTF8.GetString(bytesOut);
+  }
+
+
+  private static readonly char[] chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
+
+  /// <summary>
+  /// Generate a random string token.
+  /// </summary>
+  /// <param name="size"></param>
+  /// <returns></returns>
+  public static string GenerateToken(int size)
+  {
+    byte[] data = new byte[4 * size];
+    using (RandomNumberGenerator generator = RandomNumberGenerator.Create())
+    {
+      generator.GetBytes(data);
+    }
+
+    StringBuilder result = new(size);
+    for (int index = 0; index < size; index++)
+    {
+      var rnd = BitConverter.ToUInt32(data, index * 4);
+      var idx = rnd % chars.Length;
+
+      result.Append(chars[idx]);
+    }
+
+    return result.ToString();
   }
 }

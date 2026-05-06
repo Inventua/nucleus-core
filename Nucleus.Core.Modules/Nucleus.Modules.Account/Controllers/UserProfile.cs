@@ -22,35 +22,38 @@ namespace Nucleus.Modules.Account.Controllers;
 public class UserProfileController : Controller
 {
   private Context Context { get; }
-  private ILogger<LoginController> Logger { get; }
+    
   private IUserManager UserManager { get; }
-  private ISessionManager SessionManager { get; }
-  private IPageManager PageManager { get; }
+    
   private IListManager ListManager { get; }
+  
   private ISiteManager SiteManager { get; }
+  
   private IEnumerable<IMfaProvider> MfaProviders { get; }
-  private IMailClientFactory MailClientFactory { get; }
-  private IMailTemplateManager MailTemplateManager { get; }
+  private ILogger Logger { get; }
 
-
-  public UserProfileController(Context context, IEnumerable<IMfaProvider> mfaProviders, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IListManager listManager, ISiteManager siteManager, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, ILogger<LoginController> Logger)
+  public UserProfileController(Context context, IEnumerable<IMfaProvider> mfaProviders, IUserManager userManager, IListManager listManager, ISiteManager siteManager, ILogger<UserProfileController> logger)
   {
     this.Context = context;
     this.MfaProviders = mfaProviders;
     this.UserManager = userManager;
-    this.SessionManager = sessionManager;
-    this.PageManager = pageManager;
+   
     this.ListManager = listManager;
     this.SiteManager = siteManager;
-    this.MailClientFactory = mailClientFactory;
-    this.MailTemplateManager = mailTemplateManager;
-    this.Logger = Logger;
+   
+    this.Logger = logger;
   }
 
   [HttpGet]
   public async Task<ActionResult> Index(string returnUrl)
   {
     return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+  }
+
+  [HttpGet]
+  public async Task<ActionResult> RefreshMfaProviders(ViewModels.UserProfile viewModel)
+  {
+    return View("_UserMfaProviders", await BuildUserProfileViewModel(viewModel));
   }
 
   [HttpGet]
@@ -420,6 +423,30 @@ public class UserProfileController : Controller
     }
   }
 
+  private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(ViewModels.UserProfile viewModel)
+  {
+    // user multi-factor authentication settings      
+    foreach (IMfaProvider provider in this.MfaProviders)
+    {
+      MfaProviderSiteSettings settings = await provider.GetSiteSettings(this.Context.Site);
+
+      if (settings.Enabled)
+      {
+        viewModel.AvailableMfaProviders.Add(new (provider));
+      }
+    }
+
+    User loginUser = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
+
+    foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(loginUser)))
+    {
+      viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
+    }
+
+    return viewModel;
+  }
+  
+
   private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(string returnUrl)
   {
     ViewModels.UserProfile viewModel = new()
@@ -427,6 +454,7 @@ public class UserProfileController : Controller
       User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
       ReturnUrl = returnUrl
     };
+    
 
     if (viewModel.User != null)
     {
@@ -446,8 +474,7 @@ public class UserProfileController : Controller
         }
       }
 
-      // user multi-factor authentication settings
-      
+      // user multi-factor authentication settings      
       foreach (IMfaProvider provider in this.MfaProviders)
       {
         MfaProviderSiteSettings settings = await provider.GetSiteSettings(this.Context.Site);

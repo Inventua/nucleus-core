@@ -30,6 +30,16 @@ public interface IMfaProvider
   public abstract Task<MfaProviderUserSettings> GetUserSettings(UserMfaProviderConfiguration userMfaProviderConfiguration);
 
   /// <summary>
+  /// Populate the specified <paramref name="userMfaProviderConfiguration"/> with values from the specified <paramref name="viewModel"/>.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="user"></param>
+  /// <param name="viewModel"></param>
+  /// <param name="userMfaProviderConfiguration"></param>
+  /// <returns></returns>
+  public abstract Task<MfaProviderUserSettings> SetUserSettings(Site site, User user, MfaProviderView viewModel, UserMfaProviderConfiguration userMfaProviderConfiguration);
+
+  /// <summary>
   /// Creates a new MFA provider user settings object, populated with default values.
   /// </summary>
   /// <param name="site"></param>
@@ -77,14 +87,14 @@ public interface IMfaProvider
   public abstract Task<MfaProviderView> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl);
 
   /// <summary>
-  /// Executes/sends challenge data for the specified MFA provider's configuration via another channel (not the user interface). For example, send a one-time 
-  /// code to the user's email or phone number.
+  /// Executes/sends challenge data for the specified MFA provider's configuration via another channel (not the user interface). For example, send a 
+  /// one-time code to the user's email or phone number.
   /// </summary>
   /// <param name="site"></param>
   /// <param name="user"></param>
   /// <param name="config"></param>
   /// <returns></returns>
-  public abstract Task<Boolean> SendChallenge(Site site, User user, UserMfaProviderConfiguration config);
+  public abstract Task<Boolean> SendChallengeData(Site site, User user, UserMfaProviderConfiguration config);
 
   /////// <summary>
   /////// Verifies the challenge response (often a one-time password).
@@ -96,15 +106,26 @@ public interface IMfaProvider
   ////public abstract Task<bool> VerifyResponse(Site site, MfaProviderUserInput response, MfaProviderUserSettings userSettings);
 
   /// <summary>
-  /// Verifies the challenge response (often one-time password). 
+  /// Verifies the challenge response entered during login (often one-time password). 
   /// </summary>
   /// <param name="site"></param>
   /// <param name="user"></param>
   /// <param name="response"></param>
   /// <param name="config"></param>
   /// <returns></returns>
-  public abstract Task<MfaProviderView> VerifyResponse(Site site, User user, MfaProviderView response, UserMfaProviderConfiguration config);
+  public abstract Task<Boolean> VerifyChallengeResponse(Site site, User user, MfaProviderChallenge response, UserMfaProviderConfiguration config);
 
+  /// <summary>
+  /// Verifies the challenge response entered during setup (often one-time password). 
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="user"></param>
+  /// <param name="response"></param>
+  /// <param name="config"></param>
+  /// <returns></returns>
+  public abstract Task<MfaProviderView> VerifyConfigurationResponse(Site site, User user, MfaProviderView response, UserMfaProviderConfiguration config);
+
+  
   /////// <summary>
   /////// Generates a challenge response (often a one-time password).
   /////// </summary>

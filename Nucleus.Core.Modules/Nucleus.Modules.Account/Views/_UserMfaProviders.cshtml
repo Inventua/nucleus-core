@@ -13,7 +13,7 @@
       <h4>@provider.DisplayName</h4>
       @if (!String.IsNullOrEmpty(provider.Description))
       {
-        <div>@provider.Description</div>
+        <div class="mb-2">@provider.Description</div>
       }
       <button type="submit" class="btn btn-success btn-sm mt-auto ms-auto mb-1" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("AddUserMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { provider = provider.ProviderTypeName })">
         Add @(provider.DisplayName)
@@ -32,6 +32,7 @@
             <th>Name</th>
             <th>Provider</th>
             <th>Verified</th>
+            <th>Default</th>
             <th></th>
           </tr>
         </thead>
@@ -42,6 +43,12 @@
               <td>@activeProvider.Configuration.Name</td>
               <td>@activeProvider.DisplayName</td>
               <td>@(activeProvider.Configuration.Verified ? "Yes" : "No")</td>
+              <td>
+                @if (activeProvider.Configuration.Verified)
+                {
+                  @Html.RadioButtonFor(model => model.User.DefaultMfaConfigurationId, @activeProvider.Configuration.Id)
+                }
+              </td>
               <td class="text-end">
                 <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("EditMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { id = activeProvider.Configuration.Id })">Edit</button>
                 @if (activeProvider.Configuration.Verified)

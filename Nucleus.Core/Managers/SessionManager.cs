@@ -54,6 +54,20 @@ public class SessionManager : ISessionManager
     }
   }
 
+  public async Task EnableSession(UserSession userSession) 
+  {
+    if (userSession.IsPersistent) 
+    {
+      userSession.ExpiryDate = DateTime.UtcNow.Add(this.Options.Value.LongExpiryTimeSpan);
+    }
+    else
+    {
+      userSession.ExpiryDate = DateTime.UtcNow.Add(this.Options.Value.ExpiryTimeSpan);
+    }
+
+    await this.Save(userSession);
+  }
+
   /// <summary>
   /// Retrieve an existing <see cref="UserSession"/> from the database.
   /// </summary>

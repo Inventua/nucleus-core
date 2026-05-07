@@ -1,0 +1,23 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.35",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "Users",
+        "name": "DefaultMfaConfigurationId",
+        "clrType": "guid",
+        "isnullable": true
+      }
+    },
+    {
+      "addColumn": {
+        "table": "Sites",
+        "name": "MultifactorAuthenticationPolicy",
+        "clrType": "int",
+        "isnullable": false,
+        "defaultvaluesql": 0
+      }
+    }
+  ]
+}

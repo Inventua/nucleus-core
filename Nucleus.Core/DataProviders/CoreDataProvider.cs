@@ -1221,8 +1221,8 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Where(user => user.Id == userId)
       .Include(user => user.Secrets)
       .Include(user => user.Roles)
-      .ThenInclude(role => role.RoleGroup)
-    .Include(user => user.Profile)
+        .ThenInclude(role => role.RoleGroup)
+      .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
       .AsNoTracking()
       .AsSplitQuery()
@@ -1717,7 +1717,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task<int> DeleteExpiredSessions()
   {
     return await this.Context.UserSessions
-      .Where(session => session.ExpiryDate < DateTime.UtcNow)
+      .Where(session => session.ExpiryDate < DateTime.UtcNow.AddMinutes(-30))
       .ExecuteDeleteAsync();
 
     ////List<UserSession> sessions = await this.Context.UserSessions.Where(session => session.ExpiryDate < DateTime.UtcNow).ToListAsync();
@@ -2931,25 +2931,25 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
-  public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
-  {
-    return await this.Context.UserMfaProviderConfigurations
-      .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName)
-      .Include(config => config.Settings)
-      .AsNoTracking()
-      .AsSplitQuery()
-      .FirstOrDefaultAsync();
-  }
+  ////public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  ////{
+  ////  return await this.Context.UserMfaProviderConfigurations
+  ////    .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName)
+  ////    .Include(config => config.Settings)
+  ////    .AsNoTracking()
+  ////    .AsSplitQuery()
+  ////    .FirstOrDefaultAsync();
+  ////}
 
-  public async Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
-  {
-    return await this.Context.UserMfaProviderConfigurations
-      .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName && config.Verified)
-      .Include(config => config.Settings)
-      .AsNoTracking()
-      .AsSplitQuery()
-      .FirstOrDefaultAsync();
-  }
+  ////public async Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  ////{
+  ////  return await this.Context.UserMfaProviderConfigurations
+  ////    .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName && config.Verified)
+  ////    .Include(config => config.Settings)
+  ////    .AsNoTracking()
+  ////    .AsSplitQuery()
+  ////    .FirstOrDefaultAsync();
+  ////}
 
 
   public async Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)

@@ -62,8 +62,11 @@ public class EmailMfaProvider : IMfaProvider
     {
       settings.SetSecretKey(site, userSettingsViewModel.SecretKey);
     }
-    
-    settings.EmailAddress = userSettingsViewModel.EmailAddress;
+
+    if (!String.IsNullOrEmpty(userSettingsViewModel.EmailAddress))
+    {
+      settings.EmailAddress = userSettingsViewModel.EmailAddress;
+    }
 
     settings.SetSettings(userMfaConfiguration);
 
@@ -220,13 +223,13 @@ public class EmailMfaProvider : IMfaProvider
       ConfigurationName = config.Name,
       ProviderTypeName = this.GetType().ShortTypeName(),
       ProviderUserSettings = userSettings,
-      ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+      ProviderUserSettingsTypeName = userSettings.GetType().ShortTypeName(),
 
       Verified = config.Verified,
       Message = message,
-      VerificationCodeLength = ((UserSettings)userSettings).Digits,
-      EmailAddress=((UserSettings)userSettings).EmailAddress,
-      SecretKey = ((UserSettings)userSettings).GetSecretKey(site)
+      VerificationCodeLength = userSettings.Digits,
+      EmailAddress = userSettings.EmailAddress,
+      SecretKey = userSettings.GetSecretKey(site)
     };
   }
   
@@ -267,10 +270,11 @@ public class EmailMfaProvider : IMfaProvider
           template = new Abstractions.Models.Mail.MailTemplate()
           {
             Subject = $"Your multi-factor sign in code to @Model.Site.Name ",
-            Body = "@Model.User.UserName," +
-            "<p>You are receiving this email because you have configured multi-factor authentication using this address at <a href=\"@Model.Site.AbsoluteUrl(true)\">@Model.Site.Name</a>, and a sign-in is in progrress.</p>" +
-            "<p>Your sign in code is <strong>@Model.OneTimePassword</strong></p>" +
-            "Use this code to complete your sign in. If this wasn't you, please change your password."
+            Body = 
+              "@Model.User.UserName," +
+              "<p>You are receiving this email because you have configured multi-factor authentication using this address at <a href=\"@Model.Site.AbsoluteUrl(true)\">@Model.Site.Name</a>, and a sign-in is in progrress.</p>" +
+              "<p>Your sign in code is <strong>@Model.OneTimePassword</strong></p>" +
+              "Use this one-time password to complete your sign in. If this wasn't you, please change your password."
           };
         }
 

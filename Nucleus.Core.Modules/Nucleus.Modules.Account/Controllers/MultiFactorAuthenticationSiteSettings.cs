@@ -1,4 +1,4 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
@@ -7,6 +7,7 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Modules.Account.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -38,7 +39,7 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
   [HttpGet]
   public async Task<ActionResult> Settings()
   {
-    return View("MfaSiteSettings", await BuildSettingsViewModel(null));
+    return View("MfaSiteSettings", await BuildManageSettingsViewModel(null));
   }
 
   /// <summary>
@@ -47,9 +48,9 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
   /// <param name="viewModel"></param>
   /// <returns></returns>
   [HttpPost]
-  public async Task<ActionResult> Settings(MultifactorAuthenticationSiteSettings viewModel)
+  public async Task<ActionResult> Settings(ManageMfaSiteSettings viewModel)
   {
-    return View("MfaSiteSettings", await BuildSettingsViewModel(viewModel));
+    return View("MfaSiteSettings", await BuildManageSettingsViewModel(viewModel));
   }
 
   /// <summary>
@@ -61,14 +62,11 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> EditProviderSettings(string id)
   {
-    ViewModels.MultifactorAuthenticationSiteSettings viewModel = await BuildSettingsViewModel(null);
+    IMfaProvider mfaProvider = this.GetMfaProvider(id);
 
-    viewModel.MfaProvider = this.GetMfaProvider(id);
-    viewModel.ProviderSettings = await viewModel.MfaProvider?.GetSiteSettings(this.Context.Site);
-    viewModel.SettingsClassType = viewModel.ProviderSettings?.GetType().ShortTypeName();
-    //viewModel.ProviderSettings?.GetSettings(this.Context.Site);
+    ViewModels.EditMfaProviderSiteSettings viewModel = await BuildEditSettingsViewModel(null, mfaProvider);
 
-    return View("_MfaSiteSettingsEditor", viewModel);
+    return View("_MfaProviderSiteSettingsEditor", viewModel);
   }
 
   /// <summary>
@@ -77,19 +75,47 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
   /// <param name="viewModel"></param>
   /// <returns></returns>
   [HttpPost]
-  public async Task<ActionResult> SaveSettings(MultifactorAuthenticationSiteSettings viewModel)
+  public async Task<ActionResult> SaveSettings(ManageMfaSiteSettings viewModel)
   {
     if (!ModelState.IsValid)
     {
       return BadRequest(ModelState);
     }
 
-    viewModel.ProviderSettings.SetSettings(this.Context.Site);
+    this.Context.Site.MultifactorAuthenticationPolicy = viewModel.SiteMultifactorAuthenticationPolicy;
 
     await this.SiteManager.Save(this.Context.Site);
 
-    return View("MfaSiteSettings", await BuildSettingsViewModel(null));
-    //return Ok();
+    return View("MfaSiteSettings", await BuildManageSettingsViewModel(null));
+  }
+
+  private async Task<ManageMfaSiteSettings> BuildManageSettingsViewModel(ManageMfaSiteSettings viewModel)
+  {
+
+    if (viewModel == null)
+    {
+      viewModel ??= new();
+    }
+
+    viewModel.SiteMultifactorAuthenticationPolicy = this.Context.Site.MultifactorAuthenticationPolicy;
+
+    viewModel.AvailableMfaProviders = this.MfaProviders
+      .Select(provider => new ManageMfaSiteSettings.AvailableMfaProvider()
+      {
+        Name = provider.GetType().GetFriendlyName(),
+        TypeName = provider.GetType().ShortTypeName()
+      }).ToList();
+
+    foreach (ManageMfaSiteSettings.AvailableMfaProvider availableProvider in viewModel.AvailableMfaProviders)
+    {
+      IMfaProvider provider = GetMfaProvider(availableProvider.TypeName);
+      MfaProviderSiteSettings settings = await provider?.GetSiteSettings(this.Context.Site);
+
+      availableProvider.Enabled = settings?.Enabled ?? false;
+      availableProvider.Enforced = settings?.Enforced ?? false;
+    }
+
+    return viewModel;
   }
 
   /// <summary>
@@ -101,28 +127,16 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
   /// The viewModel parameter is used to preserve the state of the settings page when it is re-rendered after a POSt. The value can be NULL 
   /// when the user first navigates to the settings page.
   /// </remarks>
-  private async Task<MultifactorAuthenticationSiteSettings> BuildSettingsViewModel(MultifactorAuthenticationSiteSettings viewModel)
+  private async Task<EditMfaProviderSiteSettings> BuildEditSettingsViewModel(EditMfaProviderSiteSettings viewModel, IMfaProvider mfaProvider)
   {
     if (viewModel == null)
     {
       viewModel ??= new();
     }
 
-    viewModel.AvailableMfaProviders = this.MfaProviders
-      .Select(provider => new MultifactorAuthenticationSiteSettings.AvailableMfaProvider()
-      {
-        Name = provider.GetType().GetFriendlyName(),
-        TypeName = provider.GetType().ShortTypeName()
-      }).ToList();
-
-    foreach (MultifactorAuthenticationSiteSettings.AvailableMfaProvider availableProvider in viewModel.AvailableMfaProviders)
-    {
-      IMfaProvider provider = GetMfaProvider(availableProvider.TypeName);
-      MfaProviderSiteSettings settings = await provider?.GetSiteSettings(this.Context.Site);
-
-      availableProvider.Enabled = settings?.Enabled ?? false;
-      availableProvider.Enforced = settings?.Enforced ?? false;
-    } 
+    viewModel.MfaProvider = mfaProvider;
+    viewModel.ProviderSettings = await mfaProvider?.GetSiteSettings(this.Context.Site);
+    viewModel.SettingsClassType = viewModel.ProviderSettings?.GetType().ShortTypeName();
 
     return viewModel;
   }

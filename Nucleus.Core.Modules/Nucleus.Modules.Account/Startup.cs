@@ -21,7 +21,7 @@ public class Startup : IHostingStartup
       services.AddControllers(options =>
       {
         // we must insert our Model Binder Provider first in the list so that it gets called before the default providers
-        options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderSiteSettings>($"{nameof(ViewModels.MultifactorAuthenticationSiteSettings.SettingsClassType)}"));
+        options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderSiteSettings>($"{nameof(ViewModels.EditMfaProviderSiteSettings.SettingsClassType)}"));
         options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderUserSettings>($"{nameof(MfaProviderView.ProviderUserSettingsTypeName)}"));
         options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderView>($"{nameof(MfaProviderView.MfaProviderViewTypeName)}"));
         options.ModelBinderProviders.Insert(0, new InterfaceBinderProvider<MfaProviderChallenge>($"{nameof(MfaProviderView.MfaProviderViewTypeName)}"));

@@ -1,6 +1,7 @@
 ﻿using Nucleus.Abstractions.Authentication;
 using System;
 using System.Collections.Generic;
+using static Nucleus.Abstractions.Models.Site;
 
 namespace Nucleus.Modules.Account.ViewModels;
 
@@ -8,15 +9,10 @@ namespace Nucleus.Modules.Account.ViewModels;
 /// ViewModel for multi-factor authentication settings for a site. This class provides the data for the view that allows 
 /// administrators to configure MFA providers for their site. 
 /// </summary>
-public class MultifactorAuthenticationSiteSettings //: Models.SiteMultifactorAuthenticationSettings
+public class ManageMfaSiteSettings
 {   
-  public IMfaProvider MfaProvider { get; set; }
-
-  //public Boolean IsVerified { get; set; }
-
-  public MfaProviderSiteSettings ProviderSettings { get; set; }
-  public string SettingsClassType { get; set; }
-    
+  public MultifactorAuthenticationPolicyOptions SiteMultifactorAuthenticationPolicy { get; set; }
+   
   public List<AvailableMfaProvider> AvailableMfaProviders { get; set; }
 
   public class AvailableMfaProvider
@@ -27,18 +23,4 @@ public class MultifactorAuthenticationSiteSettings //: Models.SiteMultifactorAut
     public Boolean Enabled { get; set; }
     public Boolean Enforced { get; set; }
   }
-
-  ///// <summary>
-  ///// Class providing the data for 
-  ///// </summary>
-  //public class MfaSettings
-  //{
-  //  public string Action { get; init; }
-  //  public string Target { get; init; }
-
-  //  public string HtmlFieldPrefix { get; init; }
-
-  //  //public string Address { get; set; }
-
-  //}
 }

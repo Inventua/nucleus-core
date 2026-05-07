@@ -29,6 +29,7 @@ public class UserProfile : IUserProfileViewModel//, IUserMfaProviderViewModel
 
   public List<ActiveMfaProvider> ActiveMfaProviders { get; set; } = [];
 
+
   //public string MfaProviderTypeName { get; set; }
 
   //public MfaProviderUserSettings MfaProviderUserSettings { get; set; }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.Negotiate;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -26,7 +27,6 @@ namespace Nucleus.Modules.Account.Controllers;
 public class LoginController : Controller
 {
   private Context Context { get; }
-  private ILogger<LoginController> Logger { get; }
   private IUserManager UserManager { get; }
   private ISessionManager SessionManager { get; }
   private IPageManager PageManager { get; }
@@ -35,19 +35,26 @@ public class LoginController : Controller
   private IMailTemplateManager MailTemplateManager { get; }
   private AuthenticationProtocols AuthenticationProtocols { get; }
   private IEnumerable<IMfaProvider> MfaProviders { get; }
+  
+  private IOptions<MachineOptions> MachineOptions { get; }
+  private ILogger<LoginController> Logger { get; }
 
-  public LoginController(Context context, IEnumerable<IMfaProvider> mfaProviders, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IPageModuleManager pageModuleManager, IOptions<AuthenticationProtocols> authenticationProtocols, ILogger<LoginController> logger)
+  public LoginController(Context context, IEnumerable<IMfaProvider> mfaProviders, IMailClientFactory mailClientFactory, IMailTemplateManager mailTemplateManager, IUserManager userManager, ISessionManager sessionManager, IPageManager pageManager, IPageModuleManager pageModuleManager, IOptions<AuthenticationProtocols> authenticationProtocols, IOptions<MachineOptions> machineOptions, ILogger<LoginController> logger)
   {
     this.Context = context;
     this.MfaProviders = mfaProviders;
+  
     this.MailClientFactory = mailClientFactory;
     this.MailTemplateManager = mailTemplateManager;
-    this.Logger = logger;
+
     this.UserManager = userManager;
     this.PageManager = pageManager;
     this.PageModuleManager = pageModuleManager;
     this.SessionManager = sessionManager;
     this.AuthenticationProtocols = authenticationProtocols.Value;
+    this.MachineOptions = machineOptions;
+
+    this.Logger = logger;
   }
 
   [HttpGet]
@@ -187,7 +194,7 @@ public class LoginController : Controller
     User loginUser;
 
     viewModel.ReadSettings(this.Context.Module);
-    
+
     if (!Url.IsLocalUrl(viewModel.ReturnUrl)) viewModel.ReturnUrl = "";
 
     loginUser = await this.UserManager.Get(this.Context.Site, viewModel.Username);
@@ -246,26 +253,33 @@ public class LoginController : Controller
             }
           }
 
-          this.Context.Site.MultifactorAuthenticationOption = Site.MultifactorAuthenticationOptions.Allow;
-          if (this.Context.Site.MultifactorAuthenticationOption == Site.MultifactorAuthenticationOptions.Allow && !loginUser.IsSystemAdministrator)
+          if (!this.MachineOptions.Value.DisableMultifactorAuthentication)
           {
-            UserMfaProviderConfiguration userProviderConfiguration = await this.GetUserMfaProviderConfiguration(loginUser);
-
-            // for testing purposes, to disable MFA, uncomment the following line
-            //userProviderConfiguration = null;
-
-            if (userProviderConfiguration != null)
+            if (this.Context.Site.MultifactorAuthenticationPolicy != Site.MultifactorAuthenticationPolicyOptions.Disabled && !loginUser.IsSystemAdministrator)
             {
-              // display challenge
-              UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
+              UserMfaProviderConfiguration defaultMfaProviderConfiguration = await this.GetUserDefaultMfaProviderConfiguration(loginUser);
 
-              await this.SessionManager.Save(otpSession);
+              if (defaultMfaProviderConfiguration != null)
+              {
+                // Create a session.
+                // - The session Id is rendered in a hidden field & is used to identify the user who is in the process of being authenticated. As the session
+                //   is not in a cookie, the user is not logged on yet.
+                // - We set the session expiry date to 10 minutes ago, so the session ID can't be copied from the hidden field to a cookie to bypass
+                //   multi-factor authentication.
+                // Expired sessions are automatically deleted by the CollectSessionsScheduledTask scheduled task. "Expired" sessions are those which have an
+                // expiry date more than 30 minutes ago, which gives the user 20 minutes to complete multi-factor authentication
+                // before the session is deleted.
+                UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
+                otpSession.ExpiryDate= DateTime.UtcNow.AddMinutes(-10);
+                await this.SessionManager.Save(otpSession);
 
-              IMfaProvider mfaProvider = this.MfaProviders
-                .Where(provider => provider.GetType().ShortTypeName().Equals(userProviderConfiguration.ProviderTypeName))
-                .FirstOrDefault();
+                IMfaProvider mfaProvider = this.MfaProviders
+                  .Where(provider => provider.GetType().ShortTypeName().Equals(defaultMfaProviderConfiguration.ProviderTypeName))
+                  .FirstOrDefault();
 
-              return View("MfaProviderChallenge", await mfaProvider.BeginChallenge(this.Context.Site, loginUser, otpSession.Id, userProviderConfiguration, viewModel.ReturnUrl));
+                // display challenge
+                return View("MfaProviderChallenge", await mfaProvider.BeginChallenge(this.Context.Site, loginUser, otpSession.Id, defaultMfaProviderConfiguration, viewModel.ReturnUrl));
+              }
             }
           }
 
@@ -294,7 +308,7 @@ public class LoginController : Controller
       return BadRequest();
     }
 
-    IMfaProvider mfaProvider = 
+    IMfaProvider mfaProvider =
       this.MfaProviders
       .Where(provider => provider.GetType().ShortTypeName().Equals(viewModel.ProviderTypeName))
       .FirstOrDefault();
@@ -307,6 +321,8 @@ public class LoginController : Controller
 
     if (await mfaProvider.VerifyChallengeResponse(this.Context.Site, loginUser, viewModel, mfaConfiguration))
     {
+      // enable the session by setting a valid expiry.
+      await this.SessionManager.EnableSession(session);
       await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
 
       string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
@@ -314,7 +330,7 @@ public class LoginController : Controller
     }
     else
     {
-      return Json(new { Title = "Login", Message = "Invalid .", Icon = "warning" });      
+      return Json(new { Title = "Login", Message = "Invalid one-time password.", Icon = "warning" });
     }
   }
 
@@ -333,11 +349,23 @@ public class LoginController : Controller
   ////  return ControllerContext.HttpContext.NucleusRedirect(location);
   ////}
 
-  private async Task<UserMfaProviderConfiguration> GetUserMfaProviderConfiguration(User loginUser)
+  private async Task<UserMfaProviderConfiguration> GetUserDefaultMfaProviderConfiguration(User loginUser)
   {
-    foreach(IMfaProvider mfaProvider in this.MfaProviders)
+    List<UserMfaProviderConfiguration> mfaProviderConfigurations = await this.UserManager.ListUserMfaConfigurations(loginUser);
+
+    // if the user has a default provider configuration, return it, as long as it is verified, and is an enabled provider
+    UserMfaProviderConfiguration defaultMfaProviderConfiguration = mfaProviderConfigurations
+      .Where(config => loginUser.DefaultMfaConfigurationId.HasValue && loginUser.DefaultMfaConfigurationId.Value != Guid.Empty && config.Id == loginUser.DefaultMfaConfigurationId)
+      .FirstOrDefault();
+    if (defaultMfaProviderConfiguration != null && defaultMfaProviderConfiguration.Verified && this.MfaProviders.Any(provider => provider.GetType().ShortTypeName() == defaultMfaProviderConfiguration.ProviderTypeName))
     {
-      UserMfaProviderConfiguration mfaProviderConfiguration = await this.UserManager.GetVerifiedUserMfaConfigurationByProviderTypeName(loginUser, mfaProvider.GetType().ShortTypeName());
+      return defaultMfaProviderConfiguration;
+    }
+
+    // otherwise, return the first verified provider configuration that matches an enabled provider
+    foreach (IMfaProvider mfaProvider in this.MfaProviders)
+    {
+      UserMfaProviderConfiguration mfaProviderConfiguration = mfaProviderConfigurations.Where(config => config.ProviderTypeName.Equals(mfaProvider.GetType().ShortTypeName(), StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
       if (mfaProviderConfiguration != null)
       {
         return mfaProviderConfiguration;
@@ -346,7 +374,6 @@ public class LoginController : Controller
 
     return null;
   }
-
 
   [HttpPost]
   public async Task<ActionResult> ResendVerificationCode(ViewModels.Login viewModel)
@@ -450,7 +477,7 @@ public class LoginController : Controller
         .ToList();
 
     if (!preventAutomaticLogin && automaticProtocols.Count == 1)
-    {      
+    {
       viewModel.AutomaticAuthenticationUrl = Url.NucleusAction(nameof(this.External), "Login", "Account", new { scheme = automaticProtocols.First().Scheme, returnUrl = returnUrl });
     }
 
@@ -462,10 +489,10 @@ public class LoginController : Controller
     else
     {
       viewModel.ExternalAuthenticationUrl = null;
-    }   
+    }
 
     viewModel.ExternalAuthenticationProtocols = enabledProtocols;
-    
+
 
     viewModel.ReturnUrl = returnUrl;
     return viewModel;

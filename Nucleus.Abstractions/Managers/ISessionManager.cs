@@ -26,12 +26,19 @@ namespace Nucleus.Abstractions.Managers
 		/// </remarks>
 		public Task<UserSession> CreateNew(Site site, User user, Boolean rememberMe, System.Net.IPAddress remoteIpAddress);
 
-		/// <summary>
-		/// Retrieve an existing <see cref="UserSession"/> from the database.
-		/// </summary>
-		/// <param name="id"></param>
-		/// <returns></returns>
-		public Task<UserSession> Get(Guid id);
+    /// <summary>
+    /// Set the specified <see cref="UserSession"/> as active by updating the expiry date and saves the session.
+    /// </summary>
+    /// <param name="userSession"></param>
+    /// <returns></returns>
+    public Task EnableSession(UserSession userSession);
+
+    /// <summary>
+    /// Retrieve an existing <see cref="UserSession"/> from the database.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    public Task<UserSession> Get(Guid id);
 
 		/// <summary>
 		/// Delete the specified <see cref="UserSession"/> from the database.

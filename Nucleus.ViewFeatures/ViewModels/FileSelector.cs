@@ -86,6 +86,7 @@ public class FileSelector
 
   /// <summary>
   /// The controller action name which is called when a file is selected.
+  /// </summary>
   /// <param name="url"></param>
   /// <returns></returns>
   public string SelectActionUrl(IUrlHelper url)

@@ -73,7 +73,14 @@ namespace Nucleus.Abstractions.Models
 		/// List of <see cref="Role"/>s that the user belongs to.
 		/// </summary>
 		public List<Role> Roles { get; set; }
-		
-		
-	}
+
+		/// <summary>
+		/// Gets or sets the unique identifier of the user's selected default multi-factor authentication (MFA) configuration.
+		/// </summary>
+		/// <remarks>
+		/// Assign this property to specify which MFA configuration is used by default during authentication. 
+		/// </remarks>
+    public Guid? DefaultMfaConfigurationId { get; set; }
+
+  }
 }

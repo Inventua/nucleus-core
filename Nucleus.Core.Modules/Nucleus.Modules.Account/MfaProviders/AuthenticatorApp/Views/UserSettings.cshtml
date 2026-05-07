@@ -12,12 +12,12 @@
         <div class="alert alert-info">
           You have already configured this Authenticator App. If you have lost access to your Authenticator app because you have a new device or 
           or some other reason, you can reset your Authenticator App mult-factor authentication by closing this dialog and clicking the "Reset" 
-          button Multi-factor authentication tab.
+          button.
         </div>
       }
       @if (!Model.Verified && !String.IsNullOrEmpty(Model.QrCodeAsSvg))
       {
-        <div class="d-flex flex-column">
+        <div class="d-flex gap-2">
           <div class="qrcode-wrapper">
             @Html.Raw(Model.QrCodeAsSvg)
           </div>
@@ -34,16 +34,16 @@
             </p>
             <p>
               Some Authenticator Apps have a function where you can add an account manually by entering a secret key. The secret key is displayed below.
+              @if (!String.IsNullOrEmpty(@Model.SecretKey))
+              {
+                <div class="mt-4">
+                  <h4>Manual Setup - Secret Key</h4>
+                  <span>@OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Model.SecretKey))</span>
+                </div>
+              }
             </p>
           </div>
         </div>
-        @if (!String.IsNullOrEmpty(@Model.SecretKey))
-        {
-          <div class="mt-4">
-            <h4>Manual Setup - Secret Key</h4>
-            <span>@OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Model.SecretKey))</span>
-          </div>
-        }
       }
     </div>
 
@@ -73,11 +73,10 @@
     {
       <SettingsControl caption="One Time Password" helptext="Enter the code from your authenticator app and click verify.">
         <div class="d-flex gap-1">
-          @Html.TextBoxFor(model => model.ChallengeResponse, new { @maxlength = Model.VerificationCodeLength, @type = "number", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+          @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4", @maxlength = Model.VerificationCodeLength, @type = "number", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
           @Html.SubmitButton("", "Verify", @Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account"), new { @class = "btn btn-success btn-sm" })
         </div>
       </SettingsControl>
     }
-
   </fieldset>
 </div>

@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 
 namespace Nucleus.Abstractions.Models
@@ -292,26 +289,28 @@ namespace Nucleus.Abstractions.Models
     /// <summary>
     /// 
     /// </summary>
-    public enum MultifactorAuthenticationOptions
+    public enum MultifactorAuthenticationPolicyOptions
     {
       /// <summary>
       /// Disable multi-factor authentication.
       /// </summary>
-      Disable = 0,
-      /// <summary>
+      Disabled = 0,
+      
+			/// <summary>
       /// Users can opt-in to multi-factor authentication.
       /// </summary>
-      Allow = 1,
+      Enabled = 1,
+
       /// <summary>
-      /// Users must use multi-factor authentication to login.
+      /// Users must configure multi-factor authentication.
       /// </summary>
-      Enforce = 2
+      Required = 2
     }
 
     /// <summary>
-    /// Gets or sets multi-factor authentication options for the site.
+    /// Gets or sets multi-factor authentication policy for the site.
     /// </summary>
-    public MultifactorAuthenticationOptions MultifactorAuthenticationOption { get; set; } = MultifactorAuthenticationOptions.Disable;
+    public MultifactorAuthenticationPolicyOptions MultifactorAuthenticationPolicy { get; set; } = MultifactorAuthenticationPolicyOptions.Disabled;
 
   }
 

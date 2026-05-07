@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
@@ -144,6 +145,29 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
     await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
     return Ok();
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> ResetMfaConfiguration(Guid mfaConfigurationId)
+  {
+    User loginUser = await this.UserManager.Get(User.GetUserId());
+    if (loginUser == null)
+    {
+      return BadRequest();
+    }
+
+    UserMfaProviderConfiguration config = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+    if (config == null)
+    {
+      return BadRequest();
+    }
+    else
+    {
+      IMfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
+      // reset verification so user can verify again with a new one-time-password after resetting the configuration.
+      config.Verified = false; 
+      return View("MfaProviderUserSettings", await mfaProvider.BeginEditUserConfiguration(this.Context.Site, loginUser, config));
+    }
   }
 
   [HttpPost]

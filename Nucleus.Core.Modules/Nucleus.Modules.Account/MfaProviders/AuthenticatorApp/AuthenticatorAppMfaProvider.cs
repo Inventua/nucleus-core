@@ -98,7 +98,24 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
   }
 
   public async Task<MfaProviderView> BeginResetUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
-  {    
+  {
+
+    UserSettings userSettings = (UserSettings)await this.GetUserSettings(config);
+
+    // reset secret key 
+    userSettings.SetSecretKey(site, Encryption.GenerateToken(SECRET_TOKEN_LENGTH));
+
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+
+    // use site settings
+    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
+    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+    userSettings.Algorithm = siteSettings.Algorithm;
+    userSettings.Digits = siteSettings.Digits;
+    userSettings.Period = siteSettings.Period;
+
+    userSettings.SetSettings(config);
+
     return await BuildViewModel("~/Extensions/Account/MfaProviders/AuthenticatorApp/Views/UserSettings.cshtml", site, user, config, null);   
   }
 

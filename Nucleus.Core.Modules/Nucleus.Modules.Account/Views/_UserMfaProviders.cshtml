@@ -53,7 +53,7 @@
                 <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("EditMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { id = activeProvider.Configuration.Id })">Edit</button>
                 @if (activeProvider.Configuration.Verified)
                 {
-                  <button type="submit" class="btn btn-secondary btn-sm" formaction="@Url.NucleusAction("ResetMfaConfiguration", " MultiFactorAuthenticationUserSettings", "Account", new { provider = activeProvider.Configuration.ProviderTypeName })">Reset</button>
+                  <button type="submit" class="btn btn-secondary btn-sm" data-target="#MfaProviderSetup" data-confirm="This will reset the '@(activeProvider.Configuration.Name)' multi-factor authentication setup and you will need to re-configure your authentication service. Are you sure you want to continue?" formaction="@Url.NucleusAction("ResetMfaConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { id = activeProvider.Configuration.Id })">Reset</button>
                 }
                 <button type="submit" class="btn btn-danger btn-sm" data-confirm="This will remove the '@(activeProvider.Configuration.Name)' multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { mfaConfigurationId = activeProvider.Configuration.Id, returnUrl = Model.ReturnUrl, refresh = true })">Remove</button>
               </td>

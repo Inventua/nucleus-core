@@ -110,10 +110,28 @@ public class EmailMfaProvider : IMfaProvider
     return await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config, null);
   }
 
-
-  public Task<MfaProviderView> BeginResetUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
+  public async Task<MfaProviderView> BeginResetUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-    return (Task<MfaProviderView>)Task.CompletedTask;
+    UserSettings userSettings = (UserSettings) await this.GetUserSettings(config);
+
+    // reset secret key 
+    userSettings.SetSecretKey(site, Encryption.GenerateToken(SECRET_TOKEN_LENGTH));
+
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+
+    // use site settings
+    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
+    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+    userSettings.Algorithm = siteSettings.Algorithm;
+    userSettings.Digits = siteSettings.Digits;
+    userSettings.Period = siteSettings.Period;
+
+    // clear email 
+    userSettings.EmailAddress = user.Profile.GetProperty(System.Security.Claims.ClaimTypes.Email)?.Value;
+
+    userSettings.SetSettings(config);
+
+    return await BuildViewModel("~/Extensions/Account/MfaProviders/Email/Views/UserSettings.cshtml", site, user, config, null);
   }
 
   public async Task<MfaProviderChallenge> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)

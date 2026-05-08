@@ -10,7 +10,9 @@ using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.Controllers;
@@ -19,13 +21,13 @@ namespace Nucleus.Modules.Account.Controllers;
 public class UserProfileController : Controller
 {
   private Context Context { get; }
-    
+
   private IUserManager UserManager { get; }
-    
+
   private IListManager ListManager { get; }
-  
+
   private ISiteManager SiteManager { get; }
-  
+
   private IEnumerable<IMfaProvider> MfaProviders { get; }
   private ILogger Logger { get; }
 
@@ -34,10 +36,10 @@ public class UserProfileController : Controller
     this.Context = context;
     this.MfaProviders = mfaProviders;
     this.UserManager = userManager;
-   
+
     this.ListManager = listManager;
     this.SiteManager = siteManager;
-   
+
     this.Logger = logger;
   }
 
@@ -85,7 +87,7 @@ public class UserProfileController : Controller
     }
 
     User existing = await this.UserManager.Get(this.Context.Site, HttpContext.User.GetUserId());
-    
+
     // copy profile and Mfa default to the existing record & save rather than saving viewModel.User so we don't update anything that
     // the user profile screen isn't supposed to update.
     existing.Profile = viewModel.User.Profile;
@@ -108,26 +110,14 @@ public class UserProfileController : Controller
   private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(ViewModels.UserProfile viewModel)
   {
     // user multi-factor authentication settings      
-    foreach (IMfaProvider provider in this.MfaProviders)
-    {
-      MfaProviderSiteSettings settings = await provider.GetSiteSettings(this.Context.Site);
-
-      if (settings.Enabled)
-      {
-        viewModel.AvailableMfaProviders.Add(new (provider));
-      }
-    }
+    viewModel.AvailableMfaProviders = await GetAvailableProviders();
 
     User loginUser = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
 
-    foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(loginUser)))
-    {
-      viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
-    }
+    viewModel.ActiveMfaProviders = await GetActiveProviders(loginUser);
 
     return viewModel;
   }
-  
 
   private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(string returnUrl)
   {
@@ -135,7 +125,7 @@ public class UserProfileController : Controller
     {
       User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
       ReturnUrl = returnUrl
-    };    
+    };
 
     if (viewModel.User != null)
     {
@@ -156,24 +146,47 @@ public class UserProfileController : Controller
       }
 
       // user multi-factor authentication settings      
-      foreach (IMfaProvider provider in this.MfaProviders)
-      {
-        MfaProviderSiteSettings settings = await provider.GetSiteSettings(this.Context.Site);
-
-        if (settings.Enabled)
-        {
-          viewModel.AvailableMfaProviders.Add(new(provider));
-        }
-      }
-
-      foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(viewModel.User)))
-      {
-        viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
-      }
+      viewModel.AvailableMfaProviders = await GetAvailableProviders();
+      viewModel.ActiveMfaProviders = await GetActiveProviders(viewModel.User);
     }
 
     return viewModel;
   }
+  private async Task<List<ViewModels.UserProfile.ActiveMfaProvider>> GetActiveProviders(User loginUser)
+  {
+    List<ViewModels.UserProfile.ActiveMfaProvider> result = [];
+    foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(loginUser)))
+    {
+      result.Add(new()
+      {
+        Configuration = userMfaConfiguration,
+        DisplayName = Type.GetType(userMfaConfiguration.ProviderTypeName).GetFriendlyName(),
+        ProviderDescription = Type.GetType(userMfaConfiguration.ProviderTypeName).GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+      });
+    }
+
+    return result;
+  }
+
+  private async Task<List<ViewModels.UserProfile.AvailableMfaProvider>> GetAvailableProviders()
+  {
+    List<ViewModels.UserProfile.AvailableMfaProvider> result = [];
+
+    foreach (IMfaProvider provider in this.MfaProviders)
+    {
+      MfaProviderSiteSettings settings = await provider.GetSiteSettings(this.Context.Site);
+
+      if (settings.Enabled)
+      {
+        result.Add(new()
+        {
+          ProviderTypeName = provider.GetType().ShortTypeName(),
+          DisplayName = provider.GetType().GetFriendlyName(),
+          Description = provider.GetType().GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+        });
+      }
+    }
+
+    return result;
+  }
 }
-
-

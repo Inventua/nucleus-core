@@ -1,5 +1,4 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
@@ -9,11 +8,12 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
-using ReverseMarkdown;
+using System.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Reflection;
 
 namespace Nucleus.Modules.Account.Controllers;
 
@@ -148,7 +148,7 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> ResetMfaConfiguration(Guid mfaConfigurationId)
+  public async Task<ActionResult> ResetMfaConfiguration(Guid id)
   {
     User loginUser = await this.UserManager.Get(User.GetUserId());
     if (loginUser == null)
@@ -156,7 +156,7 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
       return BadRequest();
     }
 
-    UserMfaProviderConfiguration config = await this.UserManager.GetUserMfaConfiguration(loginUser, mfaConfigurationId);
+    UserMfaProviderConfiguration config = await this.UserManager.GetUserMfaConfiguration(loginUser, id);
     if (config == null)
     {
       return BadRequest();
@@ -166,7 +166,7 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
       IMfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
       // reset verification so user can verify again with a new one-time-password after resetting the configuration.
       config.Verified = false; 
-      return View("MfaProviderUserSettings", await mfaProvider.BeginEditUserConfiguration(this.Context.Site, loginUser, config));
+      return View("MfaProviderUserSettings", await mfaProvider.BeginResetUserConfiguration(this.Context.Site, loginUser, config));
     }
   }
 
@@ -278,13 +278,23 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
 
         if (settings.Enabled)
         {
-          viewModel.AvailableMfaProviders.Add(new(provider));
+          viewModel.AvailableMfaProviders.Add(new() 
+          { 
+            ProviderTypeName= provider.GetType().ShortTypeName(),
+            DisplayName = provider.GetType().GetFriendlyName(),
+            Description = provider.GetType().GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+          });
         }
       }
 
       foreach (UserMfaProviderConfiguration userMfaConfiguration in (await this.UserManager.ListUserMfaConfigurations(viewModel.User)))
       {
-        viewModel.ActiveMfaProviders.Add(new(userMfaConfiguration));
+        viewModel.ActiveMfaProviders.Add(new() 
+        {          
+          Configuration = userMfaConfiguration,
+          DisplayName = Type.GetType(userMfaConfiguration.ProviderTypeName).GetFriendlyName(),
+          ProviderDescription = Type.GetType(userMfaConfiguration.ProviderTypeName).GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+        });
       }
     }
 

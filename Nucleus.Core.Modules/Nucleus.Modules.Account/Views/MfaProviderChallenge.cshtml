@@ -1,5 +1,6 @@
 ﻿@model Nucleus.Abstractions.Authentication.MfaProviderChallenge
 @addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.Modules.Account
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using (Html.BeginNucleusForm("Verify", "MultiFactorAuthenticationUserSettings", FormMethod.Post, new { @class = "d-flex flex-column mfa-provider-challenge", data_target = "form.parent()" }))
@@ -13,23 +14,23 @@
 
   @await Html.PartialAsync(Model.ViewName, Model)
 
+  <div class="nucleus-form-buttonrow">
+    <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("VerifyChalllenge", "Login", "Account")" data-target="form.parent()">Confirm</button>
+    <a href="@Url.Content(Model.ReturnUrl)" class="btn btn-secondary">Cancel</a>
+  </div>
+
   @if (Model.AlternativeUserMfaProviders.Any())
-  { 
-    <h4>Change Authentication</h4>
+  {
+    <h4 class="mt-2">Change Authentication</h4>
     <ul>
       @foreach (var otherProvider in Model.AlternativeUserMfaProviders)
       {
         <li class="mfa-provider-challenge-otherprovider">
           <button type="submit" class="btn btn-link" data-target="form.parent()" formaction="@Url.NucleusAction("MfaChallenge", "Login", "Account", new { id = otherProvider.Id, returnUrl = Model.ReturnUrl })">
-            @otherProvider.Name
+            @otherProvider.Name (@otherProvider.GetDisplayName())
           </button>
         </li>
       }
     </ul>
   }
-
-  <div class="nucleus-form-buttonrow">
-    <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("VerifyChalllenge", "Login", "Account")" data-target="form.parent()">Confirm</button>
-    <a href="@Url.Content(Model.ReturnUrl)" class="btn btn-secondary">Cancel</a>
-  </div>
 }

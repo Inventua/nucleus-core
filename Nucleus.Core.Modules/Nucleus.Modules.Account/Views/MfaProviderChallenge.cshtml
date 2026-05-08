@@ -13,6 +13,21 @@
 
   @await Html.PartialAsync(Model.ViewName, Model)
 
+  @if (Model.AlternativeUserMfaProviders.Any())
+  { 
+    <h4>Change Authentication</h4>
+    <ul>
+      @foreach (var otherProvider in Model.AlternativeUserMfaProviders)
+      {
+        <li class="mfa-provider-challenge-otherprovider">
+          <button type="submit" class="btn btn-link" data-target="form.parent()" formaction="@Url.NucleusAction("MfaChallenge", "Login", "Account", new { id = otherProvider.Id, returnUrl = Model.ReturnUrl })">
+            @otherProvider.Name
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
   <div class="nucleus-form-buttonrow">
     <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("VerifyChalllenge", "Login", "Account")" data-target="form.parent()">Confirm</button>
     <a href="@Url.Content(Model.ReturnUrl)" class="btn btn-secondary">Cancel</a>

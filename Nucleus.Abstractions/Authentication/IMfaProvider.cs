@@ -84,7 +84,7 @@ public interface IMfaProvider
   /// <param name="config"></param>
   /// <param name="returnUrl"></param>  
   /// <returns></returns>
-  public abstract Task<MfaProviderView> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl);
+  public abstract Task<MfaProviderChallenge> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl);
 
   /// <summary>
   /// Executes/sends challenge data for the specified MFA provider's configuration via another channel (not the user interface). For example, send a 
@@ -95,15 +95,6 @@ public interface IMfaProvider
   /// <param name="config"></param>
   /// <returns></returns>
   public abstract Task<Boolean> SendChallengeData(Site site, User user, UserMfaProviderConfiguration config);
-
-  /////// <summary>
-  /////// Verifies the challenge response (often a one-time password).
-  /////// </summary>
-  /////// <param name="site"></param>
-  /////// <param name="response"></param>
-  /////// <param name="userSettings"></param>
-  /////// <returns></returns>
-  ////public abstract Task<bool> VerifyResponse(Site site, MfaProviderUserInput response, MfaProviderUserSettings userSettings);
 
   /// <summary>
   /// Verifies the challenge response entered during login (often one-time password). 
@@ -124,14 +115,5 @@ public interface IMfaProvider
   /// <param name="config"></param>
   /// <returns></returns>
   public abstract Task<MfaProviderView> VerifyConfigurationResponse(Site site, User user, MfaProviderView response, UserMfaProviderConfiguration config);
-
-  
-  /////// <summary>
-  /////// Generates a challenge response (often a one-time password).
-  /////// </summary>
-  /////// <param name="site"></param>
-  /////// <param name="userSettings"></param>
-  /////// <returns></returns>
-  ////public abstract Task<String> GetResponse(Site site, MfaProviderUserSettings userSettings);
 
 }

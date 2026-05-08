@@ -116,7 +116,7 @@ public class EmailMfaProvider : IMfaProvider
     return (Task<MfaProviderView>)Task.CompletedTask;
   }
 
-  public async Task<MfaProviderView> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
+  public async Task<MfaProviderChallenge> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
   {
     UserSettings userSettings = (UserSettings)await this.GetUserSettings(config);
     

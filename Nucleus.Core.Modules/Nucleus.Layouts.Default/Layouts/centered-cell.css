@@ -6,7 +6,7 @@
 .layout-centered-cell .ContentWrapper .top-row-wrapper
 {
   display: grid;
-  grid-template-columns: 3fr 1fr;
+  grid-template-columns: 3fr auto;
 }
 
 .layout-centered-cell .ContentPane

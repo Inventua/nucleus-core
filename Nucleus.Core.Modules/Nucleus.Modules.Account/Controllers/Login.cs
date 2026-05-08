@@ -278,7 +278,23 @@ public class LoginController : Controller
                   .FirstOrDefault();
 
                 // display challenge
-                return View("MfaProviderChallenge", await mfaProvider.BeginChallenge(this.Context.Site, loginUser, otpSession.Id, defaultMfaProviderConfiguration, viewModel.ReturnUrl));
+                MfaProviderChallenge challengeViewModel = await mfaProvider.BeginChallenge(this.Context.Site, loginUser, otpSession.Id, defaultMfaProviderConfiguration, viewModel.ReturnUrl);
+
+                challengeViewModel.AlternativeUserMfaProviders =
+                  (await this.UserManager.ListUserMfaConfigurations(loginUser))
+                    .Where
+                    (
+                      config =>
+                        // exclude the default provider configuration, as that is already being challenged
+                        config.Id != defaultMfaProviderConfiguration.Id &&
+                        // only include verified providers 
+                        config.Verified &&
+                        // only include providers that are enabled at the site level
+                        this.MfaProviders.Any(provider => provider.GetType().ShortTypeName() == config.ProviderTypeName)
+                    )
+                    .ToList();
+
+                return View("MfaProviderChallenge", challengeViewModel);
               }
             }
           }
@@ -290,6 +306,54 @@ public class LoginController : Controller
           return ControllerContext.HttpContext.NucleusRedirect(location);
         }
       }
+    }
+  }
+
+  [HttpPost]
+  public async Task<ActionResult> MfaChallenge(Nucleus.Abstractions.Authentication.MfaProviderChallenge viewModel, Guid id)
+  {
+    UserSession session = await this.SessionManager.Get(viewModel.SessionId);
+    if (session == null)
+    {
+      return BadRequest();
+    }
+
+    User loginUser = await this.UserManager.Get(session.UserId);
+    if (loginUser == null)
+    {
+      return BadRequest();
+    }
+
+    UserMfaProviderConfiguration selectedMfaProviderConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, id);
+
+    if (selectedMfaProviderConfiguration == null)
+    {
+      return BadRequest();
+    }
+    else
+    {
+      IMfaProvider mfaProvider = this.MfaProviders
+        .Where(provider => provider.GetType().ShortTypeName().Equals(selectedMfaProviderConfiguration.ProviderTypeName))
+        .FirstOrDefault();
+
+      // display challenge
+      MfaProviderChallenge challengeViewModel = await mfaProvider.BeginChallenge(this.Context.Site, loginUser, viewModel.SessionId, selectedMfaProviderConfiguration, viewModel.ReturnUrl);
+
+      challengeViewModel.AlternativeUserMfaProviders =
+        (await this.UserManager.ListUserMfaConfigurations(loginUser))
+          .Where
+          (
+            config =>
+              // exclude the default provider configuration, as that is already being challenged
+              config.Id != selectedMfaProviderConfiguration.Id &&
+              // only include verified providers 
+              config.Verified &&
+              // only include providers that are enabled at the site level
+              this.MfaProviders.Any(provider => provider.GetType().ShortTypeName() == config.ProviderTypeName)
+          )
+          .ToList();
+      ModelState.Clear();
+      return View("MfaProviderChallenge", challengeViewModel);
     }
   }
 

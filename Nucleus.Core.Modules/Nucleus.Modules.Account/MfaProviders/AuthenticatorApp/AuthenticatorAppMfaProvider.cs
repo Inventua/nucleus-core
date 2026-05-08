@@ -53,7 +53,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
     return userSettings;
   }
 
-  public async Task<MfaProviderView> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
+  public async Task<MfaProviderChallenge> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
   {
     UserSettings userSettings = (UserSettings)await GetUserSettings(config);
 

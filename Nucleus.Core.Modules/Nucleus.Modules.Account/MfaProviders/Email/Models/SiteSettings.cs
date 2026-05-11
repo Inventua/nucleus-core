@@ -29,17 +29,15 @@ public class SiteSettings : MfaProviderSiteSettings
 
   public OtpHashMode Algorithm { get; set; } = OtpHashMode.Sha1;
   
-  public int PreviousTimeStepDelay { get; set; } = 1;
+  public int PreviousTimeStepDelay { get; set; } = 5;
 
   public int FutureTimeStepDelay { get; set; } = 1;
 
   public int Digits { get; set; } = 6;
 
-  public int Period { get; set; } = 600; // 10 minutes
+  public int Period { get; set; } = 60; // 1 minute
 
   public Guid MailTemplateId { get; set; }
-
-
 
   public override void GetSettings(Site site)
   {
@@ -92,5 +90,4 @@ public class SiteSettings : MfaProviderSiteSettings
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_DIGITS, this.Digits);
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_PERIOD, this.Period);
   }
-
 }

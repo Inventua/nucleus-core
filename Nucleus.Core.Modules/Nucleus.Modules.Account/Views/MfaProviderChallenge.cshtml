@@ -5,15 +5,16 @@
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using (Html.BeginNucleusForm("Verify", "MultiFactorAuthenticationUserSettings", FormMethod.Post, new { @class = "d-flex flex-column mfa-provider-challenge", data_target = "form.parent()" }))
 {
-  @Html.HiddenFor(Model => Model.ConfigurationId)
-  @Html.HiddenFor(Model => Model.ProviderTypeName)
-  @Html.HiddenFor(Model => Model.MfaProviderViewTypeName)
+  <fieldset aria-label="Multi-factor Verification">
+    <h4>@Model.ConfigurationName</h4>
+    @Html.HiddenFor(Model => Model.ConfigurationId)
+    @Html.HiddenFor(Model => Model.ProviderTypeName)
+    @Html.HiddenFor(Model => Model.MfaProviderViewTypeName)
 
-  @Html.HiddenFor(model => model.ReturnUrl)
-  @Html.HiddenFor(model => model.SessionId)
-
-  @await Html.PartialAsync(Model.ViewName, Model)
-
+    @Html.HiddenFor(model => model.ReturnUrl)
+    @Html.HiddenFor(model => model.SessionId)
+    @await Html.PartialAsync(Model.ViewName, Model)
+  </fieldset>
   <div class="nucleus-form-buttonrow">
     <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("VerifyChalllenge", "Login", "Account")" data-target="form.parent()">Confirm</button>
     <a href="@Url.Content(Model.ReturnUrl)" class="btn btn-secondary">Cancel</a>
@@ -21,11 +22,11 @@
 
   @if (Model.AlternativeUserMfaProviders.Any())
   {
-    <h4 class="mt-2">Change Authentication</h4>
-    <ul>
+    <h5 class="mt-2">Change Authentication</h5>
+    <ul class="list-group">
       @foreach (var otherProvider in Model.AlternativeUserMfaProviders)
       {
-        <li class="mfa-provider-challenge-otherprovider">
+        <li class="list-group-item mfa-provider-challenge-otherprovider">
           <button type="submit" class="btn btn-link" data-target="form.parent()" formaction="@Url.NucleusAction("MfaChallenge", "Login", "Account", new { id = otherProvider.Id, returnUrl = Model.ReturnUrl })">
             @otherProvider.Name (@otherProvider.GetDisplayName())
           </button>

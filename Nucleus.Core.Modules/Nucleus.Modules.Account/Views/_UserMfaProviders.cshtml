@@ -6,15 +6,31 @@
 @using Nucleus.Abstractions
 @using Nucleus.Abstractions.Models.Configuration
 @using Nucleus.Modules.Account
+@if (Model.IsMfaConfigurationRequired)
+{
+  <div class="alert alert-warning">
+    You must configure multi-factor authentication. Please add a multi-factor authentication provider to continue using your account.
+  </div>
+}
 <div class="available-mfa-providers">
   @foreach (var provider in Model.AvailableMfaProviders)
   {
     <div class="available-mfa-provider">
-      <h4>@provider.DisplayName</h4>
+      
+      <h4 class="d-flex">
+        @provider.DisplayName
+        @if (provider.Enforced && !Model.ActiveMfaProviders.Any(activeProvider => activeProvider.Configuration.ProviderTypeName.Equals(provider.ProviderTypeName)))
+        {
+          <span title="You must configure this provider for multi-factor authentication." class="ms-auto badge text-bg-danger">Required</span>
+        }
+      </h4>
+      
       @if (!String.IsNullOrEmpty(provider.Description))
       {
-        <div class="mb-2">@provider.Description</div>
+        <div class="mb-2">@provider.Description
+        </div>
       }
+
       <button type="submit" class="btn btn-success btn-sm mt-auto ms-auto mb-1" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("AddUserMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { provider = provider.ProviderTypeName })">
         Add @(provider.DisplayName)
       </button>

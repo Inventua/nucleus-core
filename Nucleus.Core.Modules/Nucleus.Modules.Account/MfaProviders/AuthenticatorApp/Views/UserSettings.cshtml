@@ -7,7 +7,7 @@
   <fieldset aria-label="Authenticator App Settings">
     @Html.HiddenFor(model => model.SecretKey)
     <div class="nucleus-flex-fields mb-4 gap-2">
-      @if (Model.Verified)
+      @if (Model.Verified && String.IsNullOrEmpty(Model.Message))
       {
         <div class="alert alert-info">
           You have already configured this Authenticator App. If you have lost access to your Authenticator app because you have a new device or 
@@ -73,8 +73,10 @@
     {
       <SettingsControl caption="One Time Password" helptext="Enter the code from your authenticator app and click verify.">
         <div class="d-flex gap-1">
-          @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4", @maxlength = Model.VerificationCodeLength, @type = "number", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
-          @Html.SubmitButton("", "Verify", @Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account"), new { @class = "btn btn-success btn-sm" })
+          @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+          <button type="submit" class="btn btn-success btn-sm" data-target="form.parent()" formaction="@Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account")">
+            Verify
+          </button>
         </div>
       </SettingsControl>
     }

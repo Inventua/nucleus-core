@@ -9,6 +9,7 @@ using Nucleus.Modules.Account.MfaProviders.Email.Models;
 using Nucleus.Modules.Account.MfaProviders.Email.ViewModels;
 using System;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account.MfaProviders.Email;
@@ -150,7 +151,7 @@ public class EmailMfaProvider : IMfaProvider
       ProviderTypeName = this.GetType().ShortTypeName(),
       ProviderUserSettings = userSettings,
       ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
-
+      ObfuscatedEmail = ObfuscateEmail(userSettings.EmailAddress),
       VerificationCodeLength = userSettings.Digits,
 
       SessionId = sessionId,
@@ -328,5 +329,19 @@ public class EmailMfaProvider : IMfaProvider
       settings.PreviousTimeStepDelay,
       settings.FutureTimeStepDelay
     );
-  }   
+  }
+
+  private static string ObfuscateEmail(string email)
+  {
+    const string _MASK_PATTERN = @"(?<=[\w]{1})[\w-\._\+%]*(?=[\w]{1}@)|(?<=@[\w]{1})[\w-_\+%]*(?=\.)";
+    if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+      return "******";
+
+    string[] parts = email.Split('@');
+    if (parts[0].Length < 3)
+    {
+      return $"***@{parts[1]}";
+    }
+    return Regex.Replace(email, _MASK_PATTERN, m => new string('*', m.Length));
+  }
 }

@@ -9,6 +9,9 @@ public class UserProfile : IUserProfileViewModel
   public string ReturnUrl { get; set; }
 
   public Nucleus.Abstractions.Models.User User { get; set; }
+  public string SelectTabIndex { get; set; }  
+
+  public Boolean IsMfaConfigurationRequired { get; set; }
 
   public Dictionary<Guid, Nucleus.Abstractions.Models.List> ValuesList { get; set; } = [];
 
@@ -32,5 +35,9 @@ public class UserProfile : IUserProfileViewModel
     public string Description { get; set; }
 
     public string ProviderTypeName { get; set; }
+
+
+    public Boolean Enabled { get; set; }
+    public Boolean Enforced { get; set; }
   }
 }

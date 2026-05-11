@@ -82,5 +82,10 @@ namespace Nucleus.Abstractions.Models
 		/// </remarks>
     public Guid? DefaultMfaConfigurationId { get; set; }
 
+		/// <summary>
+		/// List of the user's multi-factor authentication configurations.
+		/// </summary>
+		public List<UserMfaProviderConfiguration> MfaProviderConfigurations { get; set; }
+
   }
 }

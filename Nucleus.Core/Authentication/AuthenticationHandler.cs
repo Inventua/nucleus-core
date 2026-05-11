@@ -1,18 +1,19 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Nucleus.Abstractions.Authentication;
+using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
+using Nucleus.Extensions;
+using Nucleus.Extensions.Logging;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Nucleus.Abstractions.Models;
-using Microsoft.AspNetCore.Authentication;
-using System.Collections.Generic;
-using Microsoft.Extensions.DependencyInjection;
-using Nucleus.Extensions;
-using Microsoft.AspNetCore.Routing;
-using Nucleus.Abstractions.Managers;
 
 namespace Nucleus.Core.Authentication
 {
@@ -25,17 +26,20 @@ namespace Nucleus.Core.Authentication
 
     private Context CurrentContext { get; set; }
     private LinkGenerator LinkGenerator { get; }
+    private IEnumerable<IMfaProvider> MfaProviders { get; }
 
     new AuthenticationOptions Options { get; }
 
 
     public AuthenticationHandler(ISessionManager sessionManager, IUserManager userManager, IApiKeyManager apiKeyManager, LinkGenerator linkGenerator, ISiteManager siteManager,
                                  Context context,
+                                 IEnumerable<IMfaProvider> mfaProviders,
                                  IOptionsMonitor<AuthenticationOptions> optionsMonitor,
                                  ILoggerFactory logger,
                                  System.Text.Encodings.Web.UrlEncoder encoder) : base(optionsMonitor, logger, encoder)
     {
       this.SessionManager = sessionManager;
+      this.MfaProviders = mfaProviders;
       this.UserManager = userManager;
       this.SiteManager = siteManager;
       this.ApiKeyManager = apiKeyManager;
@@ -166,7 +170,8 @@ namespace Nucleus.Core.Authentication
       else
       {
         // session is valid, set up user identity
-        User user = await this.UserManager.Get(await this.SiteManager.Get(userSession.SiteId), userSession.UserId);
+        Site site = await this.SiteManager.Get(userSession.SiteId);
+        User user = await this.UserManager.Get(site, userSession.UserId);
 
         if (user == null)
         {
@@ -179,7 +184,8 @@ namespace Nucleus.Core.Authentication
 
           claims.Add(new Claim(ClaimTypes.AuthenticationMethod, Nucleus.Abstractions.Authentication.Constants.AUTHENTICATED_BY_COOKIE));
 
-          if (!user.Approved || !user.Verified)
+          Boolean isMfaConfigRequired = user.IsMfaConfigurationRequired(site, this.MfaProviders);
+          if (!user.Approved || !user.Verified || isMfaConfigRequired)
           {
             // Users who are not approved/verified are still authenticated (we know who they are), but they do not get any roles, and 
             // if they are site admins or system admins, they don't get those claims added, so the authorization system doesn't allow them
@@ -195,6 +201,17 @@ namespace Nucleus.Core.Authentication
               Logger.LogInformation("Limiting access for session Id '{sessionId}' / user Id '{userId}' - user not verified.", sessionId, userSession.UserId);
               // The "not verified" claim is added to make it easier to check for in other parts of the system so that we can present messages to warn the user
               claims.Add(new Claim(Nucleus.Abstractions.Authentication.Constants.NOT_VERIFIED_CLAIMTYPE, ""));
+            }
+
+            if (isMfaConfigRequired)
+            {
+              Logger.LogInformation("Limiting access for session Id '{sessionId}' / user Id '{userId}' - multi-factor authentication required.", sessionId, userSession.UserId);
+              // The "MFA required" claim is added to make it easier to check for in other parts of the system so that we can present messages to warn the user and force them to complete MFA verification.
+              claims.Add(new Claim(Nucleus.Abstractions.Authentication.Constants.MFA_REQUIRED_CLAIMTYPE, ""));
+
+              // we need the registered users role so the user can access their user profile. This will also allow access to other pages that are set 
+              // to allow view for registered users, but a user can't complete mfa setup without it.  
+              claims.Add(new Claim(ClaimTypes.Role, site.RegisteredUsersRole.Name));
             }
 
             // add basic identity claims only

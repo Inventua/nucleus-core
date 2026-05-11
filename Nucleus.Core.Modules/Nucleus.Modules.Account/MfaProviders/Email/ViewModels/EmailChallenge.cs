@@ -11,6 +11,7 @@ public class EmailChallenge : MfaProviderChallenge
 
   public string VerificationStatusMessage { get; set; }
 
+  public string ObfuscatedEmail { get; set; }
  
   public EmailChallenge()
   {

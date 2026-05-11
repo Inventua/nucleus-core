@@ -17,7 +17,7 @@ internal static class Totp
 
     VerificationWindow window = new(previous: previousTimeStepDelay, future: futureTimeStepDelay);
 
-    return totp.VerifyTotp(oneTimePassword, out long timeWindowUsed, window);
+    return totp.VerifyTotp(oneTimePassword ?? "", out long timeWindowUsed, window);
   }
 
 

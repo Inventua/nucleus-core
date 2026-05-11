@@ -15,14 +15,14 @@
   @using (Html.BeginNucleusForm("SaveAccountSettings", "UserProfile", "Account", FormMethod.Post, new { @data_target = "form.parent()" }))
   {
     <Tab>
-      <TabItem target="#user-profile" caption="Profile" active="true"></TabItem>
+      <TabItem target="#user-profile" caption="Profile" active="@(Model.SelectTabIndex != "mfa" ? true : false)"></TabItem>
       @if (Model.AvailableMfaProviders.Count > 0)
       {
-        <TabItem target="#user-multifactor-authentication" caption="Multi-factor Authentication"></TabItem>
+        <TabItem target="#user-multifactor-authentication" caption="Multi-factor Authentication" active="@(Model.SelectTabIndex == "mfa" ? true : false)"></TabItem>
       }
     </Tab>
     <TabContent>
-      <TabPanel id="user-profile" active="true">
+      <TabPanel id="user-profile" active="@(Model.SelectTabIndex != "mfa" ? true : false)">
         <fieldset aria-label="User Profile">
           @Html.HiddenFor(model => model.ReturnUrl)
           @Html.HiddenFor(model => model.User.Id)
@@ -58,7 +58,7 @@
       </TabPanel>
       @if (Model.AvailableMfaProviders.Count > 0)
       {
-        <TabPanel id="user-multifactor-authentication" class="user-multifactor-authentication">          
+        <TabPanel id="user-multifactor-authentication" class="user-multifactor-authentication" active="@(Model.SelectTabIndex == "mfa" ? true : false)">
           @await Html.PartialAsync("_UserMfaProviders.cshtml", Model)          
         </TabPanel>
       }

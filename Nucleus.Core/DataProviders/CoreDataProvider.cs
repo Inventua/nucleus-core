@@ -1168,9 +1168,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Where(user => user.SiteId == site.Id && user.UserName == userName)
       .Include(user => user.Secrets)
       .Include(user => user.Roles)
-      .ThenInclude(role => role.RoleGroup)
-    .Include(user => user.Profile)
+        .ThenInclude(role => role.RoleGroup)
+      .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
+      .Include(user => user.MfaProviderConfigurations)
       .AsNoTracking()
       .AsSplitQuery()
       .FirstOrDefaultAsync();
@@ -1183,9 +1184,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Where(user => user.SiteId == site.Id && user.Profile.Where(value => value.UserProfileProperty.TypeUri == ClaimTypes.Email && value.Value == email).Any())
       .Include(user => user.Secrets)
       .Include(user => user.Roles)
-      .ThenInclude(role => role.RoleGroup)
-    .Include(user => user.Profile)
+        .ThenInclude(role => role.RoleGroup)
+      .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
+      .Include(user => user.MfaProviderConfigurations)
       .AsSplitQuery()
       .AsNoTracking()
       .ToListAsync();
@@ -1224,6 +1226,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         .ThenInclude(role => role.RoleGroup)
       .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
+      .Include(user => user.MfaProviderConfigurations)
       .AsNoTracking()
       .AsSplitQuery()
       .FirstOrDefaultAsync();
@@ -1262,8 +1265,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     List<Role> userRoles = user.Roles;
     user.Roles = [];
 
+
     this.Context.Attach(user);
     this.Context.Entry(user).State = (existing == null) ? EntityState.Added : EntityState.Modified;
+
+    // we must remove mfa configurations because we don't want to save/update them here
+    foreach(UserMfaProviderConfiguration config in user.MfaProviderConfigurations)
+    {
+      this.Context.Entry(config).State = EntityState.Unchanged;
+    }
 
     foreach (UserProfileValue value in user.Profile)
     {

@@ -160,6 +160,7 @@ public class UserManager : IUserManager
       {
         await provider.SaveUserSecrets(user);
       }
+
       this.CacheManager.UserCache().Remove(user.Id);
     }
   }
@@ -176,6 +177,8 @@ public class UserManager : IUserManager
     {
       await provider.SaveUserSecrets(user);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   public async Task SetPasswordResetToken(User user)
@@ -373,13 +376,12 @@ public class UserManager : IUserManager
   /// <returns></returns>
   public async Task<User> GetByEmail(Site site, string email)
   {
-    // This function is only used by the password recovery module so it doesn't try to read from the cache
+    // This function is only used by the password recovery module, so it doesn't try to read from the cache
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       return await provider.GetUserByEmail(site, email);
     }
   }
-
 
   /// <summary>
   /// Retrieve an existing System Administrator <see cref="User"/> from the database, matching by the specified userName.
@@ -388,7 +390,7 @@ public class UserManager : IUserManager
   /// <returns></returns>
   public async Task<User> GetSystemAdministrator(string userName)
   {
-    // This function is only used by the login and change password pages so it doesn't try to read from the cache
+    // This function is only used by the login and change password pages, so it doesn't try to read from the cache
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       return await provider.GetSystemAdministrator(userName);
@@ -445,7 +447,6 @@ public class UserManager : IUserManager
     }
   }
 
-
   /// <summary>
   /// List a page of <see cref="User"/>s who belong to the specified <see cref="Site"/>.
   /// </summary>
@@ -473,7 +474,6 @@ public class UserManager : IUserManager
       return await provider.ListUsers(site, pagingSettings, filterExpression);
     }
   }
-
 
   /// <summary>
   /// List all <see cref="User"/> who belong to any of the specified <see cref="Role"/>s.
@@ -570,8 +570,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveUser(site, user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   public void SetNewUserFlags(Site site, User user)
@@ -589,8 +590,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveUserSecrets(user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+     
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -643,8 +645,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveSystemAdministrator(user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -656,8 +659,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.DeleteUser(user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+    
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -674,34 +678,6 @@ public class UserManager : IUserManager
     }
   }
 
-  /////// <summary>
-  /////// Retrieve the specified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
-  /////// </summary>
-  /////// <param name="user"></param>
-  /////// <param name="providerTypeName"></param>
-  /////// <returns></returns>
-  ////public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
-  ////{
-  ////  using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
-  ////  {
-  ////    return await provider.GetUserMfaConfigurationByProviderTypeName(user, providerTypeName);
-  ////  }
-  ////}
-
-  /////// <summary>
-  /////// Retrieve the verified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
-  /////// </summary>
-  /////// <param name="user"></param>
-  /////// <param name="providerTypeName"></param>
-  /////// <returns></returns>
-  ////public async Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
-  ////{
-  ////  using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
-  ////  {
-  ////    return await provider.GetVerifiedUserMfaConfigurationByProviderTypeName(user, providerTypeName);
-  ////  }
-  ////}
-
   /// <summary>
   /// Save the specified <see cref="UserMfaProviderConfiguration"/>.
   /// </summary>
@@ -714,6 +690,8 @@ public class UserManager : IUserManager
     {
       await provider.SaveUserMfaConfiguration(user, userMfaProviderConfiguration);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -728,8 +706,9 @@ public class UserManager : IUserManager
     {
       await provider.DeleteUserMfaConfiguration(user, userMfaProviderConfiguration);
     }
-  }
 
+    this.CacheManager.UserCache().Remove(user.Id);
+  }
 
   /// <summary>
   /// List all <see cref="UserMfaProviderConfiguration"/>s for the specified <see cref="User"/>.
@@ -744,7 +723,7 @@ public class UserManager : IUserManager
     }
   }
 
-  internal static readonly char[] chars =
+  internal static readonly char[] TOKEN_CHARS =
           "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
 
   /// <summary>
@@ -764,13 +743,11 @@ public class UserManager : IUserManager
     for (int index = 0; index < size; index++)
     {
       var rnd = BitConverter.ToUInt32(data, index * 4);
-      var idx = rnd % chars.Length;
+      var idx = rnd % TOKEN_CHARS.Length;
 
-      result.Append(chars[idx]);
+      result.Append(TOKEN_CHARS[idx]);
     }
 
     return result.ToString();
   }
-
-
 }

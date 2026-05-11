@@ -2,7 +2,8 @@
 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  column-gap: var(--nucleus-default-gap-horizontal);
+  row-gap: var(--nucleus-default-gap-vertical);
 }
 
 .user-multifactor-authentication .available-mfa-provider

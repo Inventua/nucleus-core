@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Negotiate;
+﻿using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -35,7 +34,7 @@ public class LoginController : Controller
   private IMailTemplateManager MailTemplateManager { get; }
   private AuthenticationProtocols AuthenticationProtocols { get; }
   private IEnumerable<IMfaProvider> MfaProviders { get; }
-  
+
   private IOptions<MachineOptions> MachineOptions { get; }
   private ILogger<LoginController> Logger { get; }
 
@@ -43,7 +42,7 @@ public class LoginController : Controller
   {
     this.Context = context;
     this.MfaProviders = mfaProviders;
-  
+
     this.MailClientFactory = mailClientFactory;
     this.MailTemplateManager = mailTemplateManager;
 
@@ -270,7 +269,7 @@ public class LoginController : Controller
                 // expiry date more than 30 minutes ago, which gives the user 20 minutes to complete multi-factor authentication
                 // before the session is deleted.
                 UserSession otpSession = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
-                otpSession.ExpiryDate= DateTime.UtcNow.AddMinutes(-10);
+                otpSession.ExpiryDate = DateTime.UtcNow.AddMinutes(-10);
                 await this.SessionManager.Save(otpSession);
 
                 IMfaProvider mfaProvider = this.MfaProviders
@@ -298,12 +297,19 @@ public class LoginController : Controller
               }
             }
           }
-
+                    
           UserSession session = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
           await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
 
-          string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
-          return ControllerContext.HttpContext.NucleusRedirect(location);
+          if (!loginUser.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders))
+          {
+            string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
+            return ControllerContext.HttpContext.NucleusRedirect(location);
+          }
+          else
+          {
+            return await RedirectToMfaRequired(viewModel.ReturnUrl);
+          }
         }
       }
     }
@@ -389,13 +395,60 @@ public class LoginController : Controller
       await this.SessionManager.EnableSession(session);
       await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
 
-      string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
-      return ControllerContext.HttpContext.NucleusRedirect(location);
+      if (!loginUser.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders))
+      {
+        string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
+        return ControllerContext.HttpContext.NucleusRedirect(location);
+      }
+      else
+      {
+        return await RedirectToMfaRequired(viewModel.ReturnUrl);
+      }
     }
     else
     {
       return Json(new { Title = "Login", Message = "Invalid one-time password.", Icon = "warning" });
     }
+  }
+
+  private async Task<ActionResult> RedirectToMfaRequired(string returnUrl)
+  {
+    SitePages sitePages = this.Context.Site.GetSitePages();
+    PageRoute accountSettingsPageRoute = await GetPageRoute(sitePages.UserProfilePageId, this.PageManager);
+
+    string path = accountSettingsPageRoute == null ? Url.AreaAction("EditAccountSettings", "Account", "User") : Url.Content("~" + accountSettingsPageRoute.Path);
+    string location= $"{path}?selectTabIndex=mfa&returnUrl={returnUrl}";
+
+    return ControllerContext.HttpContext.NucleusRedirect(location);
+  }
+
+  private async static Task<PageRoute> GetPageRoute(Guid? pageId, IPageManager pageManager)
+  {
+    if (pageId.HasValue)
+    {
+      Page page = await pageManager.Get(pageId.Value);
+      if (page != null)
+      {
+        return page.DefaultPageRoute();
+      }
+    }
+
+    return null;
+  }
+
+  /// <summary>
+  /// Return the Mfa provider with the specified type name. 
+  /// </summary>
+  /// <param name="providerTypeName"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// This method can return null if a provider with the specified type name is not found. 
+  /// </remarks>
+  private IMfaProvider GetMfaProvider(string providerTypeName)
+  {
+    return this.MfaProviders
+      .Where(provider => provider.GetType().ShortTypeName().Equals(providerTypeName))
+      .FirstOrDefault();
   }
 
   ////[HttpPost]

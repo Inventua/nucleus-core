@@ -144,6 +144,12 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
 
     await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
+    if (!loginUser.DefaultMfaConfigurationId.HasValue)
+    {
+      loginUser.DefaultMfaConfigurationId = mfaConfiguration.Id;
+      await this.UserManager.Save(this.Context.Site, loginUser);
+    }
+
     return Ok();
   }
 
@@ -163,6 +169,8 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
     }
     else
     {
+      ModelState.Clear();
+
       IMfaProvider mfaProvider = this.GetMfaProvider(config.ProviderTypeName);
       // reset verification so user can verify again with a new one-time-password after resetting the configuration.
       config.Verified = false; 
@@ -280,9 +288,11 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
         {
           viewModel.AvailableMfaProviders.Add(new() 
           { 
-            ProviderTypeName= provider.GetType().ShortTypeName(),
+            ProviderTypeName = provider.GetType().ShortTypeName(),
             DisplayName = provider.GetType().GetFriendlyName(),
-            Description = provider.GetType().GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+            Description = provider.GetType().GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description,
+            Enabled = settings.Enabled,
+            Enforced = settings.Enforced
           });
         }
       }

@@ -86,6 +86,19 @@ internal static class Account
         accountMenuBuilder.InnerHtml.AppendHtml(notVerifiedItemBuilder);
       }
 
+      if (context.HttpContext.User.IsMfaConfigurationRequired())
+      {
+        TagBuilder mfaRequiredItemBuilder = new("li");
+        TagBuilder mfaRequiredSpanBuilder = new("span");
+
+        mfaRequiredSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-1 small");
+        mfaRequiredSpanBuilder.InnerHtml.Append("You must configure multi-factor authentication.");
+        mfaRequiredSpanBuilder.Attributes.Add("title", "You must configure multi-factor authentication. You can log in, but you can't access any secured functions. Select 'User Profile' to configure multi-factor authentication.");
+
+        mfaRequiredItemBuilder.InnerHtml.AppendHtml(mfaRequiredSpanBuilder);
+        accountMenuBuilder.InnerHtml.AppendHtml(mfaRequiredItemBuilder);
+      }
+
       if (context.HttpContext.User.IsPasswordExpired())
       {
         TagBuilder passwordExpiredItemBuilder = new("li");

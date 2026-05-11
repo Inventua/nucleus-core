@@ -1,14 +1,10 @@
 ﻿using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Nucleus.Modules.Account;
 
-public static class UserMfaProviderConfigurationExtemsioms
+public static class UserMfaProviderConfigurationExtensions
 {
   public static string GetDisplayName(this UserMfaProviderConfiguration config)
   {

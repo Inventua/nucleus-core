@@ -7,6 +7,7 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
+using Nucleus.Modules.Account.ViewModels;
 using Nucleus.ViewFeatures;
 using System;
 using System.Collections.Generic;
@@ -44,9 +45,9 @@ public class UserProfileController : Controller
   }
 
   [HttpGet]
-  public async Task<ActionResult> Index(string returnUrl)
+  public async Task<ActionResult> Index(string returnUrl, string selectTabIndex)
   {
-    return View("UserProfile", await BuildUserProfileViewModel(returnUrl));
+    return View("UserProfile", await BuildUserProfileViewModel(returnUrl, selectTabIndex));
   }
 
   [HttpGet]
@@ -115,16 +116,18 @@ public class UserProfileController : Controller
     User loginUser = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
 
     viewModel.ActiveMfaProviders = await GetActiveProviders(loginUser);
+    viewModel.IsMfaConfigurationRequired = loginUser.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders);
 
     return viewModel;
   }
 
-  private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(string returnUrl)
+  private async Task<ViewModels.UserProfile> BuildUserProfileViewModel(string returnUrl, string selectTabIndex)
   {
     ViewModels.UserProfile viewModel = new()
     {
       User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId()),
-      ReturnUrl = returnUrl
+      ReturnUrl = returnUrl,
+      SelectTabIndex = selectTabIndex
     };
 
     if (viewModel.User != null)
@@ -148,10 +151,30 @@ public class UserProfileController : Controller
       // user multi-factor authentication settings      
       viewModel.AvailableMfaProviders = await GetAvailableProviders();
       viewModel.ActiveMfaProviders = await GetActiveProviders(viewModel.User);
+
+      viewModel.IsMfaConfigurationRequired = viewModel.User.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders);
     }
 
     return viewModel;
   }
+
+  
+
+  /// <summary>
+  /// Return the Mfa provider with the specified type name. 
+  /// </summary>
+  /// <param name="providerTypeName"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// This method can return null if a provider with the specified type name is not found. 
+  /// </remarks>
+  private IMfaProvider GetMfaProvider(string providerTypeName)
+  {
+    return this.MfaProviders
+      .Where(provider => provider.GetType().ShortTypeName().Equals(providerTypeName))
+      .FirstOrDefault();
+  }
+
   private async Task<List<ViewModels.UserProfile.ActiveMfaProvider>> GetActiveProviders(User loginUser)
   {
     List<ViewModels.UserProfile.ActiveMfaProvider> result = [];
@@ -161,7 +184,7 @@ public class UserProfileController : Controller
       {
         Configuration = userMfaConfiguration,
         DisplayName = Type.GetType(userMfaConfiguration.ProviderTypeName).GetFriendlyName(),
-        ProviderDescription = Type.GetType(userMfaConfiguration.ProviderTypeName).GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+        ProviderDescription = Type.GetType(userMfaConfiguration.ProviderTypeName).GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description     
       });
     }
 
@@ -182,7 +205,9 @@ public class UserProfileController : Controller
         {
           ProviderTypeName = provider.GetType().ShortTypeName(),
           DisplayName = provider.GetType().GetFriendlyName(),
-          Description = provider.GetType().GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description
+          Description = provider.GetType().GetCustomAttributes<DescriptionAttribute>().FirstOrDefault()?.Description,
+          Enabled = settings.Enabled,
+          Enforced = settings.Enforced
         });
       }
     }

@@ -248,7 +248,8 @@ textarea:invalid
 .settings-control input[type=datetime-local], 
 .settings-control input[type=date],
 .settings-control input[type=number],
-.settings-control input[type=tel]
+.settings-control input[type=tel],
+.settings-control .width-compact
 {
   width: var(--nucleus-input-width-compact);
 }

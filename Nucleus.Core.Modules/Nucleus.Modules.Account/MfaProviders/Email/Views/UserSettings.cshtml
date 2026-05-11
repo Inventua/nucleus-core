@@ -17,7 +17,7 @@
       <p>Get the one-time password from your email, enter or paste it below and click "Verify".</p>
     </div>
   }
-  else
+  else if (String.IsNullOrEmpty(Model.Message))
   {
     <div class="alert alert-info">
       You have already verified this multi-factor authentication configuration. If you have changed or lost access to your email address, you can reset 
@@ -62,8 +62,10 @@
   {
     <SettingsControl caption="One Time Password" helptext="Enter the code from your email to verify your email address.">
       <div class="d-flex gap-1">
-        @Html.TextBoxFor(model => model.ChallengeResponse, new { @maxlength = Model.VerificationCodeLength, @size = Model.VerificationCodeLength, @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
-        @Html.SubmitButton("", "Verify", @Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account"), new { @class = "btn btn-success btn-sm mb-auto" })
+        @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @type = "text", @size = Model.VerificationCodeLength, @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+        <button type="submit" class="btn btn-success btn-sm" data-target="form.parent()" formaction="@Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account")">
+          Verify
+        </button>        
       </div>
     </SettingsControl>  
   }

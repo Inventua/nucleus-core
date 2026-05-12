@@ -1166,7 +1166,8 @@ function _Page()
       if (source.parents('.modal').first().find(target).length === 0)
       {
         _maximizeDialog(source.parents('.modal').first(), false);
-        source.parents('.modal').first().modal('hide');
+        //source.parents('.modal').first().modal('hide');
+        bootstrap.Modal.getInstance(source.parents('.modal').first()).hide();
       }
     }
   }
@@ -1199,7 +1200,8 @@ function _Page()
         if (source.parents('.modal').first().find(target).length === 0)
         {
           // a modal is visible, data is non-blank, target is not the modal or one of its descendants, hide the modal
-          source.parents('.modal').first().modal('hide');
+          //source.parents('.modal').first().modal('hide');
+          bootstrap.Modal.getInstance(source.parents('.modal').first()).hide()
         }
       }
     }
@@ -1280,7 +1282,8 @@ function _Page()
       else
       {
         _maximizeDialog(wrapper, false);
-        wrapper.modal('hide');
+        bootstrap.Modal.getInstance(wrapper).hide()
+        //wrapper.modal('hide');
       }
     }
 
@@ -1651,7 +1654,8 @@ function _Page()
     if (jQuery(source).parents('.modal').length !== 0)
     {
       // editor popup from index
-      jQuery(source).parents('.modal').first().modal('hide');
+      bootstrap.Modal.getInstance(jQuery(source).parents('.modal').first()).hide();
+      //jQuery(source).parents('.modal').first().modal('hide');
     }
     else
     {
@@ -1844,7 +1848,8 @@ function _Page()
     window.document.addEventListener('ClosePopupDialog',
       function (args)
       {
-        jQuery('#nucleus-popupdialog').modal('hide');
+        bootstrap.Modal.getInstance(jQuery('#nucleus-popupdialog')).hide();
+        //jQuery('#nucleus-popupdialog').modal('hide');
       }, false);
   }
 }

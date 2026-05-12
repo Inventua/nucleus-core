@@ -2,7 +2,7 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
-<div class="my-2 w-min">Enter the one-time password from your Authenticator App.</div>
+<div class="my-2">Enter the one-time password from your Authenticator App.</div>
 <SettingsControl caption="One Time Password:">
   @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @size = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
 </SettingsControl>

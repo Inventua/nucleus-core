@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 namespace Nucleus.Modules.Account.MfaProviders.Email;
 
 [DisplayName("Email Verification")]
-[Description("The email multi-factor authentication provider sends a one-time password (OTP) to the user's email address.")]
+[Description("The email multi-factor authentication provider sends a one-time password to the user's email address.")]
 public class EmailMfaProvider : IMfaProvider
 {
   private const int SECRET_TOKEN_LENGTH = 32;

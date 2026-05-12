@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Authentication;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Logging;
 using System;
@@ -27,22 +28,26 @@ namespace Nucleus.Core.Authentication
     private Context CurrentContext { get; set; }
     private LinkGenerator LinkGenerator { get; }
     private IEnumerable<IMfaProvider> MfaProviders { get; }
+    private IOptions<MachineOptions> MachineOptions { get; }
 
     new AuthenticationOptions Options { get; }
-
 
     public AuthenticationHandler(ISessionManager sessionManager, IUserManager userManager, IApiKeyManager apiKeyManager, LinkGenerator linkGenerator, ISiteManager siteManager,
                                  Context context,
                                  IEnumerable<IMfaProvider> mfaProviders,
+                                 IOptions<MachineOptions> machineOptions,
                                  IOptionsMonitor<AuthenticationOptions> optionsMonitor,
                                  ILoggerFactory logger,
                                  System.Text.Encodings.Web.UrlEncoder encoder) : base(optionsMonitor, logger, encoder)
     {
       this.SessionManager = sessionManager;
       this.MfaProviders = mfaProviders;
+      this.MachineOptions = machineOptions;
+
       this.UserManager = userManager;
       this.SiteManager = siteManager;
       this.ApiKeyManager = apiKeyManager;
+      
       this.LinkGenerator = linkGenerator;
       this.CurrentContext = context;
 
@@ -184,7 +189,7 @@ namespace Nucleus.Core.Authentication
 
           claims.Add(new Claim(ClaimTypes.AuthenticationMethod, Nucleus.Abstractions.Authentication.Constants.AUTHENTICATED_BY_COOKIE));
 
-          Boolean isMfaConfigRequired = user.IsMfaConfigurationRequired(site, this.MfaProviders);
+          Boolean isMfaConfigRequired = !this.MachineOptions.Value.DisableMultifactorAuthentication && user.IsMfaConfigurationRequired(site, this.MfaProviders);
           if (!user.Approved || !user.Verified || isMfaConfigRequired)
           {
             // Users who are not approved/verified are still authenticated (we know who they are), but they do not get any roles, and 
@@ -212,6 +217,8 @@ namespace Nucleus.Core.Authentication
               // we need the registered users role so the user can access their user profile. This will also allow access to other pages that are set 
               // to allow view for registered users, but a user can't complete mfa setup without it.  
               claims.Add(new Claim(ClaimTypes.Role, site.RegisteredUsersRole.Name));
+
+              await RedirectToMfaRequired();
             }
 
             // add basic identity claims only
@@ -424,6 +431,33 @@ namespace Nucleus.Core.Authentication
     private static string GetReturnUrl(HttpContext context)
     {
       return System.Uri.EscapeDataString(context.Request.PathBase + context.Request.Path);
+    }
+
+    private async Task<Boolean> RedirectToMfaRequired()
+    {
+      Context context = this.Context.RequestServices.GetService<Context>();
+      SitePages sitePage = context.Site.GetSitePages();
+      PageRoute accountSettingsPageRoute = null;
+
+      if (sitePage.UserProfilePageId.HasValue)
+      {
+        Page userProfilePage = await this.Context.RequestServices.GetService<IPageManager>().Get(sitePage.UserProfilePageId.Value);
+        if (userProfilePage != null)
+        {
+          accountSettingsPageRoute = userProfilePage.DefaultPageRoute();
+        }
+      }
+
+      // if the site has a user profile page set up, and we are not already viewing that page, redirect
+      if (accountSettingsPageRoute != null && context.MatchedRoute.Id != accountSettingsPageRoute.Id)
+      {
+        string redirectUrl = this.Context.Request.PathBase + accountSettingsPageRoute.Path + $"?returnUrl={GetReturnUrl(this.Context)}&selectTabIndex=mfa";                
+        this.Context.Response.Redirect(redirectUrl);
+        
+        return true;
+      }
+
+      return false;
     }
 
     /// <summary>

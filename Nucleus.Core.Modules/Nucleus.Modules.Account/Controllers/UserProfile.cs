@@ -53,6 +53,7 @@ public class UserProfileController : Controller
   [HttpGet]
   public async Task<ActionResult> RefreshMfaProviders(ViewModels.UserProfile viewModel)
   {
+    ModelState.Clear();
     return View("_UserMfaProviders", await BuildUserProfileViewModel(viewModel));
   }
 
@@ -113,10 +114,10 @@ public class UserProfileController : Controller
     // user multi-factor authentication settings      
     viewModel.AvailableMfaProviders = await GetAvailableProviders();
 
-    User loginUser = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
+    viewModel.User = await this.UserManager.Get(this.Context.Site, this.ControllerContext.HttpContext.User.GetUserId());
 
-    viewModel.ActiveMfaProviders = await GetActiveProviders(loginUser);
-    viewModel.IsMfaConfigurationRequired = loginUser.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders);
+    viewModel.ActiveMfaProviders = await GetActiveProviders(viewModel.User);
+    viewModel.IsMfaConfigurationRequired = viewModel.User.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders);
 
     return viewModel;
   }
@@ -156,9 +157,7 @@ public class UserProfileController : Controller
     }
 
     return viewModel;
-  }
-
-  
+  }   
 
   /// <summary>
   /// Return the Mfa provider with the specified type name. 

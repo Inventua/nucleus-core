@@ -134,23 +134,27 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
       mfaConfiguration.ProviderTypeName = viewModel.ProviderTypeName;      
     }
 
-    mfaConfiguration.Name = viewModel.ConfigurationName;
-
-    // the "save settings" button is only available after the one-time-password has been verified
-    mfaConfiguration.Verified = true;
-
     // fill in provider-specific settings
     await mfaProvider.SetUserSettings(this.Context.Site, loginUser, viewModel, mfaConfiguration);
 
+    await SaveMfaConfiguration(viewModel, loginUser, mfaConfiguration);
+
+    return Ok();
+  }
+
+  private async Task SaveMfaConfiguration(MfaProviderView viewModel, User loginUser, UserMfaProviderConfiguration mfaConfiguration)
+  {
+    mfaConfiguration.Name = viewModel.ConfigurationName;
+
     await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
 
-    if (!loginUser.DefaultMfaConfigurationId.HasValue)
+    // if the user doesn't have a default MFA config, or the default config ID is for a config that has been removed, set the user's 
+    // default MFA config to the ID of the config that is being saved
+    if (!loginUser.DefaultMfaConfigurationId.HasValue || !loginUser.MfaProviderConfigurations.Any(config=>config.Id == loginUser.DefaultMfaConfigurationId))
     {
       loginUser.DefaultMfaConfigurationId = mfaConfiguration.Id;
       await this.UserManager.Save(this.Context.Site, loginUser);
     }
-
-    return Ok();
   }
 
   [HttpPost]
@@ -224,20 +228,20 @@ public class MultiFactorAuthenticationUserSettingsController : Controller
         
     mfaConfiguration.Name = viewModel.ConfigurationName;
 
-    // fill in provider-specific settings
+    // fill in provider-specific settings from the user interface before calling VerifyConfigurationResponse so that any changed settings are 
+    // in effect during verification
     await mfaProvider.SetUserSettings(this.Context.Site, loginUser, viewModel, mfaConfiguration);
 
     MfaProviderView response = await mfaProvider.VerifyConfigurationResponse(this.Context.Site, loginUser, viewModel, mfaConfiguration);
 
     if (mfaConfiguration.Verified)
     {
-      // save & close the dialog automatically
-
       // the "save settings" button is only available after the one-time-password has been verified
       mfaConfiguration.Verified = true;
+      
+      await SaveMfaConfiguration(viewModel, loginUser, mfaConfiguration);
 
-      await this.UserManager.SaveUserMfaConfiguration(loginUser, mfaConfiguration);
-
+      // save & close the dialog automatically
       return Ok();
     }
     else

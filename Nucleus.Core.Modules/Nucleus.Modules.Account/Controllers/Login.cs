@@ -301,7 +301,7 @@ public class LoginController : Controller
           UserSession session = await this.SessionManager.CreateNew(this.Context.Site, loginUser, viewModel.AllowRememberMe && viewModel.RememberMe, ControllerContext.HttpContext.Connection.RemoteIpAddress);
           await this.SessionManager.SignIn(session, HttpContext, viewModel.ReturnUrl);
 
-          if (!loginUser.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders))
+          if (this.MachineOptions.Value.DisableMultifactorAuthentication || !loginUser.IsMfaConfigurationRequired(this.Context.Site, this.MfaProviders))
           {
             string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/").ToString() : Url.Content(viewModel.ReturnUrl);
             return ControllerContext.HttpContext.NucleusRedirect(location);

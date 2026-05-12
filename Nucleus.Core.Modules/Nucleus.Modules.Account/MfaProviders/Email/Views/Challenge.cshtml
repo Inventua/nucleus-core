@@ -2,7 +2,7 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
-<div class="my-2 w-min">A one-time password was sent to @Model.ObfuscatedEmail.</div>
+<div class="my-2">A one-time password was sent to @Model.ObfuscatedEmail.</div>
 <SettingsControl caption="One Time Password:">
   @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @size = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
 </SettingsControl>

@@ -40,4 +40,10 @@ public class MachineOptions
       this.MachineName = value;
     }
   }
+
+  /// <summary>
+  /// Troubleshooting/emergency setting to disable multi-factor authentication. This is intended to be used in an emergency when a system administrator
+  /// has lost access to their MFA provider and cannot log in to disable MFA for their account. Setting this value to true will disable MFA for all users.  
+  /// </summary>
+  public Boolean DisableMultifactorAuthentication { get; set; } = false;
 }

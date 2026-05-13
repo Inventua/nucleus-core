@@ -411,6 +411,16 @@ table.table-outer-border
 	white-space: nowrap;
 }
 
+.w-min
+{
+	width: min-content;
+}
+
+.w-auto
+{
+	width: auto;
+}
+
 /*  styles for small table cells, intended for use with buttons/icons */
 .nucleus-small-cell
 {

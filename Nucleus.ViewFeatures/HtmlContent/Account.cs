@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -9,6 +7,8 @@ using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
+using System;
+using System.Threading.Tasks;
 
 namespace Nucleus.ViewFeatures.HtmlContent;
 
@@ -42,7 +42,7 @@ internal static class Account
       accountMenuButtonBuilder.AddCssClass("btn dropdown-toggle");
       accountMenuButtonBuilder.AddCssClass(String.IsNullOrEmpty(buttonClass) ? "btn-secondary" : buttonClass);
 
-      if (!context.HttpContext.User.IsApproved() || !context.HttpContext.User.IsVerified() || context.HttpContext.User.IsPasswordExpired())
+      if (!context.HttpContext.User.IsApproved() || !context.HttpContext.User.IsVerified() || context.HttpContext.User.IsPasswordExpired() || context.HttpContext.User.IsMfaConfigurationRequired())
       {
         TagBuilder warningBuilder = new("span");
         warningBuilder.AddCssClass("nucleus-material-icon pe-2");
@@ -65,7 +65,7 @@ internal static class Account
         TagBuilder notApprovedItemBuilder = new("li");
         TagBuilder notApprovedSpanBuilder = new("span");
 
-        notApprovedSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-1 small");
+        notApprovedSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
         notApprovedSpanBuilder.InnerHtml.Append("Your account has not been approved");
         notApprovedSpanBuilder.Attributes.Add("title", "Your account has not been approved.  You can log in, but you can't access any secured functions.");
 
@@ -78,7 +78,7 @@ internal static class Account
         TagBuilder notVerifiedItemBuilder = new("li");
         TagBuilder notVerifiedSpanBuilder = new("span");
 
-        notVerifiedSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-1 small");
+        notVerifiedSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
         notVerifiedSpanBuilder.InnerHtml.Append("Your account has not been verified");
         notVerifiedSpanBuilder.Attributes.Add("title", "Your account has not been verified.  You can log in, but you can't access any secured functions.  Check your email for a welcome message with instructions on how to verify your account.");
 
@@ -86,12 +86,25 @@ internal static class Account
         accountMenuBuilder.InnerHtml.AppendHtml(notVerifiedItemBuilder);
       }
 
+      if (context.HttpContext.User.IsMfaConfigurationRequired())
+      {
+        TagBuilder mfaRequiredItemBuilder = new("li");
+        TagBuilder mfaRequiredSpanBuilder = new("span");
+
+        mfaRequiredSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
+        mfaRequiredSpanBuilder.InnerHtml.Append("You must configure multi-factor authentication.");
+        mfaRequiredSpanBuilder.Attributes.Add("title", "You must configure multi-factor authentication. You can log in, but you can't access any secured functions. Select 'User Profile' to configure multi-factor authentication.");
+
+        mfaRequiredItemBuilder.InnerHtml.AppendHtml(mfaRequiredSpanBuilder);
+        accountMenuBuilder.InnerHtml.AppendHtml(mfaRequiredItemBuilder);
+      }
+
       if (context.HttpContext.User.IsPasswordExpired())
       {
         TagBuilder passwordExpiredItemBuilder = new("li");
         TagBuilder passwordExpiredSpanBuilder = new("span");
 
-        passwordExpiredSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-1 small");
+        passwordExpiredSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
         passwordExpiredSpanBuilder.InnerHtml.Append("Your password has expired");
         passwordExpiredSpanBuilder.Attributes.Add("title", "Your password has expired.  You can log in, but you can't access any secured functions until you reset your password.");
 

@@ -1,0 +1,72 @@
+﻿@model Nucleus.Modules.Account.MfaProviders.Email.ViewModels.EmailSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+<h1 class="nucleus-modal-caption">Email Setup</h1>
+@Html.HiddenFor(model => model.SecretKey)
+
+<fieldset aria-label="Name" class="flex-grow-1">
+  @if (!Model.Verified)
+  {
+    <div class="flex-1 align-self-start">
+      <h3>Set up email multi-factor authentication</h3>
+      <p>
+        To set up multi-factor authentication with email, enter your email address and click the "Send Code" button. 
+      </p>
+      <p>An email with an authentication code will be sent to your email address.</p>
+      <p>Get the one-time password from your email, enter or paste it below and click "Verify".</p>
+    </div>
+  }
+  else if (String.IsNullOrEmpty(Model.Message))
+  {
+    <div class="alert alert-info">
+      You have already verified this multi-factor authentication configuration. If you have changed or lost access to your email address, you can reset 
+      this configuration by closing this dialog and clicking the "Reset" button.
+    </div>
+  }
+  <SettingsControl caption="Name" helptext="Enter a name for your email MFA configuration.">
+    @Html.TextBoxFor(model => model.ConfigurationName)
+  </SettingsControl>
+    
+  
+  <SettingsControl caption="Email Address" helptext="Enter an email address to send the code for verification.">
+    <div class="d-flex gap-1">
+      @if (!Model.Verified)
+      {
+        @Html.TextBoxFor(model => model.EmailAddress, new { @class = "flex-1", @type = "email", @required = "true", @inputmode = "email" })
+        <button type="submit" class="btn btn-primary btn-sm nucleus-login" formaction="@Url.NucleusAction("SendChallengeData", "MultiFactorAuthenticationUserSettings", "Account")" data-target="form.parent()">Send Code</button>
+      }
+      else
+      {
+        <div>@Model.EmailAddress</div>
+      }
+    </div>
+  </SettingsControl>
+  
+  @if (!String.IsNullOrEmpty(Model.Message))
+  {
+    <div class="alert alert-dismissible alert-@(Model.Verified ? "info" : "danger")" role="alert">
+      @Model.Message
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  }
+  else if (!Model.Verified)
+  {
+    <div class="alert alert-dismissible alert-info" role="alert">
+      Enter your one-time password (verification code) and click Verify.
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  }
+
+  @if (!Model.Verified)
+  {
+    <SettingsControl caption="One Time Password" helptext="Enter the code from your email to verify your email address.">
+      <div class="d-flex gap-1">
+        @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @type = "text", @size = Model.VerificationCodeLength, @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+        <button type="submit" class="btn btn-success btn-sm" data-target="form.parent()" formaction="@Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account")">
+          Verify
+        </button>        
+      </div>
+    </SettingsControl>  
+  }
+</fieldset>

@@ -163,6 +163,7 @@ public class UserManager : IUserManager
       {
         await provider.SaveUserSecrets(user);
       }
+
       this.CacheManager.UserCache().Remove(user.Id);
     }
   }
@@ -601,8 +602,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveUserSecrets(user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+     
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -654,8 +656,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.SaveSystemAdministrator(user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -667,8 +670,9 @@ public class UserManager : IUserManager
     using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
     {
       await provider.DeleteUser(user);
-      this.CacheManager.UserCache().Remove(user.Id);
     }
+    
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -686,20 +690,6 @@ public class UserManager : IUserManager
   }
 
   /// <summary>
-  /// Retrieve the specified <see cref="UserMfaProviderConfiguration"/> for the specified <see cref="User"/>.
-  /// </summary>
-  /// <param name="user"></param>
-  /// <param name="providerTypeName"></param>
-  /// <returns></returns>
-  public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
-  {
-    using (IUserDataProvider provider = this.DataProviderFactory.CreateProvider<IUserDataProvider>())
-    {
-      return await provider.GetUserMfaConfigurationByProviderTypeName(user, providerTypeName);
-    }
-  }
-
-  /// <summary>
   /// Save the specified <see cref="UserMfaProviderConfiguration"/>.
   /// </summary>
   /// <param name="user"></param>
@@ -711,6 +701,8 @@ public class UserManager : IUserManager
     {
       await provider.SaveUserMfaConfiguration(user, userMfaProviderConfiguration);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -725,6 +717,8 @@ public class UserManager : IUserManager
     {
       await provider.DeleteUserMfaConfiguration(user, userMfaProviderConfiguration);
     }
+
+    this.CacheManager.UserCache().Remove(user.Id);
   }
 
   /// <summary>
@@ -741,7 +735,7 @@ public class UserManager : IUserManager
   }
 
   internal static readonly char[] TOKEN_CHARS =
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
+          "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".ToCharArray();
 
   /// <summary>
   /// Generate a random string token.
@@ -767,6 +761,4 @@ public class UserManager : IUserManager
 
     return result.ToString();
   }
-
-
 }

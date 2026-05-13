@@ -1328,6 +1328,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         .ThenInclude(role => role.RoleGroup)
       .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
+      .Include(user => user.MfaProviderConfigurations)
       .AsNoTracking()
       .AsSplitQuery()
       .FirstOrDefaultAsync();
@@ -1342,6 +1343,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         .ThenInclude(role => role.RoleGroup)
       .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
+      .Include(user => user.MfaProviderConfigurations)
       .AsSplitQuery()
       .AsNoTracking()
       .ToListAsync();
@@ -1377,9 +1379,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Where(user => user.Id == userId)
       .Include(user => user.Secrets)
       .Include(user => user.Roles)
-      .ThenInclude(role => role.RoleGroup)
-    .Include(user => user.Profile)
+        .ThenInclude(role => role.RoleGroup)
+      .Include(user => user.Profile)
         .ThenInclude(profilevalue => profilevalue.UserProfileProperty)
+      .Include(user => user.MfaProviderConfigurations)
       .AsNoTracking()
       .AsSplitQuery()
       .FirstOrDefaultAsync();
@@ -1418,8 +1421,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     List<Role> userRoles = user.Roles;
     user.Roles = [];
 
+
     this.Context.Attach(user);
     this.Context.Entry(user).State = (existing == null) ? EntityState.Added : EntityState.Modified;
+
+    // we must remove mfa configurations because we don't want to save/update them here
+    foreach(UserMfaProviderConfiguration config in user.MfaProviderConfigurations)
+    {
+      this.Context.Entry(config).State = EntityState.Unchanged;
+    }
 
     foreach (UserProfileValue value in user.Profile)
     {
@@ -1904,7 +1914,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task<int> DeleteExpiredSessions()
   {
     return await this.Context.UserSessions
-      .Where(session => session.ExpiryDate < DateTime.UtcNow)
+      .Where(session => session.ExpiryDate < DateTime.UtcNow.AddMinutes(-30))
       .ExecuteDeleteAsync();
   }
 
@@ -3147,15 +3157,26 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .FirstOrDefaultAsync();
   }
 
-  public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
-  {
-    return await this.Context.UserMfaProviderConfigurations
-      .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName)
-      .Include(config => config.Settings)
-      .AsNoTracking()
-      .AsSplitQuery()
-      .FirstOrDefaultAsync();
-  }
+  ////public async Task<UserMfaProviderConfiguration> GetUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  ////{
+  ////  return await this.Context.UserMfaProviderConfigurations
+  ////    .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName)
+  ////    .Include(config => config.Settings)
+  ////    .AsNoTracking()
+  ////    .AsSplitQuery()
+  ////    .FirstOrDefaultAsync();
+  ////}
+
+  ////public async Task<UserMfaProviderConfiguration> GetVerifiedUserMfaConfigurationByProviderTypeName(User user, string providerTypeName)
+  ////{
+  ////  return await this.Context.UserMfaProviderConfigurations
+  ////    .Where(config => EF.Property<Guid>(config, "UserId") == user.Id && config.ProviderTypeName == providerTypeName && config.Verified)
+  ////    .Include(config => config.Settings)
+  ////    .AsNoTracking()
+  ////    .AsSplitQuery()
+  ////    .FirstOrDefaultAsync();
+  ////}
+
 
   public async Task SaveUserMfaConfiguration(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
   {

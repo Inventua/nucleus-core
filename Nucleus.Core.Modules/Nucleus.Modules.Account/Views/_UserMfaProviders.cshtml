@@ -1,0 +1,83 @@
+﻿@model Nucleus.Modules.Account.ViewModels.UserProfile
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.ViewFeatures
+@using Nucleus.Extensions
+@using Nucleus.Abstractions
+@using Nucleus.Abstractions.Models.Configuration
+@using Nucleus.Modules.Account
+@if (Model.IsMfaConfigurationRequired)
+{
+  <div class="alert alert-warning">
+    <h3 class="fs-5">This site requires multi-factor authentication</h3>
+    You must configure multi-factor authentication. Please add & configure a multi-factor authentication provider to continue using your account.
+  </div>
+}
+<div class="available-mfa-providers">
+  @foreach (var provider in Model.AvailableMfaProviders)
+  {
+    <div class="available-mfa-provider">
+      
+      <h4 class="d-flex">
+        @provider.DisplayName
+        @if (provider.Enforced && !Model.ActiveMfaProviders.Any(activeProvider => activeProvider.Configuration.ProviderTypeName.Equals(provider.ProviderTypeName)))
+        {
+          <span title="You must configure this provider for multi-factor authentication." class="ms-auto badge text-bg-danger">Required</span>
+        }
+      </h4>
+      
+      @if (!String.IsNullOrEmpty(provider.Description))
+      {
+        <div class="mb-2">@provider.Description
+        </div>
+      }
+
+      <button type="submit" class="btn btn-success btn-sm mt-auto ms-auto mb-1" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("AddUserMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { provider = provider.ProviderTypeName })">
+        Add @(provider.DisplayName)
+      </button>
+    </div>
+  }
+</div>
+@if (Model.ActiveMfaProviders.Count > 0)
+{
+  <div class="user-mfa-providers mt-2">
+    <h3>Configured Multi-factor Authentication Providers</h3>
+    <div class="flex-1 text-overflow">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Provider</th>
+            <th>Verified</th>
+            <th>Default</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var activeProvider in Model.ActiveMfaProviders)
+          {
+            <tr>
+              <td>@activeProvider.Configuration.Name</td>
+              <td>@activeProvider.DisplayName</td>
+              <td>@(activeProvider.Configuration.Verified ? "Yes" : "No")</td>
+              <td>
+                @if (activeProvider.Configuration.Verified)
+                {
+                  @Html.RadioButtonFor(model => model.User.DefaultMfaConfigurationId, @activeProvider.Configuration.Id)
+                }
+              </td>
+              <td class="text-end">
+                <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("EditMfaProviderConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { id = activeProvider.Configuration.Id })">Edit</button>
+                @if (activeProvider.Configuration.Verified)
+                {
+                  <button type="submit" class="btn btn-secondary btn-sm" data-target="#MfaProviderSetup" data-confirm="This will reset the '@(activeProvider.Configuration.Name)' multi-factor authentication setup and you will need to re-configure your authentication service. Are you sure you want to continue?" formaction="@Url.NucleusAction("ResetMfaConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { id = activeProvider.Configuration.Id })">Reset</button>
+                }
+                <button type="submit" class="btn btn-danger btn-sm" data-confirm="This will remove the '@(activeProvider.Configuration.Name)' multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "MultiFactorAuthenticationUserSettings", "Account", new { mfaConfigurationId = activeProvider.Configuration.Id, returnUrl = Model.ReturnUrl, refresh = true })">Remove</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }

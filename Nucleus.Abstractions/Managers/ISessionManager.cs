@@ -40,11 +40,18 @@ namespace Nucleus.Abstractions.Managers
 		/// <param name="userSession"></param>
 		public Task Delete(UserSession userSession);
 
-		/// <summary>
-		/// Create or update the specified <see cref="UserSession"/>.
-		/// </summary>
-		/// <param name="userSession"></param>
-		public Task Save(UserSession userSession);
+    /// <summary>
+    /// Set the specified <see cref="UserSession"/> as active by updating the expiry date and saves the session.
+    /// </summary>
+    /// <param name="userSession"></param>
+    /// <returns></returns>
+    public Task EnableSession(UserSession userSession);
+
+    /// <summary>
+    /// Create or update the specified <see cref="UserSession"/>.
+    /// </summary>
+    /// <param name="userSession"></param>
+    public Task Save(UserSession userSession);
 
 		/// <summary>
 		/// Sign in the user represented by useSession.

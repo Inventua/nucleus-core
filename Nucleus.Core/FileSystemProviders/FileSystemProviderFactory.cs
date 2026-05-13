@@ -43,7 +43,7 @@ public class FileSystemProviderFactory : IFileSystemProviderFactory
     FileSystemProviderInfo fileSystem = this.Providers.Where(provider => provider.Key == key).FirstOrDefault();
     if (fileSystem == null)
     {
-      throw new ArgumentException("File System Provider not found.", nameof(key));
+      throw new ArgumentException($"File System Provider '{key}' not found.", nameof(key));
     }
 
     using (Nucleus.Core.Plugins.AssemblyLoader.EnterExtensionContext(fileSystem.ProviderType))

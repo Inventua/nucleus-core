@@ -1,0 +1,46 @@
+﻿@model Nucleus.Modules.Account.ViewModels.ManageMfaSiteSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+<h1 class="nucleus-control-panel-heading">Multi-factor Authentication</h1>
+<a class="nucleus-help-url" href="https://www.nucleus-cms.com/multi-factor-authentication/">&#xe887;</a>
+@Html.AddStyle(AddStyleHtmlHelper.WellKnownScripts.NUCLEUS_FORMS)
+@using (Html.BeginNucleusForm("Settings", "MultiFactorAuthenticationSiteSettings", "Account", FormMethod.Post, new { @enctype = "multipart/form-data", @class = "d-flex flex-column authenticator-app-settings" }))
+{
+  <div class="nucleus-flex-fields">
+    <SettingsControl caption="Multi-factor Authentication" helptext="Sets whether multi-factor authentication is enabled or required for this site.">
+      <div class="d-flex flex-1 gap-1">
+        @Html.DropDownListFor(model => model.SiteMultifactorAuthenticationPolicy, new SelectList(Enum.GetValues(typeof(Nucleus.Abstractions.Models.Site.MultifactorAuthenticationPolicyOptions))), new { @class = "flex-1" })
+        @Html.SubmitButton("", "Save", @Url.NucleusAction("SaveSettings", "MultiFactorAuthenticationSiteSettings", "Account"), new { @class = "btn btn-success btn-sm" })
+      </div>
+    </SettingsControl>
+    <div></div>
+  </div>
+
+  <h2>Multi-factor Authentication Providers</h2>
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Provider</th>
+        <th>Enabled?</th>
+        <th>Enforced?</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var availableProvider in Model.AvailableMfaProviders)
+      {
+        <tr>
+          <td>@availableProvider.Name</td>
+          <td>@(availableProvider.Enabled ? "Yes" : "No")</td>
+          <td>@(availableProvider.Enabled ? (availableProvider.Enforced ? "Yes" : "No") : "-")</td>
+          <td class="nucleus-small-cell">
+            <button type="submit" formaction="@Url.NucleusAction("EditProviderSettings", "MultiFactorAuthenticationSiteSettings", "Account")?id=@availableProvider.TypeName" class="nucleus-material-icon btn btn-primary" data-target="#MfaProviderSettingsEditor" title="Edit">&#xe3c9;</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <modal id="MfaProviderSettingsEditor"></modal>
+}

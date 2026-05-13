@@ -1,0 +1,84 @@
+﻿@model Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.ViewModels.AuthenticatorAppUserSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+<h1 class="nucleus-modal-caption">Authenticator App Setup</h1>
+<div class="d-flex flex-column flex-1">
+  <fieldset aria-label="Authenticator App Settings">
+    @Html.HiddenFor(model => model.SecretKey)
+    <div class="nucleus-flex-fields mb-4 gap-2">
+      @if (Model.Verified && String.IsNullOrEmpty(Model.Message))
+      {
+        <div class="alert alert-info">
+          You have already configured this Authenticator App. If you have lost access to your Authenticator app because you have a new device or 
+          or some other reason, you can reset your Authenticator App mult-factor authentication by closing this dialog and clicking the "Reset" 
+          button.
+        </div>
+      }
+      @if (!Model.Verified && !String.IsNullOrEmpty(Model.QrCodeAsSvg))
+      {
+        <div class="d-flex gap-2">
+          <div class="qrcode-wrapper">
+            @Html.Raw(Model.QrCodeAsSvg)
+          </div>
+
+          <div class="flex-1 align-self-start">
+            <h3>Download and Install an Authenticator App</h3>
+            <p>
+              To set up multi-factor authentication with an App using a QR code, start by downloading and installing the authenticator
+              app on your mobile device, if you don't already have one. Authenticator apps include
+              <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2">Google Authenticator</a>,
+              <a href="https://www.microsoft.com/en-us/account/authenticator">Microsoft Authenticator</a>
+              or <a href="https://authy.com/">Twilio Authy</a>. Once you have installed an Authenticator App, scan the QR code in your
+              device's camera App.
+            </p>
+            <p>
+              Some Authenticator Apps have a function where you can add an account manually by entering a secret key. The secret key is displayed below.
+              @if (!String.IsNullOrEmpty(@Model.SecretKey))
+              {
+                <div class="mt-4">
+                  <h4>Manual Setup - Secret Key</h4>
+                  <span>@OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Model.SecretKey))</span>
+                </div>
+              }
+            </p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="nucleus-flex-fields mb-2">
+      <SettingsControl caption="Name" helptext="Enter a name for your authenticator app setup. This is for your reference, and should identify the device and authenticator app that you are using, like 'Microsoft Authenticator on My iPhone'.">
+        @Html.TextBoxFor(model => model.ConfigurationName)
+      </SettingsControl>
+      <div></div>
+    </div>
+
+    @if (!String.IsNullOrEmpty(Model.Message))
+    {
+      <div class="alert alert-dismissible alert-@(Model.Verified ? "info" : "danger")" role="alert">
+        @Model.Message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    }
+    else if (!Model.Verified)
+    {
+      <div class="alert alert-dismissible alert-info" role="alert">
+        Enter your one-time password (verification code) and click Verify.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    }
+
+    @if (!Model.Verified)
+    {
+      <SettingsControl caption="One Time Password" helptext="Enter the code from your authenticator app and click verify.">
+        <div class="d-flex gap-1">
+          @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+          <button type="submit" class="btn btn-success btn-sm" data-target="form.parent()" formaction="@Url.NucleusAction("VerifySetupChallenge", "MultiFactorAuthenticationUserSettings", "Account")">
+            Verify
+          </button>
+        </div>
+      </SettingsControl>
+    }
+  </fieldset>
+</div>

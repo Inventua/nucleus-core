@@ -58,6 +58,24 @@ public class SessionManager : ISessionManager
   }
 
   /// <summary>
+  /// Set the specified <see cref="UserSession"/> as active by updating the expiry date and saves the session.
+  /// </summary>
+  /// <param name="userSession"></param>
+  public async Task EnableSession(UserSession userSession) 
+  {
+    if (userSession.IsPersistent) 
+    {
+      userSession.ExpiryDate = DateTime.UtcNow.Add(this.Options.Value.LongExpiryTimeSpan);
+    }
+    else
+    {
+      userSession.ExpiryDate = DateTime.UtcNow.Add(this.Options.Value.ExpiryTimeSpan);
+    }
+
+    await this.Save(userSession);
+  }
+
+  /// <summary>
   /// Retrieve an existing <see cref="UserSession"/> from the database.
   /// </summary>
   /// <param name="site"></param>

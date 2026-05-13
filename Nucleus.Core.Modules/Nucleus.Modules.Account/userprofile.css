@@ -1,6 +1,9 @@
 ﻿.user-multifactor-authentication .available-mfa-providers
 {
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--nucleus-default-gap-horizontal);
+  row-gap: var(--nucleus-default-gap-vertical);
 }
 
 .user-multifactor-authentication .available-mfa-provider

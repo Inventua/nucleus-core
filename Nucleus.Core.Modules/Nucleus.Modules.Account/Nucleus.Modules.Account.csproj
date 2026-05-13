@@ -24,7 +24,6 @@
     <None Remove="license.txt" />
     <None Remove="MfaProviders\AuthenticatorApp\OtpSettings.cshtml" />
     <None Remove="MfaProviders\AuthenticatorApp\VerifyOtp.cshtml" />
-    <None Remove="MfaProviders\AuthenticatorApp\Views\settings.css" />
     <None Remove="package.xml" />
     <None Remove="readme.txt" />
     <None Remove="signup.js" />
@@ -46,15 +45,22 @@
 
   <ItemGroup>
     <Content Include="license.txt" />
-    <Content Include="MfaProviders\AuthenticatorApp\Views\_Settings.cshtml" />
-    <Content Include="MfaProviders\AuthenticatorApp\Views\Settings.cshtml" />
+    <Content Include="MfaProviders\AuthenticatorApp\Views\Reset.cshtml" />
+    <Content Include="MfaProviders\Email\Views\SiteSettings.cshtml" />
+    <Content Include="Views\MfaProviderChallenge.cshtml" />
+    <Content Include="Views\MfaProviderUserSettings.cshtml" />
+    <Content Include="Views\_UserMfaProviders.cshtml" />
+    <Content Include="Views\_MfaProviderSiteSettingsEditor.cshtml" />
+    <Content Include="Views\MfaSiteSettings.cshtml" />
+    <Content Include="MfaProviders\AuthenticatorApp\Views\UserSettings.cshtml" />
     <Content Include="MfaProviders\AuthenticatorApp\Views\Challenge.cshtml" />
     <Content Include="MfaProviders\Email\Views\Challenge.cshtml" />
-    <Content Include="MfaProviders\Email\Views\Settings.cshtml" />
+    <Content Include="MfaProviders\Email\Views\UserSettings.cshtml" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />
+    <Content Include="MfaProviders\AuthenticatorApp\Views\SiteSettings.cshtml" />
     <Content Include="Views\_VerifyOtp.cshtml" />
-    <EmbeddedResource Include="MfaProviders\AuthenticatorApp\Views\settings.css" />
+    <EmbeddedResource Include="Views\MfaProviderUserSettings.css" />
     <EmbeddedResource Include="MfaProviders\Email\Views\settings.css" />
     <EmbeddedResource Include="signup.js" />
     <EmbeddedResource Include="signup.min.js" />
@@ -73,18 +79,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.7-alpha-4" />
-    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.7-alpha-4" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.7-alpha-4" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.9-alpha-2" />
+    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.9-alpha-2" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.9-alpha-2" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="9.0.1" />
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />
     <PackageReference Include="Net.Codecrete.QrCodeGenerator" Version="2.0.7" />
     <PackageReference Include="Otp.NET" Version="1.4.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="MfaProviders\Models\" />
   </ItemGroup>
 
   <ItemGroup>

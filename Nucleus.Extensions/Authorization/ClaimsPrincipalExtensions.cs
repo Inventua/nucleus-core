@@ -76,7 +76,7 @@ namespace Nucleus.Extensions.Authorization
 		/// </summary>
 		/// <param name="user"></param>
 		/// <returns></returns>
-		public static Boolean IsAnonymous(this System.Security.Claims.ClaimsPrincipal user)
+		public static Boolean IsAnonymous(this ClaimsPrincipal user)
     {
       return user.HasClaim(claim => claim.Type == ClaimTypes.Anonymous);
     }
@@ -88,7 +88,7 @@ namespace Nucleus.Extensions.Authorization
     /// <returns></returns>
     public static Boolean IsApproved(this ClaimsPrincipal user)
 		{
-			return !user.Claims.Where(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.NOT_APPROVED_CLAIMTYPE).Any();
+			return !user.Claims.Any(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.NOT_APPROVED_CLAIMTYPE);
 		}
 
 		/// <summary>
@@ -98,8 +98,18 @@ namespace Nucleus.Extensions.Authorization
 		/// <returns></returns>
 		public static Boolean IsVerified(this ClaimsPrincipal user)
 		{
-			return !user.Claims.Where(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.NOT_VERIFIED_CLAIMTYPE).Any();
+			return !user.Claims.Any(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.NOT_VERIFIED_CLAIMTYPE);
 		}
+
+    /// <summary>
+    /// Retrieve a true/false value indicating whether the user (claims principal) needs to set up multi-factor authentication.
+    /// </summary>
+    /// <param name="user"></param>
+    /// <returns></returns>
+    public static Boolean IsMfaConfigurationRequired(this ClaimsPrincipal user)
+    {
+      return user.Claims.Any(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.MFA_REQUIRED_CLAIMTYPE);
+    }
 
     /// <summary>
 		/// Retrieve a true/false value indicating whether the user (claims principal) password has expired.
@@ -108,9 +118,8 @@ namespace Nucleus.Extensions.Authorization
 		/// <returns></returns>
 		public static Boolean IsPasswordExpired(this ClaimsPrincipal user)
     {
-      return user.Claims.Where(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.PASSWORD_EXPIRED_CLAIMTYPE).Any();
+      return user.Claims.Any(claim => claim.Type == Nucleus.Abstractions.Authentication.Constants.PASSWORD_EXPIRED_CLAIMTYPE);
     }
-
 
     /// <summary>
     /// Retrieve the specified claim from the user (claims principal)

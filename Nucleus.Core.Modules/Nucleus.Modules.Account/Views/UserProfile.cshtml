@@ -15,11 +15,14 @@
   @using (Html.BeginNucleusForm("SaveAccountSettings", "UserProfile", "Account", FormMethod.Post, new { @data_target = "form.parent()" }))
   {
     <Tab>
-      <TabItem target="#user-profile" caption="Profile" active="true"></TabItem>
-      <TabItem target="#user-multifactor-authentication" caption="Multifactor Authentication"></TabItem>
+      <TabItem target="#user-profile" caption="Profile" active="@(Model.SelectTabIndex != "mfa" ? true : false)"></TabItem>
+      @if (Model.AvailableMfaProviders.Count > 0)
+      {
+        <TabItem target="#user-multifactor-authentication" caption="Multi-factor Authentication" active="@(Model.SelectTabIndex == "mfa" ? true : false)"></TabItem>
+      }
     </Tab>
     <TabContent>
-      <TabPanel id="user-profile" active="true">
+      <TabPanel id="user-profile" active="@(Model.SelectTabIndex != "mfa" ? true : false)">
         <fieldset aria-label="User Profile">
           @Html.HiddenFor(model => model.ReturnUrl)
           @Html.HiddenFor(model => model.User.Id)
@@ -53,61 +56,14 @@
           }
         </fieldset>
       </TabPanel>
-      <TabPanel id="user-multifactor-authentication" class="user-multifactor-authentication">
-        <div class="nucleus-flex-fields available-mfa-providers">
-          @foreach (var provider in Model.AvailableMfaProviders)
-          {
-            <div class="available-mfa-provider">
-              <h4>@provider.DisplayName</h4>
-              @if (!String.IsNullOrEmpty(provider.Description))
-              {
-                <div>@provider.Description</div>
-              }
-              <button type="submit" class="btn btn-success btn-sm my-2 ms-auto" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("AddUserMfaProviderConfiguration", "UserProfile", "Account", new { provider = provider.ProviderTypeName })">
-                Add @(provider.DisplayName)
-              </button>
-            </div>
-          }
-        </div>
-
-        <div class="flex-1 text-overflow">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Provider</th>
-                <th>Verified</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach (var activeProvider in Model.ActiveMfaProviders)
-              {
-                <tr>
-                  <td>
-                    @activeProvider.DisplayName
-                    @(String.IsNullOrEmpty(activeProvider.Configuration.Name) ? "" : "-")
-                    @activeProvider.Configuration.Name
-                  </td>
-                  <td>@(activeProvider.Configuration.Verified ? "Yes" : "No")</td>
-                  <td class="text-end">
-                    <button type="submit" class="btn btn-danger btn-sm" data-confirm="This will remove the '@(activeProvider.Configuration.Name)' multi-factor authentication setup permanently. Are you sure you want to continue?" formaction="@Url.NucleusAction("RemoveMfaConfiguration", "UserProfile", "Account", new { mfaConfigurationId = activeProvider.Configuration.Id, returnUrl = Model.ReturnUrl, refresh = true })">Remove</button>
-                    @if (activeProvider.Configuration.Verified)
-                    {
-                      <button type="submit" class="btn btn-secondary btn-sm" formaction="@Url.NucleusAction("ResetMfaConfiguration", "UserProfile", "Account", new { provider = activeProvider.Configuration.ProviderTypeName })">Reset</button>
-                    }
-                    else
-                    {
-                      <button type="submit" class="btn btn-success btn-sm" data-target="#MfaProviderSetup" formaction="@Url.NucleusAction("ConfirmUserMfaProviderConfiguration", "UserProfile", "Account", new { id = activeProvider.Configuration.Id })">Verify</button>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </TabPanel>
+      @if (Model.AvailableMfaProviders.Count > 0)
+      {
+        <TabPanel id="user-multifactor-authentication" class="user-multifactor-authentication" active="@(Model.SelectTabIndex == "mfa" ? true : false)">
+          @await Html.PartialAsync("_UserMfaProviders.cshtml", Model)          
+        </TabPanel>
+      }
     </TabContent>
-    <div class="nucleus-button-panel">
+    <div class="nucleus-form-buttonrow">
       <input type="submit" value="Save Changes" class="btn btn-primary" />
       <a href="@(String.IsNullOrEmpty(Model.ReturnUrl) ? "/" : Model.ReturnUrl)" class="btn btn-secondary">Cancel</a>
     </div>
@@ -115,3 +71,14 @@
 
   <modal id="MfaProviderSetup"></modal>
 }
+<script>
+  jQuery(function()
+  {
+    // refresh MFA provider table when the Mfa settings dialog is closed
+    jQuery('#MfaProviderSetup').on('hide.bs.modal', function()
+    {
+      Page.LoadPartialContent(null, '@Url.NucleusAction("RefreshMfaProviders", "UserProfile", "Account")', ".user-multifactor-authentication");
+    });
+  });
+ 
+</script>

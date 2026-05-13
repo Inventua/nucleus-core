@@ -40,6 +40,11 @@ namespace Nucleus.Abstractions.Authentication
 		public const string NOT_VERIFIED_CLAIMTYPE = "urn:nucleus/identity/claims/not-verified";
 
 		/// <summary>
+		/// Nucleus claim Uri to indicate that the user must configure multi-factor authentication.
+		/// </summary>
+		public const string MFA_REQUIRED_CLAIMTYPE = "urn:nucleus/identity/claims/mfa-required";
+
+		/// <summary>
 		/// Nucleus not-approved user claim.
 		/// </summary>
 		public const string NOT_APPROVED_CLAIMTYPE = "urn:nucleus/identity/claims/not-approved";

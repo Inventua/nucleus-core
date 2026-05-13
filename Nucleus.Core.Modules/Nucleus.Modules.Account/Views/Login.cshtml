@@ -12,18 +12,12 @@
     }
     @Html.HiddenFor(model => model.ReturnUrl)
     @Html.HiddenFor(model => model.ShowVerificationToken)
-    <div>
-      <label class="nucleus-show-progress nucleus-show-progress-after">
-        <span>User name</span>
-        <span>@Html.TextBoxFor(model => model.Username, new { @class = Model.ShowVerificationToken ? "" : "nucleus-default-control", @size = "32", @autocomplete = "username", @autocorrect = "off", @autocapitalize = "none" })</span>
-      </label>
-    </div>
-    <div>
-      <label>
-        <span>Password</span>
-        <span>@Html.PasswordFor(model => model.Password, new { @value = Model.Password, @size = "32", @autocomplete = "current-password" })</span>
-      </label>
-    </div>
+    <SettingsControl caption="User name">
+      @Html.TextBoxFor(model => model.Username, new { @class = Model.ShowVerificationToken ? "" : "nucleus-default-control", @autocomplete = "username", @autocorrect = "off", @autocapitalize = "none" })      
+    </SettingsControl>
+    <SettingsControl caption="Password">
+      @Html.PasswordFor(model => model.Password, new { @value = Model.Password, @autocomplete = "current-password" })
+    </SettingsControl>
 
     @if (Model.ShowVerificationToken)
     {
@@ -52,7 +46,7 @@
   <div class="account-buttons-wrapper">
     <div class="mt-2 account-main-buttons">
       <button type="submit" class="btn btn-primary nucleus-login" data-target="form.parent()">Login</button>
-      <a href="@Url.Content("~/")" class="btn btn-secondary">Cancel</a>
+      <a href="@Url.Content("~/")" class="btn btn-secondary btn-cancel">Cancel</a>
     </div>
 
     @if (Model.AllowUsernameRecovery || Model.AllowPasswordReset)
@@ -100,19 +94,19 @@
     }
     jQuery(Page).on('ready', function (event, data)
     {
-      jQuery('#@Html.IdFor(model => model.Username)')
+      jQuery('.btn-cancel')
         .siblings('.nucleus-progress-spinner')
         .remove();
     });
 
     jQuery('.nucleus-login').on('click', function ()
     {
-      var usernameControl = jQuery('#@Html.IdFor(model => model.Username)');
+      var targetControl = jQuery('.btn-cancel');
 
-      if (usernameControl.siblings('.nucleus-progress-spinner').length === 0)
+      if (targetControl.siblings('.nucleus-progress-spinner').length === 0)
       {
-        var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-2 mt-1 position-absolute" role="status"/>');
-        progress.insertAfter(usernameControl);
+        var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-3" role="status"/>');
+        progress.insertAfter(targetControl);
       }
     });
   });

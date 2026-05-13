@@ -1,0 +1,40 @@
+﻿@model Nucleus.Modules.Account.ViewModels.EditMfaProviderSiteSettings
+@addTagHelper "*, Nucleus.ViewFeatures"
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@{
+  // tell MVC to prefix all input controls in the Partial view with 'ProviderSettings'
+  ViewDataDictionary providerSettingsEditorData = new ViewDataDictionary(ViewData);
+  providerSettingsEditorData.TemplateInfo.HtmlFieldPrefix = Html.NameFor(model => model.ProviderSettings);
+}
+@if (Model.MfaProvider != null)
+{  
+  <div class="d-flex flex-column flex-1">
+    <SettingsControl caption="Enable Multifactor Authentication Provider?" rendermode="LabelLast" class="inner-inline enable-mfa" helptext="Enable this Multifactor Authentication provider.">
+      @Html.CheckBoxFor(model => model.ProviderSettings.Enabled, new { @class = "ToggleSwitch" })
+    </SettingsControl>
+    <SettingsControl caption="Enforce Multifactor Authentication Provider?" rendermode="LabelLast" class="inner-inline enforce-mfa" helptext="Enforce this Multifactor Authentication. When this setting is on, all users must set up and use this provider.">
+      @Html.CheckBoxFor(model => model.ProviderSettings.Enforced, new { @class = "ToggleSwitch" })
+    </SettingsControl>
+    @* SettingsClassType is used by InterfaceBinderProvider for MVC deserialization *@
+    @Html.HiddenFor(model => model.SettingsClassType)
+    @await Html.PartialAsync(Model.MfaProvider.SiteSettingsView(), Model.ProviderSettings, providerSettingsEditorData)
+  </div>
+}
+<div class="nucleus-button-panel">
+  <button type="submit" class="btn btn-primary" formaction="@Url.NucleusAction("SaveSettings", "MultiFactorAuthenticationSiteSettings", "Account")">Save Settings</button>
+  <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Close</button>
+</div>
+
+<script>
+  jQuery(document).ready(function ()
+  {
+    // disable the "enforce" checkbox when the enabled checkbox is un-checked
+    jQuery('.enforce-mfa input').prop('disabled', !jQuery('.enable-mfa input[type=checkbox]').prop('checked'));
+
+    jQuery('.enable-mfa').on('change', function()
+    {
+      jQuery('.enforce-mfa input').prop('disabled', !jQuery('.enable-mfa input[type=checkbox]').prop('checked'));
+    });
+  });
+</script>

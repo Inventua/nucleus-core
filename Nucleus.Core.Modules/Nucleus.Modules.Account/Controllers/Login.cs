@@ -317,7 +317,7 @@ public class LoginController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> MfaChallenge(Nucleus.Abstractions.Authentication.MfaProviderChallenge viewModel, Guid id)
+  public async Task<ActionResult> MfaChallenge(Nucleus.Abstractions.Authentication.MfaProviderChallenge viewModel, Guid? id)
   {
     UserSession session = await this.SessionManager.Get(this.Context.Site, viewModel.SessionId);
     if (session == null)
@@ -331,7 +331,12 @@ public class LoginController : Controller
       return BadRequest();
     }
 
-    UserMfaProviderConfiguration selectedMfaProviderConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, id);
+    if (!id.HasValue)
+    {
+      id = viewModel.ConfigurationId;
+    }
+
+    UserMfaProviderConfiguration selectedMfaProviderConfiguration = await this.UserManager.GetUserMfaConfiguration(loginUser, id.Value);
 
     if (selectedMfaProviderConfiguration == null)
     {
@@ -359,6 +364,7 @@ public class LoginController : Controller
               this.MfaProviders.Any(provider => provider.GetType().ShortTypeName() == config.ProviderTypeName)
           )
           .ToList();
+
       ModelState.Clear();
       return View("MfaProviderChallenge", challengeViewModel);
     }

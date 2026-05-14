@@ -14,7 +14,7 @@
     <SettingsControl caption="Digits" helptext="Enter the length (number of digits) for the verification code.">
       @Html.TextBoxFor(model => model.Digits, new { type = "number", min = 4, max = 30, required = true })
     </SettingsControl>
-    <SettingsControl caption="Period" helptext="Enter the verification code validity period (seconds).">
+    <SettingsControl caption="Period" helptext="Enter the verification code time period (seconds).">
       @Html.TextBoxFor(model => model.Period, new { type = "number", min = 0, max = 3000, required = true })
     </SettingsControl>
   </div>

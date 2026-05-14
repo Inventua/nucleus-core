@@ -68,9 +68,28 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
 
     return View("_MfaProviderSiteSettingsEditor", viewModel);
   }
+   
+  /// <summary>
+  /// Save site settings for a specific Mfa provider.
+  /// </summary>
+  /// <param name="viewModel"></param>
+  /// <returns></returns>
+  [HttpPost]
+  public async Task<ActionResult> SaveProviderSettings(EditMfaProviderSiteSettings viewModel)
+  {
+    if (!ModelState.IsValid)
+    {
+      return BadRequest(ModelState);
+    }
+
+    viewModel.ProviderSettings.SetSettings(this.Context.Site);
+    await this.SiteManager.Save(this.Context.Site);
+
+    return View("MfaSiteSettings", await BuildManageSettingsViewModel(null));
+  }
 
   /// <summary>
-  /// Save the site settings for a Mfa provider.
+  /// Save Mfa provider site settings.
   /// </summary>
   /// <param name="viewModel"></param>
   /// <returns></returns>

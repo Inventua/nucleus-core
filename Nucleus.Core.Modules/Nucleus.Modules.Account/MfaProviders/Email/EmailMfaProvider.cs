@@ -128,7 +128,7 @@ public class EmailMfaProvider : IMfaProvider
     userSettings.Period = siteSettings.Period;
 
     // clear email 
-    userSettings.EmailAddress = user.Profile.GetProperty(System.Security.Claims.ClaimTypes.Email)?.Value;
+    userSettings.EmailAddress = "";
 
     userSettings.SetSettings(config);
 

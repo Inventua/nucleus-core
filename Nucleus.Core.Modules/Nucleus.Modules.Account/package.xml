@@ -16,6 +16,7 @@
         <extensionName>Account</extensionName>
         <scope>Site</scope>
         <editAction>Settings</editAction>
+				<categories>Authentication</categories>
         <icon><![CDATA[&#xf361;]]></icon>
       </controlPanelExtensionDefinition>
       <moduleDefinition id="f0a9ec71-c29e-436e-96e1-72dcdc44c32b">

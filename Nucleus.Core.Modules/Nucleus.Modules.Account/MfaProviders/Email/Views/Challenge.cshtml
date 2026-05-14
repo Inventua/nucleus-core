@@ -3,6 +3,7 @@
 @using Nucleus.ViewFeatures
 @using Nucleus.ViewFeatures.HtmlHelpers
 <div class="my-2">A one-time password was sent to @Model.ObfuscatedEmail.</div>
+<button type="submit" class="mb-2 btn btn-info btn-sm" formaction="@Url.NucleusAction("MfaChallenge", "Login", "Account")">Re-send Code</button>
 <SettingsControl caption="One Time Password:">
-  @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-auto", @maxlength = Model.VerificationCodeLength, @size = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
+  @Html.TextBoxFor(model => model.ChallengeResponse, new { @class = "fs-4 w-min", @maxlength = Model.VerificationCodeLength, @size = Model.VerificationCodeLength, @type = "text", @inputmode = "numeric", @pattern = "[0-9]*", @autocomplete = "one-time-code" })
 </SettingsControl>

@@ -22,11 +22,11 @@
 
   @if (Model.AlternativeUserMfaProviders.Any())
   {
-    <h5 class="mt-2">Change Authentication</h5>
+    <h5 class="mt-4">Change Authentication</h5>
     <ul class="list-group">
       @foreach (var otherProvider in Model.AlternativeUserMfaProviders)
       {
-        <li class="list-group-item mfa-provider-challenge-otherprovider">
+        <li class="px-0 list-group-item mfa-provider-challenge-otherprovider">
           <button type="submit" class="btn btn-link" data-target="form.parent()" formaction="@Url.NucleusAction("MfaChallenge", "Login", "Account", new { id = otherProvider.Id, returnUrl = Model.ReturnUrl })">
             @otherProvider.Name (@otherProvider.GetDisplayName())
           </button>

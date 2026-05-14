@@ -38,7 +38,8 @@
               {
                 <div class="mt-4">
                   <h4>Manual Setup - Secret Key</h4>
-                  <span>@OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Model.SecretKey))</span>
+                  <span class="secret-key">@OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(Model.SecretKey))</span>
+                  <button class="copy-secret nucleus-material-icon outline btn btn-none align-self-end position-absolute fs-small ms-3" type="button" title="Copy to Clipboard">&#xe14d;</button>
                 </div>
               }
             </p>
@@ -82,3 +83,22 @@
     }
   </fieldset>
 </div>
+<script>
+  jQuery(document).ready(function()
+  {
+    // prevent label controls from triggering the copy button
+    jQuery('.copy-secret').parents('label').on('click', function()
+    {
+      jQuery(this).children('input, textarea, select').first().focus();
+      event.preventDefault();
+    });
+
+    // copy button handlers
+    jQuery('.copy-secret').on('click', function()
+    {
+      Page.CopyToClipboard(jQuery('.secret-key'));
+      return false;
+    });
+
+  });
+</script>

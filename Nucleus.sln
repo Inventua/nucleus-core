@@ -206,6 +206,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Configuration", "Configurat
 		Documentation\Configuration\Logging.md = Documentation\Configuration\Logging.md
 		Documentation\Configuration\Mail-Templates.md = Documentation\Configuration\Mail-Templates.md
 		Documentation\Configuration\Mail-Templates.png = Documentation\Configuration\Mail-Templates.png
+		Documentation\Configuration\Multi-Factor-Authentication.md = Documentation\Configuration\Multi-Factor-Authentication.md
+		Documentation\Configuration\Multi-Factor-Authentication.png = Documentation\Configuration\Multi-Factor-Authentication.png
 		Documentation\Configuration\Roles.md = Documentation\Configuration\Roles.md
 		Documentation\Configuration\Roles.png = Documentation\Configuration\Roles.png
 		Documentation\Configuration\Scheduled-Tasks-Editor.png = Documentation\Configuration\Scheduled-Tasks-Editor.png
@@ -269,8 +271,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.GoogleSt
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "White Papers", "White Papers", "{C9AEAF31-8A9C-4C5B-AB26-5E3D2FDB4B9B}"
 	ProjectSection(SolutionItems) = preProject
-		Documentation\White Papers\Multi-Factor-Authentication.md = Documentation\White Papers\Multi-Factor-Authentication.md
-		Documentation\White Papers\Multi-Factor-Authentication.png = Documentation\White Papers\Multi-Factor-Authentication.png
 		Documentation\White Papers\Security-Features.md = Documentation\White Papers\Security-Features.md
 	EndProjectSection
 EndProject

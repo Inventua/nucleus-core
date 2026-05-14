@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.32014.148
+# Visual Studio Version 18
+VisualStudioVersion = 18.3.11527.330 d18.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Nucleus.Web", "Nucleus.Web\Nucleus.Web.csproj", "{387821B9-3BD3-4D1F-AE73-B1595A80AD48}"
 EndProject
@@ -269,6 +269,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nucleus.Extensions.GoogleSt
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "White Papers", "White Papers", "{C9AEAF31-8A9C-4C5B-AB26-5E3D2FDB4B9B}"
 	ProjectSection(SolutionItems) = preProject
+		Documentation\White Papers\Multi-Factor-Authentication.md = Documentation\White Papers\Multi-Factor-Authentication.md
+		Documentation\White Papers\Multi-Factor-Authentication.png = Documentation\White Papers\Multi-Factor-Authentication.png
 		Documentation\White Papers\Security-Features.md = Documentation\White Papers\Security-Features.md
 	EndProjectSection
 EndProject

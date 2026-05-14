@@ -30,16 +30,6 @@ public class UserSettings : MfaProviderUserSettings
     public const string ALGORITHM = "mfa:usersettings:authenticationapp:algorithm";
 
     /// <summary>
-    /// Number of previous time steps to allow when verifying a one-time password.
-    /// </summary>
-    public const string PREVIOUS_TIMESTEP_DELAY = "mfa:usersettings:authenticationapp:previous-timestep-delay";
-
-    /// <summary>
-    /// Number of future time steps to allow when verifying a one-time password.
-    /// </summary>
-    public const string FUTURE_TIMESTEP_DELAY = "mfa:usersettings:authenticationapp:future-timestep-delay";
-
-    /// <summary>
     /// Number of digits in the one-time password.
     /// </summary>
     public const string DIGITS = "mfa:usersettings:authenticationapp:digits";
@@ -62,11 +52,7 @@ public class UserSettings : MfaProviderUserSettings
   public int Digits { get; set; } = 6;
 
   public int Period { get; set; } = 30;
-
-  public int PreviousTimeStepDelay { get; set; } = 1;
-
-  public int FutureTimeStepDelay { get; set; } = 1;
-
+    
   public void SetSecretKey(Site site, string secretKey)
   {
     if (this.Salt == Guid.Empty)
@@ -99,8 +85,6 @@ public class UserSettings : MfaProviderUserSettings
 
     this.Digits = Convert.ToInt32(userMfaProviderConfiguration.GetUserSettingValue(SettingsKeys.DIGITS));
     this.Period = Convert.ToInt32(userMfaProviderConfiguration.GetUserSettingValue(SettingsKeys.PERIOD));
-    this.PreviousTimeStepDelay = userMfaProviderConfiguration.GetUserSettingValue(SettingsKeys.PREVIOUS_TIMESTEP_DELAY, 1);
-    this.FutureTimeStepDelay = userMfaProviderConfiguration.GetUserSettingValue(SettingsKeys.FUTURE_TIMESTEP_DELAY, 1);
   }
 
   public override void SetSettings(UserMfaProviderConfiguration userMfaProviderConfiguration)
@@ -109,8 +93,6 @@ public class UserSettings : MfaProviderUserSettings
     userMfaProviderConfiguration.SetUserSettingValue(SettingsKeys.ENCRYPTED_SECRET_KEY, this.EncryptedSecretKey);
 
     userMfaProviderConfiguration.SetUserSettingValue(SettingsKeys.ALGORITHM, this.Algorithm.ToString());
-    userMfaProviderConfiguration.SetUserSettingValue(SettingsKeys.PREVIOUS_TIMESTEP_DELAY, this.PreviousTimeStepDelay);
-    userMfaProviderConfiguration.SetUserSettingValue(SettingsKeys.FUTURE_TIMESTEP_DELAY, this.FutureTimeStepDelay);
 
     userMfaProviderConfiguration.SetUserSettingValue(SettingsKeys.DIGITS, this.Digits);
     userMfaProviderConfiguration.SetUserSettingValue(SettingsKeys.PERIOD, this.Period);

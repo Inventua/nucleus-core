@@ -82,9 +82,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
 
     SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
 
-    // This is a new setup, use site settings
-    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
-    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+    // This is a new setup, use (copy) site settings
     userSettings.Algorithm = siteSettings.Algorithm;
     userSettings.Digits = siteSettings.Digits;
     userSettings.Period = siteSettings.Period;
@@ -99,7 +97,6 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
 
   public async Task<MfaProviderView> BeginResetUserConfiguration(Site site, User user, UserMfaProviderConfiguration config)
   {
-
     UserSettings userSettings = (UserSettings)await this.GetUserSettings(config);
 
     // reset secret key 
@@ -107,9 +104,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
 
     SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
 
-    // use site settings
-    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
-    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+    // use (copy) site settings
     userSettings.Algorithm = siteSettings.Algorithm;
     userSettings.Digits = siteSettings.Digits;
     userSettings.Period = siteSettings.Period;
@@ -131,8 +126,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
     ViewModels.AuthenticatorAppUserSettings viewModel = response as ViewModels.AuthenticatorAppUserSettings;
     string message;
     
-
-    if (VerifyTotp(site, response.ChallengeResponse, userSettings))
+    if (await VerifyTotp(site, response.ChallengeResponse, userSettings))
     {
       message = "Your account was verified successfully.";
       config.Verified = true;
@@ -150,7 +144,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
   {
     UserSettings userSettings = await GetEffectiveSettings(site, config);
 
-    if (VerifyTotp(site, response.ChallengeResponse, userSettings))
+    if (await VerifyTotp(site, response.ChallengeResponse, userSettings))
     {
       return true;
     }
@@ -188,14 +182,6 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
     };
   }
 
-
-  ////private static UserSettings GetUserSettings(User user, UserMfaProviderConfiguration userMfaProviderConfiguration)
-  ////{
-  ////  UserSettings settings = new();
-  ////  settings.GetSettings(userMfaProviderConfiguration);
-  ////  return settings;
-  ////}
-
   private async Task<UserSettings> GetEffectiveSettings(Site site, UserMfaProviderConfiguration config)
   {
     UserSettings userSettings = (UserSettings)await GetUserSettings(config);
@@ -204,9 +190,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
     {
       SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
 
-      // This is a new setup, use site settings
-      userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
-      userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
+      // If verified=false, this is a new setup, use (copy) site settings
       userSettings.Algorithm = siteSettings.Algorithm;
       userSettings.Digits = siteSettings.Digits;
       userSettings.Period = siteSettings.Period;
@@ -257,9 +241,10 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
   /// <param name="oneTimePassword"></param>
   /// <param name="userMfaProviderConfiguration"></param>
   /// <returns></returns>
-  private static Boolean VerifyTotp(Site site, string oneTimePassword, MfaProviderUserSettings userSettings)
+  private async Task<Boolean> VerifyTotp(Site site, string oneTimePassword, MfaProviderUserSettings userSettings)
   {
     UserSettings settings = (UserSettings)userSettings;
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
 
     // Try to verify with the stored settings
     if (!Totp.VerifyTOTP
@@ -269,8 +254,8 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
       settings.Algorithm,
       settings.Digits,
       settings.Period,
-      settings.PreviousTimeStepDelay,
-      settings.FutureTimeStepDelay          
+      siteSettings.PreviousTimeStepDelay,
+      siteSettings.FutureTimeStepDelay          
     ))
     {
       // If verification fails with stored settings, try with hardcoded settings for third party apps that only support specific settings
@@ -284,8 +269,8 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
         OtpHashMode.Sha1,
         6,
         30,
-        settings.PreviousTimeStepDelay,
-        settings.FutureTimeStepDelay
+        siteSettings.PreviousTimeStepDelay,
+        siteSettings.FutureTimeStepDelay
       );
     }
     else

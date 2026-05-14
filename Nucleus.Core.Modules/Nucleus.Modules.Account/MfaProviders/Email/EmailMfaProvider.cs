@@ -80,16 +80,7 @@ public class EmailMfaProvider : IMfaProvider
 
     // we  generate a secret key before the Email App config is created(saved) to be consistent with the Authenticator app provider. 
     userSettings.SetSecretKey(site, Encryption.GenerateToken(SECRET_TOKEN_LENGTH));
-
-    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
-
-    // This is a new setup, use site settings
-    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
-    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
-    userSettings.Algorithm = siteSettings.Algorithm;
-    userSettings.Digits = siteSettings.Digits;
-    userSettings.Period = siteSettings.Period;
-
+    
     // default to email from user profile
     userSettings.EmailAddress = user.Profile.GetProperty(System.Security.Claims.ClaimTypes.Email)?.Value;
 
@@ -117,16 +108,7 @@ public class EmailMfaProvider : IMfaProvider
 
     // reset secret key 
     userSettings.SetSecretKey(site, Encryption.GenerateToken(SECRET_TOKEN_LENGTH));
-
-    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
-
-    // use site settings
-    userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
-    userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
-    userSettings.Algorithm = siteSettings.Algorithm;
-    userSettings.Digits = siteSettings.Digits;
-    userSettings.Period = siteSettings.Period;
-
+        
     // clear email 
     userSettings.EmailAddress = "";
 
@@ -138,7 +120,8 @@ public class EmailMfaProvider : IMfaProvider
   public async Task<MfaProviderChallenge> BeginChallenge(Site site, User user, Guid sessionId, UserMfaProviderConfiguration config, string returnUrl)
   {
     UserSettings userSettings = (UserSettings)await this.GetUserSettings(config);
-    
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+
     // Send OTP code to email
     await this.SendMail(site, user, userSettings);
 
@@ -148,11 +131,13 @@ public class EmailMfaProvider : IMfaProvider
 
       ConfigurationId = config.Id,
       ConfigurationName = config.Name,
+
       ProviderTypeName = this.GetType().ShortTypeName(),
       ProviderUserSettings = userSettings,
       ProviderUserSettingsTypeName = userSettings?.GetType().ShortTypeName(),
+      
       ObfuscatedEmail = ObfuscateEmail(userSettings.EmailAddress),
-      VerificationCodeLength = userSettings.Digits,
+      VerificationCodeLength = siteSettings.Digits,
 
       SessionId = sessionId,
       ReturnUrl = returnUrl
@@ -164,7 +149,7 @@ public class EmailMfaProvider : IMfaProvider
     string message;
     UserSettings userSettings = await GetEffectiveSettings(site, config);
 
-    if (VerifyTotp(site, response.ChallengeResponse, userSettings))
+    if (await VerifyTotp(site, response.ChallengeResponse, userSettings))
     {
       message = "Your account was verified successfully.";
       config.Verified = true;
@@ -200,7 +185,7 @@ public class EmailMfaProvider : IMfaProvider
   {
     UserSettings userSettings = await GetEffectiveSettings(site, config);
 
-    return VerifyTotp(site, response.ChallengeResponse, userSettings);
+    return await VerifyTotp(site, response.ChallengeResponse, userSettings);
   }
 
   public async Task<Boolean> SendChallengeData(Site site, User user, UserMfaProviderConfiguration config)
@@ -215,17 +200,6 @@ public class EmailMfaProvider : IMfaProvider
   private async Task<UserSettings> GetEffectiveSettings(Site site, UserMfaProviderConfiguration config)
   {
     UserSettings userSettings = (UserSettings) await this.GetUserSettings(config);
-    SiteSettings siteSettings = (SiteSettings) await this.GetSiteSettings(site);
-
-    if (!config.Verified)
-    {
-      // This is a new setup, use site settings
-      userSettings.PreviousTimeStepDelay = siteSettings.PreviousTimeStepDelay;
-      userSettings.FutureTimeStepDelay = siteSettings.FutureTimeStepDelay;
-      userSettings.Algorithm = siteSettings.Algorithm;
-      userSettings.Digits = siteSettings.Digits;
-      userSettings.Period = siteSettings.Period;
-    }
 
     return userSettings;
   }
@@ -233,6 +207,7 @@ public class EmailMfaProvider : IMfaProvider
   private async Task<ViewModels.EmailSettings> BuildViewModel(string viewName, Site site, User user, UserMfaProviderConfiguration config, string message)
   {
     UserSettings userSettings = await GetEffectiveSettings(site, config);
+    SiteSettings siteSettings = (SiteSettings) await this.GetSiteSettings(site);
 
     return new ViewModels.EmailSettings
     {
@@ -246,7 +221,7 @@ public class EmailMfaProvider : IMfaProvider
 
       Verified = config.Verified,
       Message = message,
-      VerificationCodeLength = userSettings.Digits,
+      VerificationCodeLength = siteSettings.Digits,
       EmailAddress = userSettings.EmailAddress,
       SecretKey = userSettings.GetSecretKey(site)
     };
@@ -260,11 +235,11 @@ public class EmailMfaProvider : IMfaProvider
     string responseCode = Totp.GetTotp
     (
       settings.GetSecretKey(site),
-      settings.Algorithm,
-      settings.Digits,
-      settings.Period,
-      settings.PreviousTimeStepDelay,
-      settings.FutureTimeStepDelay
+      siteSettings.Algorithm,
+      siteSettings.Digits,
+      siteSettings.Period,
+      siteSettings.PreviousTimeStepDelay,
+      siteSettings.FutureTimeStepDelay
     );
 
     using (IMailClient client = this.MailClientFactory.Create(site))
@@ -317,17 +292,19 @@ public class EmailMfaProvider : IMfaProvider
   /// <param name="oneTimePassword"></param>
   /// <param name="userMfaProviderConfiguration"></param>
   /// <returns></returns>
-  private static Boolean VerifyTotp(Site site, string oneTimePassword, UserSettings settings)
+  private async Task<Boolean> VerifyTotp(Site site, string oneTimePassword, UserSettings settings)
   {
+    SiteSettings siteSettings = (SiteSettings)await this.GetSiteSettings(site);
+
     return Totp.VerifyTOTP
     (
       oneTimePassword,
       settings.GetSecretKey(site),
-      settings.Algorithm,
-      settings.Digits,
-      settings.Period,
-      settings.PreviousTimeStepDelay,
-      settings.FutureTimeStepDelay
+      siteSettings.Algorithm,
+      siteSettings.Digits,
+      siteSettings.Period,
+      siteSettings.PreviousTimeStepDelay,
+      siteSettings.FutureTimeStepDelay
     );
   }
 

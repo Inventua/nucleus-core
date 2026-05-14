@@ -8,7 +8,7 @@
 @using (Html.BeginNucleusForm("Settings", "MultiFactorAuthenticationSiteSettings", "Account", FormMethod.Post, new { @enctype = "multipart/form-data", @class = "d-flex flex-column authenticator-app-settings" }))
 {
   <div class="nucleus-flex-fields">
-    <SettingsControl caption="Multi-factor Authentication" helptext="Sets whether multi-factor authentication is enabled or required for this site.">
+    <SettingsControl caption="Multi-factor Authentication Policy" helptext="Sets whether multi-factor authentication is enabled or required for this site.">
       <div class="d-flex flex-1 gap-1">
         @Html.DropDownListFor(model => model.SiteMultifactorAuthenticationPolicy, new SelectList(Enum.GetValues(typeof(Nucleus.Abstractions.Models.Site.MultifactorAuthenticationPolicyOptions))), new { @class = "flex-1" })
         @Html.SubmitButton("", "Save", @Url.NucleusAction("SaveSettings", "MultiFactorAuthenticationSiteSettings", "Account"), new { @class = "btn btn-success btn-sm" })

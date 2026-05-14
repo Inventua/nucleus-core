@@ -19,13 +19,8 @@
     </SettingsControl>
   </div>
 
-  <div class="nucleus-flex-fields">
-    <SettingsControl caption="Verification Window - Previous Steps" helptext="Enter the number of previous codes that are considered valid for verification.">
-      @Html.TextBoxFor(model => model.PreviousTimeStepDelay, new { type = "number", min = 0, max = 30, required = true })
-    </SettingsControl>
-    <SettingsControl caption="Verification Window - Future Steps" helptext="Enter the number of future codes that are considered valid for verification. This provides flexibility when the server and authenticator device times are not exactly in sync.">
-      @Html.TextBoxFor(model => model.FutureTimeStepDelay, new { type = "number", min = 0, max = 30, required = true })
-    </SettingsControl>
+  <div class="alert alert-info">
+    Any change to the algorithm, digits or period will not affect any existing Authenticator App configurations, only new ones.
   </div>
 </div>
 <div class="alert alert-info mt-auto">

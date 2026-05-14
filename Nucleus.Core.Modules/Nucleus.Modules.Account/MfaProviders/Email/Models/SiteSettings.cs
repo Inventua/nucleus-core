@@ -27,15 +27,15 @@ public class SiteSettings : MfaProviderSiteSettings
 
   public override string ProviderName => "email";
 
-  public OtpHashMode Algorithm { get; set; } = OtpHashMode.Sha1;
+  public OtpHashMode Algorithm { get; set; } = OtpHashMode.Sha512;
   
-  public int PreviousTimeStepDelay { get; set; } = 5;
+  public int PreviousTimeStepDelay { get; set; } = 10;
 
   public int FutureTimeStepDelay { get; set; } = 1;
 
   public int Digits { get; set; } = 6;
 
-  public int Period { get; set; } = 60; // 1 minute
+  public int Period { get; set; } = 30; 
 
   public Guid MailTemplateId { get; set; }
 

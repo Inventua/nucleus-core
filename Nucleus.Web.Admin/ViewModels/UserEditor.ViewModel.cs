@@ -15,6 +15,8 @@ namespace Nucleus.Web.Admin.ViewModels
     public Boolean HasNameProfileProperties { get; set; }
     public DateTime LockoutResetDate { get; set; }
 
+    public Boolean IsMfaEnabledForSite { get; set; }
+
     public Nucleus.Abstractions.Models.User User { get; set; }
 		public string EnteredPassword { get; set; }
     public IEnumerable<SelectListItem> AvailableRoles { get; set; } 

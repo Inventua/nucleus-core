@@ -168,6 +168,24 @@ public class UsersController : Controller
   }
 
   [HttpPost]
+  public async Task<ActionResult> DisableUserMfa(ViewModels.UserEditor viewModel)
+  {
+    User user = await this.UserManager.Get(viewModel.User.Id);
+
+    if (user == null)
+    {
+      return BadRequest();
+    }
+
+    foreach(UserMfaProviderConfiguration config in user.MfaProviderConfigurations)
+    {
+      await this.UserManager.DeleteUserMfaConfiguration(user, config);
+    }
+    
+    return View("Editor", await BuildViewModel(viewModel.User));
+  }
+
+  [HttpPost]
   public async Task<ActionResult> Save(ViewModels.UserEditor viewModel)
   {
     this.ControllerContext.ModelState.Remove($"{nameof(ViewModels.UserEditor.User)}.{nameof(ViewModels.UserEditor.User.UserName)}");
@@ -577,6 +595,7 @@ public class UsersController : Controller
 
     viewModel.IsCurrentUser = (user.Id == ControllerContext.HttpContext.User.GetUserId());
     viewModel.IsPasswordExpired = user.Secrets?.PasswordExpiryDate < DateTime.UtcNow;
+    viewModel.IsMfaEnabledForSite = this.Context.Site.MultifactorAuthenticationPolicy != Site.MultifactorAuthenticationPolicyOptions.Disabled;
 
     if (viewModel.User != null)
     {
@@ -589,6 +608,9 @@ public class UsersController : Controller
       {
         viewModel.LockoutResetDate = viewModel.User.Secrets.LastLockoutDate.Value.Add(this.PasswordOptions.FailedPasswordLockoutReset);
       }
+
+      // we need to re-read MFA configs as well
+      viewModel.User.MfaProviderConfigurations = await this.UserManager.ListUserMfaConfigurations(viewModel.User);
     }
 
     return viewModel;

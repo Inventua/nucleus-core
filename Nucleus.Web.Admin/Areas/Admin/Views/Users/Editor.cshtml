@@ -102,6 +102,25 @@
               </div>
             }
 
+            @if (Model.IsMfaEnabledForSite)
+            {
+              @if (Model.User.MfaProviderConfigurations.Any(config => config.Verified))
+              {
+                <div class="alert alert-success d-flex align-items-center gap-1">
+                  <span>This user has configured multi-factor authentication.</span>
+                  <button type="submit" class="btn btn-danger btn-sm ms-auto text-nowrap" data-target=".UserEditor" data-confirm="Are you sure you want to remove all multi-factor authentication settings for this user?<br/><br/>This action will disable all configured authentication methods, including one-time passwords, authenticator apps, and security keys. The user will need to set up multi-factor authentication again to re-enable it." formaction="@Url.AreaAction("DisableUserMfa", "Users", "Admin")">
+                    Remove Multi-factor Authentication
+                  </button>
+                </div>
+              }
+              else
+              {
+                <div class="alert alert-info d-flex align-items-center gap-1">
+                  <span>This user has not configured multi-factor authentication.</span>
+                </div>
+              }
+            }
+
             @if (Model.User.Secrets != null)
             {
               @if (Model.User.Secrets.IsLockedOut)

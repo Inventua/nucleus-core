@@ -1707,7 +1707,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
   public async Task<Role> GetRoleByName(Site site, string name)
   {
     return await this.Context.Roles
-      .Where(existing => existing.Name == name && EF.Property<Guid>(site, "Id") == site.Id)
+      .Where(existing => existing.Name == name && EF.Property<Guid>(existing, "SiteId") == site.Id)
       .Include(role => role.RoleGroup)
       .AsNoTracking()
       .FirstOrDefaultAsync();

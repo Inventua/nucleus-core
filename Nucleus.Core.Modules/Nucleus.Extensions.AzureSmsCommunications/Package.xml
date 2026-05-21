@@ -5,7 +5,7 @@
   <description>
 		Adds support for sending SMS messages using a Azure Sms Communications service.
 	</description>
-  <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
+  <compatibility minVersion="4.0.0.0" maxVersion="4.*" />
   <components>
     <component folderName="AzureSmsCommunications" optional="false">
       <file name="readme.txt" />
@@ -19,6 +19,10 @@
       <folder name="bin">
         <file name="Nucleus.Extensions.AzureSmsCommunications.dll" />
         <file name="Azure.Communication.Sms.dll" />
+        <file name="Azure.Core.dll" />
+        <file name="System.ClientModel.dll" />
+        <file name="Microsoft.Bcl.AsyncInterfaces.dll" />
+        <file name="System.Memory.Data.dll" />
       </folder>
       <!-- 
         when the project property RazorCompileOnBuild=true view (.cshtml) files do not need to be included in package.xml (this file) 

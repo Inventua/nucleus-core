@@ -5,7 +5,7 @@
   <description>
 		Nucleus file system provider for SharePoint.
 	</description>
-  <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
+  <compatibility minVersion="4.0.0.0" maxVersion="4.*" />
   <components>
     <component folderName="SharePointFileSystemProvider" optional="false">
       <file name="readme.txt" />

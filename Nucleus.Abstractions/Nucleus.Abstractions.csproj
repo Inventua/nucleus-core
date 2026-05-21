@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">  
+<Project Sdk="Microsoft.NET.Sdk">  
   <Import Project="..\Nucleus.Core\core.build.targets" />
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -12,8 +12,7 @@
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Description>Models, interfaces and extensions used by the Nucleus runtime and by Nucleus extensions.</Description>
     <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
-    <!--<VersionPrefix>1.1.0.1-pre</VersionPrefix>
-    <VersionSuffix>a6.9</VersionSuffix>-->
+    <!--<VersionPrefix>4.0.0.0</VersionPrefix> -->
     <PackageOutputPath>$(SolutionDir)\..\Publish\Nuget Packages</PackageOutputPath>
     <PackageProjectUrl>https://www.nucleus-cms.com</PackageProjectUrl>
     <PackageTags>Nucleus</PackageTags>
@@ -41,7 +40,7 @@
     <EmbeddedResource Include="Mail\mail.css" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <None Update="readme.md">

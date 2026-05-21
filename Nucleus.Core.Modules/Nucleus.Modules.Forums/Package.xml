@@ -1,11 +1,11 @@
 <package id="ea9fa093-ba1a-4a04-bfee-9786ec4beda5" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
   <name>Forums</name>
-  <version>3.0.2</version>
+  <version>4.0.0.0</version>
   <publisher name="Inventua" url="https://www.inventua.com/nucleus/" email="support@inventua.com" />
   <description>
     The forums module is a message board which allows your user community to participate in discussions, post questions and answers.
   </description>
-  <compatibility minVersion="3.0.0.7" maxVersion="3.*" />
+  <compatibility minVersion="4.0.0.0" maxVersion="4.*" />
   <components>
     <component folderName="Forums" optional="false">
       <moduleDefinition id="ea9b5d66-b791-414c-8c52-a20536cfa9f5">

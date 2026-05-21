@@ -33,13 +33,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.S3" Version="3.7.412.2" />
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.5-alpha-1.63" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.23.3" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
   </ItemGroup>
 
   <PropertyGroup Label="Nucleus">
     <ExtensionFolder>AmazonS3FileSystemProvider</ExtensionFolder>
-    <Version>3.0.0</Version>
+    <Version>4.0.0.0</Version>
     <Product>Nucleus</Product>
     <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>

@@ -1,14 +1,25 @@
 # Release Notes
 
 ## Version 4.0.0.0
-August 2025
+May 2026
+
+### Core Changes
+
+### Multi-Factor Authentication
+Added MFA framework to Core & Abstractions. Added Authenticator and email MFA providers to Account extension.
+
+### SMS communication
+Add SMS communication framework to Nucleus, along with test implementations for Azure Communications services and Twilio. New interfaces (`ISmsClient`, 
+`ISmsClientFactory`, `ISmsSettings`) and classes (`SmsClientBase`, `AzureSmsCommunicationsClient`, `TwilioSmsClient`) have been added to support SMS 
+functionality. The existing mail client interfaces have been modified to accommodate SMS, and the `MailSettingsController` now handles both mail 
+and SMS settings.
+
+This feature will support a future implementation of two-factor authentication using SMS.
 
 ### Docker Images
 Added pre-built x64 and amd64 docker images. These can be used for easy setup of evaluation, testing and development environments for Nucleus or could 
 serve as a base image which could be modified or use in Kubernetes or other [containerd](https://containerd.io/) or other container runtime environments. 
 Refer to the [Set up Nucleus in Docker](https://www.nucleus-cms.com/manage/hosting/docker/) documentation for details.
-
-### Core Changes
 
 ### Logging/Machine Name
 In hosted environments such as Azure App Service, the system's machine name may change over time. Since this name is used in the text file logger's 
@@ -56,7 +67,30 @@ the Microsoft ResourceMonitorService, which was deprecated in .NET 9.
 ### Text Editor 
 - Updated TinyMCE implementation to include CSS for BootStrap, shared.css and forms.css so that classes are applied in the editor.
 - Added upload button to the Nucleus "Insert Image" plugin for the TinyMCE editor.
+- Updated Images plugin to handle an existing (selecte) IMG element by showing the selected file in the popup dialog.
+- Updated TinyMce initialization to prevent table and other options which produce inline styles, which are not supported by default content-security-policy
+- Modified align left/center/right formats - removed "img" from selectors so that the formatting class is applied to the wrapper (normally a div).
+- Added spacing/borders plugin.
 
+### Sites
+
+Added site "disabled" property, added a "disable" button to the site editor.  Added checks for disabled sites in routing, health checks, indexing, telemetry.
+
+Fixes to authentication, session management to use unique cookie names and cache keys for sites which share the same host name but run on a different 
+port (browser cookie isolation does not differentiate between sites with different ports). Fixed menu item caching to include site id in the cache key 
+for system administrator users.
+
+General improvements to "new site" functionality.
+#### Site Groups
+Implemented Site Groups. Site groups have a "Primary" site, which hosts the site group users, roles and user profile properties. Site which are assigned 
+to the site group do not have their own users and roles, they share them with the Primary Site.
+
+### Roles
+Implemented ability to disable roles. Disabled roles can have users and permissions assigned, but when permissions are checked, they are ignored for 
+disabled roles. Added on-screen elements to highlight disabled roles in permission settings user interface for pages, modules, files and forums.
+
+
+ 
 ### Admin User Interface
 
 #### General
@@ -83,10 +117,9 @@ properties which have been configured. In previous versions, user profile proper
 user profile properties has been moved to the Site Admin user interfacem in the "User Settings" tab. Administrators can manage user profile properties and their 
 required, validation, data type and labels in the Admin user interface.
 
-##### Filters
+###### Filters
 Added new options to the User Editor filter popup. Administrators can filter the user list by registered date, most recent login date, approved date and 
 verification date, in addition to the previously-existing approved and verified status and role.
-
 
 ### Extensions
 
@@ -118,6 +151,16 @@ downloaded and saved to a file provider to reduce the volume of requests made to
 #### Load Balancing Extension [New]
 The **Load Balancing Extension for Nucleus** monitors changes to module settings and content, and ensures cache consistency across all web 
 servers in a load-balanced environment by broadcasting update notifications to each node in the web farm.
+
+#### Google Cloud File System Provider [New]
+Allows you to use the [Google Cloud Storage service](https://cloud.google.com/storage) with Nucleus.
+
+#### Sharepoint File System Provider [New]
+Allows you to use files stored in [Microsoft SharePoint](https://www.microsoft.com/en-au/microsoft-365/sharepoint/collaboration) with Nucleus.
+
+In most cases, the SharePoint File System Provider will be used as a secondary file system provider, with one of the other File System Providers used 
+as your main File System Provider. The SharePoint File System Provider would be used to provide access to files which are stored in SharePoint, so that 
+you are not duplicating files in multiple locations.
 
 ### Developer Tools
 

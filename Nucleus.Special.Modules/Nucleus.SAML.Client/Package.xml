@@ -1,11 +1,11 @@
 <package id="3dbb94f0-13ee-4402-bdbd-498f6e3dec62" xmlns="urn:nucleus/schemas/package/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:nucleus/schemas/package/1.0 http://www.nucleus-cms.com/schemas/package.xsd">
   <name>SAML Client</name>
-  <version>3.0.0</version>
+  <version>4.0.0.0</version>
   <publisher name="Inventua" url="https://www.inventua.com/nucleus/" email="support@inventua.com" />
   <description>
 		The SAML client allows users to sign on to Nucleus using an external SAML2 service (Identity Provider).
 	</description>
-  <compatibility minVersion="3.0.0.5" maxVersion="3.*" />
+  <compatibility minVersion="4.0.0.0" maxVersion="4.*" />
   <components>
     <component folderName="SAML Client" optional="false">
       <controlPanelExtensionDefinition id="FC4C96E3-BFE2-4D6F-A56A-358202982E72">

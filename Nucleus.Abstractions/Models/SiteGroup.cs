@@ -10,9 +10,6 @@ namespace Nucleus.Abstractions.Models
 	/// <summary>
 	/// Represent a site group.
 	/// </summary>
-	/// <remarks>
-	/// Site groups are for future use.
-	/// </remarks>
 	public class SiteGroup : ModelBase
 	{
 		/// <summary>

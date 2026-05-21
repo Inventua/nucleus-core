@@ -1,13 +1,6 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<Import Project="..\Nucleus.Core\core.build.targets" />
   
-  <PropertyGroup Label="Globals">
-    <SccProjectName></SccProjectName>
-    <SccProvider></SccProvider>
-    <SccAuxPath></SccAuxPath>
-    <SccLocalPath></SccLocalPath>
-  </PropertyGroup>
-
   <PropertyGroup>
 		<TargetFramework>net9.0</TargetFramework>
 		<DocumentationFile>bin\$(Configuration)\$(TargetFramework)\Nucleus.Extensions.xml</DocumentationFile>
@@ -15,7 +8,7 @@
 		<Description>Provides extension methods for Nucleus and .Net core classes which provide functionality required by Nucleus core and extensions.</Description>
 
     <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
-    <!--<VersionPrefix>1.1.0.1-pre</VersionPrefix>
+    <!--<VersionPrefix>4.0.0.0</VersionPrefix>
     <VersionSuffix>a6.8</VersionSuffix>-->
 
 		<PackageOutputPath>$(SolutionDir)\..\Publish\Nuget Packages</PackageOutputPath>

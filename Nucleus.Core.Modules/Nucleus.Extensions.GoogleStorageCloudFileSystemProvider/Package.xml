@@ -5,7 +5,7 @@
   <description>
     Nucleus file system provider for Google Storage Cloud.
   </description>
-  <compatibility minVersion="3.0.0.6" maxVersion="3.*" />
+  <compatibility minVersion="4.0.0.0" maxVersion="4.*" />
   <components>
     <component folderName="GoogleStorageCloud" optional="false">
       <moduleDefinition id="d32219f2-b7f1-4e05-b36a-0fc8fcec3ffc">

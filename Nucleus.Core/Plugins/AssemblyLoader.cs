@@ -477,12 +477,12 @@ public class AssemblyLoader
       }
       catch (System.Reflection.ReflectionTypeLoadException e)
       {
-        logger?.LogError(e, "Unable to load assembly {0}", assembly.FullName);
+        logger?.LogError(e, "Unable to load assembly {0} from {1}.", assembly.FullName, assembly.Location);
         type = null;
       }
       catch (System.IO.FileNotFoundException e)
       {
-        logger?.LogError(e, "Unable to load assembly {0}", assembly.FullName);
+        logger?.LogError(e, "Unable to load assembly {0} from {1}.", assembly.FullName, assembly.Location);
         type = null;
       }
 

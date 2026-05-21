@@ -44,14 +44,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.7-alpha-4" />
-    <PackageReference Include="Inventua.Nucleus.Extensions" Version="3.0.0.7-alpha-4" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.7-alpha-4" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
+    <PackageReference Include="Inventua.Nucleus.Extensions" Version="4.0.0.0-rc-1" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />
   </ItemGroup>
 
   <PropertyGroup Label="Nucleus">
     <ExtensionFolder>TextHtml</ExtensionFolder>
-    <Version>3.0.0</Version>
+    <Version>4.0.0.0</Version>
     <Product>Nucleus</Product>
     <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>

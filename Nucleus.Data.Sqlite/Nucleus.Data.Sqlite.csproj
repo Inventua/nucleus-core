@@ -7,7 +7,7 @@
 		<Description>Sqlite base classes and interfaces.</Description>
 
     <!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
-		<!--<VersionPrefix>1.0.1.0</VersionPrefix>-->
+		<!--<VersionPrefix>4.0.0.0</VersionPrefix> -->
   </PropertyGroup>
 
 	<ItemGroup>
@@ -20,8 +20,8 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-	  <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.1" />
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.1" />
+	  <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.16" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.16" />
 	</ItemGroup>
 	
   <ItemGroup>

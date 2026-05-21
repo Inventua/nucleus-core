@@ -32,21 +32,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Azure.Storage.Blobs" Version="12.23.0" />
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.5-alpha-1.63" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.5-alpha-1.6" />
-
-    <!-- 
-      Azure.Search.Documents references Azure.Core, which references System.ClientModel >= 1.1.0, but in .NET9, System.ClientModel 1.1.0 causes 
-      a MissingMethodException on System.BinaryData System.ClientModel.Primitives.IPersistableModel`1.Write. We "manually" reference the later
-      version of System.ClientModel that contains the IPersistableModel interface.
-    -->
-    <PackageReference Include="System.ClientModel" Version="1.2.1" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.28.0" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />    
   </ItemGroup>
 
   <PropertyGroup Label="Nucleus">
     <ExtensionFolder>AzureBlobStorageFileSystemProvider</ExtensionFolder>
-    <Version>3.0.0</Version>
+    <Version>4.0.0.0</Version>
     <Product>Nucleus</Product>
     <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>

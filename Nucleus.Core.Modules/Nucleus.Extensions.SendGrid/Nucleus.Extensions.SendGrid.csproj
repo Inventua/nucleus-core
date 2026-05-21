@@ -43,8 +43,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="3.0.0.5-alpha-1.6" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="3.0.0.5-alpha-1.6" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />
     <PackageReference Include="SendGrid" Version="9.29.3" />
   </ItemGroup>
 
@@ -57,7 +57,7 @@
 
   <PropertyGroup Label="Nucleus">
     <ExtensionFolder>SendGrid Mail</ExtensionFolder>
-    <Version>3.0.0</Version>
+    <Version>4.0.0.0</Version>
     <Product>Nucleus</Product>
     <Copyright>© Inventua Pty Ltd</Copyright>
     <NUCLEUS_PATH>$([MSBuild]::EnsureTrailingSlash('$(NUCLEUS_PATH)'))</NUCLEUS_PATH>

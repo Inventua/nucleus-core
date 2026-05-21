@@ -3,13 +3,13 @@
   <Import Project="core.build.targets" />
   
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+		<TargetFramework>net9.0</TargetFramework>
     
 		<ProduceReferenceAssembly>true</ProduceReferenceAssembly>
 		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 		
+		<!-- We don't want a Nuget package, Nucleus.Core should only be referenced by Nucleus.Web -->
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-		<Description>Nucleus core classes used by the Nucleus runtime.</Description>
 
 		<!-- Version is set by core.build.targets, can be overridden here for pre-release builds -->
 		<!-- <VersionPrefix>1.0.1.0</VersionPrefix> -->
@@ -20,73 +20,11 @@
 	</ItemGroup>
 	
   <ItemGroup>
-    <None Remove="DataProviders\Migrations\Scripts\00.00.00.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.00.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.01.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.02.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.03.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.04.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.05.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.06.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.07.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.08.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.09.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.10.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.11.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.12.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.13.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.14.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.15.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.16.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.17.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.18.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.19.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.20.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.21.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.22.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.23.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.24.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.25.json" />
-    <None Remove="DataProviders\Migrations\Scripts\01.00.26.json" />
+    <None Remove="DataProviders\Migrations\Scripts\*.json" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.35.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.34.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.33.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.32.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.31.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.30.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.29.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.28.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.27.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.26.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.25.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.24.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.23.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.22.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.21.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.20.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.19.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.18.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.17.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.16.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.15.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.14.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.13.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.12.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.11.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.09.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.08.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.06.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.05.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.02.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.01.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.00.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.03.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.04.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.07.json" />
-    <EmbeddedResource Include="DataProviders\Migrations\Scripts\01.00.10.json" />
+    <EmbeddedResource Include="DataProviders\Migrations\Scripts\*.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -118,10 +56,9 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.16" />
     <PackageReference Include="PdfPig" Version="0.1.14" />
   </ItemGroup>
-	
+		
 	<ItemGroup>
 		<None Remove="**\*.vspscc" />
 		<None Remove="**\*.scc" />
 	</ItemGroup>
-
 </Project>

@@ -1310,6 +1310,12 @@ ul.nucleus-control-panel-items button
   margin-right: auto;
 }
 
+#system-internals .assembly-description
+{
+  max-height: 6.5rem;
+  overflow: auto;
+}
+
 #system-logs .log-options, #task-logs .log-options
 {
   width: 42rem;

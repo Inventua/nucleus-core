@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
+using Nucleus.Abstractions.Instrumentation;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 

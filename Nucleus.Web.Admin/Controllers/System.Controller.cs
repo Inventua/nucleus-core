@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
 using Nucleus.Abstractions;
+using Nucleus.Abstractions.Instrumentation;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Cache;
@@ -33,16 +34,17 @@ public class SystemController : Controller
   private ICacheManager CacheManager { get; }
   private IWebHostEnvironment HostingEnvironment { get; }
   private IHostApplicationLifetime HostApplicationLifetime { get; }
-  private Nucleus.Core.Services.Instrumentation.ResourceMonitorService ResourceUtilization { get; }
+  private Nucleus.Abstractions.Instrumentation.IResourceMonitor ResourceMonitor { get; }
+  private IAssemblyLoader AssemblyLoader { get; }
 
   private const string LINUX_OS_INFO_FILE = "/etc/os-release";
 
 
-  public SystemController(IHostApplicationLifetime hostApplicationLifetime, IWebHostEnvironment hostingEnvironment, Context context, RunningTaskQueue runningTaskQueue, ICacheManager cacheManager, IOptions<MachineOptions> machineOptions, IOptions<DatabaseOptions> databaseOptions, IOptions<TextFileLoggerOptions> options, IConfiguration configuration, ISessionManager sessionManager, ILogger<SystemController> logger, Nucleus.Core.Services.Instrumentation.ResourceMonitorService resourceMonitorService)
+  public SystemController(IHostApplicationLifetime hostApplicationLifetime, IWebHostEnvironment hostingEnvironment, Context context, RunningTaskQueue runningTaskQueue, ICacheManager cacheManager, IOptions<MachineOptions> machineOptions, IOptions<DatabaseOptions> databaseOptions, IOptions<TextFileLoggerOptions> options, IConfiguration configuration, ISessionManager sessionManager, IResourceMonitor resourceMonitorService, IAssemblyLoader assemblyLoader, ILogger<SystemController> logger)
   {
     this.HostApplicationLifetime = hostApplicationLifetime;
     this.HostingEnvironment = hostingEnvironment;
-    this.ResourceUtilization = resourceMonitorService;
+    this.ResourceMonitor = resourceMonitorService;
     this.Context = context;
     this.RunningTaskQueue = runningTaskQueue;
     this.CacheManager = cacheManager;
@@ -51,6 +53,7 @@ public class SystemController : Controller
     this.MachineOptions = machineOptions;
     this.Configuration = configuration;
     this.SessionManager = sessionManager;
+    this.AssemblyLoader = assemblyLoader;
 
     if (options.Value != null)
     {
@@ -360,13 +363,13 @@ public class SystemController : Controller
   /// <remarks>
   /// Checks whether the value is a valid namespace or class name or a reserved special value that is valid in the Logging.LogLevel section.
   /// </remarks>
-  private static Boolean IsValidNamespaceOrClassName(string value)
+  private Boolean IsValidNamespaceOrClassName(string value)
   {
     if (value == "Default") return true;
     if (value == "Startup") return true;
     if (String.IsNullOrEmpty(value)) return false;
 
-    return Nucleus.Core.Plugins.AssemblyLoader.GetTypes()
+    return this.AssemblyLoader.GetTypes()
       .Where(type => type.Namespace?.Equals(value) == true || type.FullName.Equals(value))
       .Any();
   }
@@ -432,11 +435,11 @@ public class SystemController : Controller
 
   }
 
-  private Nucleus.Core.Services.Instrumentation.ResourceUtilization GetUtilization()
+  private ResourceUtilization GetUtilization()
   {
     try
     {
-      return this.ResourceUtilization.GetUtilization(5);
+      return this.ResourceMonitor.GetUtilization(5);
     }
     catch (Exception)
     {
@@ -458,7 +461,7 @@ public class SystemController : Controller
 
     System.Diagnostics.Process.GetCurrentProcess().Refresh();
     TimeSpan uptime = DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
-    Nucleus.Core.Services.Instrumentation.ResourceUtilization resourceUtilization = GetUtilization();
+    ResourceUtilization resourceUtilization = GetUtilization();
 
     ViewModels.SystemIndex viewModelOutput = new()
     {
@@ -593,7 +596,7 @@ public class SystemController : Controller
 
     viewModelOutput.RunningTasks = this.RunningTaskQueue.ToList();
 
-    viewModelOutput.ExtensionLoadContexts = Nucleus.Core.Plugins.AssemblyLoader.ListExtensionLoadContexts()
+    viewModelOutput.ExtensionLoadContexts = this.AssemblyLoader.ListExtensionLoadContexts()
       .OrderBy(loadContext => loadContext.Name)
       .ToArray();
 

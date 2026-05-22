@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Timers;
 using Microsoft.Extensions.Hosting;
+using Nucleus.Abstractions.Instrumentation;
 
 namespace Nucleus.Core.Services.Instrumentation;
 
@@ -17,7 +18,7 @@ namespace Nucleus.Core.Services.Instrumentation;
 /// 
 /// The CPU utilization calculation should be considered an approximation.
 /// </remarks>
-public class ResourceMonitorService : IHostedService
+public class ResourceMonitorService : IHostedService, IResourceMonitor
 {
   /// <summary>
   /// The interval at which the CPU utilization samples are collected, in seconds.

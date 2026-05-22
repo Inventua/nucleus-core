@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,9 +7,14 @@ using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
+using Nucleus.Abstractions;
 using Nucleus.Core.Logging;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 
 namespace Nucleus.Core.Plugins;
 
@@ -39,6 +40,8 @@ public static class PluginExtensions
     builder.AddCompiledRazorViews();
     builder.AddScheduledTasks();
     builder.AddPortable();
+
+    builder.Services.AddSingleton<IAssemblyLoader, AssemblyLoaderService>();
 
     builder.Services.Configure<RazorViewEngineOptions>(options =>
     {

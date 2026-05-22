@@ -16,12 +16,14 @@ public class ManageController : Controller
   private Context Context { get; }
 
   private IEnumerable<System.Type> ControllerTypes { get; }
+  private IAssemblyLoader AssemblyLoader { get; }
 
-  public ManageController(Context context, IExtensionManager extensionManager)
+  public ManageController(Context context, IExtensionManager extensionManager, IAssemblyLoader assemblyLoader)
   {
     this.Context = context;
     this.ExtensionManager = extensionManager;
-    this.ControllerTypes = Nucleus.Core.Plugins.AssemblyLoader.GetTypes<Controller>();
+    this.AssemblyLoader = assemblyLoader;
+    this.ControllerTypes = this.AssemblyLoader.GetTypes<Controller>();
   }
 
   /// <summary>

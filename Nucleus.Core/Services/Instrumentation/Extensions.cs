@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +8,7 @@ using Nucleus.Core.Logging;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using System;
 
 // https://learn.microsoft.com/en-us/dotnet/core/diagnostics/diagnostic-resource-monitoring#see-also
 
@@ -50,6 +50,7 @@ public static class Extensions
     // always add ResourceMonitorService, which is a replacement for the deprecated Microsoft ResourceMonitorService used to 
     // collect usage information for display in the System Information page and in logs.
     services.AddSingleton<ResourceMonitorService>();
+    services.AddSingleton<Nucleus.Abstractions.Instrumentation.IResourceMonitor>(services => services.GetRequiredService<ResourceMonitorService>());
     services.AddHostedService(services => services.GetRequiredService<ResourceMonitorService>());
 
     // only start instrumentation if it is enabled, and we are not on MacOS, because resource monitoring does

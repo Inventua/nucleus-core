@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
 using Microsoft.Extensions.Logging;
+using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions.Logging;
 

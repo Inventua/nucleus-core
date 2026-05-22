@@ -142,8 +142,8 @@ public class Program
   {
     try
     {
-      Nucleus.Core.Services.Instrumentation.ResourceMonitorService resourceMonitor = WebHost.Services.GetService<Nucleus.Core.Services.Instrumentation.ResourceMonitorService>();
-      Core.Services.Instrumentation.ResourceUtilization resourceUtilization = resourceMonitor.GetUtilization(5);
+      Nucleus.Abstractions.Instrumentation.IResourceMonitor resourceMonitor = WebHost.Services.GetService<Nucleus.Core.Services.Instrumentation.ResourceMonitorService>();
+      Nucleus.Abstractions.Instrumentation.ResourceUtilization resourceUtilization = resourceMonitor.GetUtilization(5);
       
       TimeSpan upTime = DateTime.UtcNow - resourceUtilization.StartTime;
       string formattedUptime = "";

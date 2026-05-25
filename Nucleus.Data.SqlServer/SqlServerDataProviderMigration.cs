@@ -43,25 +43,32 @@ namespace Nucleus.Data.SqlServer
 
 			System.Data.Common.DbConnection connection = base.DbContext.Database.GetDbConnection();
 			System.Data.Common.DbCommand command = connection.CreateCommand();
-			System.Data.Common.DbParameter parameter = command.CreateParameter();
 
 			switch (type)
 			{
 				case DatabaseObjectTypes.Table:
 					command.CommandText = "SELECT COUNT(*) FROM sys.tables WHERE name=@objectName";
+					CreateCommandParameter(command, "objectName", name);
 					break;
 
 				case DatabaseObjectTypes.Index:
 					command.CommandText = "SELECT COUNT(*) FROM sys.indexes WHERE name=@objectName";
-					break;
+          CreateCommandParameter(command, "objectName", name);
+          break;
 
-				default:
+        case DatabaseObjectTypes.Column:
+          string tableName = name.Substring(0, name.IndexOf('.'));
+          string columnName = name.Substring(name.IndexOf('.') + 1);
+
+          command.CommandText = "SELECT COUNT(*) FROM sys.columns WHERE Object_ID=Object_ID(@objectName) AND name=@columnName";
+          CreateCommandParameter(command, "objectName", tableName);
+          CreateCommandParameter(command, "columnName", columnName);
+          break;
+
+
+        default:
 					return false;
 			}
-
-			parameter.ParameterName = "objectName";
-			parameter.Value = name;
-			command.Parameters.Add(parameter);
 
 			if (connection.State == System.Data.ConnectionState.Closed)
 			{
@@ -79,5 +86,14 @@ namespace Nucleus.Data.SqlServer
 			return result > 0;
 		}
 
-	}
+    private System.Data.Common.DbParameter CreateCommandParameter(System.Data.Common.DbCommand command, string name, string value)
+    {
+      System.Data.Common.DbParameter parameter = command.CreateParameter();
+      parameter.ParameterName = name;
+      parameter.Value = value;
+      command.Parameters.Add(parameter);
+
+      return parameter;
+    }
+  }
 }

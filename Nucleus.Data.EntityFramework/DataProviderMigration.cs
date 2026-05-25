@@ -480,6 +480,16 @@ namespace Nucleus.Data.EntityFramework
         }
       }
 
+      if (operation is AddColumnOperation)
+      {
+        if (DatabaseObjectExists($"{(operation as AddColumnOperation).Table}.{(operation as AddColumnOperation).Name}", DatabaseObjectTypes.Column))
+        {
+          // table already exists
+          this?.Logger.LogInformation("Column {0}.{1} already exists, create table operation skipped.", (operation as AddColumnOperation).Table, (operation as AddColumnOperation).Name);
+          return;
+        }
+      }
+
       IMigrationsSqlGenerator sqlGenerator = this.DbContext.GetInfrastructure().GetService<IMigrationsSqlGenerator>();
 
       foreach (MigrationCommand migrationCommand in sqlGenerator.Generate(new List<MigrationOperation>() { operation }, null, MigrationsSqlGenerationOptions.NoTransactions))

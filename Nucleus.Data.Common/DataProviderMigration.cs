@@ -62,11 +62,17 @@ namespace Nucleus.Data.Common
 			/// Table
 			/// </summary>
 			Table,
+			
 			/// <summary>
 			/// Index
 			/// </summary>
-			Index
-		}
+			Index,
+
+      /// <summary>
+      /// Column
+      /// </summary>
+      Column
+    }
 
 		/// <summary>
 		/// Namespace of the embedded schema scripts.

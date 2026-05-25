@@ -8,6 +8,7 @@
     <component folderName="Maps" optional="false">
       <moduleDefinition id="fc20b321-1803-429b-8326-e6d0b6b693ef">
         <friendlyName>Maps</friendlyName>
+				<helpUrl>https://www.nucleus-cms.com/documentation/modules/maps</helpUrl>
         <extension>Maps</extension>
         <viewController>MapsViewerController</viewController>
         <settingsController>MapsSettingsController</settingsController>

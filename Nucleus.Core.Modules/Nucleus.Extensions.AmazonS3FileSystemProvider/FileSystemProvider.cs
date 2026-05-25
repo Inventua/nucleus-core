@@ -402,8 +402,8 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   {
     PathUri newItem = new PathUri(this.RootPath, PathUri.RemoveRootPath(this.RootPath, fileInfo.BucketName), fileInfo.Key, false);
     Abstractions.Models.FileSystem.File file = BuildFile(newItem);
-    file.Size = fileInfo.Size;
-    file.DateModified = fileInfo.LastModified.ToUniversalTime();
+    file.Size = fileInfo.Size ?? 0;
+    file.DateModified = fileInfo.LastModified?.ToUniversalTime() ?? DateTime.MinValue;
 
     return file;
   }
@@ -424,7 +424,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   private Abstractions.Models.FileSystem.File BuildFile(PathUri pathUri, GetObjectMetadataResponse response)
   {
     Abstractions.Models.FileSystem.File file = BuildFile(pathUri);
-    file.DateModified = response.LastModified;
+    file.DateModified = response.LastModified?.ToUniversalTime() ?? DateTime.MinValue;
     file.Size = response.ContentLength;
 
     return file;
@@ -612,7 +612,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
             }
           }
 
-          if (response.IsTruncated && results.Count < limit && itemsAdded > 0)
+          if (response.IsTruncated == true && results.Count < limit && itemsAdded > 0)
           {
             // Call ListObjectsV2 API again to get the next lot of files/folders (ListObjectsV2 only reads 1000 at a time)
             readNextBlock = true;

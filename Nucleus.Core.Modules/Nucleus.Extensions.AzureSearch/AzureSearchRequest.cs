@@ -250,10 +250,10 @@ internal partial class AzureSearchRequest
     if (indexer != null)
     {
       // remove indexer
-      await client.DeleteIndexerAsync(indexer.Value.Name);
+      await client.DeleteIndexerAsync(indexer.Value.Name, System.Threading.CancellationToken.None);
 
       // remove data source
-      await client.DeleteDataSourceConnectionAsync(indexer.Value.DataSourceName);
+      await client.DeleteDataSourceConnectionAsync(indexer.Value.DataSourceName, System.Threading.CancellationToken.None);
 
       // look for a skill set & remove it if no other indexers reference it
       if (this.Settings.UseVectorSearch)
@@ -270,7 +270,7 @@ internal partial class AzureSearchRequest
 
         if (!skillSetInUse)
         {
-          await client.DeleteSkillsetAsync(skillSetName);
+          await client.DeleteSkillsetAsync(skillSetName, System.Threading.CancellationToken.None);
         }
       }
     }
@@ -292,7 +292,7 @@ internal partial class AzureSearchRequest
       DefaultLanguageCode = "en",
       TextSplitMode = TextSplitMode.Pages,
       MaximumPageLength = IndexExtensions.SPLITTER_CHUNK_SIZE,
-      //MaximumPagesToTake = 0,
+      //MaximumPagesToTake = 0,        
       Unit = SplitSkillUnit.AzureOpenAITokens
     };
 
@@ -515,7 +515,7 @@ internal partial class AzureSearchRequest
   {
     SearchIndexClient client = this.SearchIndexClient();
     await client.GetIndexAsync(this.Settings.IndexName);
-    await client.DeleteIndexAsync(this.Settings.IndexName);
+    await client.DeleteIndexAsync(this.Settings.IndexName, System.Threading.CancellationToken.None);
 
     return true;
   }
@@ -973,8 +973,8 @@ internal partial class AzureSearchRequest
         // https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-query?tabs=query-2024-07-01%2Cbuiltin-portal#number-of-ranked-results-in-a-vector-query-response
         KNearestNeighborsCount = 10, // default is 50
         Weight = 2,
-        Exhaustive = true,
-        Threshold = new VectorSimilarityThreshold(0.5) // https://community.openai.com/t/rule-of-thumb-cosine-similarity-thresholds/693670
+        Exhaustive = true, 
+        //Threshold = new VectorSimilarityThreshold(0.5) // https://community.openai.com/t/rule-of-thumb-cosine-similarity-thresholds/693670
       };
       vectorQuery.Fields.Add(nameof(AzureSearchDocument.TitleVector));
       vectorQuery.Fields.Add(nameof(AzureSearchDocument.SummaryVector));

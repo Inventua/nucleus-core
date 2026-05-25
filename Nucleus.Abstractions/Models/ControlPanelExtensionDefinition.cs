@@ -1,5 +1,7 @@
 ﻿using System;
 
+#nullable enable
+
 namespace Nucleus.Abstractions.Models;
 
 /// <summary>
@@ -34,22 +36,22 @@ public class ControlPanelExtensionDefinition : ModelBase
   /// <summary>
   /// Friendly name for the control panel extension definition, used for on-screen display in the administrative interface.
   /// </summary>
-  public string FriendlyName { get; set; }
+  public string? FriendlyName { get; set; }
 
   /// <summary>
   /// Description for the control panel extension definition, used for on-screen display in the administrative interface.
   /// </summary>
-  public string Description { get; set; }
+  public string? Description { get; set; }
 
   /// <summary>
   /// Controller name for the control panel extension's Controller class.  
   /// </summary>
-  public string ControllerName { get; set; }
+  public string? ControllerName { get; set; }
 
   /// <summary>
   /// Extension name for the control panel extension's Controller class.  
   /// </summary>
-  public string ExtensionName { get; set; }
+  public string? ExtensionName { get; set; }
 
   /// <summary>
   /// Control panel extension scope.
@@ -62,17 +64,17 @@ public class ControlPanelExtensionDefinition : ModelBase
   /// <summary>
   /// The Action name for the default "Editor" for the control panel extension.
   /// </summary>
-  public string EditAction { get; set; }
+  public string? EditAction { get; set; }
 
   /// <summary>
   /// The icon for the control panel extension.
   /// </summary>
-  public string Icon { get; set; }
+  public string? Icon { get; set; }
 
   /// <summary>
   /// Control panel extension help Url.
   /// </summary>
-  public string HelpUrl { get; set; }
+  public string? HelpUrl { get; set; }
 
   /// <summary>
   /// A comma-separated list of control panel extension categories.

@@ -1,6 +1,8 @@
 ﻿using System;
 using Nucleus.Abstractions.Models;
 
+#nullable enable
+
 namespace Nucleus.Extensions.ChangeTracker.Models;
 
 public class TrackedChange 
@@ -18,13 +20,13 @@ public class TrackedChange
   public Page? Page { get; set; }
   public PageModule? Module { get; set; }
 
-  public string EntityType { get; set; }
+  public string? EntityType { get; set; }
 
-  public string EntityId { get; set; }
+  public string? EntityId { get; set; }
 
   public ChangeTypes ChangeType { get; set; }
 
-  public string Content { get; set; }
+  public string? Content { get; set; }
   
   public string? Delta { get; set; }
 

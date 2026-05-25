@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 
+#nullable enable
+
 namespace Nucleus.Web.Controllers;
 
 /// <summary>

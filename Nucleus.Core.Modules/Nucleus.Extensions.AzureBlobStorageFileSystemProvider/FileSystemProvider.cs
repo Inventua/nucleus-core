@@ -52,7 +52,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
   public override async Task<Folder> CreateFolder(string parentPath, string newFolder)
   {
-    PathUri parent = new PathUri(this.RootPath, parentPath);
+    PathUri parent = new (this.RootPath, parentPath);
     PathUri path;
 
     BlobServiceClient client = new(this.Options.ConnectionString);
@@ -331,7 +331,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
       try
       {
-        await foreach (BlobHierarchyItem item in containerClient.GetBlobsByHierarchyAsync(Azure.Storage.Blobs.Models.BlobTraits.None, BlobStates.None, PathUri.PATH_DELIMITER.ToString(), prefix))
+        await foreach (BlobHierarchyItem item in containerClient.GetBlobsByHierarchyAsync(Azure.Storage.Blobs.Models.BlobTraits.None, BlobStates.None, PathUri.PATH_DELIMITER.ToString(), prefix, System.Threading.CancellationToken.None))
         {
           if (!item.IsBlob)
           {
@@ -444,7 +444,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   }
 
 
-  private string JoinPath(string containerName, string blobName)
+  private static string JoinPath(string containerName, string blobName)
   {
     if (!String.IsNullOrEmpty(containerName))
     {
@@ -585,22 +585,22 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   private Folder BuildFolder(string name, BlobContainerProperties properties)
   {
     PathUri path = new(this.RootPath, name, true);
-    Folder result = BuildFolder(path);
+    Folder result = BuildFolder(path); 
     // we do not set the returned folder's DateModified property to properties.LastModified.UtcDateTime, because in Azure 
     // Blob Storage, the item which represents a folder does not get updated when items are added to or removed from the folder, it is
     // just an empty Blob which represents a folder.
     return result;
   }
 
-  private Boolean ValidateContainerName(string path)
+  private static Boolean ValidateContainerName(string path)
   {
     return !System.Text.RegularExpressions.Regex.IsMatch(path, "[^a-z0-9-]+");
   }
 
 
-  private static string[] AZURE_NOT_FOUND_CODES = new string[] { "ContainerNotFound", "BlobNotFound", "InvalidResourceName" };
+  private static readonly string[] AZURE_NOT_FOUND_CODES = [ "ContainerNotFound", "BlobNotFound", "InvalidResourceName" ];
 
-  private Boolean IsNotFoundException(Azure.RequestFailedException ex)
+  private static Boolean IsNotFoundException(Azure.RequestFailedException ex)
   {
     return AZURE_NOT_FOUND_CODES.Contains(ex.ErrorCode, StringComparer.OrdinalIgnoreCase);
   }

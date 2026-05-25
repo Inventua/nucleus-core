@@ -26,17 +26,21 @@
       <file name="license.txt" />
       <folder name="bin">
         <file name="Nucleus.Modules.Maps.dll" />
-        <file name="Microsoft.Identity.Client.dll" />
-        <file name="Azure.Core.dll" />
+        <file name="Azure.Maps.Rendering.dll" />
         <file name="Microsoft.Bcl.AsyncInterfaces.dll" />
+        <file name="Azure.Maps.Search.dll" />
         <file name="System.ClientModel.dll" />
         <file name="Azure.Maps.Common.dll" />
-        <file name="Microsoft.Identity.Client.Extensions.Msal.dll" />
-        <file name="Azure.Maps.Rendering.dll" />
-        <file name="Azure.Identity.dll" />
-        <file name="Azure.Maps.Search.dll" />
+        <file name="Azure.Core.dll" />
         <file name="System.Memory.Data.dll" />
       </folder>
+			<cleanup>
+				<folder name="bin">
+					<file name="Microsoft.Identity.Client.dll" />
+					<file name="Microsoft.Identity.Client.Extensions.Msal.dll" />
+					<file name="Azure.Identity.dll" />
+				</folder>
+			</cleanup>
       <!-- 
         when the project property RazorCompileOnBuild=true view (.cshtml) files do not need to be included in package.xml (this file) 
       -->

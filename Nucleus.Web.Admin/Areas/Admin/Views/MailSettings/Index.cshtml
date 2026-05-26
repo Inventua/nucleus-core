@@ -11,47 +11,71 @@
     <TabPanel id="mail-settings" active="true">
 
       <fieldset class="flex-grow-1 mail-provider">
-        <SettingsControl caption="Default Mail Client" helptext="Select the type of mail client that your site uses.">
-          @Html.DropDownListFor(model => model.MailSettings.DefaultClientTypeName, new SelectList(Model.MailSettings.AvailableClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
-        </SettingsControl>
+        @if (!Model.MailSettings.AvailableClientTypes.Any())
+        {
+          <div class="alert alert-warning">
+            You don't have any mail clients installed.
+          </div>
+        }
+        else
+        {
+          <SettingsControl caption="Default Mail Client" helptext="Select the type of mail client that your site uses.">
+            @Html.DropDownListFor(model => model.MailSettings.DefaultClientTypeName, new SelectList(Model.MailSettings.AvailableClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
+          </SettingsControl>
+        }
         @Html.HiddenFor(model => model.MailSettings.SettingsClassType)
         @if (!String.IsNullOrEmpty(Model.MailSettings.SettingsPath))
         {
           @await Html.PartialAsync(Model.MailSettings.SettingsPath, Model.MailSettings.Settings, Model.MailSettings.SettingsViewData)
         }
       </fieldset>
-      <div class="alert alert-success">
-        <h3>Send Test Message</h3>
-        <div class="nucleus-flex-fields">
-          <SettingsControl caption="Email Address" helptext="Enter an email address.">
-            @Html.TextBoxFor(model => model.MailSettings.SendTestTo)
-          </SettingsControl>
-          <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestMailSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
+
+      @if (!String.IsNullOrEmpty(Model.MailSettings.DefaultClientTypeName))
+      {
+        <div class="alert alert-success">
+          <h3>Send Test Message</h3>
+          <div class="nucleus-flex-fields">
+            <SettingsControl caption="Email Address" helptext="Enter an email address.">
+              @Html.TextBoxFor(model => model.MailSettings.SendTestTo)
+            </SettingsControl>
+            <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestMailSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
+          </div>
         </div>
-      </div>
+      }
     </TabPanel>
 
     <TabPanel id="sms-settings">
       <fieldset class="flex-grow-1 sms-provider">
-        <SettingsControl caption="Default Sms Client" helptext="Select the type of sms client that your site uses.">
-          @Html.DropDownListFor(model => model.SmsSettings.DefaultClientTypeName, new SelectList(Model.SmsSettings.AvailableClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
-        </SettingsControl>
+        @if (!Model.SmsSettings.AvailableClientTypes.Any())
+        {
+          <div class="alert alert-warning">
+            You don't have any SMS clients installed.
+          </div>
+        }
+        else
+        {
+          <SettingsControl caption="Default Sms Client" helptext="Select the type of sms client that your site uses.">
+            @Html.DropDownListFor(model => model.SmsSettings.DefaultClientTypeName, new SelectList(Model.SmsSettings.AvailableClientTypes, "TypeName", "FriendlyName"), "(select)", new { @data_autopostbackevent = "change" })
+          </SettingsControl>
+        }
         @Html.HiddenFor(model => model.SmsSettings.SettingsClassType)
         @if (!String.IsNullOrEmpty(Model.SmsSettings.SettingsPath))
         {
           @await Html.PartialAsync(Model.SmsSettings.SettingsPath, Model.SmsSettings.Settings, Model.SmsSettings.SettingsViewData)
         }
       </fieldset>
-      <div class="alert alert-success">
-        <h3>Send Test Message</h3>
-        <div class="nucleus-flex-fields">
-          <SettingsControl caption="Sms Number" helptext="Enter a mobile phone number.">
-            @Html.TextBoxFor(model => model.SmsSettings.SendTestTo)
-          </SettingsControl>
-          <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestSmsSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
+      @if (!String.IsNullOrEmpty(Model.SmsSettings.DefaultClientTypeName))
+      {
+        <div class="alert alert-success">
+          <h3>Send Test Message</h3>
+          <div class="nucleus-flex-fields">
+            <SettingsControl caption="Sms Number" helptext="Enter a mobile phone number.">
+              @Html.TextBoxFor(model => model.SmsSettings.SendTestTo)
+            </SettingsControl>
+            <button type="submit" class="btn btn-success ms-auto nucleus-show-progress nucleus-show-progress-before" formaction="@Url.AreaAction("TestSmsSettings", "MailSettings", "Admin")" data-target=".nucleus-adminpage">Send Test</button>
+          </div>
         </div>
-      </div>
-
+      }
     </TabPanel>
   </TabContent>
   <div>
@@ -61,7 +85,6 @@
 <script>
   jQuery(function()
   {
-    //alert('1');
     _setHelpLink();
     jQuery('button[data-bs-toggle="tab"][data-bs-target="#mail-settings"], button[data-bs-toggle="tab"][data-bs-target="#sms-settings"]')
       .on('shown.bs.tab', _setHelpLink);

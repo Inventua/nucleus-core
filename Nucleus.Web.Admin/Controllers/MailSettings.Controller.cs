@@ -94,9 +94,16 @@ public class MailSettingsController : Controller
     if (String.IsNullOrEmpty(viewModel.MailSettings.DefaultClientTypeName))
     {
       ModelState.Clear();
-      ModelState.AddModelError<ViewModels.CommunicationSettings>(viewModel => viewModel.MailSettings.DefaultClientTypeName, "Please enter an email address.");
+      ModelState.AddModelError<ViewModels.CommunicationSettings>(viewModel => viewModel.MailSettings.DefaultClientTypeName, "Please select a email client.");
       return BadRequest(ModelState);
     }
+
+    if (String.IsNullOrEmpty(viewModel.MailSettings.SendTestTo))
+    {
+      ModelState.Clear();
+      ModelState.AddModelError<ViewModels.CommunicationSettings>(viewModel => viewModel.MailSettings.SendTestTo, "Please enter a email address.");
+      return BadRequest(ModelState);
+    }    
 
     // we make a copy of the site object so that we aren't changing the values of the cached site object when testing settings.
     Site site = this.Context.Site.CopyTo<Site>();
@@ -144,7 +151,15 @@ public class MailSettingsController : Controller
     if (String.IsNullOrEmpty(viewModel.SmsSettings.DefaultClientTypeName))
     {
       ModelState.Clear();
-      ModelState.AddModelError<ViewModels.CommunicationSettings>(viewModel => viewModel.SmsSettings.DefaultClientTypeName, "Please enter an SMS number.");
+      ModelState.AddModelError<ViewModels.CommunicationSettings>(viewModel => viewModel.SmsSettings.DefaultClientTypeName, "Please select a SMS client.");
+      return BadRequest(ModelState);
+    }
+
+
+    if (String.IsNullOrEmpty(viewModel.SmsSettings.SendTestTo))
+    {
+      ModelState.Clear();
+      ModelState.AddModelError<ViewModels.CommunicationSettings>(viewModel => viewModel.SmsSettings.SendTestTo, "Please enter a SMS number.");
       return BadRequest(ModelState);
     }
 

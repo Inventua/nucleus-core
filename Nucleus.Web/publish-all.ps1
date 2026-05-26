@@ -146,18 +146,20 @@ function BuildDockerImage {
 # main
 WriteHeading ""
 WriteHeading " Nucleus 'Publish all'" 
-WriteHeading ""
+WriteHeading " ---------------------"
 
 $publisharg = [Components]$publish
 
 $solutionDirectory = (get-item $PSScriptRoot).parent.fullname
 $developerToolsDirectory = ((get-item $PSScriptRoot).parent.parent.fullname + "\Developer Tools")
 $version = GetVersion ($solutionDirectory)
-Write-Host "`nVersion:                        $version" 
-Write-Host "Application Solution directory: $solutionDirectory" 
-Write-Host "Developer Tools directory:      $developerToolsDirectory" 
+WriteHeading ""
+WriteHeading " Version:                        $version" 
+WriteHeading " Application Solution directory: $solutionDirectory" 
+WriteHeading " Developer Tools directory:      $developerToolsDirectory" 
 
-Write-Host "Publishing:                     $publisharg" 
+WriteHeading " Publishing:                     $publisharg" 
+WriteHeading ""
 
 # ----------------------------------------------------------------------------------------------------
 

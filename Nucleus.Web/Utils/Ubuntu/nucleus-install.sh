@@ -245,7 +245,7 @@ if [ "$AUTO_INSTALL" == false ]; then
   fi
 
   printf "  - Install the %s package if it is not already installed.\n" "$UNZIP_PACKAGE"
-  printf "  - %s Nucleus version %s.\n" "$INSTALL_MESSAGE" "$VERSION"
+  printf "  - \033[34;47m%s\e[0m Nucleus version %s.\n" "$INSTALL_MESSAGE" "$VERSION"
   printf "  - Set file and directory owner and permissions.\n"
   
   if [ "$USE_SYSTEMD" == true ]; then
@@ -391,8 +391,14 @@ if [ "$USE_SYSTEMD" == true ]; then
   fi
 
   # Run the service
-  systemctl daemon-reload
-  systemctl enable --now nucleus
+  if [ "$INSTALL_TYPE" == "Upgrade" ]; then
+    printf "Restarting the Nucleus service.\n"
+    systemctl daemon-reload
+    systemctl restart nucleus
+  else
+    systemctl daemon-reload
+    systemctl enable --now nucleus
+  fi
 fi
 
 # Finish installation message.

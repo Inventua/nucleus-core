@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Google.Api.Gax;
-using Google.Api.Gax.ResourceNames;
+﻿using Google.Api.Gax;
 using Google.Apis.Auth.OAuth2;
 using Google.Cloud.Storage.V1;
 using Microsoft.Extensions.Configuration;
 using Nucleus.Abstractions.Models.FileSystem;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Nucleus.Extensions.GoogleStorageCloudFileSystemProvider;
 
@@ -80,7 +79,8 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
   {
     StorageClientBuilder builder = new()
     {
-      GoogleCredential = GoogleCredential.FromFile(this.Options.CredentialsFile)
+      GoogleCredential = CredentialFactory.FromFile<ServiceAccountCredential>(this.Options.CredentialsFile).ToGoogleCredential()
+      //GoogleCredential = GoogleCredential.FromFile(this.Options.CredentialsFile)
     };
     StorageClient result = builder.Build();
 
@@ -199,7 +199,10 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
 
     using (StorageClient client = BuildClient())
     {
-      UrlSigner urlSigner = await UrlSigner.FromCredentialFileAsync(this.Options.CredentialsFile);
+      ServiceAccountCredential credential = await CredentialFactory.FromFileAsync<ServiceAccountCredential>(this.Options.CredentialsFile, System.Threading.CancellationToken.None);
+      UrlSigner urlSigner = UrlSigner.FromCredential(credential.ToGoogleCredential());
+      //UrlSigner urlSigner = await UrlSigner.FromCredentialFileAsync(this.Options.CredentialsFile);
+
       Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider extensionProvider = new();
 
       if (!extensionProvider.TryGetContentType(pathUri.FileName, out string mimeType))

@@ -140,64 +140,69 @@
 		{
 			"createTable": {
 				"name": "SAMLServerClientAppTokens",
-				"columns": [
-					{
-						"name": "Id",
-						"clrType": "guid",
-						"isnullable": false
-					},
-					{
-						"name": "ClientAppId",
-						"clrType": "guid",
-						"isnullable": false
-					},
-					{
-						"name": "RequestId",
-						"clrType": "string",
-						"maxLength": 128,
-						"isnullable": false
-					},
-					{
-						"name": "AssertionConsumerServiceUrl",
-						"clrType": "string",
-						"maxLength": 512,
-						"isnullable": false
-					},
-					{
-						"name": "ProtocolBinding",
-						"clrType": "string",
-						"maxLength": 128,
-						"isnullable": false
-					},
-					{
-						"name": "NameIdentifierFormat",
-						"clrType": "string",
-						"maxLength": 128,
-						"isnullable": false
-					},
-					{
-						"name": "RelayState",
-						"clrType": "string",
-						"maxLength": 512,
-						"isnullable": true
-					},
-					{
-						"name": "Code",
-						"clrType": "string",
-						"maxLength": 512,
-						"isnullable": true
-					},
-					{
-						"name": "UserId",
-						"clrType": "guid",
-						"isnullable": true
-					},
-					{
-						"name": "DateAdded",
-						"clrType": "datetime",
-						"isnullable": true
-					}
-				],
+        "columns": [
+          {
+            "name": "Id",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "ClientAppId",
+            "clrType": "guid",
+            "isnullable": false
+          },
+          {
+            "name": "RequestId",
+            "clrType": "string",
+            "maxLength": 128,
+            "isnullable": false
+          },
+          {
+            "name": "AssertionConsumerServiceUrl",
+            "clrType": "string",
+            "maxLength": 512,
+            "isnullable": false
+          },
+          {
+            "name": "ProtocolBinding",
+            "clrType": "string",
+            "maxLength": 128,
+            "isnullable": false
+          },
+          {
+            "name": "NameIdentifierFormat",
+            "clrType": "string",
+            "maxLength": 128,
+            "isnullable": false
+          },
+          {
+            "name": "RelayState",
+            "clrType": "string",
+            "maxLength": 512,
+            "isnullable": true
+          },
+          {
+            "name": "Code",
+            "clrType": "string",
+            "maxLength": 512,
+            "isnullable": true
+          },
+          {
+            "name": "UserId",
+            "clrType": "guid",
+            "isnullable": true
+          },
+          {
+            "name": "ExpiryDate",
+            "clrType": "datetime",
+            "isnullable": false
+          },
+          {
+            "name": "DateAdded",
+            "clrType": "datetime",
+            "isnullable": true
+          }
+        ],
 				"primaryKey": {
 					"name": "PK_SAMLServerClientAppTokens",
 					"isclustered": true,

@@ -8,6 +8,7 @@ using Nucleus.Data.Common;
 using Nucleus.Core.DataProviders;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Extensions.Authorization;
+using Nucleus.Extensions;
 
 namespace Nucleus.Core.Managers;
 
@@ -206,6 +207,9 @@ public class PageModuleManager : IPageModuleManager
   public async Task Save(Page page, PageModule module)
   {
     List<Permission> originalPermissions = await this.PermissionsManager.ListPermissions(module.Id, PageModule.URN);
+
+    module.Title = module.Title.SanitizeHtml(ContentExtensions.HtmlSanitizeStrictness.VeryStrict);
+
     using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
     {
       await provider.SavePageModule(page.Id, module);

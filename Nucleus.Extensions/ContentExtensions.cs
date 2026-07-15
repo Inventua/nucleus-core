@@ -1,6 +1,7 @@
-﻿using System;
-using Markdig;
+﻿using Markdig;
 using Nucleus.Abstractions.Models;
+using ReverseMarkdown.Converters;
+using System;
 
 namespace Nucleus.Extensions;
 
@@ -9,7 +10,28 @@ namespace Nucleus.Extensions;
 /// </summary>
 public static class ContentExtensions
 {
-  private readonly static Ganss.Xss.HtmlSanitizer HtmlSanitizer = BuildHtmlSanitizer();
+
+  public enum HtmlSanitizeStrictness
+  {
+    /// <summary>
+    /// Allow most "safe" elements but do not allow the style attribute or any inline styles.  
+    /// </summary>
+    Standard = 0,
+
+    /// <summary>
+    /// Allow basic formatting elements only, suitable for multi-line content.
+    /// </summary>
+    Strict = 1,
+
+    /// <summary>
+    /// Allow basic formatting elements only, suitable for single lines of content.
+    /// </summary>
+    VeryStrict = 2
+  }
+
+  private readonly static Ganss.Xss.HtmlSanitizer StandardHtmlSanitizer = BuildStandardHtmlSanitizer();
+  private readonly static Ganss.Xss.HtmlSanitizer StrictHtmlSanitizer = BuildStrictHtmlSanitizer();
+  private readonly static Ganss.Xss.HtmlSanitizer VeryStrictHtmlSanitizer = BuildVeryStrictHtmlSanitizer();
 
   private readonly static MarkdownPipeline MarkdownPipeline = new Markdig.MarkdownPipelineBuilder()
     .UseAdvancedExtensions()
@@ -218,10 +240,10 @@ public static class ContentExtensions
   }
 
   /// <summary>
-  /// Build an HtmlSanitizer instance with the desired configuration.
+  /// Build a HtmlSanitizer which removes unsafe markup but allows as much as possible.
   /// </summary>
   /// <returns></returns>
-  private static Ganss.Xss.HtmlSanitizer BuildHtmlSanitizer()
+  private static Ganss.Xss.HtmlSanitizer BuildStandardHtmlSanitizer()
   {
     Ganss.Xss.HtmlSanitizer sanitizer = new();
 
@@ -238,15 +260,126 @@ public static class ContentExtensions
   }
 
   /// <summary>
+  /// Build a HtmlSanitizer which removes unsafe markup and allows a subset of supported markup, suitable for 
+  /// multi-line content.
+  /// </summary>
+  /// <remarks>
+  /// Allows p, span, div, h1-h6, br, hr, ul, ol, li, table, code, blockquote, as well as the simple formatting 
+  /// elements allowed by the VeryStrict sanitizer, b, strong, u, del, s, i, em, sub, sup, small.
+  /// </remarks>
+  /// <returns></returns>
+  private static Ganss.Xss.HtmlSanitizer BuildStrictHtmlSanitizer()
+  {
+    Ganss.Xss.HtmlSanitizer sanitizer = BuildVeryStrictHtmlSanitizer();
+
+    sanitizer.AllowedTags.Add("p");     // paragraph
+    sanitizer.AllowedTags.Add("span");
+    sanitizer.AllowedTags.Add("div");
+
+    sanitizer.AllowedTags.Add("h1");
+    sanitizer.AllowedTags.Add("h2");
+    sanitizer.AllowedTags.Add("h3");
+    sanitizer.AllowedTags.Add("h4");
+    sanitizer.AllowedTags.Add("h5");
+    sanitizer.AllowedTags.Add("h6");
+
+    sanitizer.AllowedTags.Add("br");
+    sanitizer.AllowedTags.Add("hr");    // line breaks
+
+    sanitizer.AllowedTags.Add("ul");
+    sanitizer.AllowedTags.Add("ol");
+    sanitizer.AllowedTags.Add("li");
+
+    sanitizer.AllowedTags.Add("table");
+    sanitizer.AllowedTags.Add("code");
+    sanitizer.AllowedTags.Add("blockquote");
+
+    return sanitizer;
+  }
+
+
+  /// <summary>
+  /// Build an HtmlSanitizer which supports a very limited set of elements, suitable for single lines content like module 
+  /// titles, headings and similar.
+  /// </summary>
+  /// <remarks>
+  /// Allows b, strong, u, del, s, i, em, sub, sup, small.
+  /// </remarks>
+  /// <returns></returns>
+  private static Ganss.Xss.HtmlSanitizer BuildVeryStrictHtmlSanitizer()
+  {
+    Ganss.Xss.HtmlSanitizer sanitizer = new();
+
+    // allow only simple formatting elements.
+    sanitizer.AllowedTags.Clear();
+
+    sanitizer.AllowedTags.Add("strong"); 
+    sanitizer.AllowedTags.Add("b");     // bold
+
+    sanitizer.AllowedTags.Add("u");     // underline
+
+    sanitizer.AllowedTags.Add("del");
+    sanitizer.AllowedTags.Add("s");     // strikethrough
+
+    sanitizer.AllowedTags.Add("i");    
+    sanitizer.AllowedTags.Add("em");    // italic
+    
+    sanitizer.AllowedTags.Add("sub");   // subscript
+    sanitizer.AllowedTags.Add("sup");   // superscript
+
+    sanitizer.AllowedTags.Add("small"); // small text    
+
+    // a completely empty AllowedAttributes list allows all attributes (which we want to prevent), so we add a
+    // benign one back in.
+    sanitizer.AllowedAttributes.Clear();
+    sanitizer.AllowedAttributes.Add("color");
+
+    return sanitizer;
+  }
+
+
+  /// <summary>
   /// Sanitize the specified Html string.
   /// </summary>
   /// <param name="content"></param>
   /// <returns></returns>
   public static string SanitizeHtml(this string content)
   {
+    return SanitizeHtml(content, HtmlSanitizeStrictness.Standard);
+  }
+
+
+  /// <summary>
+  /// Sanitize the specified Html string.
+  /// </summary>
+  /// <param name="content"></param>
+  /// <param name="strictness"></param>
+  /// <returns></returns>
+  public static string SanitizeHtml(this string content, HtmlSanitizeStrictness strictness)
+  {
     if (string.IsNullOrEmpty(content)) return content;
 
-    return HtmlSanitizer.Sanitize(content);
+    Ganss.Xss.HtmlSanitizer sanitizer;
+
+    switch (strictness)
+    {
+      case HtmlSanitizeStrictness.Standard:
+        sanitizer = StandardHtmlSanitizer;
+        break;
+
+      case HtmlSanitizeStrictness.Strict:
+        sanitizer= StrictHtmlSanitizer;
+        break;
+
+      case HtmlSanitizeStrictness.VeryStrict:
+        sanitizer = VeryStrictHtmlSanitizer;
+        break;
+
+      default:
+        throw new InvalidOperationException($"Unsupported strictness value '{strictness}'.");
+    }
+
+    return sanitizer.Sanitize(content);
   }
 }
 

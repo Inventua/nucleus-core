@@ -24,6 +24,24 @@
       },
       "applicationUrl": "https://localhost:5001"
     },
+    "Nucleus.Web.groot-Kestrel": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "externalUrlConfiguration": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://groot.inventua.com:5001"
+    },
+    "Nucleus.Web.groot-Testing": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "externalUrlConfiguration": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Testing"
+      },
+      "applicationUrl": "https://groot.inventua.com:5001"
+    },
     "Nucleus.Web.Golem-Kestrel": {
       "commandName": "Project",
       "launchBrowser": true,
@@ -50,6 +68,14 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "applicationUrl": "https://minion.inventua.com:5001"
+    },
+    "Nucleus.Web.groot-IIS": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://groot.inventua.com/nucleus"
     },
     "Nucleus.Web.Golem-IIS": {
       "commandName": "Project",

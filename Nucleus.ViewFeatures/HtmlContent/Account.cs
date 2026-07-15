@@ -50,7 +50,8 @@ internal static class Account
         accountMenuButtonBuilder.InnerHtml.AppendHtml(warningBuilder);
       }
 
-      accountMenuButtonBuilder.InnerHtml.AppendHtml(context.HttpContext.User.Identity.Name);
+      // use .Append rather than .AppendHtml to ensure that the module title is encoded and prevent XSS attacks.
+      accountMenuButtonBuilder.InnerHtml.Append(context.HttpContext.User.Identity.Name);
       accountMenuButtonBuilder.Attributes.Add("type", "button");
       accountMenuButtonBuilder.Attributes.Add("data-bs-toggle", "dropdown");
       accountMenuButtonBuilder.Attributes.Add("area-expanded", "false");

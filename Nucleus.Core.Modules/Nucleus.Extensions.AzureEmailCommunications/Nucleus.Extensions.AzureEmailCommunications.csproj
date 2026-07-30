@@ -59,8 +59,8 @@
 
 	<ItemGroup>
 		<PackageReference Include="Azure.Communication.Email" Version="1.1.0" />
-		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
-		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />
+		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-3" />
+		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-3" />
 
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />

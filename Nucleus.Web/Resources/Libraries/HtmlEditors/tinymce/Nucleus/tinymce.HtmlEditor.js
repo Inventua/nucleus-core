@@ -14,7 +14,7 @@
 
       if (isAdminMode)
       {
-        plugins = 'link lists table flexbox'
+        plugins = 'autolink link lists table flexbox'
         toolbar = 'code_monaco | undo redo | styles | table | flexbox | bold italic strikethrough | spacing_borders | link pages unlink | images | alignleft aligncenter alignright | bullist numlist | hr | removeformat';
         external_plugins = {
           pages: '../Nucleus/tinymce.pages.min.js',
@@ -26,7 +26,7 @@
       }
       else
       {
-        plugins = 'link lists'
+        plugins = 'autolink link lists'
         toolbar = 'code | undo redo | styles | bold italic strikethrough | alignleft aligncenter alignright | bullist numlist | hr | removeformat';
         external_plugins = {};
       }           

@@ -383,6 +383,8 @@ public class ForumsManager
       }
     }
 
+    post.Body = Nucleus.Extensions.ContentExtensions.SanitizeHtml(post.Body, Extensions.ContentExtensions.HtmlSanitizeStrictness.Moderate);
+
     using (IForumsDataProvider provider = this.DataProviderFactory.CreateProvider<IForumsDataProvider>())
     {
       // List attachments before save, so we can compare to the post, to delete files for removed attachments
@@ -544,6 +546,9 @@ public class ForumsManager
       await provider.SaveForumPostReply(post, saveReply);
       reply.Id = saveReply.Id;
     }
+
+    reply.Body = Nucleus.Extensions.ContentExtensions.SanitizeHtml(reply.Body, Extensions.ContentExtensions.HtmlSanitizeStrictness.Strict);
+
 
     using (IForumsDataProvider provider = this.DataProviderFactory.CreateProvider<IForumsDataProvider>())
     {

@@ -154,7 +154,10 @@ public class DataViewerSettingsController : Controller
       .Where(source => source.GetType().ShortTypeName() == viewModel.DataSourceType)
       .FirstOrDefault();
 
-    await dataSource?.SetSettings(this.Context.Module, viewModel.DataSourceSettings);
+    if (dataSource != null)
+    {
+      await dataSource?.SetSettings(this.Context.Module, viewModel.DataSourceSettings);
+    }
 
     await this.PageModuleManager.SaveSettings(this.Context.Page, this.Context.Module);
 

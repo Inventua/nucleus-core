@@ -40,11 +40,11 @@ public class FileDataSource : IDataSource
   public async Task<IDataSourceSettings> GetSettings(PageModule module)
   {
     FileDataSourceSettings settings = this.Settings;
-    await settings.GetSettings(module);
+    await this.Settings.GetSettings(module);
 
-    if (settings.SelectedFile != null && settings.SelectedFile.Id != Guid.Empty)
+    if (this.Settings.SelectedFile != null && this.Settings.SelectedFile.Id != Guid.Empty)
     {
-      settings.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, settings.SelectedFile.Id);
+      this.Settings.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, this.Settings.SelectedFile.Id);
     }
 
     return settings;
@@ -56,10 +56,14 @@ public class FileDataSource : IDataSource
     return Task.CompletedTask;
   }
 
-  public Task UseSettings(IDataSourceSettings settings)
+  public async Task UseSettings(IDataSourceSettings settings)
   {
     this.Settings = settings as FileDataSourceSettings;
-    return Task.CompletedTask;
+
+    if (this.Settings.SelectedFile != null && this.Settings.SelectedFile.Id != Guid.Empty)
+    {
+      this.Settings.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, this.Settings.SelectedFile.Id);
+    }
   }
 
   public async Task<Results> Execute(Dictionary<string, object> parameters)
@@ -67,7 +71,19 @@ public class FileDataSource : IDataSource
     if (this.Settings.SelectedFile != null && this.Settings.SelectedFile.Id != Guid.Empty)
     {
       using System.IO.Stream input = await this.FileSystemManager.GetFileContents(this.Context.Site, this.Settings.SelectedFile);
-      return await this.ParserFactory.GetParser(this.Settings.SelectedFile.GetMIMEType(false))?.Parse(this.Settings.Path, input) ?? new();      
+
+      //return await this.ParserFactory.GetParser(this.Settings.SelectedFile.GetMIMEType(false))?.Parse(this.Settings.Path, input) ?? new();
+
+      // Replaced line above with the following to avoid a null reference exception when the parser is not found.
+      Parsers.IParser parser = this.ParserFactory.GetParser(this.Settings.SelectedFile.GetMIMEType(false));
+      if (parser != null)
+      {
+        return await parser?.Parse(this.Settings.Path, input);
+      }
+      else
+      {
+        throw new InvalidOperationException($"No parser found for file type '{System.IO.Path.GetExtension(this.Settings.SelectedFile.Name)}'.");
+      }
     }
 
     return new();

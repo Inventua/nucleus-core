@@ -105,6 +105,10 @@ public class DataViewerViewerController : Controller
         }
       }
     }
+    else
+    {
+      viewModel.Layout = $"ViewerLayouts/Table.cshtml";
+    }
     
     return viewModel;
   }

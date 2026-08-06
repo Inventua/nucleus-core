@@ -1,7 +1,7 @@
 ﻿@model Nucleus.Modules.DataViewer.DataSources.File.FileDataSourceSettings
+@using Nucleus.Extensions
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures
-<a class="nucleus-help-url" href="https://www.nucleus-cms.com/modules/data-viewer/">&#xe887;</a>
 <SettingsControl caption="File" helptext="File">
   <div class="nucleus-flex-fields nucleus-fileselector">
     @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FileSelector), new
@@ -19,11 +19,21 @@
     { 
       folder = Model.SelectedFile?.Parent,
       controllerName = "FileSettingsDataSource",
-      filter = "text/csv,text/xml,application/xml,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      filter = "text/csv,application/xml,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       target = ".dataviewer-datasource-settings"
     })
   </div>
 </SettingsControl>
 <SettingsControl caption="Path" helptext="Path expression. For Json files this is a JSONPath, for XML files it is an XPath.">
-  @Html.TextBoxFor(model => model.Path)
+  @Html.TextBoxFor(model => model.Path, new { @list = "PathExamples" })
 </SettingsControl>
+
+<datalist id="PathExamples">
+  @if (Model.SelectedFile?.GetMIMEType(false) == "application/json")
+  {
+    <option value="$.*">Select all direct children of the root.</option>
+    <option value="$.*[*]">Select all elements from arrays, from the root.</option>
+    <option value="$[*]">Select all elements.</option>
+    <option value="$.results[0]">Select the first element of the 'results' array.</option>
+  }
+</datalist>

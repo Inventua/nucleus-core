@@ -44,7 +44,14 @@ public class FileDataSource : IDataSource
 
     if (this.Settings.SelectedFile != null && this.Settings.SelectedFile.Id != Guid.Empty)
     {
-      this.Settings.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, this.Settings.SelectedFile.Id);
+      try
+      {
+        this.Settings.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, this.Settings.SelectedFile.Id);
+      }
+      catch (Exception)
+      {
+        this.Settings.SelectedFile = null;
+      }      
     }
 
     return settings;
@@ -60,9 +67,13 @@ public class FileDataSource : IDataSource
   {
     this.Settings = settings as FileDataSourceSettings;
 
-    if (this.Settings.SelectedFile != null && this.Settings.SelectedFile.Id != Guid.Empty)
+    try
     {
       this.Settings.SelectedFile = await this.FileSystemManager.GetFile(this.Context.Site, this.Settings.SelectedFile.Id);
+    }
+    catch (Exception)
+    {
+      this.Settings.SelectedFile = null;
     }
   }
 

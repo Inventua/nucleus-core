@@ -1,9 +1,10 @@
-﻿using Nucleus.Abstractions.Authentication;
+﻿using System;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using Nucleus.Abstractions.Authentication;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using OtpNet;
-using System.ComponentModel;
-using System;
 
 namespace Nucleus.Modules.Account.MfaProviders.Email.Models;
 
@@ -33,9 +34,11 @@ public class SiteSettings : MfaProviderSiteSettings
 
   public int FutureTimeStepDelay { get; set; } = 1;
 
+  [Range(minimum: 4, maximum: 10, ErrorMessage = "Digits must be between 4 and 10.")]
   public int Digits { get; set; } = 6;
 
-  public int Period { get; set; } = 30; 
+  //[Range(minimum: 300, maximum: 600, ErrorMessage = "Period must be between 300 and 600 seconds(5-10 minutes).")]
+  public int Period { get; set; } = 300; 
 
   public Guid MailTemplateId { get; set; }
 
@@ -83,7 +86,7 @@ public class SiteSettings : MfaProviderSiteSettings
 
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_MAIL_TEMPLATE_ID, this.MailTemplateId);
 
-    site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_ALGORITHM, this.Algorithm.ToString());
+    site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_ALGORITHM, this.Algorithm.ToString().ToUpper());
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_PREVIOUS_TIMESTEP_DELAY, this.PreviousTimeStepDelay);
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_EMAIL_MFA_FUTURE_TIMESTEP_DELAY, this.FutureTimeStepDelay);
 

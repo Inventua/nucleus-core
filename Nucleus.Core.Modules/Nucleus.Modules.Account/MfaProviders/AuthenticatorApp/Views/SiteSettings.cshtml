@@ -8,17 +8,15 @@
     <SettingsControl caption="Algorithm" helptext="Select the algorithm used to generate verification codes.">
       @Html.DropDownListFor(model => model.Algorithm, Html.GetEnumSelectList<OtpNet.OtpHashMode>())
     </SettingsControl>
-    <div></div>
   </div>
   <div class="nucleus-flex-fields">
-    <SettingsControl caption="Digits" helptext="Enter the length (number of digits) for the verification code.">
-      @Html.TextBoxFor(model => model.Digits, new { type = "number", min = 4, max = 30, required = true })
+    <SettingsControl caption="Digits" helptext="Enter the length (number of digits) between 4 and 10 (recommended 6-8) for the verification code.">
+      @Html.TextBoxFor(model => model.Digits, new { @type = "number", @inputmode = "integer", @min = 4, @max = 10, @required = true })
     </SettingsControl>
     <SettingsControl caption="Period" helptext="Enter the verification code time period (seconds).">
-      @Html.TextBoxFor(model => model.Period, new { type = "number", min = 0, max = 3000, required = true })
+      @Html.TextBoxFor(model => model.Period, new { @type = "number", @inputmode = "integer", @min = 30, @max = 90, @required = true })
     </SettingsControl>
   </div>
-
   <div class="alert alert-info">
     Any change to the algorithm, digits or period will not affect any existing Authenticator App configurations, only new ones.
   </div>

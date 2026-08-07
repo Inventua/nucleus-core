@@ -246,7 +246,7 @@ public class EmailMfaProvider : IMfaProvider
     {
       try
       {
-        MailTemplateData mailTemplateData = new MailTemplateData
+        MailTemplateData mailTemplateData = new()
         {
           Site = site,
           User = user.GetCensored(),
@@ -254,7 +254,8 @@ public class EmailMfaProvider : IMfaProvider
           PrivacyPage = sitePages.PrivacyPageId.HasValue ? await this.PageManager.Get(sitePages.PrivacyPageId.Value) : null,
           TermsPage = sitePages.TermsPageId.HasValue ? await this.PageManager.Get(sitePages.TermsPageId.Value) : null,
 
-          OneTimePassword = responseCode
+          OneTimePassword = responseCode,
+          Period = siteSettings.Period
         };
 
         MailTemplate template = await this.MailTemplateManager.Get(siteSettings.MailTemplateId);
@@ -266,8 +267,20 @@ public class EmailMfaProvider : IMfaProvider
             Subject = $"Your multi-factor sign in code to @Model.Site.Name ",
             Body = 
               "@Model.User.UserName," +
-              "<p>You are receiving this email because you have configured multi-factor authentication using this address at <a href=\"@Model.Site.AbsoluteUrl(true)\">@Model.Site.Name</a>, and a sign-in is in progrress.</p>" +
+              "<p>You are receiving this email because you have configured multi-factor authentication using this address at <a href=\"@Model.Site.AbsoluteUrl(true)\">@Model.Site.Name</a>, and a sign-in is in progress.</p>" +
               "<p>Your sign in code is <strong>@Model.OneTimePassword</strong></p>" +
+              "This code is valid for ." +
+              "@{" +
+              "  var expiryPeriod = TimeSpan.FromSeconds(Model.Period);" +
+              "  if (@Model.Period <= 60)" +
+              "  {" +
+              "    <span>@Model.Period seconds.</span>" +
+              "  }" +
+              "  else" +
+              "  {" +
+              "    <span>@expiryPeriod.Minutes @(expiryPeriod.Minutes == 1 ? \"minute\" : \"minutes\").</span>" +
+              "  }" +
+              "}" +
               "Use this one-time password to complete your sign in. If this wasn't you, please change your password."
           };
         }

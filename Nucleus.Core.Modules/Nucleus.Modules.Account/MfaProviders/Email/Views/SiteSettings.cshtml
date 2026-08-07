@@ -10,18 +10,16 @@
   <div></div>
 </div>
 <div class="nucleus-flex-fields">
-  <SettingsControl caption="Digits" helptext="Enter the length (number of digits) for the verification code.">
-    @Html.TextBoxFor(model => model.Digits, new { type = "number", min = 4, max = 30, required = true })
+  <SettingsControl caption="Digits" helptext="Enter the length (number of digits) between 4 and 10 (recommended 6-8) for the verification code.">
+    @Html.TextBoxFor(model => model.Digits, new { type = "number", min = 4, max = 10 })
   </SettingsControl>
-  <SettingsControl caption="Period" helptext="Enter the verification code time period (seconds).">
-    @Html.TextBoxFor(model => model.Period, new { type = "number", min = 0, max = 3000, required = true })
+  <SettingsControl caption="Period" helptext="Enter the verification code time period (seconds). Recommended 300-600 seconds (5-10 minutes).">
+    @Html.TextBoxFor(model => model.Period, new { type = "number", min = 0, max = 3000 })
   </SettingsControl>
 </div>
-
 <div class="alert alert-info">
   If you change the algorithm, digits or period, any existing codes sent by email will be invalid.
 </div>
-
 <SettingsControl caption="Mail Template" helptext="Select the mail template to use when sending a one-time password to the user.">
   @Html.DropDownListFor(model => model.MailTemplateId, new SelectList(await Nucleus.Modules.Account.MfaProviders.Email.SiteSettingsHelper.GetMailTemplates(this.Context), "Id", "Name"), "(none selected)")
 </SettingsControl>

@@ -2,6 +2,7 @@
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using OtpNet;
+using System.ComponentModel.DataAnnotations;
 
 namespace Nucleus.Modules.Account.MfaProviders.AuthenticatorApp.Models;
 
@@ -23,8 +24,10 @@ public class SiteSettings : MfaProviderSiteSettings
 
   public int FutureTimeStepDelay { get; set; } = 1;
 
+  [Range(minimum: 4, maximum: 10, ErrorMessage = "Digits must be between 4 and 10.")]
   public int Digits { get; set; } = 6;
 
+  [Range(minimum: 30, maximum: 90, ErrorMessage = "Period must be between 30 and 90.")]
   public int Period { get; set; } = 30;
 
   public override string ProviderName => "authenticatorapp";
@@ -63,12 +66,11 @@ public class SiteSettings : MfaProviderSiteSettings
   {
     base.SetSettings(site);
 
-    site.SiteSettings.TrySetValue(SettingsKeys.SETTING_AUTHENTICATOR_APP_ALGORITHM, this.Algorithm.ToString());
+    site.SiteSettings.TrySetValue(SettingsKeys.SETTING_AUTHENTICATOR_APP_ALGORITHM, this.Algorithm.ToString().ToUpper());
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_AUTHENTICATOR_APP_PREVIOUS_TIMESTEP_DELAY, this.PreviousTimeStepDelay);
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_AUTHENTICATOR_APP_FUTURE_TIMESTEP_DELAY, this.FutureTimeStepDelay);
 
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_AUTHENTICATOR_APP_DIGITS, this.Digits);
     site.SiteSettings.TrySetValue(SettingsKeys.SETTING_AUTHENTICATOR_APP_PERIOD, this.Period);
   }
-
 }

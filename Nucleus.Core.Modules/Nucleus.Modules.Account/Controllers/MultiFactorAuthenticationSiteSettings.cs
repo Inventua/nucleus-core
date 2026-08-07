@@ -77,7 +77,8 @@ public class MultiFactorAuthenticationSiteSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> SaveProviderSettings(EditMfaProviderSiteSettings viewModel)
   {
-    if (!ModelState.IsValid)
+    // ProviderSettings property is a complex type that is not automatically validated by the model binder.
+    if (!TryValidateModel(viewModel.ProviderSettings, nameof(viewModel.ProviderSettings)))
     {
       return BadRequest(ModelState);
     }

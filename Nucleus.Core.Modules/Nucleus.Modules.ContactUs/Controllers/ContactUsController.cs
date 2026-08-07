@@ -133,6 +133,8 @@ public class ContactUsController : Controller
         else if (responseToken.Score < settings.RecaptchaScoreThreshold)
         {
           this.Logger.LogWarning("Contact message from suspected robot, score: '{score}'. Message ignored.", responseToken?.Score);
+          // add user entry to log for debugging purposes
+          this.Logger.LogTrace("Message: {msg}", Newtonsoft.Json.JsonConvert.SerializeObject(viewModel.Message));
 
           // pretend it worked
           viewModel.MessageSent = true;

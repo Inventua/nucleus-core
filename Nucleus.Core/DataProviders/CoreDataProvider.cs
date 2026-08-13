@@ -1426,9 +1426,12 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     this.Context.Entry(user).State = (existing == null) ? EntityState.Added : EntityState.Modified;
 
     // we must remove mfa configurations because we don't want to save/update them here
-    foreach(UserMfaProviderConfiguration config in user.MfaProviderConfigurations)
+    if (user.MfaProviderConfigurations != null)
     {
-      this.Context.Entry(config).State = EntityState.Unchanged;
+      foreach (UserMfaProviderConfiguration config in user.MfaProviderConfigurations)
+      {
+        this.Context.Entry(config).State = EntityState.Unchanged;
+      }
     }
 
     foreach (UserProfileValue value in user.Profile)

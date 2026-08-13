@@ -215,18 +215,24 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
 
   /// <summary>
   /// Add both the issuer label prefix and issuer parameter for backward compatibility as older Google Authenticator implementations
-  /// ignored the issuer paramaters while the newer versions support it according RFC2289. 
-  /// Format: "otpauth://totp/{issuer}:{loginUser.UserName}?secret={loginUser.Secrets.TotpSecretKey}&issuer={issuer}&algorithm={loginUser.Secrets.TotpSecretKeyAlgorithm}&digits={loginUser.Secrets.TotpDigits}&period={loginUser.Secrets.TotpPeriod}"
+  /// ignored the issuer parameters while the newer versions support it according RFC2289. 
+  /// Format: "otpauth://totp/{issuer}:{loginUser.UserName}?secret={loginUser.Secrets.TotpSecretKey}&issuer={issuer}&algorithm={loginUser.Secrets.TotpSecretKeyAlgorithm.ToUpper()}&digits={loginUser.Secrets.TotpDigits}&period={loginUser.Secrets.TotpPeriod}"
   /// </summary>
-  /// <param name="user"></param>
-  /// <param name="oneTimePassword"></param>
+  /// <param name="issuer"></param>
+  /// <param name="userName"></param>
+  /// <param name="totpSecretKey"></param>
+  /// <param name="totpSecretKeyEncryptionAlgorithm"></param>
+  /// <param name="totpDigits"></param>
+  /// <param name="totpPeriod"></param>
   /// <returns></returns>
   private static string GenerateUserMfaQrCodeSetup(string issuer, string userName, string totpSecretKey, OtpHashMode totpSecretKeyEncryptionAlgorithm, int totpDigits, int totpPeriod)
   {
     // Creates an url in the format: "otpauth://totp/{issuerName}:{userName}?secret={secret}&issuer={issuerName}"
     // wuth url-escaped values
     string encodedSecret = OtpNet.Base32Encoding.ToString(System.Text.Encoding.UTF8.GetBytes(totpSecretKey));
-    QrCode qrCode = QrCode.EncodeText($"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(userName)}?secret={encodedSecret}&issuer={Uri.EscapeDataString(issuer)}&algorithm={totpSecretKeyEncryptionAlgorithm}&digits={totpDigits}&period={totpPeriod}", QrCode.Ecc.Medium);
+    OtpNet.OtpUri uri = new(OtpType.Totp, encodedSecret, userName, issuer, totpSecretKeyEncryptionAlgorithm, totpDigits, totpPeriod);
+
+    QrCode qrCode = QrCode.EncodeText(uri.ToString(), QrCode.Ecc.Medium);
 
     return qrCode.ToSvgString(0);
   }
@@ -239,7 +245,7 @@ public class AuthenticatorAppMfaProvider : IMfaProvider
   /// </remarks>
   /// <param name="site"></param>
   /// <param name="oneTimePassword"></param>
-  /// <param name="userMfaProviderConfiguration"></param>
+  /// <param name="userSettings"></param>
   /// <returns></returns>
   private async Task<Boolean> VerifyTotp(Site site, string oneTimePassword, MfaProviderUserSettings userSettings)
   {

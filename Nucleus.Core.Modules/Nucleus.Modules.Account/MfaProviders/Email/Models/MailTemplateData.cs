@@ -10,4 +10,6 @@ namespace Nucleus.Modules.Account.MfaProviders.Email.Models;
 public class MailTemplateData : Nucleus.Abstractions.Models.Mail.Template.UserMailTemplateData
 {
   public string OneTimePassword { get; set; } 
+
+  public int Period { get; set; }
 }

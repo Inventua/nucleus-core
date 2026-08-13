@@ -165,23 +165,26 @@
 {
   border-left-style: solid;
   border-left-color: #21A3DA;
+    
+  /* default, used when reply level > 14 */
+  border-left-width: calc(0.25rem * 15)  
 }
 
 .forums .reply.reply-level-0  { border-left-width: 2px; border-style: dotted; } 
-.forums .reply.reply-level-1  { border-left-width: calc(0.4rem * 01) } 
-.forums .reply.reply-level-2  { border-left-width: calc(0.4rem * 02) } 
-.forums .reply.reply-level-3  { border-left-width: calc(0.4rem * 03) } 
-.forums .reply.reply-level-4  { border-left-width: calc(0.4rem * 04) } 
-.forums .reply.reply-level-5  { border-left-width: calc(0.4rem * 05) } 
-.forums .reply.reply-level-6  { border-left-width: calc(0.4rem * 06) } 
-.forums .reply.reply-level-7  { border-left-width: calc(0.4rem * 07) } 
-.forums .reply.reply-level-8  { border-left-width: calc(0.4rem * 08) } 
-.forums .reply.reply-level-9  { border-left-width: calc(0.4rem * 09) } 
-.forums .reply.reply-level-10 { border-left-width: calc(0.4rem * 10) } 
-.forums .reply.reply-level-11 { border-left-width: calc(0.4rem * 11) } 
-.forums .reply.reply-level-12 { border-left-width: calc(0.4rem * 12) } 
-.forums .reply.reply-level-13 { border-left-width: calc(0.4rem * 13) }  
-.forums .reply.reply-level-14 { border-left-width: calc(0.4rem * 14) } 
+.forums .reply.reply-level-1  { border-left-width: calc(0.25rem * 01) } 
+.forums .reply.reply-level-2  { border-left-width: calc(0.25rem * 02) } 
+.forums .reply.reply-level-3  { border-left-width: calc(0.25rem * 03) } 
+.forums .reply.reply-level-4  { border-left-width: calc(0.25rem * 04) } 
+.forums .reply.reply-level-5  { border-left-width: calc(0.25rem * 05) } 
+.forums .reply.reply-level-6  { border-left-width: calc(0.25rem * 06) } 
+.forums .reply.reply-level-7  { border-left-width: calc(0.25rem * 07) } 
+.forums .reply.reply-level-8  { border-left-width: calc(0.25rem * 08) } 
+.forums .reply.reply-level-9  { border-left-width: calc(0.25rem * 09) } 
+.forums .reply.reply-level-10 { border-left-width: calc(0.25rem * 10) } 
+.forums .reply.reply-level-11 { border-left-width: calc(0.25rem * 11) } 
+.forums .reply.reply-level-12 { border-left-width: calc(0.25rem * 12) } 
+.forums .reply.reply-level-13 { border-left-width: calc(0.25rem * 13) }  
+.forums .reply.reply-level-14 { border-left-width: calc(0.25rem * 14) } 
 
 .forums .post .heading, .forums .reply .heading
 {

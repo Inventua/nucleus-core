@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Nucleus.Abstractions.Models.Configuration
@@ -19,13 +20,36 @@ namespace Nucleus.Abstractions.Models.Configuration
 	///</example>
 	public class AllowedFileType
 	{
-		/// <summary>
-		/// List of allowed file extensions for the allowed file type.
-		/// </summary>
-		/// <remarks>
-		/// Some file types can have multiple file extensions. 
-		/// </remarks>
-		public List<string> FileExtensions { get; private set; }
+    /// <summary>
+    /// Special processing flags for the file type.  For example, SVG files can be sanitized to remove potentially malicious content.
+    /// </summary>
+    [Flags]
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum AllowedFileTypeFlags
+    {
+      /// <summary>
+      /// No special processing is required for the file type.
+      /// </summary>
+      None = 0,
+
+      /// <summary>
+      /// Uploads for the file type are disabled.  
+      /// </summary>
+      Disabled = 1,
+
+      /// <summary>
+      /// Sanitize SVG files to remove potentially malicious content.  
+      /// </summary>
+      SanitizeSvg = 2
+    }
+
+    /// <summary>
+    /// List of allowed file extensions for the allowed file type.
+    /// </summary>
+    /// <remarks>
+    /// Some file types can have multiple file extensions. 
+    /// </remarks>
+    public List<string> FileExtensions { get; private set; }
 
 		/// <summary>
 		/// A list of signatures for the file type.  Signatures are used to validate that the file contents match the file type (extension).
@@ -41,6 +65,11 @@ namespace Nucleus.Abstractions.Models.Configuration
 		/// Specifies whether uploads of the file type are restricted to site administrators.
 		/// </summary>
 		public Boolean Restricted { get; private set; }
+
+    /// <summary>
+    /// Special processing flags for the file type. 
+    /// </summary>
+    public AllowedFileTypeFlags Flags { get; private set; } = AllowedFileTypeFlags.None;
 
 	}
 }

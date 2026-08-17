@@ -1,18 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.FileSystemProviders;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Abstractions.Models.Paging;
 using Nucleus.Core.DataProviders;
 using Nucleus.Data.Common;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace Nucleus.Core.Managers;
 
@@ -25,14 +27,16 @@ public class FileSystemManager : IFileSystemManager
   private IDataProviderFactory DataProviderFactory { get; }
   private IFileSystemProviderFactory FileSystemProviderFactory { get; }
   private IPermissionsManager PermissionsManager { get; }
+  private IOptions<FileSystemProviderFactoryOptions> Options { get; }
   private ILogger Logger { get; }
 
   private static readonly char[] DirectorySeparators = [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar];
 
-  public FileSystemManager(IDataProviderFactory dataProviderFactory, ICacheManager cacheManager, IPermissionsManager permissionsManager, IFileSystemProviderFactory fileSystemProviderFactory, ILogger<FileSystemManager> logger)
+  public FileSystemManager(IDataProviderFactory dataProviderFactory, IOptions<FileSystemProviderFactoryOptions> options, ICacheManager cacheManager, IPermissionsManager permissionsManager, IFileSystemProviderFactory fileSystemProviderFactory, ILogger<FileSystemManager> logger)
   {
     this.CacheManager = cacheManager;
     this.DataProviderFactory = dataProviderFactory;
+    this.Options = options;
     this.FileSystemProviderFactory = fileSystemProviderFactory;
     this.PermissionsManager = permissionsManager;
     this.Logger = logger;
@@ -1008,10 +1012,23 @@ public class FileSystemManager : IFileSystemManager
         throw new InvalidOperationException(message);
       }
 
+      AllowedFileType fileType = this.Options.Value.AllowedFileTypes
+        .Where(allowedtype => allowedtype.FileExtensions.Contains(System.IO.Path.GetExtension(newFileName), StringComparer.OrdinalIgnoreCase))
+        .FirstOrDefault();
+
+      if (fileType != null)
+      {
+        if (fileType.Flags.HasFlag(AllowedFileType.AllowedFileTypeFlags.SanitizeSvg))
+        {
+          content = content.SanitizeSvg();
+        }
+      }
+
       if (content.CanSeek)
       {
         content.Position = 0;
       }
+
       File file = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.SaveFile(UseSiteHomeDirectory(fileSystemProvider, site, parentPath), newFileName, content, overwrite));
 
       await GetDatabaseProperties(site, file);

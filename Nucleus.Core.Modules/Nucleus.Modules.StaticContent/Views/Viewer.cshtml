@@ -7,4 +7,17 @@
 {
   @Html.AddScript("~#/viewer.js")
 }
-<div class="StaticContent">@Html.Raw(Model.TokenReplacementEnabled ? TokenReplacementService.ReplaceTokens(Model.Content) : Model.Content)</div>
+@if (!String.IsNullOrEmpty(Model.Content))
+{
+  <div class="StaticContent">@Html.Raw(Model.TokenReplacementEnabled ? TokenReplacementService.ReplaceTokens(Model.Content) : Model.Content)</div>
+}
+else if (Model.ShowMessage)
+{
+  @* module would redirect to the file, but the user is editing the page, so display a message instead so they can *@
+  @* get to the module settings user interface *@
+  <div class="StaticContent alert alert-info">    
+    The module is configured to display <em>@Model.DefaultFile?.Path</em>. This file type can't be parsed and rendered on-screen, so this module would
+    normally redirect to and download the file, but since you are in edit mode, the module is displaying this message instead so you can access 
+    the module settings page.
+  </div>
+}

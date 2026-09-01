@@ -537,7 +537,7 @@ public class SystemController : Controller
       Logger.LogTrace("Log folder {logFolderPath} exists, and contains {count} .log files.", this.LogFolderPath, logFolder.EnumerateFiles("*.log").Count());
 
       List<Nucleus.Web.Admin.ViewModels.Shared.LogFileInfo> logs = [];
-      foreach (System.IO.FileInfo file in logFolder.EnumerateFiles("*.log"))
+      foreach (System.IO.FileInfo file in logFolder.EnumerateFiles("*.log")) 
       {
         System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(file.Name, LogFileConstants.LOGFILE_REGEX);
 
@@ -546,7 +546,7 @@ public class SystemController : Controller
           Logger.LogTrace("Log file {file.Name} matches the expected pattern.", file.Name);
           string machineName = match.Groups["computername"].Value;
 
-          if (DateTime.TryParseExact(match.Groups["logdate"].Value, LogFileConstants.DATE_FILENAME_FORMAT, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTime logDate))
+          if (DateTime.TryParseExact(match.Groups["logdate"].Value, LogFileConstants.DATE_FILENAME_FORMAT, System.Globalization.CultureInfo.CurrentCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTime logDate))
           {
             string startTime = $"{logDate.ToLocalTime():dd MMM yyyy hh:mm tt}";
             // use start + 23h 59m unless it would be in the future, otherwise "now"

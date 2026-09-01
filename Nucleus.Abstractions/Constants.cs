@@ -135,10 +135,10 @@ public class LogFileConstants
   /// Date/Time Format used for log file names
   /// </summary>
   public const string DATETIME_FILENAME_FORMAT = "dd-MMM-yyyy HH-mm UTC";
-
+   
   /// <summary>
   /// Regex used to parse log file into date and computer name
   /// </summary>
-  public const string LOGFILE_REGEX = "(?<logdate>[0-9]{2}-[A-Za-z]{3}-[0-9]{4}[ 0-9-]{0,6} UTC)_(?<computername>.*).log";
+  public const string LOGFILE_REGEX = "(?<logdate>[0-9]{2}-[A-Za-z]{3,4}-[0-9]{4}[ 0-9-]{0,6} UTC)_(?<computername>.*).log";
 
 }

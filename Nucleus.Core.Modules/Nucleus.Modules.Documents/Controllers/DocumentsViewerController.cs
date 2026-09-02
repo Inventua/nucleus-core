@@ -42,17 +42,17 @@ public class DocumentsViewerController : Controller
   [HttpGet]
   public async Task<ActionResult> Index(string sortkey, Boolean? descending)
   {
-    return View("Viewer", await BuildViewModel(sortkey, descending != false));
+    return View("Viewer", await BuildViewModel(sortkey, descending ));
   }
 
-  private async Task<ViewModels.Viewer> BuildViewModel(string sortkey, Boolean descending)
+  private async Task<ViewModels.Viewer> BuildViewModel(string sortkey, Boolean? descending)
   {
     ViewModels.Viewer viewModel = new();
 
     viewModel.GetSettings(this.Context.Module);
 
     viewModel.SortKey = !String.IsNullOrEmpty(sortkey) ? sortkey : viewModel.DefaultSortOrder;
-    viewModel.SortDescending = descending;
+    viewModel.SortDescending = descending.HasValue ? descending.Value : viewModel.DefaultSortDescending;
     viewModel.Page = this.Context.Page;
 
     string layoutPath = $"ViewerLayouts/{viewModel.Layout}.cshtml";
@@ -94,7 +94,7 @@ public class DocumentsViewerController : Controller
       viewModel.Documents = viewModel.Documents
         .OrderBy
         (
-          descending,
+          viewModel.SortDescending,
           documentList => documentList
             .OrderByDescending(document => GetSortValue(document, viewModel.SortKey)),
           documentList => documentList

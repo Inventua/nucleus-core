@@ -55,10 +55,17 @@ public static class ContentExtensions
     .UseGenericAttributes()
     .Build();
 
-  private static readonly ReverseMarkdown.Config ReverseMarkdownConfig = new()
+  private class DefaultReverseMarkdownConfig : ReverseMarkdown.Config
   {
-    CleanupUnnecessarySpaces = true,
-    SuppressDivNewlines = true
+    public DefaultReverseMarkdownConfig()
+    {
+      this.Formatting.SuppressDivNewlines = true;
+      this.Formatting.CleanupSpaces = true;
+    }
+  }
+
+  private static readonly DefaultReverseMarkdownConfig ReverseMarkdownConfig = new()
+  {
   };
 
   /// <summary>

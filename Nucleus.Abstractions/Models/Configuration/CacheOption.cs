@@ -14,7 +14,7 @@ namespace Nucleus.Abstractions.Models.Configuration
 	/// </remarks>
 	/// <example>
 	/// "CacheOptions": {
-	///   "PageCache": { "Capacity": 500, "ExpiryTimeMinutes": 5 }
+	///   "PageCache": { "Capacity": 500, "ExpiryTime": "00:15:00" }
 	///  }
 	///</example>
 	public class CacheOption

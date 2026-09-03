@@ -96,7 +96,7 @@ Nucleus:TextFileLoggerOptions:Path setting.
 
     "TextFileLoggerOptions": {
       "Path": "smb://my-san/nucleus/logs",
-      "LogFileRetention": "14.00:00:00"
+      "LogFileExpiry": "14.00:00:00"
     }
 
 > If you specify a Windows-style UNC path like `\\my-san\nucleus\logs`, remember to double up the `\` characters - like `\\\\my-san\\nucleus\\logs` - because `\` 

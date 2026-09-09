@@ -4,9 +4,8 @@
 Nucleus is a web application framework and content management system. Nucleus delivers a flexible and extensible foundation for 
 building and managing dynamic websites and applications. Designed with modularity and developer productivity in mind, Nucleus 
 integrates robust role-based access controls, extensible authentication options including OAuth and SAML, and configurable 
-security headers to help safeguard applications against common web threats. This white paper explores Nucleus’s security architecture,
-its built-in safeguards, and best practices for deploying and maintaining secure Nucleus instances in diverse operational
-environments—ensuring both functional agility and strong protection for mission-critical content.
+security headers to help safeguard applications against common web threats. This white paper describes Nucleus's security architecture,
+built-in safeguards, and best practices for deploying and maintaining secure Nucleus instances.
 
 ## Authentication
 Authentication is the process of verifying the identity of a user or system. Nucleus implements several security features to ensure 
@@ -30,21 +29,21 @@ Nucleus includes a login module that provides an interface for users to authenti
 part of the credentials was incorrect. This approach helps prevent information leakage that could aid attackers in guessing valid usernames or passwords.
 - When a user enters an invalid user name and/or password, the server pauses for 10 seconds before responding. This delay helps mitigate 
 brute-force attacks by slowing down the rate at which an attacker can attempt to guess credentials.
-- Nucleus core functions implement automatic account lockout (refer to the "Account Lockout" section of this document).
+- Nucleus core authentication functions implement automatic account lockout.
 
 ### Account Lockout
-Nucleus implements an automatic account lockout mechanism to protect against brute-force attacks. After a configurable number of failed login 
+Nucleus implements an automatic account lockout mechanism to protect against "brute-force" attacks. After a configurable number of failed login 
 attempts (default: 3), the user account is temporarily locked for a specified duration (default: 15 minutes). 
 
 Locked accounts are automatically unlocked after the lockout duration expires. Site administrators can also manually unlock accounts if 
-needed. The default lockout duration is 10 minutes.
+needed. The default lockout duration is 15 minutes.
 
 Password options can be configured. Refer to the 
 [Configuration Reference: Password options](https://www.nucleus-cms.com/configuration-reference/#nucleuspasswordoptions) for more information.
 
 ### User Approval
 When the site administrator enables "Require approval" in the site editor, new user registrations require manual approval before they can access 
-pages and modules which are restricted to specified roles. This feature helps prevent unauthorized access and ensures that only 
+pages and modules which are restricted to specific roles. This feature helps prevent unauthorized access and ensures that only 
 legitimate users can sign up.
 
 ### User Verification
@@ -52,8 +51,9 @@ When the site administrator enables "Require Email Verification" in the site edi
 a link sent to their email. This feature helps ensure that users provide valid email addresses and reduces the risk of fake or spam accounts.
 
 ### No Default Accounts
-The Nucleus installation process requires the creation of a system administrator and site administrator account. There are no 
-default accounts with preset usernames or passwords.
+The Nucleus installation process requires the creation of a system administrator and site administrator account. No 
+default accounts with preset usernames or passwords are created. This approach helps reduce the risk of unauthorized access by avoiding shared or 
+predictable administrative credentials.
 
 ### External identity provider support (OAuth and SAML Support)
 Site administrators can install and use optional Extensions to enable authentication via external identity providers using 

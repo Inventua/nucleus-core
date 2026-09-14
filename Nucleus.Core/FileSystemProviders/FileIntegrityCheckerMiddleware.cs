@@ -60,9 +60,18 @@ public class FileIntegrityCheckerMiddleware : Microsoft.AspNetCore.Http.IMiddlew
         Boolean isValid = false;
         if (fileType != null)
         {
+          if (fileType.Flags.HasFlag(AllowedFileType.AllowedFileTypeFlags.Disabled))
+          {
+            Logger.LogWarning("File upload [filename: {filename}] blocked: File type is disabled.", file.FileName);
+            context.Response.StatusCode = (int)System.Net.HttpStatusCode.Forbidden;
+            await context.Response.WriteAsync($"File upload blocked: Uploads of file type '{System.IO.Path.GetExtension(file.FileName)}' are disabled.");
+            return;
+          }
+
           if (fileType.Restricted && !context.User.IsSiteAdmin(this.Context.Site))
           {
             Logger.LogWarning("File upload [filename: {filename}] blocked: File type Permission Denied.", file.FileName);
+            await context.Response.WriteAsync($"File upload blocked: Permission Denied for file type '{System.IO.Path.GetExtension(file.FileName)}'.");
             context.Response.StatusCode = (int)System.Net.HttpStatusCode.Forbidden;
             return;
           }
@@ -75,7 +84,7 @@ public class FileIntegrityCheckerMiddleware : Microsoft.AspNetCore.Http.IMiddlew
             {
               Logger.LogError("ALERT: File content of file '{filename}' uploaded by {userid} : signature [{sample}] does not match any of the file signatures for file type {filetype}.", file.FileName, context.User.GetUserId(), BitConverter.ToString(Nucleus.Extensions.AllowedFileTypeExtensions.GetSample(stream)).Replace("-", ""), System.IO.Path.GetExtension(file.FileName));
               context.Response.StatusCode = (int)System.Net.HttpStatusCode.BadRequest;
-              await context.Response.WriteAsync($"Invalid file content.  The file that you have uploaded is not a valid {System.IO.Path.GetExtension(file.FileName)} file.");
+              await context.Response.WriteAsync($"Invalid file content. The file that you have uploaded is not a valid {System.IO.Path.GetExtension(file.FileName)} file.");
               return;
             }
           }
@@ -84,7 +93,7 @@ public class FileIntegrityCheckerMiddleware : Microsoft.AspNetCore.Http.IMiddlew
         {
           Logger.LogError("ALERT: Unsupported file type.  File '{filename}' uploaded by {userid} does not match any of the allowed file extensions.", file.FileName, context.User.GetUserId());
           context.Response.StatusCode = (int)System.Net.HttpStatusCode.BadRequest;
-          await context.Response.WriteAsync($"Invalid file content.  The file type of the file that you have uploaded is not allowed.");
+          await context.Response.WriteAsync($"Invalid file content. The file type of the file that you have uploaded is not allowed.");
           return;
         }
       }

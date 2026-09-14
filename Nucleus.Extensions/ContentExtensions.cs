@@ -1,7 +1,8 @@
 ﻿using Markdig;
 using Nucleus.Abstractions.Models;
-using ReverseMarkdown.Converters;
 using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace Nucleus.Extensions;
 
@@ -41,6 +42,8 @@ public static class ContentExtensions
   private readonly static Ganss.Xss.HtmlSanitizer StrictHtmlSanitizer = BuildStrictHtmlSanitizer();
   private readonly static Ganss.Xss.HtmlSanitizer VeryStrictHtmlSanitizer = BuildVeryStrictHtmlSanitizer();
 
+  private readonly static Ganss.Xss.HtmlSanitizer SvgSanitizer = BuildSvgSanitizer();
+
   private readonly static MarkdownPipeline MarkdownPipeline = new Markdig.MarkdownPipelineBuilder()
     .UseAdvancedExtensions()
     .UsePipeTables()
@@ -52,10 +55,17 @@ public static class ContentExtensions
     .UseGenericAttributes()
     .Build();
 
-  private static readonly ReverseMarkdown.Config ReverseMarkdownConfig = new()
+  private class DefaultReverseMarkdownConfig : ReverseMarkdown.Config
   {
-    CleanupUnnecessarySpaces = true,
-    SuppressDivNewlines = true
+    public DefaultReverseMarkdownConfig()
+    {
+      this.Formatting.SuppressDivNewlines = true;
+      this.Formatting.CleanupSpaces = true;
+    }
+  }
+
+  private static readonly DefaultReverseMarkdownConfig ReverseMarkdownConfig = new()
+  {
   };
 
   /// <summary>
@@ -376,6 +386,46 @@ public static class ContentExtensions
 
 
   /// <summary>
+  /// Build a HtmlSanitizer which removes unsafe markup from SVG content.
+  /// </summary>
+  /// <returns></returns>
+  private static Ganss.Xss.HtmlSanitizer BuildSvgSanitizer()
+  {
+    Ganss.Xss.HtmlSanitizer sanitizer = new();
+
+    List<string> svgTags = new()
+    {
+      "svg", "path", "g", "circle", "rect", "line", "polyline",
+      "polygon", "ellipse", "text", "tspan", "defs", "use", "clipPath",
+      "filter", "linearGradient", "radialGradient", "stop", "mask"
+    };
+
+    sanitizer.AllowedTags.Clear();
+    foreach (string tag in svgTags)
+    {
+      sanitizer.AllowedTags.Add(tag);
+    }
+
+    List<string> svgAttributes = new()
+    {
+      "xmlns", "xmlns:xlink",
+      "width", "height", "viewBox", "fill", "stroke", "stroke-width",
+      "d", "cx", "cy", "r", "x", "y", "x1", "y1", "x2", "y2", "opacity",
+      "transform", "points", "clip-path", "id", "class", "gradientUnits", "filterUnits",
+      "title", "desc", "role", "aria-label"
+    };
+
+    sanitizer.AllowedAttributes.Clear();
+
+    foreach (string attr in svgAttributes)
+    {
+      sanitizer.AllowedAttributes.Add(attr);
+    }
+
+    return sanitizer;
+  }
+
+  /// <summary>
   /// Sanitize the specified Html string.
   /// </summary>
   /// <param name="content"></param>
@@ -421,6 +471,29 @@ public static class ContentExtensions
     }
 
     return sanitizer.Sanitize(content);
+  }
+
+  /// <summary>
+  /// Sanitize the specified Html string.
+  /// </summary>
+  /// <param name="content"></param>
+  /// <returns></returns>
+  public static System.IO.Stream SanitizeSvg(this System.IO.Stream content)
+  {
+    if (content.CanSeek)
+    {
+      content.Position = 0;
+    }
+
+    using StreamReader reader = new(content);
+    
+    string svgContent = reader.ReadToEnd();
+    string svgSanitized = SvgSanitizer.Sanitize(svgContent);
+    
+    MemoryStream output = new(System.Text.Encoding.UTF8.GetBytes(svgSanitized));
+    output.Position = 0;
+
+    return output;
   }
 }
 

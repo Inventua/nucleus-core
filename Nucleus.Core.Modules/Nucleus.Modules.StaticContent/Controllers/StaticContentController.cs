@@ -52,49 +52,53 @@ namespace Nucleus.Modules.StaticContent.Controllers
 					}
 					else
 					{
-						if (viewModel.DefaultFile.IsMarkdown() || viewModel.DefaultFile.IsText() || viewModel.DefaultFile.IsContent())
-						{
-							key = this.Context.Site.Id + ":" + viewModel.DefaultFile.Id;
-							renderedContent = await this.CacheManager.StaticContentCache().GetAsync(key, async key =>
-							{
-								using (System.IO.Stream content = await this.FileSystemManager.GetFileContents(this.Context.Site, viewModel.DefaultFile))
-								{
-									if (viewModel.DefaultFile.IsMarkdown())
-									{
-										return new RenderedContent(ContentExtensions.ToHtml(GetStreamAsString(content), "text/markdown"));
-									}
-									else if (viewModel.DefaultFile.IsText())
-									{
-										return new RenderedContent(ContentExtensions.ToHtml(GetStreamAsString(content), "text/plain"));
-									}
-									else if (viewModel.DefaultFile.IsContent())
-									{
-										return new RenderedContent(GetStreamAsString(content));
-									}
-								}
-								return new RenderedContent("");
-							});
-						}
-						else
-						{
-							// Redirect to the file.
-							if (viewModel.DefaultFile.Capabilities.CanDirectLink)
-							{
-								System.Uri uri = await this.FileSystemManager.GetFileDirectUrl(this.Context.Site, viewModel.DefaultFile);
-								if (uri != null)
-								{
-									return new RedirectResult(uri.AbsoluteUri, true);
-								}
-								else
-								{
-									return NotFound();
-								}
-							}
-							else
-							{
-								return new RedirectResult("~/" + Url.FileLink(viewModel.DefaultFile), true);
-							}
-						}
+            if (viewModel.DefaultFile.IsMarkdown() || viewModel.DefaultFile.IsText() || viewModel.DefaultFile.IsContent())
+            {
+              key = this.Context.Site.Id + ":" + viewModel.DefaultFile.Id;
+              renderedContent = await this.CacheManager.StaticContentCache().GetAsync(key, async key =>
+              {
+                using (System.IO.Stream content = await this.FileSystemManager.GetFileContents(this.Context.Site, viewModel.DefaultFile))
+                {
+                  if (viewModel.DefaultFile.IsMarkdown())
+                  {
+                    return new RenderedContent(ContentExtensions.ToHtml(GetStreamAsString(content), "text/markdown"));
+                  }
+                  else if (viewModel.DefaultFile.IsText())
+                  {
+                    return new RenderedContent(ContentExtensions.ToHtml(GetStreamAsString(content), "text/plain"));
+                  }
+                  else if (viewModel.DefaultFile.IsContent())
+                  {
+                    return new RenderedContent(GetStreamAsString(content));
+                  }
+                }
+                return new RenderedContent("");
+              });
+            }
+            else if (User.IsEditing(this.HttpContext))
+            {
+              viewModel.ShowMessage = true;
+            }
+            else
+            {
+              // Redirect to the file.
+              if (viewModel.DefaultFile.Capabilities.CanDirectLink)
+              {
+                System.Uri uri = await this.FileSystemManager.GetFileDirectUrl(this.Context.Site, viewModel.DefaultFile);
+                if (uri != null)
+                {
+                  return new RedirectResult(uri.AbsoluteUri, true);
+                }
+                else
+                {
+                  return NotFound();
+                }
+              }
+              else
+              {
+                return new RedirectResult("~/" + Url.FileLink(viewModel.DefaultFile), true);
+              }
+            }
 
 					}
 				}
@@ -118,7 +122,6 @@ namespace Nucleus.Modules.StaticContent.Controllers
 			{
 				return NotFound();
 			}
-
 		}
 
 		private async Task ReplaceAttribute(ViewModels.Viewer viewModel, HtmlAgilityPack.HtmlDocument document, string nodeType, string attributeName)

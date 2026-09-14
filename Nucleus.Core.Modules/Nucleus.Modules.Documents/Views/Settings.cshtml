@@ -2,7 +2,6 @@
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
-@using Nucleus.Abstractions.Models
 @Html.AddStyle("~!/../settings.css")
 
 <h1 class="nucleus-modal-caption">Documents Settings</h1>
@@ -79,11 +78,16 @@
 						</div>
 					</SettingsControl>
 
-          <SettingsControl caption="Default Sort Order" helptext="Default sort order">
-            @Html.DropDownListFor(model => model.DefaultSortOrder, Model.SortOrders, "(not selected)")
-          </SettingsControl>
-
-					<div class="ShowColumns">
+          <div class="nucleus-flex-fields">
+            <SettingsControl caption="Default Sort Order" helptext="Default sort order">
+              @Html.DropDownListFor(model => model.DefaultSortOrder, Model.SortOrders, "(not selected)")
+            </SettingsControl>
+            <SettingsControl caption="Sort Descending?" helptext="Specifies whether the default sort is descending.">
+              @Html.CheckBoxFor(model => model.DefaultSortDescending, new { @class = "ToggleSwitch" })
+            </SettingsControl>
+          </div>
+          
+          <div class="ShowColumns">
 						<SettingsControl caption="Allow Sorting?" helptext="Specifies whether to allow the user to sort the list." class="inner-inline">
 							@Html.CheckBoxFor(model => model.AllowSorting, new { @class = "ToggleSwitch" })
 						</SettingsControl>

@@ -82,9 +82,7 @@ public class FileDataSource : IDataSource
     if (this.Settings.SelectedFile != null && this.Settings.SelectedFile.Id != Guid.Empty)
     {
       using System.IO.Stream input = await this.FileSystemManager.GetFileContents(this.Context.Site, this.Settings.SelectedFile);
-
-      //return await this.ParserFactory.GetParser(this.Settings.SelectedFile.GetMIMEType(false))?.Parse(this.Settings.Path, input) ?? new();
-
+            
       // Replaced line above with the following to avoid a null reference exception when the parser is not found.
       Parsers.IParser parser = this.ParserFactory.GetParser(this.Settings.SelectedFile.GetMIMEType(false));
       if (parser != null)

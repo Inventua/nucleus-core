@@ -36,4 +36,9 @@
     <option value="$[*]">Select all elements.</option>
     <option value="$.results[0]">Select the first element of the 'results' array.</option>
   }
+  else if (Model.SelectedFile?.GetMIMEType(false) == "application/xml" || Model.SelectedFile?.GetMIMEType(false) == "text/xml")
+  {
+    <option value="/">Select from the root node.</option>
+    <option value=".">Select current node.</option>
+  }
 </datalist>

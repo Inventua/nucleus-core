@@ -32,10 +32,15 @@ public class JsonParser : IParser
     { 
       Newtonsoft.Json.Linq.JToken document = JToken.Parse(content);
 
+      // select the data source based on the path
       IEnumerable<Newtonsoft.Json.Linq.JToken> dataSource =
-        string.IsNullOrEmpty(path) ?
-          document :
-          document.SelectTokens(path);
+        string.IsNullOrEmpty(path) ? document :
+        (path == "$.*" && document is JArray) ? document.SelectTokens("$[*]") : document.SelectTokens(path);
+
+      //IEnumerable<Newtonsoft.Json.Linq.JToken> dataSource =
+      //  string.IsNullOrEmpty(path) ?
+      //  document :
+      //  document.SelectTokens(path);
 
       if (dataSource != null)
       {

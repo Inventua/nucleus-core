@@ -76,6 +76,7 @@ public class DataViewerSettingsController : Controller
   [HttpPost]
   public async Task<ActionResult> SelectDataSourceType(ViewModels.Settings viewModel)
   {
+    ModelState.Clear();
     return View("Settings", await BuildSettingsViewModel(viewModel));
   }
 

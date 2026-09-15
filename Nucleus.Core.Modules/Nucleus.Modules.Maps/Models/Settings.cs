@@ -1,6 +1,7 @@
 ﻿using Nucleus.Abstractions.Models;
 using Nucleus.Extensions;
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -34,7 +35,10 @@ public class Settings
   // Azure zoom/tile grid info https://learn.microsoft.com/en-au/azure/azure-maps/zoom-levels-and-tile-grid
   // Google Maps https://developers.google.com/maps/documentation/maps-static/start#Zoomlevels
   public int Zoom { get; set; } = 14;
-  public double Longitude { get; set; } 
+
+  [Range(minimum: -180, maximum: 180, ErrorMessage = "Longitude values range between -180° to 180°.")]
+  public double Longitude { get; set; }
+  [Range(minimum: -90, maximum: 90, ErrorMessage = "Latitude values range between -90° to 90°.")]
   public double Latitude { get; set; }
   public int Height { get; set; } = 500;
   public int Width { get; set; } = 500;

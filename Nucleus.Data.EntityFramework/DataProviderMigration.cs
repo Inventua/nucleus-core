@@ -1,18 +1,19 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Math;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Nucleus.Abstractions.Models.ClientResources;
+using Nucleus.Data.Common;
+using Nucleus.Extensions.Logging;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Nucleus.Data.Common;
-using Microsoft.Extensions.Logging;
-using Nucleus.Extensions.Logging;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.EntityFrameworkCore.Migrations;
-using Microsoft.EntityFrameworkCore.Migrations.Operations;
-using DocumentFormat.OpenXml.Math;
 using static Nucleus.Data.Common.DataProviderSchemas;
 
 namespace Nucleus.Data.EntityFramework
@@ -204,8 +205,9 @@ namespace Nucleus.Data.EntityFramework
         });
       }
       else if (script.FullName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
-      {
-        DataDefinition definition = Newtonsoft.Json.JsonConvert.DeserializeObject<DataDefinition>(script.Content, new Newtonsoft.Json.JsonConverter[] { new MigrationOperationConverter(this.DbContext.Database.ProviderName), new SystemTypeConverter() });
+      {        
+        DataDefinition definition = ParseJsonScript(script);
+        
         if ((this.DbContext as Nucleus.Data.EntityFramework.DbContext).DbContextConfigurator.GetType().Assembly.GetName().Name == "Nucleus.Data.MySql")
         {
           // MySql automatically commits transactions when it executes most data definition language commands, so we can't use 
@@ -257,6 +259,22 @@ namespace Nucleus.Data.EntityFramework
       UpdateSchemaVersion(schemaName, script.Version);
 
       return true;
+    }
+
+   private DataDefinition ParseJsonScript(DatabaseSchemaScript script)
+    {
+      try
+      {
+        return Newtonsoft.Json.JsonConvert.DeserializeObject<DataDefinition>
+        (
+          script.Content, 
+          [new MigrationOperationConverter(this.DbContext.Database.ProviderName), new SystemTypeConverter()]
+        );
+      }
+      catch (Exception ex)
+      {
+        throw new InvalidOperationException($"Failed to deserialize schema script {script.FullName}.", ex);
+      }
     }
 
     private void ExecuteTransaction(Boolean useTransaction, Action action)

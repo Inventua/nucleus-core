@@ -215,9 +215,11 @@ if ($publisharg.HasFlag([Components]::devtools))
   # build developer Tools
   Write-Host "`nBuilding Developer Tools..."
   $developerToolsSolution = $developerToolsDirectory + "\Nucleus.DeveloperTools.sln"
-  $devToolsCmd = "msbuild -nologo /t:Build /p:Configuration=Release -restore -verbosity:quiet ""$developerToolsSolution"""
+	$devToolsCmd = "msbuild -nologo /nr:false /t:Build /p:Configuration=Release -restore -verbosity:quiet ""$developerToolsSolution"""
+  $clearMsBuildCmd = "dotnet build-server shutdown"
   Write-Host "  $devToolsCmd" -ForegroundColor DarkGray
-  Invoke-Expression ". $devToolsCmd"  
+  Invoke-Expression ". $clearMsBuildCmd" *>$null
+	Invoke-Expression ". $devToolsCmd"  
   Write-Host "`nCompleted Publishing Developer tools."
 }
 

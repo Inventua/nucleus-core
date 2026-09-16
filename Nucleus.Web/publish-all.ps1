@@ -10,6 +10,9 @@
   .EXAMPLE
     .\publish-all.ps1 -publish devtools 
     Publish just the developer tools.
+	.EXAMPLE
+    .\publish-all.ps1 -publish "profiles,devtools" 
+    Publish the application and the developer tools but not the docker image.
   .DESCRIPTION
     Builds the Nucleus release packages, Docker images, and Developer Tools.
   .PARAMETER publish
@@ -179,7 +182,7 @@ if ($publisharg.HasFlag([Components]::profiles))
 
     # create install/upgrade set.  -warnAsMessage:NETSDK1198 suppresses NETSDK1198 warning for the Nucleus.WebAssembly project, which is caused by command-line parameters being 
     # incorrectly propagated by msbuild to "inner" builds
-    $cmd = "dotnet publish -nologo -c Release -verbosity:quiet -warnAsMessage:NETSDK1198 -property:PublishProfile=$profile ""-property:SolutionDir=$solutionDirectory"" Nucleus.Web.csproj"
+    $cmd = "dotnet publish -f net9.0 -nologo -c Release -verbosity:quiet -warnAsMessage:NETSDK1198 -property:PublishProfile=$profile ""-property:SolutionDir=$solutionDirectory"" Nucleus.Web.csproj"
     Write-Host "  $cmd" -ForegroundColor DarkGray
     Invoke-Expression ". $cmd"
     Write-Host "  Published $profile"

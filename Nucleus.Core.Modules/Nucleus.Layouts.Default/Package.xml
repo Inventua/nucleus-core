@@ -53,6 +53,10 @@
         <friendlyName>Centered</friendlyName>
         <relativePath>Containers\centered.cshtml</relativePath>
       </containerDefinition>
+			<containerDefinition id="94F4B26A-AAAB-47DB-8341-CD9DEA5536E9">
+				<friendlyName>Widget</friendlyName>
+				<relativePath>Containers\widget.cshtml</relativePath>
+			</containerDefinition>
       <file name="license.txt" />
       <folder name="Layouts">
         <file name="_banner.cshtml" />
@@ -84,16 +88,20 @@
       </folder>
       <folder name="Containers">
         <file name="centered.cshtml" />
-        <file name="no-container.cshtml" />
-        <file name="no-title.cshtml" />
+        <file name="centered.css" />
         <file name="centered.md" />
         <file name="centered.png" />
+        <file name="no-container.cshtml" />
         <file name="no-container.md" />
         <file name="no-container.png" />
+        <file name="no-title.cshtml" />
         <file name="no-title.md" />
         <file name="no-title.png" />
         <file name="no-title.css" />
-        <file name="centered.css" />
+				<file name="widget.cshtml" />
+				<file name="widget.md" />
+				<file name="widget.png" />
+				<file name="widget.css" />
       </folder>
       <cleanup>
         <!-- In v1.4 we renamed these from "default..." to to "fixed..." -->

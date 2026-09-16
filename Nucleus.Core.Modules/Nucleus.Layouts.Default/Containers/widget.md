@@ -1,0 +1,1 @@
+﻿This container displays your module title and content, with a width of 30vw.  Container styles are supported.

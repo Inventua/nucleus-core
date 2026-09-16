@@ -1,0 +1,7 @@
+﻿@model Nucleus.Abstractions.Layout.ContainerContext
+@Html.AddStyle("~/Shared/Containers/default.css")
+@Html.AddStyle("~!/widget.css")
+<div class="container-default container-widget" container-styles="true" suppress-empty="true">
+  @Html.ModuleTitle()
+	@Model.Content
+</div>

@@ -144,7 +144,7 @@ public class XmlParser : IParser
   /// <returns></returns>
   private static System.Xml.Linq.XElement GetXElement(System.Xml.Linq.XDocument document, string path)
   {
-    System.Xml.Linq.XElement? xElement = ((IEnumerable)document.XPathEvaluate(path))
+    System.Xml.Linq.XElement xElement = ((IEnumerable)document.XPathEvaluate(path))
                      .OfType<System.Xml.Linq.XElement>()
                      .FirstOrDefault();
 

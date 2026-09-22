@@ -124,20 +124,23 @@ namespace Nucleus.OAuth.Client
 						// fill in all of the user properties that we can find a value for
 						foreach (var prop in this.CurrentContext.Site.UserProfileProperties)
 						{
-							string userPropertyValue = user.FindFirstValue(prop.TypeUri);
-							if (userPropertyValue != null)
-							{
-								Logger?.LogTrace("Adding profile value {name}:'{value}'.", prop.TypeUri, userPropertyValue);
-								UserProfileValue existing = loginUser.Profile.Where(value => value.UserProfileProperty.TypeUri == prop.TypeUri).FirstOrDefault();
-								if (existing == null)
-								{
-									loginUser.Profile.Add(new UserProfileValue() { UserProfileProperty = prop, Value = userPropertyValue });
-								}
-								else
-								{
-									existing.Value = userPropertyValue;
-								}
-							}
+              if (!String.IsNullOrEmpty(prop.TypeUri))
+              {
+                string userPropertyValue = user.FindFirstValue(prop.TypeUri);
+                if (userPropertyValue != null)
+                {
+                  Logger?.LogTrace("Adding profile value {name}:'{value}'.", prop.TypeUri, userPropertyValue);
+                  UserProfileValue existing = loginUser.Profile.Where(value => value.UserProfileProperty.TypeUri == prop.TypeUri).FirstOrDefault();
+                  if (existing == null)
+                  {
+                    loginUser.Profile.Add(new UserProfileValue() { UserProfileProperty = prop, Value = userPropertyValue });
+                  }
+                  else
+                  {
+                    existing.Value = userPropertyValue;
+                  }
+                }
+              }
 						}
 
 						this.UserManager.SetNewUserFlags(this.CurrentContext.Site, loginUser);

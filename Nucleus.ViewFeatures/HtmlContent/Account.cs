@@ -31,6 +31,8 @@ internal static class Account
     Context nucleusContext = context.HttpContext.RequestServices.GetService<Context>();
     SitePages sitePages = nucleusContext.Site.GetSitePages();
     IPageManager pageManager = context.HttpContext.RequestServices.GetService<IPageManager>();
+    Boolean hasWarning = false;
+
 
     outputBuilder.AddCssClass("nucleus-account-control");
     outputBuilder.AddCssClass("navbar");
@@ -42,12 +44,14 @@ internal static class Account
       accountMenuButtonBuilder.AddCssClass("btn dropdown-toggle");
       accountMenuButtonBuilder.AddCssClass(String.IsNullOrEmpty(buttonClass) ? "btn-secondary" : buttonClass);
 
-      if (!context.HttpContext.User.IsApproved() || !context.HttpContext.User.IsVerified() || context.HttpContext.User.IsPasswordExpired() || context.HttpContext.User.IsMfaConfigurationRequired())
+      if (!context.HttpContext.User.IsApproved() || !context.HttpContext.User.IsVerified() || context.HttpContext.User.IsPasswordExpired() || (context.HttpContext.User.IsMfaConfigurationRequired() && context.HttpContext.User.IsApproved()))
       {
         TagBuilder warningBuilder = new("span");
         warningBuilder.AddCssClass("nucleus-material-icon pe-2");
         warningBuilder.InnerHtml.AppendHtml("&#xf052;");
         accountMenuButtonBuilder.InnerHtml.AppendHtml(warningBuilder);
+
+        hasWarning = true;
       }
 
       // use .Append rather than .AppendHtml to ensure that the module title is encoded and prevent XSS attacks.
@@ -57,60 +61,79 @@ internal static class Account
       accountMenuButtonBuilder.Attributes.Add("area-expanded", "false");
       outputBuilder.InnerHtml.AppendHtml(accountMenuButtonBuilder);
 
+      
       TagBuilder accountMenuBuilder = new("ul");
       accountMenuBuilder.AddCssClass("dropdown-menu");
       accountMenuBuilder.Attributes.Add("data-boundary", "viewport");
 
-      if (!context.HttpContext.User.IsApproved())
+      if (hasWarning)
       {
-        TagBuilder notApprovedItemBuilder = new("li");
-        TagBuilder notApprovedSpanBuilder = new("span");
+        TagBuilder warningsWrapper = new("li");
+        warningsWrapper.AddCssClass("alert alert-warning dropdown-item-text");
+        warningsWrapper.Attributes.Add("role", "alert");
 
-        notApprovedSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
-        notApprovedSpanBuilder.InnerHtml.Append("Your account has not been approved");
-        notApprovedSpanBuilder.Attributes.Add("title", "Your account has not been approved.  You can log in, but you can't access any secured functions.");
+        TagBuilder warningsList = new("ul");
 
-        notApprovedItemBuilder.InnerHtml.AppendHtml(notApprovedSpanBuilder);
-        accountMenuBuilder.InnerHtml.AppendHtml(notApprovedItemBuilder);
-      }
+        TagBuilder warningsHeader = new("h5");
+        warningsHeader.AddCssClass("alert-heading"); 
+        warningsHeader.InnerHtml.Append("Warning");
 
-      if (!context.HttpContext.User.IsVerified())
-      {
-        TagBuilder notVerifiedItemBuilder = new("li");
-        TagBuilder notVerifiedSpanBuilder = new("span");
+        warningsWrapper.InnerHtml.AppendHtml(warningsHeader);
+        warningsWrapper.InnerHtml.AppendHtml(warningsList);
 
-        notVerifiedSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
-        notVerifiedSpanBuilder.InnerHtml.Append("Your account has not been verified");
-        notVerifiedSpanBuilder.Attributes.Add("title", "Your account has not been verified.  You can log in, but you can't access any secured functions.  Check your email for a welcome message with instructions on how to verify your account.");
+        accountMenuBuilder.InnerHtml.AppendHtml(warningsWrapper);
 
-        notVerifiedItemBuilder.InnerHtml.AppendHtml(notVerifiedSpanBuilder);
-        accountMenuBuilder.InnerHtml.AppendHtml(notVerifiedItemBuilder);
-      }
+        if (!context.HttpContext.User.IsApproved())
+        {
+          TagBuilder notApprovedItemBuilder = new("li");
+          TagBuilder notApprovedSpanBuilder = new("span");
 
-      if (context.HttpContext.User.IsMfaConfigurationRequired())
-      {
-        TagBuilder mfaRequiredItemBuilder = new("li");
-        TagBuilder mfaRequiredSpanBuilder = new("span");
+          notApprovedSpanBuilder.AddCssClass("d-inline-block text-center px-3 small");
+          notApprovedSpanBuilder.InnerHtml.Append("Your account has not been approved");
+          notApprovedSpanBuilder.Attributes.Add("title", "Your account has not been approved.  You can log in, but you can't access any secured functions.");
 
-        mfaRequiredSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
-        mfaRequiredSpanBuilder.InnerHtml.Append("You must configure multi-factor authentication.");
-        mfaRequiredSpanBuilder.Attributes.Add("title", "You must configure multi-factor authentication. You can log in, but you can't access any secured functions. Select 'User Profile' to configure multi-factor authentication.");
+          notApprovedItemBuilder.InnerHtml.AppendHtml(notApprovedSpanBuilder);
+          warningsList.InnerHtml.AppendHtml(notApprovedItemBuilder);
+        }
 
-        mfaRequiredItemBuilder.InnerHtml.AppendHtml(mfaRequiredSpanBuilder);
-        accountMenuBuilder.InnerHtml.AppendHtml(mfaRequiredItemBuilder);
-      }
+        if (!context.HttpContext.User.IsVerified())
+        {
+          TagBuilder notVerifiedItemBuilder = new("li");
+          TagBuilder notVerifiedSpanBuilder = new("span");
 
-      if (context.HttpContext.User.IsPasswordExpired())
-      {
-        TagBuilder passwordExpiredItemBuilder = new("li");
-        TagBuilder passwordExpiredSpanBuilder = new("span");
+          notVerifiedSpanBuilder.AddCssClass("d-inline-block text-center  px-3 small");
+          notVerifiedSpanBuilder.InnerHtml.Append("Your account has not been verified");
+          notVerifiedSpanBuilder.Attributes.Add("title", "Your account has not been verified.  You can log in, but you can't access any secured functions.  Check your email for a welcome message with instructions on how to verify your account.");
 
-        passwordExpiredSpanBuilder.AddCssClass("d-inline-block text-center alert alert-warning px-3 small");
-        passwordExpiredSpanBuilder.InnerHtml.Append("Your password has expired");
-        passwordExpiredSpanBuilder.Attributes.Add("title", "Your password has expired.  You can log in, but you can't access any secured functions until you reset your password.");
+          notVerifiedItemBuilder.InnerHtml.AppendHtml(notVerifiedSpanBuilder);
+          warningsList.InnerHtml.AppendHtml(notVerifiedItemBuilder);
+        }
 
-        passwordExpiredItemBuilder.InnerHtml.AppendHtml(passwordExpiredSpanBuilder);
-        accountMenuBuilder.InnerHtml.AppendHtml(passwordExpiredItemBuilder);
+        if (context.HttpContext.User.IsMfaConfigurationRequired() && context.HttpContext.User.IsApproved())
+        {
+          TagBuilder mfaRequiredItemBuilder = new("li");
+          TagBuilder mfaRequiredSpanBuilder = new("span");
+
+          mfaRequiredSpanBuilder.AddCssClass("d-block text-center px-3 small");
+          mfaRequiredSpanBuilder.InnerHtml.Append("You must configure multi-factor authentication.");
+          mfaRequiredSpanBuilder.Attributes.Add("title", "You must configure multi-factor authentication. You can log in, but you can't access any secured functions. Select 'User Profile' to configure multi-factor authentication.");
+
+          mfaRequiredItemBuilder.InnerHtml.AppendHtml(mfaRequiredSpanBuilder);
+          warningsList.InnerHtml.AppendHtml(mfaRequiredItemBuilder);
+        }
+
+        if (context.HttpContext.User.IsPasswordExpired())
+        {
+          TagBuilder passwordExpiredItemBuilder = new("li");
+          TagBuilder passwordExpiredSpanBuilder = new("span");
+
+          passwordExpiredSpanBuilder.AddCssClass("d-inline-block text-center px-3 small");
+          passwordExpiredSpanBuilder.InnerHtml.Append("Your password has expired");
+          passwordExpiredSpanBuilder.Attributes.Add("title", "Your password has expired.  You can log in, but you can't access any secured functions until you reset your password.");
+
+          passwordExpiredItemBuilder.InnerHtml.AppendHtml(passwordExpiredSpanBuilder);
+          warningsList.InnerHtml.AppendHtml(passwordExpiredItemBuilder);
+        }
       }
 
       if (!context.HttpContext.User.IsSystemAdministrator() && context.HttpContext.User.IsApproved() && context.HttpContext.User.IsVerified())
@@ -163,6 +186,7 @@ internal static class Account
         logoutItemBuilder.InnerHtml.AppendHtml(logoutLinkBuilder);
         accountMenuBuilder.InnerHtml.AppendHtml(logoutItemBuilder);
       }
+
       outputBuilder.InnerHtml.AppendHtml(accountMenuBuilder);
     }
     else

@@ -55,7 +55,7 @@
     <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
     <PackageReference Include="Inventua.Nucleus.Data.EntityFramework" Version="4.0.0.0-rc-1" />
     <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />
-    <PackageReference Include="ITfoxtec.Identity.Saml2.MvcCore" Version="4.18.0" />
+    <PackageReference Include="ITfoxtec.Identity.Saml2.MvcCore" Version="4.21.0" />
   </ItemGroup>
 
   <PropertyGroup Label="Nucleus">

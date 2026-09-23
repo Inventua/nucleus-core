@@ -204,7 +204,7 @@ public class Startup
       });
 
       // Enable compression
-      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED))
+      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED, true))
       {
         services.Logger().LogInformation("Adding Response Compression");
         services.AddResponseCompression(options =>
@@ -216,19 +216,19 @@ public class Startup
       };
 
       // Configure Forwarded Headers middleware, if enabled 
-      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeaders = new();
-      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeaders, options => options.BindNonPublicProperties = true);
+      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeadersOptions = new();
+      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeadersOptions, options => options.BindNonPublicProperties = true);
 
-      if (forwardedHeaders?.Enabled == true)
+      if (forwardedHeadersOptions?.Enabled == true)
       {
         services.Logger().LogInformation("Adding Forwarded Headers");
         services.Configure<ForwardedHeadersOptions>(options =>
         {
           options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.All;
 
-          if (forwardedHeaders.KnownProxies != null)
+          if (forwardedHeadersOptions.KnownProxies != null)
           {
-            foreach (string knownProxy in forwardedHeaders.KnownProxies)
+            foreach (string knownProxy in forwardedHeadersOptions.KnownProxies)
             {
               if (IPAddress.TryParse(knownProxy, out IPAddress proxyAddress))
               {
@@ -241,9 +241,9 @@ public class Startup
             }
           }
 
-          if (forwardedHeaders.KnownNetworks != null)
+          if (forwardedHeadersOptions.KnownNetworks != null)
           {
-            foreach (Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.KnownNetwork knownNetwork in forwardedHeaders.KnownNetworks)
+            foreach (Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.KnownNetwork knownNetwork in forwardedHeadersOptions.KnownNetworks)
             {
               if (IPAddress.TryParse(knownNetwork.Prefix, out IPAddress knownNetworkAddress))
               {
@@ -256,9 +256,21 @@ public class Startup
             }
           }
 
-          if (forwardedHeaders.KnownProxies.Count == 0 && forwardedHeaders.KnownNetworks.Count == 0)
+          if (forwardedHeadersOptions.KnownProxies.Count == 0 && forwardedHeadersOptions.KnownNetworks.Count == 0)
           {
-            services.Logger().LogWarning("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. Forwarded headers which are received from servers that are not in the KnownNetworks or KnownProxies list are 'unknown', and the forwarded headers are ignored.");
+            Boolean isRunningInAzureAppService = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HOME")) && !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME"));
+            if (isRunningInAzureAppService)
+            {
+              // in Azure, we have to assume that forwarded headers are coming from the Azure load balancer & trust all proxies and networks by default. The 
+              // NET core default is to have a KnownNetworks entry for 127.0.0.1 and a KnownProxies entry for ::1, which we must remove to "trust all"
+              options.KnownProxies.Clear();
+              options.KnownNetworks.Clear();
+              services.Logger().LogInformation("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. When hosted in Azure App Service, forwarded headers from all networks and proxies are trusted.");
+            }
+            else
+            {
+              services.Logger().LogWarning("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. Forwarded headers which are received from servers that are not in the KnownNetworks or KnownProxies list are 'unknown', and the forwarded headers are ignored.");
+            }            
           }
 
         });
@@ -396,12 +408,12 @@ public class Startup
 
       app.UseExceptionHandler($"/{RoutingConstants.ERROR_ROUTE_PATH}");
 
-      if (this.Configuration.GetValue<Boolean>($"{Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section}:{nameof(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Enabled)}"))
+      if (this.Configuration.GetValue<Boolean>($"{Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section}:{nameof(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Enabled)}", true))
       {
         app.UseForwardedHeaders();
       }
 
-      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED))
+      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED, true))
       {
         app.Logger().LogInformation($"Using Response Compression.");
         app.UseResponseCompression();

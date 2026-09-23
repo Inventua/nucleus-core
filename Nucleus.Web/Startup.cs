@@ -137,7 +137,7 @@ public class Startup
 
       string platform = "Other";
       if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-      { 
+      {
         platform = "Windows";
       }
       else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
@@ -213,7 +213,8 @@ public class Startup
           options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
           options.EnableForHttps = true;
         });
-      };
+      }
+      ;
 
       // Configure Forwarded Headers middleware, if enabled 
       Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeadersOptions = new();
@@ -256,23 +257,32 @@ public class Startup
             }
           }
 
-          if (forwardedHeadersOptions.KnownProxies.Count == 0 && forwardedHeadersOptions.KnownNetworks.Count == 0)
+          Boolean isRunningInAzureAppService = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HOME")) && !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME"));
+          if (isRunningInAzureAppService)
           {
-            Boolean isRunningInAzureAppService = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HOME")) && !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME"));
-            if (isRunningInAzureAppService)
+            // in testing, we've seen Azure App service do multiple redirects that end up with our ...azurewebsites.net domain, when the
+            // HTTP request was for our "real" custom domain. This causes problems with the base-uri setting in
+            // SecurityHeadersMiddleware/GenerateContentSecurityPolicy, because it uses the wrong host name, so we have to remove the
+            // limit on the number of redirects that are allowed, so we go all the way back to the originally-requested host name.
+            options.ForwardLimit = null;
+
+            if (forwardedHeadersOptions.KnownProxies.Count == 0 && forwardedHeadersOptions.KnownNetworks.Count == 0)
             {
-              // in Azure, we have to assume that forwarded headers are coming from the Azure load balancer & trust all proxies and networks by default. The 
-              // NET core default is to have a KnownNetworks entry for 127.0.0.1 and a KnownProxies entry for ::1, which we must remove to "trust all"
+              // in Azure App Service, we have to assume that forwarded headers are coming from the Azure load balancer & trust all
+              // proxies and networks by default, because we don't know the identity of their proxies and load balancers. The NET core
+              // default is to have a KnownNetworks entry for 127.0.0.1 and a KnownProxies entry for ::1, which we must remove
+              // to "trust all".
               options.KnownProxies.Clear();
               options.KnownNetworks.Clear();
-              services.Logger().LogInformation("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. When hosted in Azure App Service, forwarded headers from all networks and proxies are trusted.");
             }
-            else
+          }
+          else
+          {
+            if (forwardedHeadersOptions.KnownProxies.Count == 0 && forwardedHeadersOptions.KnownNetworks.Count == 0)
             {
               services.Logger().LogWarning("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. Forwarded headers which are received from servers that are not in the KnownNetworks or KnownProxies list are 'unknown', and the forwarded headers are ignored.");
-            }            
+            }
           }
-
         });
       }
 
@@ -296,7 +306,7 @@ public class Startup
         // this doesn't cause a failure in Linux, but IISOptions aren't relevant in Linux 
         services.Configure<IISOptions>(Configuration.GetSection("IISOptions"));
       }
-      
+
       // Set (override) all of the various "max size" settings from one config value (if it is present)
       string maxRequestSize = Configuration.GetSection("Nucleus:MaxRequestSize").Value;
       if (long.TryParse(maxRequestSize, out long maxRequestSizeValue))
@@ -304,7 +314,7 @@ public class Startup
         services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
         {
           options.MultipartBodyLengthLimit = maxRequestSizeValue;
-          
+
           // Make the value count limit a minimum of 2048 for the admin/files pages.  This value can be
           // further increased (but not decreased) by config (FormOptions:ValueCountLimit).
           if (options.ValueCountLimit < 2048)
@@ -451,7 +461,7 @@ public class Startup
 
       // this makes output caching available to controllers, it does not do anything automatically
       app.UseOutputCache();
-      
+
       app.UseEndpoints(routes =>
       {
         // All routes that don't match a controller/action or other defined endpoint go to the index controller and are

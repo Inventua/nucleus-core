@@ -58,7 +58,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Include(site => site.SiteGroup)
         .ThenInclude(siteGroup => siteGroup.PrimarySite)
       .AsSplitQuery()
-      .AsNoTracking()
       .FirstOrDefaultAsync();
 
     // We have to handle default site alias manually, because it is .Ignored in Nucleus.Data.EntityFramework.CoreDbContextBuilderExtensions.  The
@@ -74,8 +73,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         .AsNoTracking()
         .FirstOrDefaultAsync();
       }
-    }
 
+      // disable tracking
+      this.Context.Entry(result).State = EntityState.Detached;
+    }
     return result;
   }
 

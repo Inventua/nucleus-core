@@ -1,14 +1,15 @@
-﻿using System;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.FileSystem;
+using Nucleus.Abstractions.Models.Sitemap;
+using Nucleus.Abstractions.Search;
+using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Nucleus.Abstractions.Models;
-using Nucleus.Abstractions.Models.Sitemap;
-using Nucleus.Abstractions.Search;
 
 namespace Nucleus.Extensions.AdvancedSiteMap;
 
@@ -88,7 +89,7 @@ public class SearchIndexManager : ISearchIndexManager
       siteMap.Items.Add(item);
     }
 
-    if (metadata.Roles.Any() && !metadata.Roles.Contains(metadata.Site.AllUsersRole))
+    if ((metadata.Scope == Folder.URN) || (metadata.Roles.Any() && !metadata.Roles.Contains(metadata.Site.AllUsersRole)))
     {
       // item is not public, so it should not be included in the site map
       SiteMapEntry itemToRemove = siteMap.Items

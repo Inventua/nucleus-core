@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -29,6 +25,11 @@ using Nucleus.Core.Logging;
 using Nucleus.Core.Plugins;
 using Nucleus.Core.Services.Conversion;
 using Nucleus.Core.Services.Tokens;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Reflection;
 
 namespace Nucleus.Core;
 
@@ -79,7 +80,87 @@ public static class CoreServiceExtensions
     services.Configure<IISServerOptions>(options => { options.MaxRequestBodySize = maxRequestSizeValue; });
     return services;
   }
-  
+
+
+  /// <summary>
+  /// Configure Forwarded Headers middleware, if enabled 
+  /// </summary>
+  /// <param name="services"></param>
+  /// <param name="configuration"></param>
+  /// <returns></returns>
+  public static IServiceCollection AddForwardedHeaders(this IServiceCollection services, IConfiguration configuration)
+  {
+    Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeadersOptions = new();
+    configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeadersOptions, options => options.BindNonPublicProperties = true);
+
+    if (forwardedHeadersOptions?.Enabled == true)
+    {
+      services.Logger().LogInformation("Adding Forwarded Headers");
+      services.Configure<ForwardedHeadersOptions>(options =>
+      {
+        options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.All;
+
+        if (forwardedHeadersOptions.KnownProxies != null)
+        {
+          foreach (string knownProxy in forwardedHeadersOptions.KnownProxies)
+          {
+            if (IPAddress.TryParse(knownProxy, out IPAddress proxyAddress))
+            {
+              options.KnownProxies.Add(proxyAddress);
+            }
+            else
+            {
+              services.Logger().LogCritical("ForwardedHeaders:KnownProxies entry '{knownProxy}' is not a valid IP address, ignored.", knownProxy);
+            }
+          }
+        }
+
+        if (forwardedHeadersOptions.KnownNetworks != null)
+        {
+          foreach (Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.KnownNetwork knownNetwork in forwardedHeadersOptions.KnownNetworks)
+          {
+            if (IPAddress.TryParse(knownNetwork.Prefix, out IPAddress knownNetworkAddress))
+            {
+              options.KnownNetworks.Add(new(knownNetworkAddress, knownNetwork.PrefixLength));
+            }
+            else
+            {
+              services.Logger().LogCritical("ForwardedHeaders:KnownNetworks entry '{knownNetwork}' is not a valid IP address, ignored.", knownNetwork.Prefix);
+            }
+          }
+        }
+
+        Boolean isRunningInAzureAppService = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HOME")) && !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME"));
+        if (isRunningInAzureAppService)
+        {
+          // in testing, we've seen Azure App service do multiple redirects that end up with our ...azurewebsites.net domain, when the
+          // HTTP request was for our "real" custom domain. This causes problems with the base-uri setting in
+          // SecurityHeadersMiddleware/GenerateContentSecurityPolicy, because it uses the wrong host name, so we have to remove the
+          // limit on the number of redirects that are allowed, so we go all the way back to the originally-requested host name.
+          options.ForwardLimit = null;
+
+          if (forwardedHeadersOptions.KnownProxies.Count == 0 && forwardedHeadersOptions.KnownNetworks.Count == 0)
+          {
+            // in Azure App Service, we have to assume that forwarded headers are coming from the Azure load balancer & trust all
+            // proxies and networks by default, because we don't know the identity of their proxies and load balancers. The NET core
+            // default is to have a KnownNetworks entry for 127.0.0.1 and a KnownProxies entry for ::1, which we must remove
+            // to "trust all".
+            options.KnownProxies.Clear();
+            options.KnownNetworks.Clear();
+          }
+        }
+        else
+        {
+          if (forwardedHeadersOptions.KnownProxies.Count == 0 && forwardedHeadersOptions.KnownNetworks.Count == 0)
+          {
+            services.Logger().LogWarning("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. Forwarded headers which are received from servers that are not in the KnownNetworks or KnownProxies list are 'unknown', and the forwarded headers are ignored.");
+          }
+        }
+      });
+    }
+
+    return services;
+  }
 
   /// <summary>
   /// Add content converters.

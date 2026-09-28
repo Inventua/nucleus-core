@@ -81,14 +81,7 @@ public class SearchIndexManager : ISearchIndexManager
   {
     Abstractions.Models.Sitemap.Sitemap siteMap = this.SiteMap(metadata.Site);
     metadata.Site.SiteSettings.TryGetValue(Site.SiteSearchSettingsKeys.INDEX_PAGES_USE_SSL, out Boolean useSsl);
-    SiteMapEntry item = siteMap.Items.Where(item => item.Url == metadata.Site.AbsoluteUrl(metadata.Url, useSsl)).FirstOrDefault();
     
-    if (item == null)
-    {
-      item = new();
-      siteMap.Items.Add(item);
-    }
-
     if ((metadata.Scope == Folder.URN) || (metadata.Roles.Any() && !metadata.Roles.Contains(metadata.Site.AllUsersRole)))
     {
       // item is not public, so it should not be included in the site map
@@ -104,6 +97,16 @@ public class SearchIndexManager : ISearchIndexManager
     }
     else
     {
+      SiteMapEntry item = siteMap.Items
+        .Where(item => item.Url == metadata.Site.AbsoluteUrl(metadata.Url, useSsl))
+        .FirstOrDefault();
+    
+      if (item == null)
+      {
+        item = new();
+        siteMap.Items.Add(item);
+      }
+
       item.Url = metadata.Site.AbsoluteUrl(metadata.Url, useSsl);
       this.Write(metadata.Site, siteMap);
     }

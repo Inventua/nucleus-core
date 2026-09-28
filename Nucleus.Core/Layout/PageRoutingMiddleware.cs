@@ -35,6 +35,8 @@ public class PageRoutingMiddleware : IMiddleware
 
   private ICacheManager CacheManager { get; }
 
+  private static DateTime? LastWarningDate { get; set; }
+
   private static readonly string[] KNOWN_NON_PAGE_PATHS =
   [
     Nucleus.Abstractions.RoutingConstants.API_ROUTE_PATH_PREFIX,
@@ -229,19 +231,14 @@ public class PageRoutingMiddleware : IMiddleware
     {
       Logger.LogTrace("Using default site.");
       site = await this.SiteManager.Get("", "");
-
-      if (site != null && !site.Disabled)
+            
+      if (site != null)
       {
-        // Add "default" site to the site alias table. this.SiteManager.Get("", "") will only return a non-null result if there is only one site
-        // in the database.
-        SiteAlias alias = new() { Alias = $"{context.Request.Host}{context.Request.PathBase}" };
-        await this.SiteManager.SaveAlias(site, alias);
-
-        // If the site doesn't already have a default alias, set it to the new alias
-        if (site.DefaultSiteAlias == null)
+        if (!LastWarningDate.HasValue || LastWarningDate < DateTime.UtcNow.AddHours(-1))
         {
-          site.DefaultSiteAlias = alias;
-          await this.SiteManager.Save(site);
+          // the site alias does not match any sites, and there is only one site in the database (so we are using it)
+          Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using {siteName}.", context.Request.Host, context.Request.PathBase, site.Name);
+          LastWarningDate = DateTime.UtcNow;
         }
       }
       else

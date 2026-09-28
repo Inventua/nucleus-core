@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.TaskScheduler;
+using Microsoft.AspNetCore.Http.Extensions;
 
 namespace Nucleus.Core.Logging;
 
@@ -148,7 +149,7 @@ internal partial class TextFileLogger : ILogger
     // add request information, if we have a valid Http Context
     if (this.HttpContextAccessor?.HttpContext?.Connection != null)
     {   
-      requestInformation += $",{this.HttpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress},{this.HttpContextAccessor?.HttpContext?.Request?.Path}";
+      requestInformation += $",{this.HttpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress},{this.HttpContextAccessor?.HttpContext?.Request?.GetDisplayUrl()}";
     }
     else
     {

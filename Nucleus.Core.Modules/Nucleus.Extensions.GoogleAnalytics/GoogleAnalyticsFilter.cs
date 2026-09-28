@@ -98,7 +98,7 @@ public class GoogleAnalyticsFilter : Microsoft.AspNetCore.Mvc.Filters.IAsyncResu
             // https://developers.google.com/tag-platform/security/guides/csp
             AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ImgSrc, ["https://www.google.com", "https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com"]);
 
-            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ConnectSrc, ["https://www.google.com", "https://*.google.com", "https://*.googletagmanager.com", "ad.doubleclick.net", "*.g.doubleclick.net", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://pagead2.googlesyndication.com"]);
+            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ConnectSrc, ["https://www.google.com", "https://*.google.com", "https://*.googletagmanager.com", "ad.doubleclick.net", "*.g.doubleclick.net", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://pagead2.googlesyndication.com", "https://www.googleadservices.com"]);
             AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ConnectSrc, GOOGLE_COUNTRY_SPECIFIC_DOMAINS);
 
             AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.FrameSrc, ["https://www.googletagmanager.com", "https://td.doubleclick.net"]);

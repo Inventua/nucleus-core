@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using Nucleus.Modules.Forums.Models;
 using Nucleus.Extensions;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.IO;
 
 namespace Nucleus.Modules.Forums.Controllers;
 
@@ -1002,7 +1003,14 @@ public class ForumsController : Controller
       // the data provider only populates some properties for attachments, get full File object(s)
       foreach (Models.Attachment attachment in viewModel.Post.Attachments.Where(attachment => attachment.File?.Id != null))
       {
-        attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        try
+        {
+          attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        }
+        catch (FileNotFoundException ex)
+        {
+          attachment.File = null;
+        }
       }
     }
 
@@ -1104,7 +1112,14 @@ public class ForumsController : Controller
         // the data provider only populates the Id property for attachments, get full File object(s)
         foreach (Models.Attachment attachment in reply.Attachments.Where(attachment => attachment.File?.Id != null))
         {
-          attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+          try
+          {
+            attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+          }
+          catch(FileNotFoundException ex)
+          {
+            attachment.File = null;
+          }
         }
       }
     }
@@ -1132,7 +1147,14 @@ public class ForumsController : Controller
       // the data provider only populates the Id property for attachments, get full File object(s)
       foreach (Models.Attachment attachment in reply.Attachments)
       {
-        attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        try
+        {
+          attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        }
+        catch (FileNotFoundException ex)
+        {
+          attachment.File = null;
+        }
       }
     }
 

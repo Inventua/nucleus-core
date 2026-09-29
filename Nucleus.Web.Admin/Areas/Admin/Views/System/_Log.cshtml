@@ -27,6 +27,10 @@
               {
                 <div class="nucleus-log-requestpath">@entry.RequestPath</div>
               }
+              @if (!String.IsNullOrEmpty(entry.Referrer))
+              {
+                <div class="nucleus-log-referrer">@entry.Referrer</div>
+              }
               @if (!String.IsNullOrEmpty(entry.IpAddress))
               {
                 <div class="nucleus-log-ipaddress">@entry.IpAddress</div>

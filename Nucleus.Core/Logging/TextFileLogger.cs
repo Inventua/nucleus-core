@@ -156,13 +156,22 @@ internal partial class TextFileLogger : ILogger
       requestInformation += $",,";
     }
 
-    if (exception != null)
+    if (!String.IsNullOrEmpty(this.HttpContextAccessor?.HttpContext?.Request.Headers["Referer"] ))
     {
-      return $"B,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)} {exception.Message}: {exception}".ReplaceLineEndings().Replace(Environment.NewLine, "|").Replace("\n", "");
+      requestInformation += $",{this.HttpContextAccessor?.HttpContext?.Request.Headers["Referer"]}";
     }
     else
     {
-      return $"B,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)}".ReplaceLineEndings().Replace(Environment.NewLine, "|");
+      requestInformation += $",";
+    }
+
+    if (exception != null)
+    {
+      return $"C,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)} {exception.Message}: {exception}".ReplaceLineEndings().Replace(Environment.NewLine, "|").Replace("\n", "");
+    }
+    else
+    {
+      return $"C,{DateTime.UtcNow:O},{logLevel},{this.Category}{requestInformation},{formatter(state, exception)}".ReplaceLineEndings().Replace(Environment.NewLine, "|");
     }
   }
 

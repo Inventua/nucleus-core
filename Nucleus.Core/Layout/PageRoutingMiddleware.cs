@@ -166,7 +166,7 @@ public class PageRoutingMiddleware : IMiddleware
       context.Response.StatusCode = (int)System.Net.HttpStatusCode.NotFound;
       return;
     }
-    
+
     if (nucleusContext.Site == null && !SkipSiteDetection(context) && (await this.SiteManager.Count() > 0))
     {
       // we have not matched a site to the request and Nucleus is installed / there is at lease one site in the database
@@ -217,7 +217,6 @@ public class PageRoutingMiddleware : IMiddleware
     if (SkipSiteDetection(context) || !isInstalled)
     {
       Logger.LogTrace("Skipped site detection for '{request}'.", context.Request.Path);
-
       site = null;
     }
     else
@@ -225,26 +224,26 @@ public class PageRoutingMiddleware : IMiddleware
       Logger.LogTrace("Matching site by host '{host}' and pathbase '{pathbase}'.", context.Request.Host, context.Request.PathBase);
 
       site = await this.SiteManager.Get(context.Request.Host.Value, context.Request.PathBase);
-    }
 
-    if (site == null)
-    {
-      Logger.LogTrace("Using default site.");
-      site = await this.SiteManager.Get("", "");
-            
-      if (site != null)
+      if (site == null)
       {
-        if (!LastWarningDate.HasValue || LastWarningDate < DateTime.UtcNow.AddHours(-1))
+        Logger.LogTrace("Using default site.");
+        site = await this.SiteManager.Get("", "");
+
+        if (site != null)
         {
-          // the site alias does not match any sites, and there is only one site in the database (so we are using it)
-          Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using {siteName}.", context.Request.Host, context.Request.PathBase, site.Name);
-          LastWarningDate = DateTime.UtcNow;
+          if (!LastWarningDate.HasValue || LastWarningDate < DateTime.UtcNow.AddHours(-1))
+          {
+            // the site alias does not match any sites, and there is only one site in the database (so we are using it)
+            Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using {siteName}.", context.Request.Host, context.Request.PathBase, site.Name);
+            LastWarningDate = DateTime.UtcNow;
+          }
         }
-      }
-      else
-      {
-        // the site alias does not match any sites, and there is more than one site, so we cannot determine the site
-        Logger.LogTrace("No site matching the site alias '{host}{path}' was found.", context.Request.Host, context.Request.PathBase);
+        else
+        {
+          // the site alias does not match any sites, and there is more than one site, so we cannot determine the site
+          Logger.LogTrace("No site matching the site alias '{host}{path}' was found.", context.Request.Host, context.Request.PathBase);
+        }
       }
     }
 
@@ -392,20 +391,12 @@ public class PageRoutingMiddleware : IMiddleware
   /// Skip attempt to identify the current site when the http request is for:					
   ///  - The setup wizard.  This is mainly to avoid a database connection error before the wizard can do 
   ///		 configuration checks and report problems to the user.
-  ///  - The error controller. If an error occurs trying to read page data for the error page, then it is most likely a database connection error.
-  ///    Suppress the exception so that the error handler (Nucleus.Web.Controllers.Error) can handle the original error and
-  ///    report it as a plain-text error.
-  ///  - favicon.ico
+  ///  - The error controller. If an error occurs trying to read page data for the error page, then it is most likely 
+  ///    a database connection error. Suppress the exception so that the error handler (Nucleus.Web.Controllers.Error) 
+  ///    can handle the original error and report it as a plain-text error.
   /// </remarks>
   private static Boolean SkipSiteDetection(HttpContext context)
   {
-    // Browsers often send a request for /favicon.ico even when the page doesn't specify an icon.  When a site is set up with an "favicon", the
-    // path is a link to /files/path, not /favicon.ico, so /favicon.ico is never a legitimate request.
-    if (context.Request.Path.Value.Equals("/favicon.ico"))
-    {
-      return true;
-    }
-
     if (context.Request.Path.Value.StartsWith("/Setup/SiteWizard", StringComparison.OrdinalIgnoreCase))
     {
       return true;

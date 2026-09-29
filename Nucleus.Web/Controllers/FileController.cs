@@ -65,7 +65,6 @@ public class FileController : Controller
   [Route("/" + Nucleus.Abstractions.RoutingConstants.FILES_ROUTE_PATH_PREFIX + "/{encodedpath}")]
   public async Task<ActionResult> Index(string encodedPath, Boolean inline)
   {
-    //string idString;
     Guid fileId;
 
     this.Logger.LogTrace("File with encoded path {encodedPath} requested.", encodedPath);
@@ -90,13 +89,13 @@ public class FileController : Controller
       }
       else
       {
-        this.Logger.LogInformation("File {id} not found.", fileId);
+        this.Logger.LogWarning("File id '{id}' not found.", fileId);
         return NotFound();
       }
     }
     catch (System.IO.FileNotFoundException)
     {
-      this.Logger.LogInformation("File {id} not found.", fileId);
+      this.Logger.LogWarning("File id '{id}' not found.", fileId);
       return NotFound();
     }
   }

@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.Internal;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
@@ -40,7 +39,7 @@ namespace Nucleus.Modules.Maps.Controllers
     {
       MapProvider mapProvider = GetMapProvider(this.MapProviders, Models.Settings.GetMapProviderTypeName(this.Context.Module));
       Models.Settings settings = mapProvider.GetSettings(this.Context.Module);
- 
+
       if (settings.MapFileId != Guid.Empty)
       {
         return await RenderStoredMap(mapProvider, settings);
@@ -53,21 +52,28 @@ namespace Nucleus.Modules.Maps.Controllers
 
     private async Task<ActionResult> RenderStoredMap(MapProvider mapProvider, Models.Settings settings)
     {
-      File mapFile = await this.FileSystemManager.GetFile(this.Context.Site, settings.MapFileId);
-      if (mapFile == null)
+      try
+      {
+        File mapFile = await this.FileSystemManager.GetFile(this.Context.Site, settings.MapFileId);
+        if (mapFile == null)
+        {
+          // If the file is not available, render the map dynamically.
+          return await RenderNewMap(mapProvider, settings);
+        }
+        DateTime lastModifiedDate = mapFile.DateModified;
+
+        if (!SetCacheProperties(lastModifiedDate))
+        {
+          return StatusCode((int)System.Net.HttpStatusCode.NotModified);
+        }
+
+        return File(await this.FileSystemManager.GetFileContents(this.Context.Site, mapFile), "image/png");
+      }
+      catch (System.IO.FileNotFoundException ex)
       {
         // If the file is not available, render the map dynamically.
         return await RenderNewMap(mapProvider, settings);
       }
-
-      DateTime lastModifiedDate = mapFile.DateModified;
-
-      if (!SetCacheProperties(lastModifiedDate))
-      {
-        return StatusCode((int)System.Net.HttpStatusCode.NotModified);
-      }
-
-      return File(await this.FileSystemManager.GetFileContents(this.Context.Site, mapFile), "image/png");
     }
 
     private async Task<ActionResult> RenderNewMap(MapProvider mapProvider, Models.Settings settings)

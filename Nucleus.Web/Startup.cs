@@ -336,6 +336,14 @@ public class Startup
     {
       app.Logger().LogInformation("Starting Configuration.");
 
+      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeadersOptions = new();
+      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeadersOptions, options => options.BindNonPublicProperties = true);
+
+      if (forwardedHeadersOptions.Enabled)
+      {
+        app.UseForwardedHeaders();
+      }
+
       app.UseNucleusOpenTelemetryEndPoint(this.Configuration, this.Environment);
 
       app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -349,14 +357,6 @@ public class Startup
       }
 
       app.UseExceptionHandler($"/{RoutingConstants.ERROR_ROUTE_PATH}");
-
-      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeadersOptions = new();
-      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeadersOptions, options => options.BindNonPublicProperties = true);
-
-      if (forwardedHeadersOptions.Enabled)
-      {
-        app.UseForwardedHeaders();
-      }
 
       if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED, true))
       {

@@ -223,7 +223,7 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
 
     Dictionary<string, string> policyDirectives = new(StringComparer.OrdinalIgnoreCase)
     {
-      { "base-uri", GenerateDirective(context, "base-uri", $"{context.Request.Scheme}://{context.Request.Host.Value}", []) },
+      { "base-uri", GenerateDirective(context, "base-uri", $"{site.AbsoluteUrl(context.Request.Scheme == "https")}", []) },
       { "default-src", GenerateDirective(context, "default-src", "'self' $paths", fileSystemUris) },
       { "connect-src", GenerateDirective(context, "connect-src", "'self' $paths", []) },
       { "font-src", GenerateDirective(context, "font-src", "'self' $paths", fileSystemUris) },

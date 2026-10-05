@@ -1523,7 +1523,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task DeleteUser(User user)
   {
-    this.Context.Users.Remove(user);
+    User existing = await this.Context.Users
+      .Where(existing => existing.Id == user.Id)
+      .Include(existing => existing.Roles)
+      .Include(existing => existing.Profile)
+      .Include(existing => existing.Secrets)
+      .AsSplitQuery()
+      .FirstOrDefaultAsync();
+
+    this.Context.Users.Remove(existing);
     await this.Context.SaveChangesAsync();
 
     this.EventManager.RaiseEvent<User, Delete>(user);

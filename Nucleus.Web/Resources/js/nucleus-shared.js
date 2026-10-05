@@ -1110,9 +1110,11 @@ function _Page()
         // follow the redirect so we don't have a way to know that it was a redirect.
         if (data.startsWith('<!DOCTYPE'))
         {
-          document.open();
-          document.write(data);
-          document.close();
+          // this code replaces the use of document.write, which can cause issues with the use of content-security-policy. Also the
+          // use of document.write is "discouraged", per https://developer.mozilla.org/en-US/docs/Web/API/Document/write
+          let parser = new DOMParser();
+          let responseDoc = parser.parseFromString(data, "text/html");
+          window.document.body = responseDoc.body;
         }
         else
         {

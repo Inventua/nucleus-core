@@ -166,5 +166,11 @@
     "inputFiles": [
       "Resources/Libraries/HtmlEditors/tinymce/Nucleus/tinymce.spacing-borders.js"
     ]
+  },
+  {
+    "outputFileName": "Resources/js/popup.min.js",
+    "inputFiles": [
+      "Resources/js/popup.js"
+    ]
   }
 ]

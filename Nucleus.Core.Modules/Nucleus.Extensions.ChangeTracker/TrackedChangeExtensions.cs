@@ -215,8 +215,8 @@ internal static class TrackedChangeExtensions
           PropertyChange propertyChange = new()
           {
             Name = item.Key,
-            OldValue = array[0]?.GetValue<string>(),
-            NewValue = array[1]?.GetValue<string>()
+            OldValue = array[0]?.ToString(),
+            NewValue = array[1]?.ToString()
           };
 
           changes.Add(propertyChange);
@@ -228,7 +228,6 @@ internal static class TrackedChangeExtensions
       }
     }
     
-
     return changes;
   }
 
@@ -250,8 +249,8 @@ internal static class TrackedChangeExtensions
             PropertyChange propertyChange = new()
             {
               Name = $"{prefix}:{item.Key}",
-              OldValue = array[0]?.GetValue<string>(),
-              NewValue = array[1]?.GetValue<string>()
+              OldValue = array[0]?.ToString(),
+              NewValue = array[1]?.ToString()
             };
 
             changes.Add(propertyChange);

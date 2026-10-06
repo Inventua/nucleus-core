@@ -34,7 +34,7 @@ with the appropriate version.
 ```
 FROM ubuntu:24.10
 
-ADD Nucleus.3.0.0.0`.Install-linux_x64.zip /home/ubuntu
+ADD Nucleus.3.0.0.0.Install-linux_x64.zip /home/ubuntu
 ADD nucleus-install.sh /home/ubuntu
 
 # you can set your environment name here, e.g. Development, Testing, Staging, Production

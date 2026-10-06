@@ -38,7 +38,8 @@
   }
   else if (Model.SelectedFile?.GetMIMEType(false) == "application/xml" || Model.SelectedFile?.GetMIMEType(false) == "text/xml")
   {
-    <option value="/">Select from the root node.</option>
-    <option value=".">Select current node.</option>
+    <option value="/*">Select all direct children of the root.</option>
+    <option value="//*">Select all elements.</option>
+    <option value="//results[1]">Select the first element of the 'results' array.</option>
   }
 </datalist>

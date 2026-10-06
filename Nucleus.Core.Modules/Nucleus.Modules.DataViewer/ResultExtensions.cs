@@ -64,7 +64,7 @@ public static  class ResultExtensions
 
     int columnIndex = results.Columns.IndexOf(column);
 
-    if (columnIndex == -1)
+    if (columnIndex == -1 || row.Values[columnIndex] == null)
     {
       return null;
     }
@@ -144,15 +144,6 @@ public static  class ResultExtensions
     else if (column.Format.StartsWith("url:", StringComparison.OrdinalIgnoreCase))
     {
       return HandleUrl(column, value);
-      ////string[] format = column.Format.Substring("url:".Length).Trim().Split(",");
-      ////string urlFormat = format.Length > 0 ? format[0].Trim() : "{0}";
-      ////string linkText = format.Length > 1 ? format[1].Trim() : null;
-
-      ////if (String.IsNullOrEmpty(urlFormat)) urlFormat = "{0}";
-
-      ////// format "url" specifies that the result is a URL and should be rendered as a clickable link
-      ////string encodedUrl = System.Net.WebUtility.HtmlEncode(String.Format(urlFormat, System.Net.WebUtility.HtmlEncode(value)));
-      ////return $"<a href=\"{encodedUrl}\">{(String.IsNullOrEmpty(linkText) ? encodedUrl : linkText)}</a>";
     }
     else if (column.Format.Equals("email", StringComparison.OrdinalIgnoreCase))
     {
@@ -171,10 +162,6 @@ public static  class ResultExtensions
     if (column.Format.StartsWith("url:", StringComparison.OrdinalIgnoreCase))
     {
       return HandleUrl(column, value.ToString());
-      ////string urlFormat = column.Format.Substring("url:".Length).Trim();
-      ////// format "url" specifies that the result is a URL and should be rendered as a clickable link
-      ////string encodedUrl = System.Net.WebUtility.HtmlEncode(String.Format(urlFormat, value.ToString()));
-      ////return $"<a href=\"{encodedUrl}\">{encodedUrl}</a>";
     }
     else if (column.Format.Equals("filesize", StringComparison.OrdinalIgnoreCase))
     {

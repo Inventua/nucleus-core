@@ -31,16 +31,17 @@ public class JsonParser : IParser
     if (!string.IsNullOrEmpty(content))
     { 
       Newtonsoft.Json.Linq.JToken document = JToken.Parse(content);
+      
+      if (path == "$.*" && document is JArray) 
+      {
+        throw new InvalidOperationException("The path '$.*' is not valid for a JSON array. Use '$[*]' to select all items in the array.");
+      }
 
       // select the data source based on the path
-      IEnumerable<Newtonsoft.Json.Linq.JToken> dataSource =
-        string.IsNullOrEmpty(path) ? document :
-        (path == "$.*" && document is JArray) ? document.SelectTokens("$[*]") : document.SelectTokens(path);
-
-      //IEnumerable<Newtonsoft.Json.Linq.JToken> dataSource =
-      //  string.IsNullOrEmpty(path) ?
-      //  document :
-      //  document.SelectTokens(path);
+      IEnumerable < Newtonsoft.Json.Linq.JToken > dataSource =
+        string.IsNullOrEmpty(path) ?
+        document :
+        document.SelectTokens(path);
 
       if (dataSource != null)
       {

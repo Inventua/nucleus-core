@@ -2544,11 +2544,11 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     if (existing == null)
     {
-      this.EventManager.RaiseEvent<File, Update>(file);
+      this.EventManager.RaiseEvent<File, Create>(file);
     }
     else
     {
-      this.EventManager.RaiseEvent<File, Create>(file);
+      this.EventManager.RaiseEvent<File, Update>(file);
     }
 
     return file;

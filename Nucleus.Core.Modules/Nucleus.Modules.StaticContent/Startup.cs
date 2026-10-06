@@ -36,7 +36,7 @@ public class FileEventHandler : Nucleus.Abstractions.EventHandlers.IScopedSystem
 
   public async Task Invoke(Nucleus.Abstractions.Models.FileSystem.File file)
   {
-    // if a file changes, clear the static content cache for static content modules which use the specified file
+    // if a file changes, clear the cache for static content modules which use the specified file
 
     // This must match the value in package.xml
     Guid moduleDefinitionId = Guid.Parse("0930d4fe-0469-47e6-a28b-7c42d85a61fd");
@@ -49,7 +49,7 @@ public class FileEventHandler : Nucleus.Abstractions.EventHandlers.IScopedSystem
 
       if (settings.DefaultFileId == file.Id)
       {
-        this.CacheManager.StaticContentCache().Remove(this.Context.Site.Id + ":" + file.Id);
+        this.CacheManager.StaticContentCache().Remove(this.Context.Site, file);
       }
     }
   }

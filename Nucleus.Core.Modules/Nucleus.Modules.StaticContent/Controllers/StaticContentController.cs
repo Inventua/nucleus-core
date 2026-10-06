@@ -33,8 +33,7 @@ namespace Nucleus.Modules.StaticContent.Controllers
 		public async Task<ActionResult> Index()
 		{
 			RenderedContent renderedContent = null;
-			string key;
-
+			
 			ViewModels.Viewer viewModel = await BuildViewModel();
 
 			try
@@ -54,8 +53,7 @@ namespace Nucleus.Modules.StaticContent.Controllers
 					{
             if (viewModel.DefaultFile.IsMarkdown() || viewModel.DefaultFile.IsText() || viewModel.DefaultFile.IsContent())
             {
-              key = this.Context.Site.Id + ":" + viewModel.DefaultFile.Id;
-              renderedContent = await this.CacheManager.StaticContentCache().GetAsync(key, async key =>
+              renderedContent = await this.CacheManager.StaticContentCache().GetAsync(this.Context.Site, viewModel.DefaultFile, async key =>
               {
                 using (System.IO.Stream content = await this.FileSystemManager.GetFileContents(this.Context.Site, viewModel.DefaultFile))
                 {
@@ -77,6 +75,8 @@ namespace Nucleus.Modules.StaticContent.Controllers
             }
             else if (User.IsEditing(this.HttpContext))
             {
+              // if the user is editing, and the file is not a file type that the module can display, show a message to explain 
+              // to the editor that the file cannot be displayed in the module, and will render a link to the file instead.  
               viewModel.ShowMessage = true;
             }
             else
@@ -99,7 +99,6 @@ namespace Nucleus.Modules.StaticContent.Controllers
                 return new RedirectResult("~/" + Url.FileLink(viewModel.DefaultFile), true);
               }
             }
-
 					}
 				}
 

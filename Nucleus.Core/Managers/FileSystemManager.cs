@@ -443,9 +443,11 @@ public class FileSystemManager : IFileSystemManager
 
     Folder result = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.CreateFolder(UseSiteHomeDirectory(fileSystemProvider, site, parentPath), newFolder));
 
-    // SaveFolderPermissions creates a record in the database for the folder (a new folder doesn't have
-    // any permissions to save, but we do want to save the database record).
-    await SaveFolderPermissions(site, result);
+    //create a record in the database for the folder 
+    using (IFileSystemDataProvider dataProvider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
+    {
+      result = await dataProvider.SaveFolder(site, RemoveSiteHomeDirectory(fileSystemProvider, site, result));
+    }
 
     // re-load the new folder to ensure that it is fully populated
     result = await this.GetFolder(site, result.Id);

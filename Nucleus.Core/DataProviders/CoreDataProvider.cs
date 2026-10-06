@@ -58,7 +58,6 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
       .Include(site => site.SiteGroup)
         .ThenInclude(siteGroup => siteGroup.PrimarySite)
       .AsSplitQuery()
-      .AsNoTracking()
       .FirstOrDefaultAsync();
 
     // We have to handle default site alias manually, because it is .Ignored in Nucleus.Data.EntityFramework.CoreDbContextBuilderExtensions.  The
@@ -74,8 +73,10 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
         .AsNoTracking()
         .FirstOrDefaultAsync();
       }
-    }
 
+      // disable tracking
+      this.Context.Entry(result).State = EntityState.Detached;
+    }
     return result;
   }
 
@@ -1522,7 +1523,15 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
   public async Task DeleteUser(User user)
   {
-    this.Context.Users.Remove(user);
+    User existing = await this.Context.Users
+      .Where(existing => existing.Id == user.Id)
+      .Include(existing => existing.Roles)
+      .Include(existing => existing.Profile)
+      .Include(existing => existing.Secrets)
+      .AsSplitQuery()
+      .FirstOrDefaultAsync();
+
+    this.Context.Users.Remove(existing);
     await this.Context.SaveChangesAsync();
 
     this.EventManager.RaiseEvent<User, Delete>(user);
@@ -2535,11 +2544,11 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
 
     if (existing == null)
     {
-      this.EventManager.RaiseEvent<File, Update>(file);
+      this.EventManager.RaiseEvent<File, Create>(file);
     }
     else
     {
-      this.EventManager.RaiseEvent<File, Create>(file);
+      this.EventManager.RaiseEvent<File, Update>(file);
     }
 
     return file;

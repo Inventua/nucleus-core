@@ -62,6 +62,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Containers\widget.png" />
     <Content Include="Containers\centered.cshtml">
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
@@ -69,6 +70,12 @@
     <Content Include="Containers\centered.md" />
     <Content Include="Containers\centered.png" />
     <Content Include="Containers\centered.css" />
+    <Content Include="Containers\widget.md" />
+    <Content Include="Containers\widget.css" />
+    <Content Include="Containers\widget.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <Content Include="Containers\no-title.css" />
     <Content Include="Containers\no-title.md" />
     <Content Include="Containers\no-container.md" />
@@ -125,8 +132,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
-    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0" />
+    <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0" />
   </ItemGroup>
 
   <PropertyGroup Label="Nucleus">

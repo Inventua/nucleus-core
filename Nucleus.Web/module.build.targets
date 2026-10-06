@@ -262,6 +262,7 @@
 		<Message Importance="high" Text="Removing old install packages from $(NUCLEUS_PUBLISH_PATH)Extensions\: @(PublishExtensionsFilesToDelete)" />
 		<Delete Files="@(PublishExtensionsFilesToDelete )" />		
 		<Copy SourceFiles="$(ExtensionFolder)_Extension_$(PackageVersion).zip" DestinationFolder="$(NUCLEUS_PUBLISH_PATH)Extensions\" Retries="2" />
+		<Message Importance="high" Text="Copied install package to $(NUCLEUS_PUBLISH_PATH)Extensions\$(ExtensionFolder)_Extension_$(PackageVersion).zip" />
 	</Target>
 
 </Project>

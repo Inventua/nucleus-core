@@ -1,5 +1,6 @@
 ﻿var _progressHandle = -1;
-jQuery(function ()
+
+jQuery(Page).on('ready', function ()
 {
   var wrapper = jQuery('.modal-header').first();
   var helpLink = jQuery('.nucleus-help-url').first();
@@ -14,7 +15,8 @@ jQuery(function ()
     }
   }
 
-  jQuery('form').on('keydown', function (event)
+  jQuery('form').off('keydown.sitewizard');
+  jQuery('form').on('keydown.sitewizard', function (event)
   {
     if (event.key === 'Enter')
     {
@@ -29,17 +31,20 @@ jQuery(function ()
     }
   });
 
-  jQuery(Page).on("progress", function ()
+  jQuery(Page).off('progress.sitewizard');
+  jQuery(Page).on('progress.sitewizard', function ()
   {
     jQuery('.wizard-show-progress').addClass('show');
   });
 
-  jQuery(Page).on("ready", function ()
+  jQuery(Page).off('ready.sitewizard');
+  jQuery(Page).on("ready.sitewizard", function ()
   {
     jQuery('.wizard-show-progress').removeClass('show');
   });
 
-  jQuery('.site-template-list-group-item').on('click', function (event)
+  jQuery('.site-template-list-group-item').off('click.sitewizard');
+  jQuery('.site-template-list-group-item').on('click.sitewizard', function (event)
   {
     jQuery('#site-template-select').val(jQuery(this).attr('data-select'));
 
@@ -47,7 +52,8 @@ jQuery(function ()
     jQuery(this).addClass('active');
   });
 
-  jQuery('#site-template-select').on('change', function (event)
+  jQuery('#site-template-select').off('change.sitewizard');
+  jQuery('#site-template-select').on('change.sitewizard', function (event)
   {
     jQuery('.site-template-list-group-item').removeClass('active');
     jQuery('.site-template-list-group-item[data-select="' + jQuery(this).val() + '"]').addClass('active');
@@ -83,14 +89,17 @@ jQuery(function ()
     jQuery('#wizard-button-back').addClass('show');
   });
 
-  jQuery(document).on('click', '.copy-connection-string', function ()
+  jQuery(document).off('click.sitewizard');
+  jQuery(document).on('click.sitewizard', '.copy-connection-string', function ()
   {
     Page.CopyToClipboard(jQuery('#DatabaseConnectionString'));
     return false;
   });
 
   jQuery('#site-wizard').modal('show');
-  jQuery('#wizard-button-back, #wizard-button-next').on('click', navigateTab);
+
+  jQuery('#wizard-button-back, #wizard-button-next').off('click.sitewizard');
+  jQuery('#wizard-button-back, #wizard-button-next').on('click.sitewizard', navigateTab);
 
   jQuery('form').on("error", function ()
   {
@@ -101,7 +110,7 @@ jQuery(function ()
     jQuery('.wizard-progress').removeClass('show');
   });
 
-  jQuery('#wizard-button-finish').on('click', function ()
+  jQuery('#wizard-button-finish').on('click.sitewizard', function ()
   {
     if (form[0].checkValidity())
     {

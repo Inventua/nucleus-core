@@ -774,6 +774,11 @@
 						</ModuleSetting>
 					</ModuleSettings>
 					<Permissions />
+					<ContainerDefinition>
+						<Id>94f4b26a-aaab-47db-8341-cd9dea5536e9</Id>
+						<FriendlyName>Widget</FriendlyName>
+						<RelativePath>Extensions/DefaultLayouts/Containers/widget.cshtml</RelativePath>
+					</ContainerDefinition>
 					<SortOrder>20</SortOrder>
 					<InheritPagePermissions>true</InheritPagePermissions>
 				</PageModule>

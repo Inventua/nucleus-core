@@ -34,7 +34,7 @@
 
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="4.0.23.3" />
-    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
+    <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0" />
   </ItemGroup>
 
   <PropertyGroup Label="Nucleus">

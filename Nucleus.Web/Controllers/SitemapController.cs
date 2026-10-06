@@ -18,7 +18,8 @@ public class SitemapController : Controller
   private Context Context { get; set; }
   private IPageManager PageManager { get; set; }
 
-  private static readonly string[] BLOCKED_ROUTES = { RoutingConstants.ADMIN_ROUTE_PATH_PREFIX, RoutingConstants.EXTENSIONS_ROUTE_PATH_PREFIX, RoutingConstants.API_ROUTE_PATH_PREFIX, "oauth2", RoutingConstants.ERROR_ROUTE_PATH };
+  private static readonly string[] BLOCKED_PATHS = { RoutingConstants.ADMIN_ROUTE_PATH_PREFIX, RoutingConstants.EXTENSIONS_ROUTE_PATH_PREFIX, RoutingConstants.API_ROUTE_PATH_PREFIX, "oauth2" };
+  private static readonly string[] BLOCKED_ENDPOINTS = {  RoutingConstants.ERROR_ROUTE_PATH };
 
   public SitemapController(Context context, IPageManager pageManager)
   {
@@ -78,9 +79,14 @@ public class SitemapController : Controller
     SitePages sitePages = this.Context.Site.GetSitePages();
     
     List<string> reservedPaths = new();
-    foreach (string path in BLOCKED_ROUTES)
+    foreach (string path in BLOCKED_PATHS)
     {
       AddReservedPath(reservedPaths, path);
+    }
+        
+    foreach (string path in BLOCKED_ENDPOINTS)
+    {
+      AddReservedEndpoint(reservedPaths, path);
     }
 
     // always exclude the built-in "emergency" user pages (login, change password, user profile).  These are fallback pages which would only be used when
@@ -132,13 +138,18 @@ public class SitemapController : Controller
     {
       foreach (PageRoute route in page.Routes.Where(route => route.Type == PageRoute.PageRouteTypes.Active))
       {
-        AddReservedPath(reservedPaths, route.Path);
+        AddReservedEndpoint(reservedPaths, route.Path);
       }
     }    
   }
 
-  private void AddReservedPath(List<string> reservedPaths, string path)
+  private void AddReservedEndpoint(List<string> reservedPaths, string path)
+  {
+    AddReservedPath(reservedPaths, path, false);
+  }
+
+  private void AddReservedPath(List<string> reservedPaths, string path, Boolean addTrailingSlash=true )
   {    
-    reservedPaths.Add($"Disallow: {(!path.StartsWith('/') ? "/" : "")}{path}");    
+    reservedPaths.Add($"Disallow: {(!path.StartsWith('/') ? "/" : "")}{path}{(addTrailingSlash && !path.EndsWith('/') ? "/" : "")}");    
   }
 }

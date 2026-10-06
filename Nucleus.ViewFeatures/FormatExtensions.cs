@@ -49,7 +49,7 @@ namespace Nucleus.ViewFeatures
 		{
 			if (value.HasValue)
 			{
-				return FormatDate(value.Value, timezone);
+				return FormatDate(value.Value, timezone, useLongTimeFormat);
 			}
 			else
 			{

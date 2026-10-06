@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="9.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="9.0.20" />
   </ItemGroup>
 
   <ItemGroup>

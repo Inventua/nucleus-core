@@ -1,11 +1,6 @@
 ﻿using ClosedXML.Excel;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Nucleus.Extensions.Excel;
 
@@ -54,9 +49,9 @@ public class ExcelWorksheetColumn
 
   public ExcelWorksheetColumn(string name, string caption, XLDataType? dataType)
   {
-    Name = name;
-    Caption = caption;
-    DataType = dataType;
+    this.Name = name;
+    this.Caption = caption;
+    this.DataType = dataType;
   }
 
   /// <summary>
@@ -69,22 +64,27 @@ public class ExcelWorksheetColumn
 
   public ExcelWorksheetColumn(string name, string caption, XLDataType? dataType, LambdaExpression expression)
   {
-    Name = name;
-    Caption = caption;
-    DataType = dataType;
-    Expression = expression;
+    this.Name = name;
+    this.Caption = caption;
+    this.DataType = dataType;
+    this.Expression = expression;
   }
 
   /// <summary>
-  /// Constructed used to auto-detect column properties.
+  /// Constructor used to auto-detect column properties.
   /// </summary>
   /// <param name="propertyInfo"></param>
+  /// <remarks>
+  /// The column name is automatically set to the property name.  The caption is automatically set to the 
+  /// <see cref="System.ComponentModel.DataAnnotations.DisplayAttribute">Display</see> attribute if it 
+  /// exists, otherwise it is set to the property name. The data type is automatically set based on the property type.
+  /// </remarks>
 
   public ExcelWorksheetColumn(PropertyInfo propertyInfo)
   {
-    PropertyInfo = propertyInfo;
-    Name = propertyInfo.Name;
-    Caption = propertyInfo.Name;
-    DataType = ExcelWorksheet.GetXLDataType(propertyInfo.PropertyType);
+    this.PropertyInfo = propertyInfo;
+    this.Name = propertyInfo.Name;
+    this.Caption = propertyInfo.GetCustomAttribute<System.ComponentModel.DataAnnotations.DisplayAttribute>()?.Name ?? propertyInfo.Name;  
+    this.DataType = ExcelWorksheet.GetXLDataType(propertyInfo.PropertyType);
   }
 }

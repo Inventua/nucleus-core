@@ -1,6 +1,4 @@
 ﻿@model Nucleus.Modules.IFrame.ViewModels.Viewer
-@using Nucleus.ViewFeatures
-@using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.Modules.IFrame.HtmlHelpers
 @if (String.IsNullOrEmpty(Model.Url))
 {
@@ -10,6 +8,10 @@
 }
 else
 {
+  if (Model.IsExternalUrl)
+  {
+    @Html.AddAllowedSource(Nucleus.Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.FrameSrc, Model.Url)
+  }
   <style>@Html.Raw(Model.CustomStyles)</style>
   @Html.Frame(Model.Url, Model.FrameAttributes)
 }

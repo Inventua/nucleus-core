@@ -355,7 +355,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
         BucketName = originalPathUri.BucketName,
         Key = originalPathUri.Key
       };
-      
+
       await client.DeleteObjectAsync(deleteRequest);
     }
 
@@ -564,7 +564,7 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
           response = await client.ListObjectsV2Async(request);
 
           // https://docs.aws.amazon.com/sdkfornet/v3/apidocs/items/S3/TS3Object.html
-          if (options.HasFlag(ListItemsOptions.Folders))
+          if (options.HasFlag(ListItemsOptions.Folders) && response.CommonPrefixes != null)
           {
             // Folders which contain files are returned in the .CommonPrefixes string array
             foreach (string item in response.CommonPrefixes)
@@ -579,36 +579,39 @@ public class FileSystemProvider : Abstractions.FileSystemProviders.FileSystemPro
             }
           }
 
-          foreach (S3Object item in response.S3Objects)
+          if (response.S3Objects != null)
           {
-            PathUri childFolderUri = new PathUri(this.RootPath, PathUri.RemoveRootPath(this.RootPath, path.BucketName), item.Key, true);
-
-            if (childFolderUri.PathUriType != PathUri.PathUriTypes.File && item.Size == 0)
+            foreach (S3Object item in response.S3Objects)
             {
-              if (options.HasFlag(ListItemsOptions.Folders))
+              PathUri childFolderUri = new PathUri(this.RootPath, PathUri.RemoveRootPath(this.RootPath, path.BucketName), item.Key, true);
+
+              if (childFolderUri.PathUriType != PathUri.PathUriTypes.File && item.Size == 0)
               {
-                // S3 returns the requested "folder" itself (as well as its children) so we have to make sure that the folder being
-                // added isn't the parent folder.
-                if (childFolderUri.FullPath != path.FullPath)
+                if (options.HasFlag(ListItemsOptions.Folders))
                 {
-                  results.Add(BuildFolder(childFolderUri));
+                  // S3 returns the requested "folder" itself (as well as its children) so we have to make sure that the folder being
+                  // added isn't the parent folder.
+                  if (childFolderUri.FullPath != path.FullPath)
+                  {
+                    results.Add(BuildFolder(childFolderUri));
+                  }
+                  itemsAdded += 1;
                 }
-                itemsAdded += 1;
               }
-            }
-            else
-            {
-              if (options.HasFlag(ListItemsOptions.Files))
+              else
               {
-                Abstractions.Models.FileSystem.File file = BuildFile(item);
-                results.Add(file);
-                itemsAdded += 1;
+                if (options.HasFlag(ListItemsOptions.Files))
+                {
+                  Abstractions.Models.FileSystem.File file = BuildFile(item);
+                  results.Add(file);
+                  itemsAdded += 1;
+                }
               }
-            }
 
-            if (results.Count == limit)
-            {
-              break;
+              if (results.Count == limit)
+              {
+                break;
+              }
             }
           }
 

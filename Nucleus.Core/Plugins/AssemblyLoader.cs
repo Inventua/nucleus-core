@@ -586,6 +586,10 @@ public class AssemblyLoader
       // ReflectionTypeLoadException.Types contains a list of the types which were loaded
       return e.Types;
     }
+    catch (System.IO.FileNotFoundException ex)
+    {
+      throw new System.IO.FileNotFoundException($"Unable to load assembly {assembly.FullName} from {assembly.Location}.", ex);      
+    }
   }
 
   /// <summary>

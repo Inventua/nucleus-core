@@ -102,6 +102,8 @@ public class SystemIndex
     public string IpAddress { get; set; }
 
     public string RequestPath { get; set; }
+    public string Referrer { get; set; }
+
 
     public string Category { get; set; }
 
@@ -184,6 +186,41 @@ public class SystemIndex
             position += this.RequestPath.Length + 1;
 
             break;
+
+          case "C":
+            position = parts[0].Length + 1;
+
+            if (DateTime.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out logDate))
+            {
+              this.Date = logDate;
+              position += parts[1].Length + 1;
+            }
+            else
+            {
+              this.IsValid = false;
+              return;
+            }
+
+            this.Level = parts[2];
+            position += this.Level.Length + 1;
+
+            this.Category = parts[3];
+            position += this.Category.Length + 1;
+
+            this.User = parts[4];
+            position += this.User.Length + 1;
+
+            this.IpAddress = parts[5];
+            position += this.IpAddress.Length + 1;
+
+            this.RequestPath = parts[6];
+            position += this.RequestPath.Length + 1;
+
+            this.Referrer = parts[7];
+            position += this.Referrer.Length + 1;
+
+            break;
+
           default:
             // old-style
             if (DateTime.TryParse(parts[0], out logDate))

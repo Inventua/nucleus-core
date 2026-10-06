@@ -390,7 +390,7 @@ public class SystemController : Controller
         case "excel":
           var exporter = new ExcelWriter<ViewModels.SystemIndex.LogEntry>(ExcelWorksheet.Modes.AutoDetect, nameof(ViewModels.SystemIndex.LogEntry.IsValid));
           string worksheetName = System.IO.Path.GetFileNameWithoutExtension(logFile);
-          exporter.Worksheet.Name = worksheetName.Substring(0, worksheetName.Length > 32 ? 32 : worksheetName.Length);
+          exporter.Worksheet.Name = worksheetName.Substring(0, worksheetName.Length > 31 ? 31 : worksheetName.Length);
           exporter.Export(data);
           return File(exporter.GetOutputStream(), ExcelWorksheet.MIMETYPE_EXCEL, $"{exporter.Worksheet.Name}.xlsx");
 

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +10,11 @@ using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Extensions.Logging;
 using Nucleus.ViewFeatures;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Nucleus.Web.Controllers;
 
@@ -86,6 +86,30 @@ public class DefaultController : Controller
       {
         // if the site does not have a "change password" page set, redirect to the built-in one instead
         return Redirect(Url.AreaAction("EditPassword", "User", "Account", new { returnUrl = this.HttpContext.Request.ToString() }));
+      }
+    }
+
+    // Browsers often send a request for /favicon.ico even when the page doesn't specify an icon.  When a site is set up with a site icon, return 
+    // a permanent redirect to /files/path
+    if (this.Context.Site != null && this.Context.Page == null && ControllerContext.HttpContext.Request.Path.Equals("/favicon.ico", StringComparison.OrdinalIgnoreCase))
+    {
+      try
+      {
+        string siteIconPath = this.Url.Content(await this.Context.Site.GetIconPath(this.FileSystemManager));
+
+        if (String.IsNullOrEmpty(siteIconPath))
+        {
+          return NoContent();
+        }
+        else
+        {
+          return RedirectPermanent(siteIconPath);
+        }
+      }
+      catch (Exception ex)
+      {
+        // an exception reading the site icon should not be a fatal error
+        this.Logger?.LogError(ex, "Error reading site icon path.");
       }
     }
 

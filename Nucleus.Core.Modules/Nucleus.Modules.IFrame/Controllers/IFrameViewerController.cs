@@ -1,11 +1,13 @@
-﻿using System;
-using System.Text;
+﻿using DocumentFormat.OpenXml.EMMA;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Modules.IFrame.Models;
+using System;
+using System.Text;
 
 namespace Nucleus.Modules.IFrame.Controllers;
 
@@ -61,8 +63,8 @@ public class IFrameViewerController : Controller
       }
 
       viewModel.FrameAttributes.Add("frameborder", "0");
-      if (viewModel.Border) 
-      { 
+      if (viewModel.Border)
+      {
         cssStyle.Add("border", "1px solid");
       }
 
@@ -85,7 +87,7 @@ public class IFrameViewerController : Controller
         viewModel.CustomStyles = $".{cssClass} {{{cssStyle.ToString()}}}";
         viewModel.FrameAttributes.Add("class", cssClass);
       }
-      
+
       return View("Viewer", viewModel);
     }
   }
@@ -95,7 +97,23 @@ public class IFrameViewerController : Controller
     ViewModels.Viewer viewModel = new();
 
     viewModel.GetSettings(this.Context.Module);
-    
+
+    if (!String.IsNullOrEmpty(viewModel.Url) && Uri.TryCreate(viewModel.Url, UriKind.RelativeOrAbsolute, out Uri frameUri))
+    {
+      if (frameUri.IsAbsoluteUri)
+      {
+        string alias = frameUri.Host;
+        if (frameUri.Port != 80 && frameUri.Port != 443)
+        {
+          alias += ":" + frameUri.Port;
+        }
+        if (!this.Context.Site.DefaultSiteAlias?.Alias.StartsWith(alias) == true)
+        {          
+          viewModel.IsExternalUrl = true;          
+        }
+      }
+    }
+
     return viewModel;
   }
 }

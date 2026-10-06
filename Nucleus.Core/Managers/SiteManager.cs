@@ -116,7 +116,7 @@ public partial class SiteManager : ISiteManager
       }
     });
 
-    return await this.Get(id);
+    return id==Guid.Empty ? null : await this.Get(id);
   }
 
   /// <summary>

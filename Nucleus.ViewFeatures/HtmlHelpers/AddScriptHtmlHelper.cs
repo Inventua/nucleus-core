@@ -49,6 +49,11 @@ public static class AddScriptHtmlHelper
     NUCLEUS_ADMIN = 50,
 
     /// <summary>
+    /// Nucleus popup dialog handler script.
+    /// </summary>
+    NUCLEUS_POPUP = 51,
+
+    /// <summary>
     /// Nucleus toggleswitch control script.
     /// </summary>
     NUCLEUS_TOGGLESWITCH = 60,
@@ -124,6 +129,8 @@ public static class AddScriptHtmlHelper
   private const string WELLKNOWN_NUCLEUS_SHARED = "~/Resources/js/nucleus-shared.js";
   private const string WELLKNOWN_NUCLEUS_PAGELIST = "~/Resources/js/jquery-pagelist.js";
   private const string WELLKNOWN_NUCLEUS_ADMIN = "~/Resources/js/nucleus-admin.js";
+  private const string WELLKNOWN_NUCLEUS_POPUP = "~/Resources/js/nucleus-popup.js";
+
   private const string WELLKNOWN_NUCLEUS_TOGGLESWITCH = "~/Resources/js/jquery-toggleswitch.js";
   private const string WELLKNOWN_NUCLEUS_RANGEFOR = "~/Resources/js/jquery-rangefor.js";
   private const string WELLKNOWN_NUCLEUS_EDITMODE = "~/Resources/js/nucleus-editmode.js";
@@ -166,6 +173,9 @@ public static class AddScriptHtmlHelper
         break;
       case WellKnownScripts.NUCLEUS_ADMIN:
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_ADMIN);
+        break;
+      case WellKnownScripts.NUCLEUS_POPUP:
+        AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_POPUP);
         break;
       case WellKnownScripts.NUCLEUS_TOGGLESWITCH:
         AddWellKnownScript(htmlHelper, WELLKNOWN_NUCLEUS_TOGGLESWITCH);

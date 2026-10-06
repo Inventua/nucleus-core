@@ -137,7 +137,7 @@ public class Startup
 
       string platform = "Other";
       if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-      { 
+      {
         platform = "Windows";
       }
       else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
@@ -204,7 +204,7 @@ public class Startup
       });
 
       // Enable compression
-      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED))
+      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED, true))
       {
         services.Logger().LogInformation("Adding Response Compression");
         services.AddResponseCompression(options =>
@@ -213,56 +213,10 @@ public class Startup
           options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
           options.EnableForHttps = true;
         });
-      };
+      }
 
       // Configure Forwarded Headers middleware, if enabled 
-      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeaders = new();
-      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeaders, options => options.BindNonPublicProperties = true);
-
-      if (forwardedHeaders?.Enabled == true)
-      {
-        services.Logger().LogInformation("Adding Forwarded Headers");
-        services.Configure<ForwardedHeadersOptions>(options =>
-        {
-          options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.All;
-
-          if (forwardedHeaders.KnownProxies != null)
-          {
-            foreach (string knownProxy in forwardedHeaders.KnownProxies)
-            {
-              if (IPAddress.TryParse(knownProxy, out IPAddress proxyAddress))
-              {
-                options.KnownProxies.Add(proxyAddress);
-              }
-              else
-              {
-                services.Logger().LogCritical("ForwardedHeaders:KnownProxies entry '{knownProxy}' is not a valid IP address, ignored.", knownProxy);
-              }
-            }
-          }
-
-          if (forwardedHeaders.KnownNetworks != null)
-          {
-            foreach (Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.KnownNetwork knownNetwork in forwardedHeaders.KnownNetworks)
-            {
-              if (IPAddress.TryParse(knownNetwork.Prefix, out IPAddress knownNetworkAddress))
-              {
-                options.KnownNetworks.Add(new(knownNetworkAddress, knownNetwork.PrefixLength));
-              }
-              else
-              {
-                services.Logger().LogCritical("ForwardedHeaders:KnownNetworks entry '{knownNetwork}' is not a valid IP address, ignored.", knownNetwork.Prefix);
-              }
-            }
-          }
-
-          if (forwardedHeaders.KnownProxies.Count == 0 && forwardedHeaders.KnownNetworks.Count == 0)
-          {
-            services.Logger().LogWarning("Forwarded headers are enabled, but there are no KnownNetworks or KnownProxies configured. Forwarded headers which are received from servers that are not in the KnownNetworks or KnownProxies list are 'unknown', and the forwarded headers are ignored.");
-          }
-
-        });
-      }
+      services.AddForwardedHeaders(this.Configuration);      
 
       // Read HostOptions settings from config
       services.Logger().LogInformation("Setting Host Options");
@@ -284,7 +238,7 @@ public class Startup
         // this doesn't cause a failure in Linux, but IISOptions aren't relevant in Linux 
         services.Configure<IISOptions>(Configuration.GetSection("IISOptions"));
       }
-      
+
       // Set (override) all of the various "max size" settings from one config value (if it is present)
       string maxRequestSize = Configuration.GetSection("Nucleus:MaxRequestSize").Value;
       if (long.TryParse(maxRequestSize, out long maxRequestSizeValue))
@@ -292,7 +246,7 @@ public class Startup
         services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
         {
           options.MultipartBodyLengthLimit = maxRequestSizeValue;
-          
+
           // Make the value count limit a minimum of 2048 for the admin/files pages.  This value can be
           // further increased (but not decreased) by config (FormOptions:ValueCountLimit).
           if (options.ValueCountLimit < 2048)
@@ -382,6 +336,14 @@ public class Startup
     {
       app.Logger().LogInformation("Starting Configuration.");
 
+      Nucleus.Abstractions.Models.Configuration.ForwardedHeaders forwardedHeadersOptions = new();
+      this.Configuration.GetSection(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section).Bind(forwardedHeadersOptions, options => options.BindNonPublicProperties = true);
+
+      if (forwardedHeadersOptions.Enabled)
+      {
+        app.UseForwardedHeaders();
+      }
+
       app.UseNucleusOpenTelemetryEndPoint(this.Configuration, this.Environment);
 
       app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -396,12 +358,7 @@ public class Startup
 
       app.UseExceptionHandler($"/{RoutingConstants.ERROR_ROUTE_PATH}");
 
-      if (this.Configuration.GetValue<Boolean>($"{Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Section}:{nameof(Nucleus.Abstractions.Models.Configuration.ForwardedHeaders.Enabled)}"))
-      {
-        app.UseForwardedHeaders();
-      }
-
-      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED))
+      if (this.Configuration.GetValue<Boolean>(SETTING_RESPONSECOMPRESSION_ENABLED, true))
       {
         app.Logger().LogInformation($"Using Response Compression.");
         app.UseResponseCompression();
@@ -439,7 +396,7 @@ public class Startup
 
       // this makes output caching available to controllers, it does not do anything automatically
       app.UseOutputCache();
-      
+
       app.UseEndpoints(routes =>
       {
         // All routes that don't match a controller/action or other defined endpoint go to the index controller and are

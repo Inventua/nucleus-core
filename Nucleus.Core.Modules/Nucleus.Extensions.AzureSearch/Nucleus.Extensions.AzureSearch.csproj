@@ -57,8 +57,8 @@
     <PackageReference Include="Azure.Search.Documents" Version="11.7.0-beta.1" />
 		<PackageReference Include="Azure.Storage.Blobs" Version="12.25.1" />
 		<PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
-		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0-rc-1" />
-		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0-rc-1" />
+		<PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0" />
+		<PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0" />
     
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />

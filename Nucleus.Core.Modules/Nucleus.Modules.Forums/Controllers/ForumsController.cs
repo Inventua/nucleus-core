@@ -1,18 +1,20 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions;
-using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Managers;
+using Nucleus.Abstractions.Models;
+using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
+using Nucleus.Extensions.Logging;
+using Nucleus.Modules.Forums.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Nucleus.Modules.Forums.Models;
-using Nucleus.Extensions;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Nucleus.Modules.Forums.Controllers;
 
@@ -26,10 +28,11 @@ public class ForumsController : Controller
   private IMailTemplateManager MailTemplateManager { get; }
   private IRoleManager RoleManager { get; }
   private IFileSystemManager FileSystemManager { get; }
+  private ILogger Logger { get; }
 
   internal const string MANAGE_SUBSCRIPTIONS_PATH = "manage-subscriptions";
 
-  public ForumsController(Context Context, IPageModuleManager pageModuleManager, GroupsManager groupsManager, ForumsManager forumsManager, IMailTemplateManager mailTemplateManager, IRoleManager roleManager, IFileSystemManager fileSystemManager)
+  public ForumsController(Context Context, IPageModuleManager pageModuleManager, GroupsManager groupsManager, ForumsManager forumsManager, IMailTemplateManager mailTemplateManager, IRoleManager roleManager, IFileSystemManager fileSystemManager, ILogger<ForumsController> logger)
   {
     this.Context = Context;
     this.PageModuleManager = pageModuleManager;
@@ -38,6 +41,7 @@ public class ForumsController : Controller
     this.MailTemplateManager = mailTemplateManager;
     this.RoleManager = roleManager;
     this.FileSystemManager = fileSystemManager;
+    this.Logger = logger;
   }
 
   [HttpGet]
@@ -1002,7 +1006,15 @@ public class ForumsController : Controller
       // the data provider only populates some properties for attachments, get full File object(s)
       foreach (Models.Attachment attachment in viewModel.Post.Attachments.Where(attachment => attachment.File?.Id != null))
       {
-        attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        try
+        {
+          attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        }
+        catch (FileNotFoundException ex)
+        {
+          attachment.File = null;
+          this.Logger.LogTrace(ex, "Attachment file not found for attachment '{AttachmentId}' on post '{PostId}'.", attachment.Id, viewModel.Post.Id);
+        }
       }
     }
 
@@ -1104,7 +1116,15 @@ public class ForumsController : Controller
         // the data provider only populates the Id property for attachments, get full File object(s)
         foreach (Models.Attachment attachment in reply.Attachments.Where(attachment => attachment.File?.Id != null))
         {
-          attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+          try
+          {
+            attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+          }
+          catch(FileNotFoundException ex)
+          {
+            attachment.File = null;
+            this.Logger.LogTrace(ex, "Attachment file not found for attachment '{AttachmentId}' on post '{PostId}'.", attachment.Id, post.Id);
+          }
         }
       }
     }
@@ -1132,7 +1152,15 @@ public class ForumsController : Controller
       // the data provider only populates the Id property for attachments, get full File object(s)
       foreach (Models.Attachment attachment in reply.Attachments)
       {
-        attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        try
+        {
+          attachment.File = await this.FileSystemManager.GetFile(this.Context.Site, attachment.File.Id);
+        }
+        catch (FileNotFoundException ex)
+        {
+          attachment.File = null;
+          this.Logger.LogTrace(ex, "Attachment file not found for attachment '{AttachmentId}' on post '{PostId}'.", attachment.Id, post.Id);
+        }
       }
     }
 

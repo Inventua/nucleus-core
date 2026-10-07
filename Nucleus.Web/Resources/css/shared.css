@@ -778,12 +778,12 @@ input:disabled, select:disabled
 }
 
 
-.style-scrollable, .style-scrollable > div, .style-scrollable > div > section, .style-scrollable > div > section > form
+.style-scrollable, .style-scrollable > div:not(.nucleus-move-droptarget), .style-scrollable > div > section, .style-scrollable > div > section > form
 {
-	display: flex;
-	flex-direction: column;
-	overflow: auto;
-	flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  flex-grow: 1;
 }
 
 

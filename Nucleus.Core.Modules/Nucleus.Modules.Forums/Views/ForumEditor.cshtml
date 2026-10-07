@@ -17,24 +17,23 @@
         @Html.HiddenFor(model => model.Forum.Id)
         @Html.HiddenFor(model => model.GroupId)
         @Html.HiddenFor(model => model.Forum.SortOrder)
-
         <SettingsControl caption="Name" helptext="Forum name">
           @Html.TextBoxFor(model => model.Forum.Name)
         </SettingsControl>
-
         <SettingsControl caption="Description" helptext="Forum description.  This is shown on screen.">
           @Html.TextAreaFor(model => model.Forum.Description)
+        </SettingsControl>
+        <SettingsControl caption="Group" helptext="Select the group associated with the forum.">
+          @Html.DropDownListFor(model => model.Forum.Group.Id, new SelectList(Model.Groups , "Id", "Name"))
         </SettingsControl>
 
         <div class="nucleus-flex-fields">
           <SettingsControl caption="Use Group Settings?" class="inner-inline UseGroupSettings" rendermode="LabelLast" helptext="Use settings from the forum group.">
             @Html.CheckBoxFor(model => model.Forum.UseGroupSettings, new { @class = "ToggleSwitch" })
           </SettingsControl>
-
           <SettingsControl caption="Moderated?" class="inner-inline ForumSettings" rendermode="LabelLast" helptext="Posts and replies to moderated forums must be approved by a moderator before they can be seen by others.">
             @Html.CheckBoxFor(model => model.Forum.Settings.IsModerated, new { @class = "ToggleSwitch" })
           </SettingsControl>
-
           <SettingsControl caption="Allow search indexing?" class="inner-inline ForumSettings" rendermode="LabelLast" helptext="Specifies whether search indexing engines should include forum posts in their search index.">
             @Html.CheckBoxFor(model => model.Forum.Settings.AllowSearchIndexing, new { @class = "ToggleSwitch" })
           </SettingsControl>
@@ -44,11 +43,9 @@
           <SettingsControl caption="Enabled?" class="inner-inline ForumSettings" rendermode="LabelLast" helptext="Disabled forums are visible, but users cannot view, create or reply to posts.">
             @Html.CheckBoxFor(model => model.Forum.Settings.Enabled, new { @class = "ToggleSwitch" })
           </SettingsControl>
-
           <SettingsControl caption="Visible?" class="inner-inline ForumSettings" rendermode="LabelLast" helptext="Forums which are not visible are not displayed, but users can view, create or reply to existing posts.">
             @Html.CheckBoxFor(model => model.Forum.Settings.Visible, new { @class = "ToggleSwitch" })
           </SettingsControl>
-
           <SettingsControl caption="Allow attachments?" class="inner-inline ForumSettings AllowAttachments" rendermode="LabelLast" helptext="Specifies whether users can attach documents to posts or replies.">
             @Html.CheckBoxFor(model => model.Forum.Settings.AllowAttachments, new { @class = "ToggleSwitch" })
           </SettingsControl>
@@ -60,7 +57,6 @@
               @await Component.InvokeAsync(typeof(Nucleus.ViewFeatures.Controls.FolderSelector), new { model = Model.Forum?.Settings?.AttachmentsFolder, PropertyName = "Forum.Settings.AttachmentsFolder" })
             </div>
           </SettingsControl>
-
           <SettingsControl caption="Status List" helptext="Select the list to use for post statuses for this group.  Lists are managed in the Nucleus Lists manager.">
             @Html.DropDownListFor(model => model.Forum.Settings.StatusList.Id, new SelectList(Model.Lists, "Id", "Name"), "(not selected)")
           </SettingsControl>
@@ -69,7 +65,6 @@
             <SettingsControl caption="Subscription mail template" helptext="Email template used to inform subscribers of new posts or replies when notification frequency is immediate.">
               @Html.DropDownListFor(model => model.Forum.Settings.SubscriptionMailTemplateId, new SelectList(Model.ImmediateMailTemplates, "Id", "Name"), "(none selected)")
             </SettingsControl>
-
             <SettingsControl caption="Subscription Summary mail template" helptext="Email template used to inform subscribers of new posts or replies when notification frequency is 'summary'.">
               @Html.DropDownListFor(model => model.Forum.Settings.SubscriptionSummaryMailTemplateId, new SelectList(Model.SummaryMailTemplates, "Id", "Name"), "(none selected)")
             </SettingsControl>
@@ -79,7 +74,6 @@
             <SettingsControl caption="Moderator mail template" helptext="Email template used to inform moderators of new posts or replies.">
               @Html.DropDownListFor(model => model.Forum.Settings.ModerationRequiredMailTemplateId, new SelectList(Model.ImmediateMailTemplates, "Id", "Name"), "(none selected)")
             </SettingsControl>
-
             <div></div>
           </div>
 
@@ -87,7 +81,6 @@
             <SettingsControl caption="Post Approved mail template" helptext="Email template used to inform users that their post or reply has been approved by a moderator.">
               @Html.DropDownListFor(model => model.Forum.Settings.ModerationApprovedMailTemplateId, new SelectList(Model.ImmediateMailTemplates, "Id", "Name"), "(none selected)")
             </SettingsControl>
-
             <SettingsControl caption="Post Rejected mail template" helptext="Email template used to inform users that their post or reply has been rejected by a moderator.">
               @Html.DropDownListFor(model => model.Forum.Settings.ModerationRejectedMailTemplateId, new SelectList(Model.ImmediateMailTemplates, "Id", "Name"), "(none selected)")
             </SettingsControl>

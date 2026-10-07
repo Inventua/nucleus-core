@@ -232,6 +232,10 @@ public class ForumsManager
       this.CacheManager.ForumsCache().Remove(forum.Id);
       // forums belong to groups, remove group from cache too
       this.CacheManager.GroupsCache().Remove(group.Id);
+      if (forum.Group != null && forum.Group.Id != group.Id) 
+      {
+        this.CacheManager.GroupsCache().Remove(forum.Group.Id);
+      }
     }
   }
 

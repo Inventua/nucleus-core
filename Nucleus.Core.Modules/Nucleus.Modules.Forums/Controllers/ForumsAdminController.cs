@@ -212,11 +212,11 @@ namespace Nucleus.Modules.Forums.Controllers
 		[HttpPost]
 		public async Task<ActionResult> SaveForum(ViewModels.ForumSettings viewModel)
 		{
-			Models.Group group = await this.GroupsManager.Get(viewModel.GroupId);
+      Models.Group group = await this.GroupsManager.Get(viewModel.GroupId);
 
-			// Model binding/DropDownListFor sets a not-null/Id=Guid=Guid.Empty value for "not selected", we need to change this to null so we
-			// don't get a foreign key constraint error
-			if (viewModel.Forum.Settings.StatusList?.Id == Guid.Empty)
+      // Model binding/DropDownListFor sets a not-null/Id=Guid=Guid.Empty value for "not selected", we need to change this to null so we
+      // don't get a foreign key constraint error
+      if (viewModel.Forum.Settings.StatusList?.Id == Guid.Empty)
 			{
 				viewModel.Forum.Settings.StatusList = null;
 			}
@@ -343,6 +343,7 @@ namespace Nucleus.Modules.Forums.Controllers
 
       viewModel.AvailableRoles = await GetAvailableRoles(viewModel.Forum.Permissions);
 			viewModel.Lists = await this.ListManager.List(this.Context.Site);
+      viewModel.Groups = await this.GroupsManager.List(this.Context.Module);
 
 			return viewModel;
 		}

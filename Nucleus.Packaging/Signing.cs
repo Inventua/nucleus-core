@@ -121,7 +121,6 @@ public class Signing
   {
     using (FileStream zipFileStream = new(zipFileName, FileMode.Open, FileAccess.ReadWrite))
     {
-      X509Certificate2 certificate = GetSigningCertificate(certificateChain);
       using (ZipArchive archive = new(zipFileStream, ZipArchiveMode.Update))
       {
         Sign(archive, packageManifestFilename, hashAlgorithmName, padding, certificateChain, allowInvalidCertificates);
@@ -145,8 +144,8 @@ public class Signing
   public static void Sign(ZipArchive archive, string packageManifestFilename, HashAlgorithmName hashAlgorithmName, RSASignaturePadding padding, X509Chain certificateChain, Boolean allowInvalidCertificates)
   {
     // generate the signature
-   X509Certificate2 certificate = GetSigningCertificate(certificateChain);
-   Signature signature = GenerateSignature(archive, packageManifestFilename, certificate, hashAlgorithmName, padding);
+   X509Certificate2 signingCertificate = GetSigningCertificate(certificateChain);
+   Signature signature = GenerateSignature(archive, packageManifestFilename, signingCertificate, hashAlgorithmName, padding);
 
     // write the signature to package.xml (in the zip archive)
     WriteSignature(archive, packageManifestFilename, certificateChain, signature);
@@ -224,8 +223,8 @@ public class Signing
         {
           CheckCertificate(certificate, path);            
         }
-        
-        X509Chain chain = BuildCertificateChain(StoreLocation.CurrentUser, DateTime.Now);
+
+        X509Chain chain = BuildCertificateChain(DateTime.Now);
         chain.ChainPolicy.ExtraStore.AddRange(certificates);
         chain.Build(certificate);
 
@@ -328,11 +327,11 @@ public class Signing
   /// </summary>
   /// <param name="archive"></param>
   /// <param name="packageManifestFilename"></param>
-  /// <param name="certificate"></param>
+  /// <param name="signingCertificate"></param>
   /// <param name="hashAlgorithmName"></param>
   /// <param name="padding"></param>
   /// <returns></returns>
-  private static Signature GenerateSignature(ZipArchive archive, string packageManifestFilename, X509Certificate2 certificate, HashAlgorithmName hashAlgorithmName, RSASignaturePadding padding)
+  private static Signature GenerateSignature(ZipArchive archive, string packageManifestFilename, X509Certificate2 signingCertificate, HashAlgorithmName hashAlgorithmName, RSASignaturePadding padding)
   {
     // calculate the hash of the files inside the ZIP file, with special handling for package.xml (ignore the signature section)
     MemoryStream input = BuildPayload(archive, packageManifestFilename);
@@ -347,7 +346,7 @@ public class Signing
       // in the context 'Default' at location 'C:\WINDOWS\Microsoft.Net\assembly\GAC_MSIL\System.Core\v4.0_4.0.0.0__b77a5c561934e089\System.Core.dll'. Type
       // B originates from 'System.Security.Cryptography.Cng, Version=4.3.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' in the context 'LoadFrom' at
       // location 'C:\Development\Inventua\Nucleus\Developer Tools\Nucleus.DeveloperTools.MSBuild\bin\Debug\netstandard2.0\System.Security.Cryptography.Cng.dll'.'
-      using (var rsa = certificate.GetRSAPrivateKey())
+      using (var rsa = signingCertificate.GetRSAPrivateKey())
       {
         // sign the hash with the private key
         return new()
@@ -355,7 +354,7 @@ public class Signing
           Value = rsa.SignHash(hash, hashAlgorithmName, padding),
           Algorithm = hashAlgorithmName.Name,
           Padding = padding.ToString(),
-          Date = DateTime.UtcNow,
+          Date = DateTime.UtcNow,          
           Encoding = SIGNATURE_ENCODING
         };
       }
@@ -552,6 +551,36 @@ public class Signing
   }
 
   /// <summary>
+  /// Creates a certificate chain object. The certificate chain object is used to validate a certificate.
+  /// </summary>
+  /// <param name="signatureDate"></param>
+  /// <returns></returns>
+  private static X509Chain BuildCertificateChain(DateTime signatureDate)
+  {
+    X509Chain chain = new()
+    {
+      ChainPolicy = new()
+      {
+        RevocationFlag = X509RevocationFlag.EntireChain,
+        RevocationMode = X509RevocationMode.Online,
+        VerificationTime = signatureDate,
+
+        UrlRetrievalTimeout = TimeSpan.FromSeconds(30),
+
+        // Allow verification to succeed when the system does not have internet access
+        VerificationFlags =
+            X509VerificationFlags.IgnoreRootRevocationUnknown |
+            X509VerificationFlags.IgnoreCtlSignerRevocationUnknown |
+            X509VerificationFlags.IgnoreCertificateAuthorityRevocationUnknown |
+            X509VerificationFlags.IgnoreEndRevocationUnknown | 
+            X509VerificationFlags.AllowUnknownCertificateAuthority
+      }
+    };
+
+    return chain;
+  }
+
+  /// <summary>
   /// Validates the certificate chain of the package manifest file in the zip archive. This method reads the signing certificate and
   /// certificate chain from the package manifest file (package.xml) and builds a certificate chain to validate the signature.
   /// </summary>
@@ -565,7 +594,7 @@ public class Signing
     IEnumerable<X509Certificate2> chainCertificates = ReadCertificateChainFromManifest(archive, packageManifestFilename);
     Signature signature = ReadSignatureFromPackage(archive, packageManifestFilename);
 
-    X509Chain chain = BuildCertificateChain(StoreLocation.LocalMachine, signature.Date);
+    X509Chain chain = BuildCertificateChain(signature.Date);
     chain.ChainPolicy.ExtraStore.AddRange(chainCertificates.ToArray());
 
     if (!chain.Build(signatureCertificate))
@@ -759,24 +788,28 @@ public class Signing
 
       // create and add the certificate element to the signature element
       XmlElement signingCertificateElement = xmlDoc.CreateElement(XmlPaths.Elements.SigningCertificateElement, xmlDoc.DocumentElement.NamespaceURI);
-      X509Certificate2 certificate = GetSigningCertificate(certificateChain);
+      X509Certificate2 signingCertificate = GetSigningCertificate(certificateChain);
       // Export(X509ContentType.Cert) exports public information only (not the private key)
-      signingCertificateElement.InnerText = Convert.ToBase64String(certificate.Export(X509ContentType.Cert));
+      signingCertificateElement.InnerText = Convert.ToBase64String(signingCertificate.Export(X509ContentType.Cert));
 
       signatureElement.AppendChild(xmlDoc.CreateSignificantWhitespace("\n    "));
       signatureElement.AppendChild(signingCertificateElement);
 
       // create and add the certificate element to the signature element
       XmlElement certificateChainElement = xmlDoc.CreateElement(XmlPaths.Elements.CertificateChainElement, xmlDoc.DocumentElement.NamespaceURI);
-      X509Chain chain = BuildCertificateChain(StoreLocation.CurrentUser, DateTime.Now);
+      
+      X509Chain chain = BuildCertificateChain(DateTime.Now);
 
-      if (chain.Build(certificate))
+      // use the extra store certificates from the code signing certificate chain
+      chain.ChainPolicy.ExtraStore.AddRange(certificateChain.ChainPolicy.ExtraStore);
+
+      if (chain.Build(signingCertificate))
       {
         if (chain.ChainElements.Count >= 2) // at least the certificate itself and one CA certificate
         {
           foreach (X509ChainElement chainElement in chain.ChainElements)
           {
-            if (!chainElement.Certificate.Equals(certificate))  // skip the certificate itself
+            if (!chainElement.Certificate.Equals(signingCertificate))  // skip the certificate itself
             {
               XmlElement caChainElement = xmlDoc.CreateElement(XmlPaths.Elements.CertificateChainCertificateElement, xmlDoc.DocumentElement.NamespaceURI);
               caChainElement.InnerText = Convert.ToBase64String(chainElement.Certificate.Export(X509ContentType.Cert));

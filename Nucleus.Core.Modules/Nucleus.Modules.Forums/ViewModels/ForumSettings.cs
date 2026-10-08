@@ -27,4 +27,5 @@ public class ForumSettings
   public IEnumerable<List> Lists { get; set; }
   public IEnumerable<PermissionType> ForumPermissionTypes { get; set; }
   public PermissionsList ForumPermissions { get; set; } = new();
+  public IEnumerable<Group> Groups { get; set; }
 }

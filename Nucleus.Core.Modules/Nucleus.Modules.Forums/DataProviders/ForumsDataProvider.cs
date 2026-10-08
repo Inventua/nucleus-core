@@ -261,15 +261,15 @@ public class ForumsDataProvider : Nucleus.Data.EntityFramework.DataProvider, IFo
     if (existing == null)
     {
       this.Context.Add(forum);
-      this.Context.Entry(forum).Property("ForumGroupId").CurrentValue = group.Id;
-      forum.SortOrder = await GetTopForumSortOrder(group.Id) + 10;
+      this.Context.Entry(forum).Property("ForumGroupId").CurrentValue = forum.Group.Id;
+      forum.SortOrder = await GetTopForumSortOrder(forum.Group.Id) + 10;
       this.Context.Entry(forum).State = EntityState.Added;
       raiseEvent = new(() => { this.EventManager.RaiseEvent<Forum, Create>(forum); });
     }
     else
     {
       this.Context.Entry(existing).CurrentValues.SetValues(forum);
-      this.Context.Entry(existing).Property("ForumGroupId").CurrentValue = group.Id;
+      this.Context.Entry(existing).Property("ForumGroupId").CurrentValue = forum.Group.Id;
       this.Context.Entry(existing).State = EntityState.Modified;
       raiseEvent = new(() => { this.EventManager.RaiseEvent<Forum, Update>(existing); });
     }

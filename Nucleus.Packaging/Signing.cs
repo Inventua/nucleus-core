@@ -198,7 +198,7 @@ public class Signing
 
   /// <summary>
   /// Loads a certificate/certificate chain in PFX format from a file. The file may contain a single certificate or a collection (chain) of 
-  /// certificates. The method builds a certificate chain from the loaded certificates and validate it before returning.
+  /// certificates. The method builds a certificate chain from the loaded certificates and validates it before returning.
   /// </summary>
   /// <param name="path"></param>
   /// <param name="allowInvalidCertificate"></param>
@@ -212,7 +212,8 @@ public class Signing
   {
     if (System.IO.File.Exists(path))
     {
-      X509Certificate2Collection certificates = X509CertificateLoader.LoadPkcs12CollectionFromFile(path, string.Empty, X509KeyStorageFlags.DefaultKeySet, Pkcs12LoaderLimits.Defaults);
+      X509KeyStorageFlags ephemeralKeySet = (X509KeyStorageFlags)32;
+      X509Certificate2Collection certificates = X509CertificateLoader.LoadPkcs12CollectionFromFile(path, string.Empty, ephemeralKeySet, Pkcs12LoaderLimits.Defaults);
 
       // if the certificate is found and is valid, return it
       if (certificates != null)

@@ -235,7 +235,7 @@ public class PageRoutingMiddleware : IMiddleware
           if (!LastWarningDate.HasValue || LastWarningDate < DateTime.UtcNow.AddHours(-1))
           {
             // the site alias does not match any sites, and there is only one site in the database (so we are using it)
-            Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using {siteName}.", context.Request.Host, context.Request.PathBase, site.Name);
+            Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using site [{siteid}] '{siteName}'.", context.Request.Host, context.Request.PathBase,site.Id, site.Name);
             LastWarningDate = DateTime.UtcNow;
           }
         }

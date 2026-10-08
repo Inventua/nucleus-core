@@ -1,4 +1,7 @@
 ## Google Custom Search Extension
+> Google have [announced](https://developers.google.com/custom-search/v1/overview) that the custom search JSON API will be discontinued 
+on January 1, 2027. You should not use this extension for new implementations.  
+
 The Google Custom Search Extension uses the [Google Programmable Search Engine](https://programmablesearchengine.google.com/about/) service to 
 retrieve search results from Google and display them in your site. To set it up, you'll need a Search Engine ID and an API Key. 
 

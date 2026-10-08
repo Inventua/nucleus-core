@@ -1,17 +1,17 @@
 ﻿@model Nucleus.Extensions.GoogleAnalytics.ViewModels.Render
-@using Nucleus.Extensions
 @{ Layout = ""; }
 jQuery(document).ready(function ()
 {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function (){dataLayer.push(arguments);}
-  gtag('js', new Date());
   gtag('set', 'allow_google_signals', false);
   gtag('set', 'allow_ad_personalization_signals', false);
+  gtag('js', new Date());
   gtag('config', '@Model.GoogleAnalyticsId', 
   {
     'nonce': '@Model.Nonce',
     'cookie_flags': 'max-age=7200;secure;SameSite=None', 
-    'anonymize_ip': true 
+    'anonymize_ip': true,
+    'restricted_data_processing': true
   });
 });

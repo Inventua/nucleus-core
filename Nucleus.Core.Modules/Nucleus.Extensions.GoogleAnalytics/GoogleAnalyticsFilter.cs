@@ -1,21 +1,18 @@
-﻿using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.ClientResources;
 using Nucleus.Extensions.Authorization;
 using Nucleus.ViewFeatures;
 using Nucleus.ViewFeatures.HtmlHelpers;
+using System;
+using System.Threading.Tasks;
 
 namespace Nucleus.Extensions.GoogleAnalytics;
 
-public class GoogleAnalyticsFilter : Microsoft.AspNetCore.Mvc.Filters.IAsyncResultFilter
-{
-  
-
-  private HtmlHelper HtmlHelper { get; }
+public class GoogleAnalyticsFilter : IAsyncResultFilter
+{  
   private IUrlHelperFactory UrlHelperFactory { get; }
   private Context Context { get; }
 
@@ -96,12 +93,12 @@ public class GoogleAnalyticsFilter : Microsoft.AspNetCore.Mvc.Filters.IAsyncResu
 
             // add content-security-policy rules to allow Google Analytics
             // https://developers.google.com/tag-platform/security/guides/csp
-            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ImgSrc, ["https://www.google.com", "https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com"]);
+            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ImgSrc, ["https://www.google.com", "https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com"]);
 
-            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ConnectSrc, ["https://www.google.com", "https://*.google.com", "https://*.googletagmanager.com", "ad.doubleclick.net", "*.g.doubleclick.net", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://pagead2.googlesyndication.com", "https://www.googleadservices.com"]);
-            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.ConnectSrc, GOOGLE_COUNTRY_SPECIFIC_DOMAINS);
+            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ConnectSrc, ["https://www.google.com", "https://*.google.com", "https://*.googletagmanager.com", "ad.doubleclick.net", "*.g.doubleclick.net", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://pagead2.googlesyndication.com", "https://www.googleadservices.com"]);
+            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ConnectSrc, GOOGLE_COUNTRY_SPECIFIC_DOMAINS);
 
-            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, Abstractions.Models.ClientResources.AllowedSource.AllowedSourceTypes.FrameSrc, ["https://www.googletagmanager.com", "https://td.doubleclick.net"]);
+            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.FrameSrc, ["https://www.googletagmanager.com", "https://td.doubleclick.net"]);
           }
         }
       }

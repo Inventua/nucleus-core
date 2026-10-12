@@ -93,7 +93,7 @@ public class GoogleAnalyticsFilter : IAsyncResultFilter
 
             // add content-security-policy rules to allow Google Analytics
             // https://developers.google.com/tag-platform/security/guides/csp
-            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ImgSrc, ["https://www.google.com", "https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com"]);
+            AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ImgSrc, ["https://www.google.com", "https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "ad.doubleclick.net"]);
 
             AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ConnectSrc, ["https://www.google.com", "https://*.google.com", "https://*.googletagmanager.com", "ad.doubleclick.net", "*.g.doubleclick.net", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://pagead2.googlesyndication.com", "https://www.googleadservices.com"]);
             AddAllowedSourceHtmlHelper.AddAllowedSources(executingContext.HttpContext, AllowedSource.AllowedSourceTypes.ConnectSrc, GOOGLE_COUNTRY_SPECIFIC_DOMAINS);

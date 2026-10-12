@@ -223,7 +223,7 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
 
     Dictionary<string, string> policyDirectives = new(StringComparer.OrdinalIgnoreCase)
     {
-      { "base-uri", GenerateDirective(context, "base-uri", $"{site.AbsoluteUrl(context.Request.Scheme == "https")}", []) },
+      { "base-uri", GenerateDirective(context, "base-uri", GetBaseUri(context,site), []) },
       { "default-src", GenerateDirective(context, "default-src", "'self' $paths", fileSystemUris) },
       { "connect-src", GenerateDirective(context, "connect-src", "'self' $paths", []) },
       { "font-src", GenerateDirective(context, "font-src", "'self' $paths", fileSystemUris) },
@@ -277,6 +277,29 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
         .Where(item => !String.IsNullOrEmpty(item.Value))
         .Select(item => $"{item.Key} {item.Value}".Trim())
       );
+  }
+
+  /// <summary>
+  /// Returns the base uri for the site. If the request host+pathbase is an alias for the site, use the request host+pathbase as the 
+  /// base-uri, otherwise, use the site's primary alias as the base-uri.
+  /// </summary>
+  /// <param name="context"></param>
+  /// <param name="site"></param>
+  /// <returns></returns>
+  /// <remarks>
+  /// The returned value must end with a trailing slash.
+  /// </remarks>
+  private static string GetBaseUri(HttpContext context, Site site)
+  {
+    if (site.Aliases.Any(alias => alias.Alias.Equals(context.Request.Host.Value + context.Request.PathBase, StringComparison.OrdinalIgnoreCase)))
+    {
+      // if the request host+pathbase is an alias for the site, use the request host+pathbase as the base uri.
+      // This allows the site to be accessed via any of its aliases.
+      return $"{context.Request.Scheme}://{context.Request.Host.Value + context.Request.PathBase + '/'}";
+    }
+
+    // if the request host+pathbase is not an alias for the site, use the site's primary URL as the base uri.
+    return $"{site.AbsoluteUrl(context.Request.Scheme == "https")}";
   }
 
   /// <summary>
@@ -353,9 +376,13 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
   {
     return
     (
-      context.Response.ContentType == null ||
-      context.Response.ContentType.Contains("text/html") ||
-      context.Response.ContentType.Contains("image/svg+xml")
+      (context.Response.StatusCode < 400) &&
+      (
+        context.Response.ContentType == null ||
+        context.Response.ContentType.Contains("text/html") ||
+        context.Response.ContentType.Contains("image/svg+xml"
+        )
+      )
     )
     ||
     !IsHtmlOnlyHeader(name);

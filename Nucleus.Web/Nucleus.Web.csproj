@@ -16,13 +16,14 @@
   
 	<ItemGroup>
     <PackageReference Include="Azure.Core" Version="1.50.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="9.0.20" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="9.0.21" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="9.0.20" />
 		<PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="9.0.20" />
-		<PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.20" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.20" />
+		<PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.21" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.21" />
 		<PackageReference Include="Microsoft.Extensions.Logging.AzureAppServices" Version="9.0.20" />
 		<PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.11.2-beta.1" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="9.0.21" />
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.20" />
   </ItemGroup>
@@ -33,7 +34,7 @@
       exception is thrown. This step (and the target below) work around this by manually copying the dll.  This is only required for debug.
     -->
     <!-- https://github.com/dotnet/aspnetcore/issues/38892 (comment dated Dec 27, 2023) -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.20" GeneratePathProperty="true" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" GeneratePathProperty="true" />
     <PackageReference Include="System.Formats.Asn1" Version="9.0.18" GeneratePathProperty="true" />
   </ItemGroup>
 

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Nucleus.Packaging.Models;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -6,7 +7,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml;
-using Nucleus.Packaging.Models;
 
 namespace Nucleus.Packaging;
 
@@ -41,6 +41,17 @@ public class Signing
   /// The encoding used for the signature value in the package manifest file.
   /// </summary>
   public const string SIGNATURE_ENCODING = "base64";
+
+  private static XmlWriterSettings PackageWriterSettings = new XmlWriterSettings()
+  {
+    Indent = true,
+    IndentChars = "  ",
+    NewLineChars = "\r\n",
+    NewLineHandling = NewLineHandling.Replace,
+    
+    Encoding = System.Text.Encoding.UTF8, 
+    CloseOutput = false
+  };
 
   /// <summary>
   /// XML paths used in the manifest (package.xml) file for signing and validation.
@@ -100,7 +111,7 @@ public class Signing
     }
 
     X509Chain certificateChain = LoadCertificateFromStore(certificateIdentity, allowInvalidCertificates);
-    
+
     Sign(zipFile, packageManifestFilename, SIGNATURE_ALGORITHM_DEFAULT, SIGNATURE_PADDING_DEFAULT, certificateChain, allowInvalidCertificates);
   }
 
@@ -144,26 +155,26 @@ public class Signing
   public static void Sign(ZipArchive archive, string packageManifestFilename, HashAlgorithmName hashAlgorithmName, RSASignaturePadding padding, X509Chain certificateChain, Boolean allowInvalidCertificates)
   {
     // generate the signature
-   X509Certificate2 signingCertificate = GetSigningCertificate(certificateChain);
-   Signature signature = GenerateSignature(archive, packageManifestFilename, signingCertificate, hashAlgorithmName, padding);
+    X509Certificate2 signingCertificate = GetSigningCertificate(certificateChain);
+    Signature signature = GenerateSignature(archive, packageManifestFilename, signingCertificate, hashAlgorithmName, padding);
 
     // write the signature to package.xml (in the zip archive)
     WriteSignature(archive, packageManifestFilename, certificateChain, signature);
- 
+
     // validate the signature
     if (!ValidateSignature(archive, packageManifestFilename))
     {
       throw new InvalidOperationException("Signature validation failed for the package manifest file: " + packageManifestFilename);
     }
-   
+
     // validate the certificate chain
     if (!allowInvalidCertificates)
-    {        
+    {
       if (!ValidateCertificateChain(archive, packageManifestFilename))
       {
         throw new InvalidOperationException("Certificate validation failed for the package manifest file: " + packageManifestFilename);
       }
-    }        
+    }
   }
 
   /// <summary>
@@ -222,7 +233,7 @@ public class Signing
 
         if (!allowInvalidCertificate)
         {
-          CheckCertificate(certificate, path);            
+          CheckCertificate(certificate, path);
         }
 
         X509Chain chain = BuildCertificateChain(DateTime.Now);
@@ -355,7 +366,7 @@ public class Signing
           Value = rsa.SignHash(hash, hashAlgorithmName, padding),
           Algorithm = hashAlgorithmName.Name,
           Padding = padding.ToString(),
-          Date = DateTime.UtcNow,          
+          Date = DateTime.UtcNow,
           Encoding = SIGNATURE_ENCODING
         };
       }
@@ -380,13 +391,13 @@ public class Signing
     {
       throw new ArgumentException("Package manifest filename cannot be null or empty.", nameof(packageManifestFilename));
     }
-    
+
     // check if the package.xml file contains a signature element
-    ZipArchiveEntry entry = GetPackageManifestEntry(archive, packageManifestFilename); 
-    
+    ZipArchiveEntry entry = GetPackageManifestEntry(archive, packageManifestFilename);
+
     using (Stream entryStream = entry.Open())
     {
-      XmlDocument xmlDoc = ReadPackageXml(entryStream);
+      XmlDocument xmlDoc = ReadPackageXml(entryStream, preserveWhitespace: false);
       XmlNode signatureNode = xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, BuildNamespaceManager(xmlDoc));
       return signatureNode != null;
     }
@@ -462,17 +473,19 @@ public class Signing
         if (entry.FullName.Equals(packageManifestFilename, StringComparison.OrdinalIgnoreCase))
         {
           // Read the package.xml file 
-          // Note: we don't need to canonicalize or transform the XML because we are not transmitting it over the wire, we are storing
-          // it in the zip file.
-          XmlDocument xmlDoc = ReadPackageXml(entryStream);
+          // Remove any existing signature, and add to the payload stream.
+          XmlDocument xmlDoc = ReadPackageXml(entryStream, preserveWhitespace: false);
 
           // remove the signature element
           xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, BuildNamespaceManager(xmlDoc))
             ?.ParentNode
             ?.RemoveChild(xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, BuildNamespaceManager(xmlDoc)));
 
-          // add the remaining XML to the input stream
-          xmlDoc.Save(payload);
+          // use an XmlWriter to ensure that the XML is formatted consistently 
+          using (XmlWriter writer = XmlWriter.Create(payload, PackageWriterSettings))
+          {            
+            xmlDoc.Save(writer);
+          }
         }
         else
         {
@@ -480,6 +493,8 @@ public class Signing
         }
       }
     }
+
+    payload.Position = 0;
 
     return payload;
   }
@@ -494,11 +509,11 @@ public class Signing
   /// <exception cref="InvalidOperationException"></exception>
   public static Signature ReadSignatureFromPackage(ZipArchive archive, string packageManifestFilename)
   {
-    ZipArchiveEntry entry = GetPackageManifestEntry(archive, packageManifestFilename); 
+    ZipArchiveEntry entry = GetPackageManifestEntry(archive, packageManifestFilename);
 
     using (Stream entryStream = entry.Open())
     {
-      XmlDocument xmlDoc = ReadPackageXml(entryStream);
+      XmlDocument xmlDoc = ReadPackageXml(entryStream, preserveWhitespace: false);
       XmlElement signatureNode = (XmlElement)xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, BuildNamespaceManager(xmlDoc));
       if (signatureNode == null)
       {
@@ -573,7 +588,7 @@ public class Signing
             X509VerificationFlags.IgnoreRootRevocationUnknown |
             X509VerificationFlags.IgnoreCtlSignerRevocationUnknown |
             X509VerificationFlags.IgnoreCertificateAuthorityRevocationUnknown |
-            X509VerificationFlags.IgnoreEndRevocationUnknown | 
+            X509VerificationFlags.IgnoreEndRevocationUnknown |
             X509VerificationFlags.AllowUnknownCertificateAuthority
       }
     };
@@ -623,7 +638,7 @@ public class Signing
 
     using (Stream entryStream = entry.Open())
     {
-      XmlDocument xmlDoc = ReadPackageXml(entryStream);
+      XmlDocument xmlDoc = ReadPackageXml(entryStream, preserveWhitespace: false);
       XmlNode certificateNode = xmlDoc.SelectSingleNode(XmlPaths.Paths.SigningCertificate, BuildNamespaceManager(xmlDoc));
       if (certificateNode == null)
       {
@@ -655,7 +670,7 @@ public class Signing
 
     using (Stream entryStream = entry.Open())
     {
-      XmlDocument xmlDoc = ReadPackageXml(entryStream);
+      XmlDocument xmlDoc = ReadPackageXml(entryStream, preserveWhitespace: false);
       XmlNode certificateNode = xmlDoc.SelectSingleNode(XmlPaths.Paths.SigningCertificate, BuildNamespaceManager(xmlDoc));
       if (certificateNode == null)
       {
@@ -677,17 +692,18 @@ public class Signing
     X509Certificate2 certificate = ReadSigningCertificateFromPackage(archive, packageManifestFilename);
     return certificate.GetNameInfo(X509NameType.SimpleName, false);
   }
-    
+
   /// <summary>
   /// Reads the package.xml file from the zip archive and returns it as an XmlDocument.
   /// </summary>
   /// <param name="input"></param>
+  /// <param name="preserveWhitespace"></param>
   /// <returns></returns>
-  private static XmlDocument ReadPackageXml(Stream input)
+  private static XmlDocument ReadPackageXml(Stream input, Boolean preserveWhitespace)
   {
     XmlDocument xmlDoc = new()
     {
-      PreserveWhitespace = true
+      PreserveWhitespace = preserveWhitespace
     };
 
     xmlDoc.Load(input);
@@ -726,7 +742,7 @@ public class Signing
           ext => ext.EnhancedKeyUsages.OfType<Oid>()
             .Any(oid => oid.Value == "1.3.6.1.5.5.7.3.3")   // 1.3.6.1.5.5.7.3.3 = Code Signing
         )
-    ).FirstOrDefault();  
+    ).FirstOrDefault();
   }
 
   /// <summary>
@@ -765,12 +781,13 @@ public class Signing
     using (Stream entryStream = entry.Open())
     {
       // Read the package.xml file 
-      XmlDocument xmlDoc = ReadPackageXml(entryStream);
+      XmlDocument xmlDoc = ReadPackageXml(entryStream, preserveWhitespace: true);
+      XmlNamespaceManager nsManager = BuildNamespaceManager(xmlDoc);
 
       // if a signature element already exists, remove it
-      xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, BuildNamespaceManager(xmlDoc))
+      xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, nsManager)
         ?.ParentNode
-        ?.RemoveChild(xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, BuildNamespaceManager(xmlDoc)));
+        ?.RemoveChild(xmlDoc.SelectSingleNode(XmlPaths.Paths.PackageSignature, nsManager));
 
       // create the signature element
       XmlElement signatureElement = xmlDoc.CreateElement(XmlPaths.Elements.SignatureElement, xmlDoc.DocumentElement.NamespaceURI);
@@ -798,7 +815,7 @@ public class Signing
 
       // create and add the certificate element to the signature element
       XmlElement certificateChainElement = xmlDoc.CreateElement(XmlPaths.Elements.CertificateChainElement, xmlDoc.DocumentElement.NamespaceURI);
-      
+
       X509Chain chain = BuildCertificateChain(DateTime.Now);
 
       // use the extra store certificates from the code signing certificate chain
@@ -838,15 +855,19 @@ public class Signing
       signatureElement.AppendChild(xmlDoc.CreateSignificantWhitespace("\n"));
 
       // add the signature element to the package
-      XmlNode packageElement = xmlDoc.SelectSingleNode(XmlPaths.Paths.Package, BuildNamespaceManager(xmlDoc));
+      XmlNode packageElement = xmlDoc.SelectSingleNode(XmlPaths.Paths.Package, nsManager);
 
-      packageElement.AppendChild(xmlDoc.CreateSignificantWhitespace("  "));
+      packageElement.AppendChild(xmlDoc.CreateSignificantWhitespace("\t"));
       packageElement.AppendChild(signatureElement);
       packageElement.AppendChild(xmlDoc.CreateSignificantWhitespace("\n"));
-
+      
       // write the edited xml document to the zip archive
       entryStream.Position = 0; // Reset the entry stream position
-      xmlDoc.Save(entryStream);
+
+      using (XmlWriter writer = XmlWriter.Create(entryStream, PackageWriterSettings))
+      {
+        xmlDoc.Save(writer);
+      }
     }
   }
 

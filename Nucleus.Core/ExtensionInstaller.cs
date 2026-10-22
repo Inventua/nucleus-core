@@ -507,7 +507,6 @@ public class ExtensionInstaller : IDisposable
     {
       // packages are allowed to be unsigned
       this.SignatureValidation.IsSigned = false;
-      //return true;
     }
     else
     {
@@ -518,7 +517,7 @@ public class ExtensionInstaller : IDisposable
         if (Signing.ValidateSignature(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
         {          
           if (this.IsCertificateValid())
-          {
+          {            
             this.SignatureValidation.IsSignatureValid = true;
             this.SignatureValidation.SignedBy = Signing.GetPublisherFromSigningCertificate(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME);
             this.SignatureValidation.Date = Signing.ReadSignatureFromPackage(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME).Date;
@@ -527,15 +526,12 @@ public class ExtensionInstaller : IDisposable
           {
             this.SignatureValidation.IsSignatureValid = false;
             this.SignatureValidation.SignatureErrors.Add("The package signature is invalid.");
-            //this.ModelState.AddModelError("signature-invalid", "The package signature is invalid.");
-            //return false;
           }          
         }
         else
         {
           this.SignatureValidation.IsSignatureValid = false;
           this.SignatureValidation.SignatureErrors.Add("The package signature is invalid.");
-          //this.ModelState.AddModelError("signature-invalid", "The package signature is invalid.");
         }
       }
       catch (System.Security.Cryptography.CryptographicException ex)
@@ -543,11 +539,8 @@ public class ExtensionInstaller : IDisposable
         Logger.LogError(ex, "Validating Package Signature");
         this.SignatureValidation.IsSignatureValid = false;
         this.SignatureValidation.SignatureErrors.Add("One or more package signature certificates are invalid.");
-        //this.ModelState.AddModelError("signature-certificate-invalid", "The package signature certificates are invalid.");
       }
     }
-
-    //return false;
   }
 
   /// <summary>
@@ -568,8 +561,8 @@ public class ExtensionInstaller : IDisposable
       try
       {
         if (Signing.ValidateCertificateChain(this.Archive, IExtensionManager.PACKAGE_MANIFEST_FILENAME))
-        {
-          return true;
+        {          
+          return true;          
         }
         else
         {

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Nucleus.Packaging.Test": {
+      "commandName": "Project",
+      "commandLineArgs": "0099ae0ec2d84d2e0d3c1159a5781c6e1ea214ce \"C:\\Development\\Inventua\\Nucleus Extensions Store\\Source Code\\Nucleus.ExtensionsStore\\Extensions Store_Extension_4.0.0.zip\""
+    }
+  }
+}

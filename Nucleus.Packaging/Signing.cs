@@ -792,11 +792,11 @@ public class Signing
 
       // if a signature element already exists, remove it
       XmlNamespaceManager nsManager = BuildNamespaceManager(package);
-      XElement signatureElement = package.XPathSelectElement(XmlPaths.Elements.SignatureElement, nsManager);
+      XElement signatureElement = package.XPathSelectElement(XmlPaths.Paths.PackageSignature, nsManager);
       signatureElement?.Remove();
 
       // create the signature element
-      signatureElement = BuildElement(XmlPaths.NamespaceUri, XmlPaths.Elements.SignatureElement); // new(XmlPaths.NamespacePrefix + XmlPaths.Elements.SignatureElement);
+      signatureElement = BuildElement(XmlPaths.NamespaceUri, XmlPaths.Elements.SignatureElement); 
 
       signatureElement.SetAttributeValue(XmlPaths.Attributes.Algorithm, signature.Algorithm);
       signatureElement.SetAttributeValue(XmlPaths.Attributes.Padding, signature.Padding);

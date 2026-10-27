@@ -220,7 +220,7 @@
   </Target>
   
   <Target Name = "CheckSignature" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release'">
-    <Message Text="Using Signature: $(SigningCertificateIdentity)" Importance="high" />
+    <Message Text="Using certificate identity: $(SigningCertificateIdentity)" Importance="high" />
   </Target>
   
   <Target Name = "SignExtension" AfterTargets="PackageExtension" Condition="'$(Configuration)' == 'Release' AND '$(SigningCertificateIdentity)' != ''">

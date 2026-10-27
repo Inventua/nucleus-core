@@ -69,7 +69,7 @@ namespace Nucleus.Modules.Maps.Controllers
 
         return File(await this.FileSystemManager.GetFileContents(this.Context.Site, mapFile), "image/png");
       }
-      catch (System.IO.FileNotFoundException ex)
+      catch (System.IO.FileNotFoundException)
       {
         // If the file is not available, render the map dynamically.
         return await RenderNewMap(mapProvider, settings);

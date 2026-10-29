@@ -59,7 +59,7 @@
         <h3 class="is-page-link">@(Model.Content.Examples.Count() == 1 ? "Example" : "Examples")</h3>
         @foreach (var example in Model.Content.Examples)
         {
-          <pre><code>@example.FilterXMLWhiteSpace()</code></pre>
+          @await Html.PartialAsync("_RenderExample.cshtml", new Example(Model.Page, example))          
         }
       </div>
     }

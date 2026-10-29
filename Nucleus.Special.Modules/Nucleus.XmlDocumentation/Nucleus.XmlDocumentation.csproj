@@ -40,6 +40,7 @@
 
   <ItemGroup>
     <Content Include="license.md" />
+    <Content Include="Views\_RenderExample.cshtml" />
     <EmbeddedResource Include="viewer.css" />
     <Content Include="package.xml" />
     <Content Include="readme.txt" />

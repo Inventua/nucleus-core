@@ -22,7 +22,7 @@ namespace Nucleus.XmlDocumentation.Models.Serialization
 		public MixedContent Remarks { get; set; }
 
 		[XmlElement(ElementName = "example")]
-		public string[] Examples { get; set; }
+		public Example[] Examples { get; set; }
 
 		[XmlElement(ElementName = "param")]
 		public Param[] Params { get; set; }

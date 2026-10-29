@@ -62,7 +62,7 @@ public class ApiMember
   public Event[] Events { get; set; }
   public Serialization.Exception[] Exceptions { get; set; }
 
-  public string[] Examples { get; set; }
+  public Example[] Examples { get; set; }
 
   public Value[] Values { get; set; }
 

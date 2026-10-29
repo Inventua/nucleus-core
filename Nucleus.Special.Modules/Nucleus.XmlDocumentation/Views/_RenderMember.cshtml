@@ -193,7 +193,7 @@
 						<h5>Examples</h5>
 						@foreach (var example in member.Examples)
 						{
-							<code>@example.FilterXMLWhiteSpace()</code>
+              @await Html.PartialAsync("_RenderExample.cshtml", new Example(Model.Page, example))
 						}
 					</div>
 				}

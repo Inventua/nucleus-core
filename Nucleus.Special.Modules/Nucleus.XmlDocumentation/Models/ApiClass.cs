@@ -22,7 +22,7 @@ namespace Nucleus.XmlDocumentation.Models
 
 		public MixedContent Remarks { get; set; }
 
-		public string[] Examples { get; set; }
+		public Example[] Examples { get; set; }
 
 		public List<ApiMember> Constructors { get; } = new();
 		public List<ApiMember> Properties { get; } = new();

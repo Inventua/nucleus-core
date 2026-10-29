@@ -94,7 +94,7 @@
                 <h3>Examples</h3>
                 @foreach (var example in Model.SelectedDocument.Namespace.Examples)
                 {
-                  <code>@example</code>
+                  @await Html.PartialAsync("_RenderExample.cshtml", new Example(Model.Page, example))
                 }
               </div>
             }

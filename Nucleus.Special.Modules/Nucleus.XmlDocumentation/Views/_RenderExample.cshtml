@@ -1,0 +1,30 @@
+﻿@model Nucleus.XmlDocumentation.ViewModels.Example
+@using Nucleus.XmlDocumentation
+@using Nucleus.ViewFeatures
+@using Nucleus.ViewFeatures.HtmlHelpers
+@using Nucleus.XmlDocumentation.ViewModels
+@addTagHelper "*, Nucleus.XmlDocumentation"
+@* Renders a Example class instance. *@
+<RemoveWhitespace>
+@if (Model != null && Model.Content?.Items != null)
+{
+	@foreach (var item in Model.Content.Items)
+	{
+		if (item is String)
+		{
+      if (Model.Content.Items.Count() == 1)
+      {
+        <code>@Html.Raw(item)</code>
+      }
+      else
+      {
+        @Html.Raw(item)
+      }
+		}		
+		else if (item is Nucleus.XmlDocumentation.Models.Serialization.Code)
+		{
+			<code>@((item as Nucleus.XmlDocumentation.Models.Serialization.Code).Description.FilterXMLWhiteSpace())</code>
+		}		
+	}
+}
+</RemoveWhitespace>

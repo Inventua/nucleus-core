@@ -5,7 +5,7 @@ can be used with all content types, including plain text, HTML, and Markdown.
 
 Token replacement must be enabled in the module settings page for each module that uses them.
 
-> The Token replacement system in Nucleus can be extended by Nucleus extensions which implement the ```ITokenReplacement``` interface. 
+> The Token replacement system in Nucleus can be extended by Nucleus extensions which implement the ```ITokenReplacer``` interface. 
 
 Tokens are replaced at run time with their generated value. 
 

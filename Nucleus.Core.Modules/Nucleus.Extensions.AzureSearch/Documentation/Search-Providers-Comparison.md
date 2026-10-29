@@ -6,7 +6,6 @@
 | Elastic Search            | Yes [2]          | Yes             | No [1]                   | No [2]                 | Yes                     |
 | Azure Search              | No               | Yes             | Yes [3]                  | Yes [3]                | Yes                     |
 | Typesense                 | Yes [5]          | Yes             | Yes                      | No                     | Yes [4]                 |
-| Google Custom Search      | No [3]           | No              | No                       | No                     | No                      |
 
 [1] The open source version of Elastic Search has a vector search feature, but does not have a feature to generate vector values during indexing. The 
 cloud and paid editions support vector generation and semantic search, but this feature is not implemented in the Nucleus search provider.  

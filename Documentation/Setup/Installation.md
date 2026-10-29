@@ -3,9 +3,9 @@ Nucleus can be used with different hosting environments, database providers and 
 
 |                           |                                                                    |
 |---------------------------|--------------------------------------------------------------------|
-| Hosting Environments      | Windows, Azure App Service, Linux, Docker     |
-| Databases                 | Sql Server (including Azure SQL), Sqlite, PostgreSQL, MySql/MariaDb | 
-| File Systems              | Local file system, Azure Blob Storage, Amazon S3                    |
+| Hosting Environments      | Windows, Linux, Azure App Service, Docker     |
+| Databases                 | Sql Server (including Azure SQL), SQLite, PostgreSQL, MySql/MariaDb | 
+| File Systems              | Local file system, Azure Blob Storage, Amazon S3, Google Cloud Storage. |
 
 ## Basic Setup 
 
@@ -33,10 +33,10 @@ The first time that you run Nucleus, the Setup Wizard will run.
 ### Database Settings
 
 The first step is to select your database. You can use Microsoft SQL Server (including Azure SQL Database), MySql (including Maria DB), 
-Sqlite or PostgreSQL.  
+SQLite or PostgreSQL.  
 
 1. First, create an empty database using the management tools for your selected database server, and configure permissions and other 
-settings.  If you are using Sqlite, you do not need to create a database, because Sqlite creates your database file automatically.
+settings.  If you are using SQLite, you do not need to create a database, because SQLite creates your database file automatically.
 
 2. Select your database type.  
    > If you are using Azure SQL Database, choose SQL Server. Azure SQL Database is an SQL Server "Managed Instance" running in Azure.
@@ -45,11 +45,11 @@ settings.  If you are using Sqlite, you do not need to create a database, becaus
    {.text-center}![Database](setup-wizard-db.png)
 
 3. Enter your database server name.
-   > If your database administrator has supplied a connection string, or you have a database connection string from a service provider, you 
+   > If your database administrator or service provider has supplied a database connection string, you 
 can skip past the settings and paste your connection string into the "Connection string" text box.
 
 4. Select database-specific connection settings.
-   > Different database types have different settings available, and Sqlite doesn't have any settings.  When you use SQL Server, MySql or PostgreSQL, you 
+   > Different database types have different settings available, and SQLite doesn't have any settings.  When you use SQL Server, MySql or PostgreSQL, you 
 choose whether to use integrated security or user name and password authentication, and Sql Server also has encryption and certificate options. The
 values that you should choose depend on how your server is configured. If you need to specify settings that are not available in the Setup Wizard, you can 
 manually prepare your own connection string and paste it into the "Connection string" text box.

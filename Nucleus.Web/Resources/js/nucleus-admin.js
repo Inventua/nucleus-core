@@ -54,7 +54,7 @@ function _ControlPanel()
       });
     }
 
-    if (args.target.is('.nucleus-adminpage.nucleus-admin-content'))
+    if (args.target.is('.nucleus-adminpage.nucleus-admin-content') || args.target.parents('.nucleus-adminpage.nucleus-admin-content').length !== 0)
     {
       // Set heading	
       var heading = jQuery('.nucleus-control-panel-heading').first();

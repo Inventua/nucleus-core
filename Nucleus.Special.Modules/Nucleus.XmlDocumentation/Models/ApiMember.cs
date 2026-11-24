@@ -131,13 +131,17 @@ public class ApiMember
         this.Name = this.FullName.Substring(assemblyName.Length + 1);
         this.ClassName = this.FullName;
       }
-      else
+      else if (this.Type == MemberTypes.Namespace)
+      {
+        this.Namespace = _match.Groups[2].Value;
+      }
+      else // Property, Field, Method, Event
       {
         this.Name = ParseName(_match.Groups[2].Value.Substring(_match.Groups[2].Value.LastIndexOf('.') + 1));
         this.ClassName = ParseName(this.FullName.Substring(0, this.FullName.LastIndexOf('.')));
       }
 
-      if (this.Name.Contains("#ctor"))
+      if (this.Name?.Contains("#ctor") == true)
       {
         this.Type = MemberTypes.Constructor;
         this.Name = this.FullName.Substring(0, this.FullName.LastIndexOf('.')).Substring(assemblyName.Length + 1);
@@ -147,7 +151,10 @@ public class ApiMember
         }
       }
 
-      this.Namespace = this.ClassName.Substring(0, this.ClassName.LastIndexOf('.'));
+      if (this.ClassName?.LastIndexOf('.') > 0)
+      {
+        this.Namespace = this.ClassName.Substring(0, this.ClassName.LastIndexOf('.'));
+      }
     }
 
     // Parse the parameters signature, which contains a comma-separated list of types			

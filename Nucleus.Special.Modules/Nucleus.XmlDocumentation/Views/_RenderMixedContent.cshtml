@@ -1,8 +1,6 @@
 ﻿@model Nucleus.XmlDocumentation.ViewModels.MixedContent
 @using Nucleus.XmlDocumentation
 @using Nucleus.ViewFeatures
-@using Nucleus.ViewFeatures.HtmlHelpers
-@using Nucleus.XmlDocumentation.ViewModels
 @addTagHelper "*, Nucleus.XmlDocumentation"
 @* Renders a MixedContent class instance.  The MixedContent class is used by any element which can contain the various *@
 @* tags which can be included in XML documentation comments. *@
@@ -56,24 +54,24 @@
 		}
 		else if (item is Nucleus.XmlDocumentation.Models.Serialization.Value)
 		{
-			<var>@((item as Nucleus.XmlDocumentation.Models.Serialization.Value).Description.FilterXMLWhiteSpace())</var>
+			<var>@((item as Nucleus.XmlDocumentation.Models.Serialization.Value).Description?.FilterXMLWhiteSpace())</var>
 		}
 		else if (item is Nucleus.XmlDocumentation.Models.Serialization.Paragraph)
 		{
-			<p>@((item as Nucleus.XmlDocumentation.Models.Serialization.Paragraph).Description.FilterXMLWhiteSpace())</p>
+			<p>@((item as Nucleus.XmlDocumentation.Models.Serialization.Paragraph).Description?.FilterXMLWhiteSpace())</p>
 		}
 		else if (item is Nucleus.XmlDocumentation.Models.Serialization.Code)
 		{
-			<code>@((item as Nucleus.XmlDocumentation.Models.Serialization.Code).Description.FilterXMLWhiteSpace())</code>
+			<code>@((item as Nucleus.XmlDocumentation.Models.Serialization.Code).Description?.FilterXMLWhiteSpace())</code>
 		}
 		else if (item is Nucleus.XmlDocumentation.Models.Serialization.InlineCode)
 		{
-			<code class="inline">@((item as Nucleus.XmlDocumentation.Models.Serialization.Code).Description.FilterXMLWhiteSpace())</code>
+			<code class="inline">@((item as Nucleus.XmlDocumentation.Models.Serialization.InlineCode).Description?.FilterXMLWhiteSpace())</code>
 		}
 		else if (item is Nucleus.XmlDocumentation.Models.Serialization.Note)
 		{
 			string className;
-			switch ((item as Nucleus.XmlDocumentation.Models.Serialization.Note).Type.ToLower())
+			switch ((item as Nucleus.XmlDocumentation.Models.Serialization.Note).Type?.ToLower())
 			{
 				case "cautionary":
 					className = "alert-warning";
@@ -86,7 +84,7 @@
 					className = "alert-note";
 					break;
 			}
-			<div class="alert @className">@((item as Nucleus.XmlDocumentation.Models.Serialization.Note).Description.FilterXMLWhiteSpace())</div>
+			<div class="alert @className">@((item as Nucleus.XmlDocumentation.Models.Serialization.Note).Description?.FilterXMLWhiteSpace())</div>
 		}
 	}
 }

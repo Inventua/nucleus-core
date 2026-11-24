@@ -75,7 +75,7 @@ public class ErrorController : Controller
 
     if (errorPage != null)
     {
-      this.Context.Page = errorPage;      
+      this.Context.Set(errorPage);
       return View(DefaultController.GetLayoutPath(this.WebHostEnvironment, this.ApplicationPartManager, this.Context, this.Logger), await DefaultController.BuildViewModel(this.Url, this.Context, this.HttpContext, this.Application, this.FileSystemManager, this.Logger));
     }
     else

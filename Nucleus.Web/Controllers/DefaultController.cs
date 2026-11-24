@@ -128,7 +128,7 @@ public class DefaultController : Controller
           notFoundPage = await this.PageManager.Get(sitePages.NotFoundPageId.Value);
           if (notFoundPage != null)
           {
-            this.Context.Page = notFoundPage;
+            this.Context.Set(notFoundPage);
             this.ControllerContext.HttpContext.Response.StatusCode = (int)HttpStatusCode.NotFound;
             useSiteErrorPage = true;
           }
@@ -142,10 +142,10 @@ public class DefaultController : Controller
         if (User.IsSiteAdmin(Context.Site) && !(await this.PageManager.ListSitePages(Context.Site)).Any())
         {
           // make a placeholder page
-          Context.Page = new()
+          Context.Set(new Page()
           {
             Title = "No pages are defined for this site."
-          };
+          });
 
           Context.Page.Routes.Add(new() { Path = Request.Path });
         }

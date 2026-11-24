@@ -423,6 +423,7 @@ public class CoreDataProvider : Nucleus.Data.EntityFramework.DataProvider, ILayo
     {
       // update alias	
       existingAlias.Alias = alias.Alias;
+      existingAlias.MappingAction = alias.MappingAction;
       this.Context.Entry(existingAlias).State = EntityState.Modified;
     }
     else

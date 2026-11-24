@@ -109,7 +109,6 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
           {
             string nonceRule = $"'nonce-{context.Nonce()}'";
 
-            // we cache Content-Security-Policy per user roles(s)/Site/Page
             string cacheKey = CacheKey(context, site, context.User);
 
             // get policy from cache, or generate it & add to cache if it is not in the cache
@@ -146,7 +145,7 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
   }
 
   /// <summary>
-  /// Generates a cache key for the content security policy based on the user's roles, site ID, and request path.
+  /// Generates a cache key for the content security policy based on the user's roles and request uri.
   /// </summary>
   /// <param name="context"></param>
   /// <param name="site"></param>
@@ -155,14 +154,14 @@ public class SecurityHeadersMiddleware : Microsoft.AspNetCore.Http.IMiddleware,
   private static string CacheKey(HttpContext context, Site site, ClaimsPrincipal user)
   {
     string key;
-
+    
     if (user.IsSystemAdministrator())
     {
-      key = $"system-administrator:{site.Id}:{context.Request.Path}";
+      key = $"system-administrator:{context.Request.Host.Value}{context.Request.PathBase}:{context.Request.Path}";
     }
     else if (user.IsSiteAdmin(site))
     {
-      key = $"site-administrator:{site.Id}:{context.Request.Path}";
+      key = $"site-administrator:{context.Request.Host.Value}{context.Request.PathBase}:{context.Request.Path}";
     }
     else
     {

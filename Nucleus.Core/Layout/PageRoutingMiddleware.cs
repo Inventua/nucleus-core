@@ -1,7 +1,4 @@
-﻿using System;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Nucleus.Abstractions.Managers;
@@ -9,6 +6,9 @@ using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Logging;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Nucleus.Core.Layout;
 
@@ -112,8 +112,27 @@ public class PageRoutingMiddleware : IMiddleware
 
       if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
       {
-        string requestedPath = System.Web.HttpUtility.UrlDecode(context.Request.Path);
         Logger.LogTrace("Using site '{siteid}'.", nucleusContext.Site.Id);
+        string requestedPath = System.Web.HttpUtility.UrlDecode(context.Request.Path);
+
+        SiteAlias alias = nucleusContext.Site.Aliases
+          .Where(alias => alias.Alias == context.Request.Host.Value + context.Request.PathBase)
+          .FirstOrDefault();
+
+        if (nucleusContext.Site.Aliases.Count > 1 && nucleusContext.Site.DefaultSiteAlias != null && !nucleusContext.Site.DefaultSiteAlias.Alias.Equals(alias.Alias, StringComparison.OrdinalIgnoreCase))
+        {
+          // requested url does not match the site's primary alias
+          if (alias.MappingAction == SiteAlias.SiteAliasActions.RedirectPrimary)
+          {
+            // redirect
+            string primaryUrl = $"{context.Request.Scheme}://{nucleusContext.Site.DefaultSiteAlias.Alias}{context.Request.Path}{context.Request.QueryString}";
+
+            Logger.LogInformation("The url used to access site '{siteid}' is not the primary Url. Redirecting to '{url}'.", nucleusContext.Site.Id, primaryUrl);
+
+            context.Response.Redirect(primaryUrl, true);
+            return;
+          }
+        }
 
         if (!SkipPageDetection(context))
         {
@@ -156,7 +175,6 @@ public class PageRoutingMiddleware : IMiddleware
           Logger.LogTrace("Path '{path}' is not a page.", requestedPath);
         }
       }
-
     }
 
     if (nucleusContext.Site?.Disabled == true)
@@ -169,7 +187,7 @@ public class PageRoutingMiddleware : IMiddleware
 
     if (nucleusContext.Site == null && !SkipSiteDetection(context) && (await this.SiteManager.Count() > 0))
     {
-      // we have not matched a site to the request and Nucleus is installed / there is at lease one site in the database
+      // we have not matched a site to the request and Nucleus is installed / there is at least one site in the database
       Logger.LogTrace("No site matching the request '{url}' was found.", context.Request);
       context.Response.StatusCode = (int)System.Net.HttpStatusCode.NotFound;
       return;

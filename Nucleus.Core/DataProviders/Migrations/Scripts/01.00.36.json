@@ -1,0 +1,15 @@
+{
+  "schemaName": "Nucleus.Core",
+  "version": "01.00.36",
+  "operations": [
+    {
+      "addColumn": {
+        "table": "SiteAlias",
+        "name": "MappingAction",
+        "clrType": "int",
+        "isnullable": false,
+        "defaultvaluesql": 0
+      }
+    }
+  ]
+}

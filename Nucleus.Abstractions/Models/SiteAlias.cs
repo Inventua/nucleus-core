@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.ComponentModel.DataAnnotations;
 
 namespace Nucleus.Abstractions.Models
 {
@@ -16,6 +17,22 @@ namespace Nucleus.Abstractions.Models
 	/// </remarks>
 	public class SiteAlias : ModelBase
 	{
+    /// <summary>
+    /// Specifies the action to take if a non-primary site alias is matched.
+    /// </summary>
+    public enum SiteAliasActions
+    {
+      /// <summary>
+      /// if this alias is matched, redirect to the primary alias.
+      /// </summary>
+      [Display(Name ="Redirect to Primary Site Alias")] RedirectPrimary = 0,
+
+      /// <summary>
+      /// if this alias is matched, take no special action and use the requested url .
+      /// </summary>
+      [Display(Name ="No Action")] None = 1
+    }
+
 		/// <summary>
 		/// Unique record identifier.
 		/// </summary>
@@ -30,8 +47,11 @@ namespace Nucleus.Abstractions.Models
 		/// </remarks>
 		[Required]
 		public string Alias { get; set; }
-		
-		
 
-	}
+    /// <summary>
+    /// Specifies the action to take if a non-primary site alias is matched.
+    /// </summary>
+    public SiteAliasActions MappingAction { get; set; }
+
+  }
 }

@@ -248,7 +248,7 @@ public class ModuleContentRenderer : IModuleContentRenderer
             Page redirectPage = await this.PageManager.Get(redirectModuleInfo.PageId);
             if (user.HasViewPermission(context.Site, redirectPage, redirectModuleInfo))
             {
-              context.Page = redirectPage;
+              context.Set(redirectPage);
               moduleOutput = await BuildModuleOutput(httpContextFactory, redirectModuleInfo, viewContext, context, redirectModuleInfo.ModuleDefinition.ViewController, redirectModuleInfo.ModuleDefinition.ViewAction, renderContainer);
             }
             else
@@ -483,11 +483,14 @@ public class ModuleContentRenderer : IModuleContentRenderer
 
         Context scopedContext = (Context)moduleScope.ServiceProvider.GetService(typeof(Context));
 
-        scopedContext.Site = context.Site;
-        scopedContext.Page = context.Page;
-        scopedContext.Module = module;         // set module to the module being processed
-        scopedContext.LocalPath = context.LocalPath;
-        scopedContext.MatchedRoute = context.MatchedRoute;
+        scopedContext.Set
+        (
+          context.Site,
+          context.Page,
+          module,         // set module to the module being processed
+          context.LocalPath,
+          context.MatchedRoute
+        );
 
         using (AssemblyLoadContext.ContextualReflectionScope scope = Plugins.AssemblyLoader.EnterExtensionContext(module.ModuleDefinition.Extension, actionDescriptor.ControllerTypeInfo.AssemblyQualifiedName))
         {
@@ -573,11 +576,14 @@ public class ModuleContentRenderer : IModuleContentRenderer
         Context scopedContext = (Context)moduleScope.ServiceProvider.GetService(typeof(Context));
 
         // control panel extensions only have a site
-        scopedContext.Site = site;
-        scopedContext.Module = null;
-        scopedContext.Page = null;
-        scopedContext.LocalPath = null;
-        scopedContext.MatchedRoute = null;
+        scopedContext.Set
+        (
+          site,
+          null,
+          null,
+          null,
+          null
+        );
 
         using (AssemblyLoadContext.ContextualReflectionScope scope = Plugins.AssemblyLoader.EnterExtensionContext(controlPanelExtension.ExtensionName, actionDescriptor.ControllerTypeInfo.AssemblyQualifiedName))
         {
@@ -624,11 +630,14 @@ public class ModuleContentRenderer : IModuleContentRenderer
         httpContext.RequestServices = moduleScope.ServiceProvider;
 
         ContainerContext scopedContainerContext = (ContainerContext)moduleScope.ServiceProvider.GetService<ContainerContext>();
-        scopedContainerContext.Site = context.Site;
-        scopedContainerContext.Page = context.Page;
-        scopedContainerContext.Module = context.Module;
-        scopedContainerContext.LocalPath = context.LocalPath;
-        scopedContainerContext.MatchedRoute = context.MatchedRoute;
+        scopedContainerContext.Set
+        (
+          context.Site,
+          context.Page,
+          context.Module,
+          context.LocalPath,
+          context.MatchedRoute
+        );
 
         TagBuilder section = new("section");
         section.InnerHtml.AppendHtml(ToHtmlContent(httpContext.Response));

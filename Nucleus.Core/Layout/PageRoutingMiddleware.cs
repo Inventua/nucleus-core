@@ -71,19 +71,19 @@ public class PageRoutingMiddleware : IMiddleware
     if (Guid.TryParse(context.Request.Query["pageid"], out Guid pageId) && pageId != Guid.Empty)
     {
       Logger.LogTrace("Request for page id '{pageid}'.", pageId);
-      nucleusContext.Page = await this.PageManager.Get(pageId);
+      nucleusContext.Set(await this.PageManager.Get(pageId));
 
       if (nucleusContext.Page != null)
       {
         if (nucleusContext.Page.Disabled)
         {
           Logger.LogTrace("Page id '{pageid}' is disabled.", pageId);
-          nucleusContext.Page = null;
+          nucleusContext.Set((Page)null);
         }
         else
         {
           Logger.LogTrace("Page id '{pageid}' found.", pageId);
-          nucleusContext.Site = await this.SiteManager.Get(nucleusContext.Page);
+          nucleusContext.Set(await this.SiteManager.Get(nucleusContext.Page));
         }
 
         if (!nucleusContext.Site.Disabled)
@@ -102,13 +102,13 @@ public class PageRoutingMiddleware : IMiddleware
         // if an admin visits a page and then deletes it, the deleted page is the "current" page, and
         // nucleusContext.Page will be null. We try to set the site in this case, so that the 
         // authentication system has a site and can figure out the auth cookie name
-        nucleusContext.Site = await DetectSite(context, nucleusApplication.IsInstalled);
+        nucleusContext.Set(await DetectSite(context, nucleusApplication.IsInstalled));
       }
     }
     else
     {
       // detect site by host and pathbase
-      nucleusContext.Site = await DetectSite(context, nucleusApplication.IsInstalled);
+      nucleusContext.Set(await DetectSite(context, nucleusApplication.IsInstalled));
 
       if (nucleusContext.Site != null && !nucleusContext.Site.Disabled)
       {
@@ -138,7 +138,7 @@ public class PageRoutingMiddleware : IMiddleware
           if (nucleusContext.Page.Disabled)
           {
             Logger.LogTrace("Page id '{pageid}' is disabled.", pageId);
-            nucleusContext.Page = null;
+            nucleusContext.Set((Page)null);
           }
           else
           {
@@ -235,7 +235,7 @@ public class PageRoutingMiddleware : IMiddleware
           if (!LastWarningDate.HasValue || LastWarningDate < DateTime.UtcNow.AddHours(-1))
           {
             // the site alias does not match any sites, and there is only one site in the database (so we are using it)
-            Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using site [{siteid}] '{siteName}'.", context.Request.Host, context.Request.PathBase,site.Id, site.Name);
+            Logger.LogWarning("No site matching the site alias '{host}{path}' was found. Using site [{siteid}] '{siteName}'.", context.Request.Host, context.Request.PathBase, site.Id, site.Name);
             LastWarningDate = DateTime.UtcNow;
           }
         }
@@ -279,7 +279,7 @@ public class PageRoutingMiddleware : IMiddleware
       case Page.LinkTypes.Page:
         if (nucleusContext.Page.LinkPageId.HasValue)
         {
-          nucleusContext.Page = await this.PageManager.Get(nucleusContext.Page.LinkPageId.Value);
+          nucleusContext.Set(await this.PageManager.Get(nucleusContext.Page.LinkPageId.Value));
           Logger.LogTrace("Page: '{pageid}' has link type: Page.  Using page id '{linkPageId}'", nucleusContext.Page.Id, nucleusContext.Page.LinkPageId);
         }
         else
@@ -364,9 +364,7 @@ public class PageRoutingMiddleware : IMiddleware
 
     if (found != null)
     {
-      nucleusContext.Page = found.Page;
-      nucleusContext.LocalPath = found.LocalPath;
-      nucleusContext.MatchedRoute = found.MatchedRoute;
+      nucleusContext.Set(found.Page, found.LocalPath, found.MatchedRoute);
     }
   }
 

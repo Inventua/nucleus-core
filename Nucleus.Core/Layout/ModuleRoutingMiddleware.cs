@@ -11,8 +11,8 @@ using Nucleus.Extensions.Logging;
 namespace Nucleus.Core.Layout;
 
 /// <summary>
-/// Provides support for API (/api/modules/[module]/[action]) routes where the request path contains a "mid" querystring value by finding the 
-/// corresponding module and populating the context object's page and module properties.  The context object is a singleton DI object.
+/// Provides support for module routes where the request path contains a "mid" querystring value. The mid value is 
+/// used to find corresponding module and populate the context object's page and module properties.  
 /// </summary>
 public class ModuleRoutingMiddleware : Microsoft.AspNetCore.Http.IMiddleware
 {
@@ -83,10 +83,13 @@ public class ModuleRoutingMiddleware : Microsoft.AspNetCore.Http.IMiddleware
             {
               Logger.LogTrace("Module id '{0}' found.", moduleId);
 
-              nucleusContext.Module = moduleInfo;
-              nucleusContext.Page = page;
-              nucleusContext.Site = site;
-
+              nucleusContext.Set
+              (
+                site,
+                page,
+                moduleInfo
+              );
+              
               if (site.Disabled)
               {
                 Logger.LogTrace("Site '{0}' is disabled.", site.Name);

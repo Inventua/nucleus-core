@@ -42,13 +42,13 @@ public class DatabaseConnectionsHealthCheck : IHealthCheck
         }
         catch (Exception ex)
         {
-          databaseCheckResults.Add("Connection Error", $"Schema '{schema.Name}': {ex.Message}");
+          databaseCheckResults.TryAdd($"{schema.Name} Connection Error", $"Schema '{schema.Name}': {ex.Message}");
           if (schema.Name == "*") coreDatabaseFailed = true;
         }
       }
       else
       {
-        databaseCheckResults.Add("Database configuration Error", $"Schema '{schema.Name}' not Found");
+        databaseCheckResults.TryAdd($"{schema.Name} Database configuration Error", $"Schema '{schema.Name}' not Found");
         if (schema.Name == "*") coreDatabaseFailed = true;
       }
     }

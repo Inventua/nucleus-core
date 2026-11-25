@@ -107,10 +107,10 @@ Other (optional) settings for `Nucleus:HealthChecks` are:
 {.table-25-75}
 |                                  |                                                                                      |
 |----------------------------------|--------------------------------------------------------------------------------------|
-| LiveCheckEndPoint                | (string)  The local path of the live check endpoint.  The default is `/_live`.       |  
-| ReadyCheckEndPoint               | (string)  The local path of the ready check endpoint.  The default is `/_ready`.     |  
-| HealthCheckEndPoint              | (string)  The local path of the health check endpoint.  The default is `/_health`.   |  
-| RequireRoles                     | (string)  A comma-delimited list of roles which can access health checks.  The default value is not set, which allows anonymous access. | 
+| LiveCheckEndPoint                | (string)  The local path of the live check endpoint. The default is `/_live`.       |  
+| ReadyCheckEndPoint               | (string)  The local path of the ready check endpoint. The default is `/_ready`.     |  
+| HealthCheckEndPoint              | (string)  The local path of the health check endpoint. The default is `/_health`.   |  
+| RequireRoles                     | (string array)  A list of role names which can access health checks. The default value is not set, which allows anonymous access. | 
 
 > In order to use authentication with the RequireRoles setting, the caller must sign their HTTP request.  The [Api Keys](https://www.nucleus-cms.com/api-keys/) page
 has more information.

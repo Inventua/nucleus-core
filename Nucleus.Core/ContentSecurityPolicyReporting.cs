@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
-using DocumentFormat.OpenXml.Office.PowerPoint.Y2021.M06.Main;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Text.Json.Serialization;
 
 namespace Nucleus.Core;
 
@@ -21,24 +16,6 @@ public class ContentSecurityPolicyReporting  : ControllerBase
   {
     this.Logger = logger;
   }
-
-  ///// <summary>
-  ///// Endpoint for receiving Content Security Policy reports.
-  ///// </summary>
-  ///// <returns></returns>
-  //[HttpPost("_csp-reports")]
-  //[IgnoreAntiforgeryToken]
-  //public async Task<IActionResult> ReceiveCspReport()//CSPViolationReportBody report)
-  //{
-  //  // Log the CSP report 
-  //  using (System.IO.StreamReader reader = new System.IO.StreamReader(Request.Body, Encoding.UTF8))
-  //  {
-  //    string report = await reader.ReadToEndAsync();
-  //    Logger.LogWarning($"Content Security Policy Warning:\n{report}");
-  //  }
-
-  //  return NoContent();
-  //}
 
   /// <summary>
   /// Endpoint for receiving Content Security Policy reports.

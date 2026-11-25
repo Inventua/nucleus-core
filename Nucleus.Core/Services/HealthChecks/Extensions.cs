@@ -1,40 +1,42 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Nucleus.Core.Logging;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.Builder;
-using Nucleus.Extensions.Logging;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Nucleus.Core.Plugins;
-using Microsoft.AspNetCore.Http;
-using System.IO;
-using System.Text.Json;
-using Microsoft.IO;
-using System.Net;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
+using Microsoft.IO;
+using Nucleus.Abstractions.Models.Configuration;
+using Nucleus.Core.Logging;
+using Nucleus.Core.Plugins;
 using Nucleus.Extensions;
+using Nucleus.Extensions.Logging;
+using ReverseMarkdown;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace Nucleus.Core.Services.HealthChecks;
 
 public static class Extensions
 {
-  private const string SETTING_HEALTH_CHECKS_ENABLED = "Nucleus:HealthChecks:Enabled";
-  private const string SETTING_HEALTH_CHECK_ENDPOINTPATH = "Nucleus:HealthChecks:HealthCheckEndPoint";
-  private const string SETTING_READY_CHECK_ENDPOINTPATH = "Nucleus:HealthChecks:ReadyCheckEndPoint";
-  private const string SETTING_LIVE_CHECK_ENDPOINTPATH = "Nucleus:HealthChecks:LiveCheckEndPoint";
-
-  private const string SETTING_HEALTH_CHECKS_REQUIRE_ROLES = "Nucleus:HealthChecks:RequireRoles";
+  
 
   private static readonly RecyclableMemoryStreamManager RecyclableMemoryStreamManager = new Microsoft.IO.RecyclableMemoryStreamManager();
 
   public static IServiceCollection AddNucleusHealthChecks(this IServiceCollection services, IConfiguration config)
   {
-    if (config.GetValue<Boolean>(SETTING_HEALTH_CHECKS_ENABLED))
+    services.AddOption<HealthCheckOptions>(config, HealthCheckOptions.Section);
+    HealthCheckOptions options = new();
+    config.GetSection(HealthCheckOptions.Section).Bind(options, options => options.BindNonPublicProperties = true);
+
+    if (options.Enabled)
     {
       List<string> logEntries = [];
 
@@ -67,50 +69,51 @@ public static class Extensions
     return services;
   }
 
-  public static IEndpointRouteBuilder MapNucleusHealthChecks(this IEndpointRouteBuilder builder, IConfiguration config)
+  public static IEndpointRouteBuilder MapNucleusHealthChecks(this IEndpointRouteBuilder builder)
   {
-    if (config.GetValue<Boolean>(SETTING_HEALTH_CHECKS_ENABLED))
-    {
-      string[] roles = config.GetValue<String>(SETTING_HEALTH_CHECKS_REQUIRE_ROLES, "")
-        .Split(new[] { ",", ";" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    IOptions<HealthCheckOptions> options = builder.ServiceProvider.GetRequiredService<IOptions<HealthCheckOptions>>();
 
-      // The regular health runs every IHealthCheck implementation to check the health of Nucleus
-      IEndpointConventionBuilder healthEndpointBuilder = builder.MapHealthChecks(config.GetValue<String>(SETTING_HEALTH_CHECK_ENDPOINTPATH, "/_health"), new()
+    if (options.Value.Enabled)
+    {
+      //string[] roles = config.GetValue<String>(SETTING_HEALTH_CHECKS_REQUIRE_ROLES, "")
+      //  .Split(new[] { ",", ";" }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+      // The regular health check runs every IHealthCheck implementation to check the health of Nucleus
+      IEndpointConventionBuilder healthEndpointBuilder = builder.MapHealthChecks(options.Value.HealthCheckEndPoint, new()
       {
         ResponseWriter = WriteResponse,
         AllowCachingResponses = true
       })
       .DisableHttpMetrics();
 
-      if (roles.Any())
+      if (options.Value.RequireRoles.Any())
       {
-        healthEndpointBuilder.RequireAuthorization(options => options.RequireRole(roles));
+        healthEndpointBuilder.RequireAuthorization(eooptions => eooptions.RequireRole(options.Value.RequireRoles));
       }
 
       // The "ready" health check only checks whether the application has started
-      IEndpointConventionBuilder readyEndpointBuilder = builder.MapHealthChecks(config.GetValue<String>(SETTING_READY_CHECK_ENDPOINTPATH, "/_ready"), new()
-      {
+      IEndpointConventionBuilder readyEndpointBuilder = builder.MapHealthChecks(options.Value.ReadyCheckEndPoint, new()      {
         Predicate = healthCheck => healthCheck.Name.Equals(typeof(ApplicationReadyHealthCheck).FullName),
         ResponseWriter = WriteResponse,
         AllowCachingResponses = true
       });
 
-      if (roles.Any())
+      if (options.Value.RequireRoles.Any())
       {
-        readyEndpointBuilder.RequireAuthorization(options => options.RequireRole(roles));
+        readyEndpointBuilder.RequireAuthorization(epoptions => epoptions.RequireRole(options.Value.RequireRoles));
       }
 
       // The "live" health check doesn't actually check anything, and always returns a healthy status if the server is responding
-      IEndpointConventionBuilder liveEndpointBuilder = builder.MapHealthChecks(config.GetValue<String>(SETTING_LIVE_CHECK_ENDPOINTPATH, "/_live"), new()
+      IEndpointConventionBuilder liveEndpointBuilder = builder.MapHealthChecks(options.Value.LiveCheckEndPoint, new()
       {
         Predicate = healthCheck => false,
         ResponseWriter = WriteResponse,
         AllowCachingResponses = true
       });
 
-      if (roles.Any())
+      if (options.Value.RequireRoles.Any())
       {
-        liveEndpointBuilder.RequireAuthorization(options => options.RequireRole(roles));
+        liveEndpointBuilder.RequireAuthorization(epoptions => epoptions.RequireRole(options.Value.RequireRoles));
       }
     }
     return builder;

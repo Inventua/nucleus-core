@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.Configuration;
@@ -35,6 +37,9 @@ public class PageRoutingMiddleware : IMiddleware
 
   private ICacheManager CacheManager { get; }
 
+  private IOptions<HealthCheckOptions> HealthCheckOptions { get; }
+  private IOptions<SecurityHeaderOptions> SecurityHeaderOptions { get; }
+
   private static DateTime? LastWarningDate { get; set; }
 
   private static readonly string[] KNOWN_NON_PAGE_PATHS =
@@ -45,13 +50,17 @@ public class PageRoutingMiddleware : IMiddleware
     Nucleus.Abstractions.RoutingConstants.FILES_ROUTE_PATH_PREFIX
   ];
 
-  public PageRoutingMiddleware(IPageManager pageManager, ISiteManager siteManager, IUserManager userManager, IFileSystemManager fileSystemManager, ICacheManager cacheManager, ILogger<PageRoutingMiddleware> logger)
+  public PageRoutingMiddleware(IPageManager pageManager, ISiteManager siteManager, IUserManager userManager, IFileSystemManager fileSystemManager, ICacheManager cacheManager, IOptions<HealthCheckOptions> healthCheckOptions, IOptions<SecurityHeaderOptions> securityHeaderOptions, ILogger<PageRoutingMiddleware> logger)
   {
     this.PageManager = pageManager;
     this.SiteManager = siteManager;
     this.UserManager = userManager;
     this.FileSystemManager = fileSystemManager;
     this.CacheManager = cacheManager;
+
+    this.HealthCheckOptions = healthCheckOptions;
+    this.SecurityHeaderOptions = securityHeaderOptions;
+
     this.Logger = logger;
   }
 
@@ -122,15 +131,21 @@ public class PageRoutingMiddleware : IMiddleware
         if (nucleusContext.Site.Aliases.Count > 1 && nucleusContext.Site.DefaultSiteAlias != null && !nucleusContext.Site.DefaultSiteAlias.Alias.Equals(alias.Alias, StringComparison.OrdinalIgnoreCase))
         {
           // requested url does not match the site's primary alias
-          if (alias.MappingAction == SiteAlias.SiteAliasActions.RedirectPrimary)
+          if (alias.MappingAction == SiteAlias.SiteAliasActions.RedirectPrimary )
           {
-            // redirect
-            string primaryUrl = $"{context.Request.Scheme}://{nucleusContext.Site.DefaultSiteAlias.Alias}{context.Request.Path}{context.Request.QueryString}";
+            if (CanRedirectToPrimary(context.Request.Path))
+            { // redirect
+              string primaryUrl = $"{context.Request.Scheme}://{nucleusContext.Site.DefaultSiteAlias.Alias}{context.Request.Path}{context.Request.QueryString}";
 
-            Logger.LogInformation("The url used to access site '{siteid}' is not the primary Url. Redirecting to '{url}'.", nucleusContext.Site.Id, primaryUrl);
+              Logger.LogInformation("The url used to access site '{siteid}' is not the primary Url. Redirecting to '{url}'.", nucleusContext.Site.Id, primaryUrl);
 
-            context.Response.Redirect(primaryUrl, true);
-            return;
+              context.Response.Redirect(primaryUrl, true);
+              return;
+            }
+            else
+            {
+              this.Logger.LogWarning("Skipping primary alias redirect for '{url}' because the path is a special path.", context.Request.GetDisplayUrl() );
+            }  
           }
         }
 
@@ -220,6 +235,28 @@ public class PageRoutingMiddleware : IMiddleware
       String relativePath = $"{(String.IsNullOrEmpty(context.Request.PathBase) ? "" : context.Request.PathBase + "/")}Setup/SiteWizard";
       context.Response.Redirect(relativePath);
     }
+  }
+
+  private Boolean CanRedirectToPrimary(string path)
+  {
+    return !IsCspReport(this.SecurityHeaderOptions.Value, path) && !IsHealthCheck(this.HealthCheckOptions.Value, path);
+  }
+
+  static internal Boolean IsHealthCheck(HealthCheckOptions healthCheckOptions, string path)
+  {
+    string[] healthCheckPaths =
+    [
+      healthCheckOptions.HealthCheckEndPoint,
+      healthCheckOptions.LiveCheckEndPoint,
+      healthCheckOptions.ReadyCheckEndPoint
+    ];
+
+    return healthCheckOptions.Enabled && healthCheckPaths.Contains(path, StringComparer.OrdinalIgnoreCase);      
+  }
+
+  static internal Boolean IsCspReport(SecurityHeaderOptions securityHeaderOptions, string path)
+  {
+    return path.Equals(securityHeaderOptions.ReportUri, StringComparison.OrdinalIgnoreCase);
   }
 
   /// <summary>

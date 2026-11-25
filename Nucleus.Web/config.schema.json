@@ -87,8 +87,9 @@
               "default": "/_ready"
             },
             "RequireRoles": {
-              "type": "string",
-              "description": "A comma-separated list of roles that are allowed to access the health check endpoints. If set, the caller must use an Api Key and sign the request, or access the endpoint from a web browser after logging in to Nucleus. The default value is not set, which allows anonymous access."
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "A list of role names that are allowed to access the health check endpoints. If set, the caller must use an Api Key and sign the request, or access the endpoint from a web browser after logging in to Nucleus. The default value is not set, which allows anonymous access."
             }
           },
           "additionalProperties": true

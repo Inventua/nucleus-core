@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.TaskScheduler;
 using Nucleus.Core.DataProviders;
 using Nucleus.Data.Common;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using static Nucleus.Core.SecurityHeadersMiddleware;
 
 namespace Nucleus.Core.Managers;
 
@@ -403,8 +404,10 @@ public partial class SiteManager : ISiteManager
     using (ILayoutDataProvider provider = this.DataProviderFactory.CreateProvider<ILayoutDataProvider>())
     {
       await provider.SaveSiteAlias(site.Id, siteAlias);
+
       this.CacheManager.SiteCache().Remove(site.Id);
       this.CacheManager.SiteDetectCache().Clear();
+      this.CacheManager.Get<string, ContentSecurityPolicy>().Clear();
     }
   }
 

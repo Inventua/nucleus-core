@@ -46,12 +46,12 @@ public class SearchProvidersHealthCheck : IHealthCheck
         {
           if (!await searchIndexManager.CanConnect(fullSite))
           {
-            searchProviderCheckResults.Add("Connection Failure", $"Search index provider '{searchIndexManager.GetType().FullName}' did not connect using the settings for site '{fullSite.Name}', and will not receive data.");
+            searchProviderCheckResults.TryAdd($"{searchIndexManager.GetType().FullName} 'Connection Failure", $"Search index provider '{searchIndexManager.GetType().FullName}' did not connect using the settings for site '{fullSite.Name}', and will not receive data.");
           }
         }
         catch (Exception)
         {
-          searchProviderCheckResults.Add("Connection Error", $"Search index provider '{searchIndexManager.GetType().FullName}' returned an error when connecting using the settings for site '{fullSite.Name}', and will not receive data.");
+          searchProviderCheckResults.TryAdd($"{searchIndexManager.GetType().FullName} Connection Error", $"Search index provider '{searchIndexManager.GetType().FullName}' returned an error when connecting using the settings for site '{fullSite.Name}', and will not receive data.");
         }
       }
     }

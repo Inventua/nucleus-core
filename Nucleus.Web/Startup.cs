@@ -408,7 +408,7 @@ public class Startup
         routes.MapFallbackToController(RoutingConstants.DEFAULT_PAGE_PATTERN, "Index", "Default");
 
         // map health check endpoint, if configured
-        routes.MapNucleusHealthChecks(this.Configuration);
+        routes.MapNucleusHealthChecks();
 
         // use pre-compressed static resources for resources in /wwwroot. In most cases, this will just be Blazor.
         routes.MapStaticAssets();

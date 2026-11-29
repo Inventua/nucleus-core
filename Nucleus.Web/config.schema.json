@@ -147,6 +147,7 @@
               "items": {
                 "type": "object",
                 "properties": {
+                  "Name": { "type": "string", "description": "Friendly name to describe the file type. Used for on-screen display." },
                   "FileExtensions": {
                     "type": "array",
                     "description": "A list of file extensions, including the leading period. For example, `.jpg`.",

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using Nucleus.Abstractions.FileSystemProviders;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Abstractions.Models.Paging;
 using Nucleus.Abstractions.Models.Permissions;
@@ -20,15 +21,30 @@ public class FileSystem
 
   public PagingSettings PagingSettings { get; set; }
 
-  public List<Folder> Folders { get; set; } = [];
+  //public List<Folder> Folders { get; set; } = [];
 
-  public List<Nucleus.Abstractions.Models.FileSystem.File> Files { get; set; } = [];
+  public enum SortOrders
+  {
+    Name,
+    Type,
+    ModifiedDate, 
+    Size
+  }
+
+  public SortOrders SelectedSortKey { get; set; } = SortOrders.Type;
+
+  public Boolean SelectedSortDescending { get; set; }
+
+  //public List<Nucleus.Abstractions.Models.FileSystem.File> Files { get; set; } = [];
+
+  public List<FileSystemItemView> Items { get; set; } = [];
 
   public Guid SelectedFileId { get; set; }
 
   public List<Folder> Ancestors { get; set; } = [];
 
   public FileSystemItem SelectedItem { get; set; }
+  public string TypeName => SelectedItem?.GetType().AssemblyQualifiedName;
 
   public Guid SelectedFolderRoleId { get; set; }
 
@@ -45,4 +61,20 @@ public class FileSystem
   public Boolean DisableCopyFolderPermissions { get; set; }
 
   public string SearchTerm { get; set; }
+
+  public List<AllowedFileType> AllowedFileTypes { get; set; }
+
+  public class FileSystemItemView
+  {
+    public FileSystemItem Item { get; set; }
+    public string TypeName { get; set; }
+
+    public FileSystemItemView() { }
+
+    public FileSystemItemView( FileSystemItem item)
+    {
+      this.Item = item;
+      this.TypeName = item.GetType().AssemblyQualifiedName;
+    }
+  }
 }

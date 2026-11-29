@@ -1,8 +1,8 @@
 ﻿@model Nucleus.Web.Admin.ViewModels.FileSystem
-@using Nucleus.Abstractions.Models.FileSystem
 @using Nucleus.ViewFeatures
 @using Nucleus.Extensions;
 @using Nucleus.Abstractions.FileSystemProviders
+@using Nucleus.Web.Admin.Controllers.Shared
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 <div class="nucleus-file-system-manager">
@@ -39,6 +39,8 @@
     </div>
 
     @Html.HiddenFor(model => model.Folder.Id)
+    @Html.HiddenFor(model => model.SelectedSortKey)
+    @Html.HiddenFor(model => model.SelectedSortDescending)
 
     <div class="nucleus-form-toolbar" suppress-empty="true">
       @if (!String.IsNullOrEmpty(Model.Folder.Path) && Model.Folder.Parent != null)
@@ -72,7 +74,7 @@
         </div>
       }
 
-      @if ((Model.Folders.Any() || Model.Files.Any()) && (Model.Folder.Capabilities.CanStoreFiles || Model.Folder.Capabilities.CanHaveFolders))
+      @if ((Model.Items.Any()) && (Model.Folder.Capabilities.CanStoreFiles || Model.Folder.Capabilities.CanHaveFolders))
       {
         @Html.SubmitButton("&#xe161;", "Download", @Url.AreaAction("Download", "FileSystem", "Admin"), new { @class = "btn btn-success btn-sm", @data_target = "window" })
       }
@@ -104,7 +106,7 @@
     {
       <div class="alert alert-warning">This folder does not have any permissions set.  Click Folder Settings to create permissions, unless the files in this folder are for system use only.</div>
     }
-    @if (!Model.Folders.Any() && !Model.Files.Any())
+    @if (!Model.Items.Any())
     {
       <div class="alert alert-warning">This folder is empty</div>
     }
@@ -116,65 +118,80 @@
         <table class="nucleus-file-system-table table table-sm table-sticky-headers">
           <thead>
             <tr>
-              <th class="ps-0"><button type="button" class="nucleus-toggle-selections btn btn-none fs-5 me-1 shadow-none nucleus-material-icon">&#xe146;</button>Name</th>
-              <th class="file-type">Type</th>
-              <th class="file-modified-date">Modified Date</th>
-              <th class="file-size">Size</th>
+              <th class="ps-0">
+                <button type="button" class="nucleus-toggle-selections btn btn-none fs-5 me-1 shadow-none nucleus-material-icon">&#xe146;</button>
+                <a class="" data-target=".nucleus-adminpage" href="@($"{Url.AreaAction("index", "FileSystem", "Admin")}?sortkey={Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.Name}&sortdescending={!Model.SelectedSortDescending && Model.SelectedSortKey == Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.Name}")">Name</a>
+              </th>
+              <th class="file-type">
+                <a class="" data-target=".nucleus-adminpage" href="@($"{Url.AreaAction("index", "FileSystem", "Admin")}?sortkey={Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.Type}&sortdescending={!Model.SelectedSortDescending && Model.SelectedSortKey == Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.Type}")">Type</a>
+              </th>
+              <th class="file-modified-date">
+                <a class="" data-target=".nucleus-adminpage" href="@($"{Url.AreaAction("index", "FileSystem", "Admin")}?sortkey={Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.ModifiedDate}&sortdescending={!Model.SelectedSortDescending && Model.SelectedSortKey == Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.ModifiedDate}")">Modified Date</a>
+              </th>
+              <th class="file-size">
+                <a class="" data-target=".nucleus-adminpage" href="@($"{Url.AreaAction("index", "FileSystem", "Admin")}?sortkey={Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.Size}&sortdescending={!Model.SelectedSortDescending && Model.SelectedSortKey == Nucleus.Web.Admin.ViewModels.FileSystem.SortOrders.Size}")">Size</a>
+              </th>
               <th class="file-dimensions">Dimensions</th>
               <th class="w-min-fit-content"></th>
             </tr>
           </thead>
           <tbody>
-            @for (var folderCount = 0; folderCount < Model.Folders.Count; folderCount++)
+            @for (var itemCount = 0; itemCount < Model.Items.Count; itemCount++)
             {
-              <tr>
-                <td>
-                  <label>
-                    @if (Model.Folders[folderCount].Capabilities.CanRename || Model.Folders[folderCount].Capabilities.CanDelete)
-                    {
-                      @Html.CheckBoxFor(model => Model.Folders[folderCount].IsSelected, new { @class = "nucleus-filesystem-folderselector" })
-                    }
-                    @Html.HiddenFor(model => Model.Folders[folderCount].Id)
-                    @Html.AreaActionLink(Model.Folders[folderCount].Name, "Index", "FileSystem", "Admin", new { folderId = @Model.Folders[folderCount].Id }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage", @title = Model.Folders[folderCount].Description })
-                  </label>
-                </td>
-                <td class="file-type">Folder</td>
-                <td class="file-modified-date">@Model.Folders[folderCount].DateModified.FormatDate(this.Context.Request.GetUserTimeZone())</td>
-                <td class="file-size" />
-                <td class="file-dimensions" />
-                <td>
-                  <button type="submit" class="nucleus-material-icon outline btn btn-none me-1" title="Edit Folder Properties" formaction="@Url.AreaAction("EditMetaData", "FileSystem", "Admin", new { @folderid = Model.Folders[folderCount].Id })" data-target="#filesystem-metadata">&#xf395;</button>
-                </td>
-              </tr>
-            }
+              var item = Model.Items[itemCount].Item;
 
-            @for (var fileCount = 0; fileCount < Model.Files.Count; fileCount++)
-            {
-              var isRecent = Math.Abs(Model.Files[fileCount].DateModified.Subtract(DateTime.UtcNow).TotalMinutes) < 5;
               <tr>
-                <td class="@(isRecent || Model.SelectedFileId == Model.Files[fileCount].Id ? "fw-bold " : "")@(Model.SelectedFileId == Model.Files[fileCount].Id ? "text-primary selected-file" : "")">
-                  <label>
-                    @Html.CheckBoxFor(model => Model.Files[fileCount].IsSelected, new { @class = "nucleus-filesystem-fileselector" })
-                    <span title="@Model.Files[fileCount].Description">@Model.Files[fileCount].Name</span>
-                    @Html.HiddenFor(model => Model.Files[fileCount].Id)
-                  </label>
-                </td>
-                <td class="file-type">File</td>
-                <td class="file-modified-date@(isRecent ? " fw-bold" : "")">@Model.Files[fileCount].DateModified.FormatDate(this.Context.Request.GetUserTimeZone())</td>
-                <td class="file-size">@Model.Files[fileCount].Size.FormatFileSize()</td>
-                <td class="file-dimensions">
-                  @if (Model.Files[fileCount].Width > 0 && Model.Files[fileCount].Height > 0)
-                  {
-                    @($"{Model.Files[fileCount].Width} x {Model.Files[fileCount].Height}")
-                  }
-                </td>
-                <td class="w-min-fit-content">
-                  <div class="d-flex align-items-center gap-2">
-                    <button type="submit" class="nucleus-material-icon outline btn btn-none me-1" title="Edit File Properties" formaction="@Url.AreaAction("EditMetaData", "FileSystem", "Admin", new { @fileid = Model.Files[fileCount].Id })" data-target="#filesystem-metadata">&#xe873;</button>
-                    <div class="file-url d-none">@Url.GetAbsoluteUri(Url.FileLink(Model.Files[fileCount]))</div>
-                    <a class="float-end nucleus-material-icon btn btn-none ms-1" title="View" href="@Url.AreaAction("ViewFile", "FileSystem", "Admin", new { @id = Model.Files[fileCount].Id })" data-target="#filesystem-file-viewer">&#xe5d0;</a>
-                  </div>
-                </td>
+                @if (item is Nucleus.Abstractions.Models.FileSystem.Folder folder)
+                {
+                  <td>
+                    <label>
+                      @if (folder.Capabilities.CanRename || folder.Capabilities.CanDelete)
+                      {
+                        @Html.CheckBoxFor(model => Model.Items[itemCount].Item.IsSelected, new { @class = "nucleus-filesystem-folderselector" })
+                      }
+                      @Html.HiddenFor(model => Model.Items[itemCount].Item.Id)
+                      @Html.HiddenFor(model => Model.Items[itemCount].TypeName)
+                      
+                      @Html.AreaActionLink(folder.Name, "Index", "FileSystem", "Admin", new { folderId = @folder.Id }, new { @class = "NavigateLink nucleus-show-progress nucleus-show-progress-after", @data_target = ".nucleus-adminpage", @title = folder.Description })
+                    </label>
+                  </td>
+                  <td class="file-type">Folder</td>
+                  <td class="file-modified-date">@folder.DateModified.FormatDate(this.Context.Request.GetUserTimeZone())</td>
+                  <td class="file-size" />
+                  <td class="file-dimensions" />
+                  <td>
+                    <button type="submit" class="nucleus-material-icon outline btn btn-none me-1" title="Edit Folder Properties" formaction="@Url.AreaAction("EditMetaData", "FileSystem", "Admin", new { @folderid = folder.Id })" data-target="#filesystem-metadata">&#xf395;</button>
+                  </td>
+                }
+                else if (item is Nucleus.Abstractions.Models.FileSystem.File file)
+                {
+                  var isRecent = Math.Abs(file.DateModified.Subtract(DateTime.UtcNow).TotalMinutes) < 5;
+
+                  <td class="@(isRecent || Model.SelectedFileId == file.Id ? "fw-bold " : "")@(Model.SelectedFileId == file.Id ? "text-primary selected-file" : "")">
+                    <label>
+                      @Html.CheckBoxFor(model => Model.Items[itemCount].Item.IsSelected, new { @class = "nucleus-filesystem-fileselector" })
+                      <span title="@file.Description">@file.Name</span>
+                      @Html.HiddenFor(model => Model.Items[itemCount].Item.Id)
+                      @Html.HiddenFor(model => Model.Items[itemCount].TypeName)
+                    </label>
+                  </td>
+                  <td class="file-type">@file.FriendlyName(Model.AllowedFileTypes)</td>
+                  <td class="file-modified-date@(isRecent ? " fw-bold" : "")">@file.DateModified.FormatDate(this.Context.Request.GetUserTimeZone())</td>
+                  <td class="file-size">@file.Size.FormatFileSize()</td>
+                  <td class="file-dimensions">
+                    @if (file.Width > 0 && file.Height > 0)
+                    {
+                      @($"{file.Width} x {file.Height}")
+                    }
+                  </td>
+                  <td class="w-min-fit-content">
+                    <div class="d-flex align-items-center gap-2">
+                      <button type="submit" class="nucleus-material-icon outline btn btn-none me-1" title="Edit File Properties" formaction="@Url.AreaAction("EditMetaData", "FileSystem", "Admin", new { @fileid = file.Id })" data-target="#filesystem-metadata">&#xe873;</button>
+                      <div class="file-url d-none">@Url.GetAbsoluteUri(Url.FileLink(file))</div>
+                      <a class="float-end nucleus-material-icon btn btn-none ms-1" title="View" href="@Url.AreaAction("ViewFile", "FileSystem", "Admin", new { @id = file.Id })" data-target="#filesystem-file-viewer">&#xe5d0;</a>
+                    </div>
+                  </td>
+                }
               </tr>
             }
           </tbody>
@@ -189,101 +206,86 @@
 </div>
 
 <script>
-  jQuery(function ()
-  {
-    @if (!String.IsNullOrEmpty(Model.ErrorMessage))
-    {
-    <text>Page.Dialog('Error', jQuery('<textarea/>').html('@Model.ErrorMessage').text(), 'error', 'Ok');</text>
-    }
-    Page.AttachCopyButton('.file-url', null, null, 'Copy Url to Clipboard');
-
-    if ('@Model.SelectedFileId' !== '@Guid.Empty')
-    {
-      var selectedFileElement = jQuery('.selected-file');
-      if (selectedFileElement.length !== 0)
-      {
-        window.setTimeout(function ()
-        {
-          selectedFileElement[0].scrollIntoView({ block: "center", inline: "nearest" });
-        }, 100);
+  jQuery(function() {
+      @if (!String.IsNullOrEmpty(Model.ErrorMessage))
+          {
+            <text>Page.Dialog('Error', jQuery('<textarea />').html('@Model.ErrorMessage').text(), 'error', 'Ok');</text>
       }
-    }
+          Page.AttachCopyButton('.file-url', null, null, 'Copy Url to Clipboard');
 
-    jQuery('.providerKey').on('change', function (event)
-    {
-      var newEvent = jQuery.Event('submit', { originalEvent: event });
-      jQuery(this).parents('form').first().trigger(newEvent);
-    });
-
-    jQuery('.nucleus-toggle-selections').on('click', function (event)
-    {
-      var checkboxElements = jQuery('.nucleus-filesystem-folderselector, .nucleus-filesystem-fileselector');
-
-      if (checkboxElements.filter(':checked').length > 0)
-      {
-        // one or more file system items are selected, un-select all
-        checkboxElements.prop('checked', false);
+      if ('@Model.SelectedFileId' !== '@Guid.Empty') {
+          var selectedFileElement = jQuery('.selected-file');
+          if (selectedFileElement.length !== 0) {
+              window.setTimeout(function() {
+                  selectedFileElement[0].scrollIntoView({ block: "center", inline: "nearest" });
+              }, 100);
+          }
       }
-      else
-      {
-        // no file system items are selected, select all
-        checkboxElements.prop('checked', true);
-      }
-    });
 
-    jQuery('.files-droptarget')
-      .on('dragover', function (event)
-      {
-        event.preventDefault();
-        event.stopPropagation();
-        jQuery(this).addClass('dragging');
-      })
-      .on('dragleave', function (event)
-      {
-        event.preventDefault();
-        event.stopPropagation();
-        jQuery(this).removeClass('dragging');
-      })
-      .on('drop', function (event)
-      {
-        event.preventDefault();
-        event.stopPropagation();
-        jQuery(this).removeClass('dragging');
-        jQuery('#selected-files')[0].files = event.originalEvent.dataTransfer.files;
-        jQuery('#selected-files').trigger('change');
+      jQuery('.providerKey').on('change', function(event) {
+          var newEvent = jQuery.Event('submit', { originalEvent: event });
+          jQuery(this).parents('form').first().trigger(newEvent);
       });
 
-    _cancelProgress();
+      jQuery('.nucleus-toggle-selections').on('click', function(event) {
+          var checkboxElements = jQuery('.nucleus-filesystem-folderselector, .nucleus-filesystem-fileselector');
 
-    jQuery(Page).off('progress.file-system-manager');
-    jQuery(Page).on('progress.file-system-manager', function (event, args)
-    {
+          if (checkboxElements.filter(':checked').length > 0) {
+              // one or more file system items are selected, un-select all
+              checkboxElements.prop('checked', false);
+          }
+          else {
+              // no file system items are selected, select all
+              checkboxElements.prop('checked', true);
+          }
+      });
+
+      jQuery('.files-droptarget')
+          .on('dragover', function(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              jQuery(this).addClass('dragging');
+          })
+          .on('dragleave', function(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              jQuery(this).removeClass('dragging');
+          })
+          .on('drop', function(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              jQuery(this).removeClass('dragging');
+              jQuery('#selected-files')[0].files = event.originalEvent.dataTransfer.files;
+              jQuery('#selected-files').trigger('change');
+          });
+
       _cancelProgress();
-      _progressTimeoutId = window.setTimeout(() =>
-      {
-        // manually create a progress spinner for the paging controls buttons
-        if (jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').length === 0 && !args.url.includes('@Url.AreaAction("ViewFile", "FileSystem", "Admin")'))
-        {
-          var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-2" role="status"/>');
-          progress.appendTo(jQuery('.nucleus-file-system-manager .nucleus-form-buttonrow'));
-        }
-      }, 600);
-    });
 
-    // remove the  progress spinner when the request completes
-    jQuery('.nucleus-file-system-manager form').off('success.file-system-manager');
-    jQuery('.nucleus-file-system-manager form').on("success.file-system-manager", _cancelProgress);
+      jQuery(Page).off('progress.file-system-manager');
+      jQuery(Page).on('progress.file-system-manager', function(event, args) {
+          _cancelProgress();
+          _progressTimeoutId = window.setTimeout(() => {
+              // manually create a progress spinner for the paging controls buttons
+              if (jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').length === 0 && !args.url.includes('@Url.AreaAction("ViewFile", "FileSystem", "Admin")')) {
+                  var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-2" role="status"/>');
+                  progress.appendTo(jQuery('.nucleus-file-system-manager .nucleus-form-buttonrow'));
+              }
+          }, 600);
+      });
 
-    jQuery('.nucleus-file-system-manager form').off('error.file-system-manager');
-    jQuery('.nucleus-file-system-manager form').on("error.file-system-manager", _cancelProgress);
+      // remove the  progress spinner when the request completes
+      jQuery('.nucleus-file-system-manager form').off('success.file-system-manager');
+      jQuery('.nucleus-file-system-manager form').on("success.file-system-manager", _cancelProgress);
 
-    function _cancelProgress()
-    {
-      jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();
-      if (typeof _progressTimeoutId === 'undefined') return;
-      window.clearTimeout(_progressTimeoutId);
-      _progressTimeoutId = -1;
-    }
+      jQuery('.nucleus-file-system-manager form').off('error.file-system-manager');
+      jQuery('.nucleus-file-system-manager form').on("error.file-system-manager", _cancelProgress);
+
+      function _cancelProgress() {
+          jQuery('.nucleus-file-system-manager .nucleus-progress-spinner').remove();
+          if (typeof _progressTimeoutId === 'undefined') return;
+          window.clearTimeout(_progressTimeoutId);
+          _progressTimeoutId = -1;
+      }
   });
 
 

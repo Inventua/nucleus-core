@@ -1,17 +1,15 @@
-﻿@model Nucleus.Web.Admin.ViewModels.FileSystem
-@using Nucleus.Abstractions.Models.FileSystem
+﻿@model Nucleus.Web.Admin.ViewModels.FileSystemRename
 @using Nucleus.ViewFeatures
-@using Nucleus.Abstractions
 @addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 <h2 class="nucleus-modal-caption">Rename</h2>
 @using (Html.BeginAreaForm("Rename", "FileSystem", "Admin", FormMethod.Post, new { @data_target = ".nucleus-adminpage" }))
 {
-	@Html.HiddenFor(model => Model.Folder.Id)
-	@Html.HiddenFor(model => model.SelectedItem.Id)
+	@Html.HiddenFor(model => model.Folder.Id)
+	@Html.HiddenFor(model => model.SelectedItemId)
 	<fieldset>
 		<SettingsControl caption="New Name" helptext="New name">
-      @Html.TextBoxFor(model => model.SelectedItem.Name, new { @class = "nucleus-default-control", @required = "true" })
+      @Html.TextBoxFor(model => model.SelectedItemName, new { @class = "nucleus-default-control", @required = "true" })
 		</SettingsControl>
 	</fieldset>
 	<div class="nucleus-form-tools">

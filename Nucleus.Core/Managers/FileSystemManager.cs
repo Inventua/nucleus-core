@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nucleus.Abstractions.FileSystemProviders;
 using Nucleus.Abstractions.Managers;
@@ -13,6 +14,7 @@ using Nucleus.Extensions.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -59,38 +61,39 @@ public class FileSystemManager : IFileSystemManager
     {
       using (IFileSystemDataProvider provider = this.DataProviderFactory.CreateProvider<IFileSystemDataProvider>())
       {
-        FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, providerName);
-        Folder folder = null;
+        ////FileSystemProvider fileSystemProvider = this.FileSystemProviderFactory.Get(site, providerName);
+        ////Folder folder = null;
 
-        // Get folder information from the file system
-        try
-        {
-          folder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.GetFolder(UseSiteHomeDirectory(fileSystemProvider, site, path)));
-        }
-        catch (System.IO.FileNotFoundException)
-        {
-          // if the root folder was not found, try to create it
-          if (String.IsNullOrEmpty(path) || path == "\\" || path == "/")
-          {
-            folder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.CreateFolder("", UseSiteHomeDirectory(fileSystemProvider, site, "")));
-          }
-        }
+        ////// Get folder information from the file system
+        ////try
+        ////{
+        ////  folder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.GetFolder(UseSiteHomeDirectory(fileSystemProvider, site, path)));
+        ////}
+        ////catch (System.IO.FileNotFoundException)
+        ////{
+        ////  // if the root folder was not found, try to create it
+        ////  if (String.IsNullOrEmpty(path) || path == "\\" || path == "/")
+        ////  {
+        ////    folder = RemoveSiteHomeDirectory(fileSystemProvider, site, await fileSystemProvider.CreateFolder("", UseSiteHomeDirectory(fileSystemProvider, site, "")));
+        ////  }
+        ////}
 
         // Retrieve folder information from the database.  We only use Id (see below)
         Folder databaseEntry = await provider.GetFolder(site, providerName, path);
+        return databaseEntry?.Id ?? default;
 
-        if (databaseEntry == null && folder != null)
-        {
-          // database entry does not exist for the folder found in the file system, create database record
-          databaseEntry = await provider.SaveFolder(site, folder);
-        }
+        ////if (databaseEntry == null && folder != null)
+        ////{
+        ////  // database entry does not exist for the folder found in the file system, create database record
+        ////  databaseEntry = await provider.SaveFolder(site, folder);
+        ////}
 
-        if (databaseEntry != null)
-        {
-          return databaseEntry.Id;
-        }
+        ////if (databaseEntry != null)
+        ////{
+        ////  return databaseEntry.Id;
+        ////}
 
-        return default;
+        ////return default;
       }
     });
 
@@ -379,7 +382,7 @@ public class FileSystemManager : IFileSystemManager
   /// <returns></returns>
   public async Task<List<PermissionType>> ListFolderPermissionTypes()
   {
-    return (await this.PermissionsManager.ListPermissionTypes(Folder.URN)).OrderBy(permissionType => permissionType.SortOrder).ToList();   
+    return (await this.PermissionsManager.ListPermissionTypes(Folder.URN)).OrderBy(permissionType => permissionType.SortOrder).ToList();
   }
 
   private Boolean IsValidFolderName(Folder parentFolder, string name, ref string message)
@@ -687,9 +690,29 @@ public class FileSystemManager : IFileSystemManager
   /// <param name="id"></param>
   /// <param name="user"></param>
   /// <param name="pattern">Regular expression which is used to filter file names.</param>
-  /// <param name="settings">Paging settings.</param>
+  /// <param name="settings">Paging settings.</param>  
   /// <returns></returns>
   public async Task<PagedResult<FileSystemItem>> ListFolder(Site site, Guid id, ClaimsPrincipal user, string pattern, PagingSettings settings)
+  {
+    return await ListFolder(site, id, user, pattern, settings, item => item.Name, false);
+  }
+
+
+  /// <summary>
+  /// Return a paged list of <seealso cref="Nucleus.Abstractions.Models.FileSystem.FileSystemItem"/> objects for the 
+  /// specified folder, checking user permissions.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="id"></param>
+  /// <param name="user"></param>
+  /// <param name="pattern">Regular expression which is used to filter file names.</param>
+  /// <param name="settings">Paging settings.</param>
+  /// <param name="folderSortExpression"></param>
+  /// <param name="folderSortDescending"></param>
+  /// <param name="fileSortExpression"></param>
+  /// <param name="fileSortDescending"></param>
+  /// <returns></returns>
+  public async Task<PagedResult<FileSystemItem>> ListFolder<TProperty>(Site site, Guid id, ClaimsPrincipal user, string pattern, PagingSettings settings, Expression<Func<FileSystemItem, TProperty>> sortExpression, Boolean sortDescending)
   {
     Folder existingFolder = await this.GetFolder(site, id);
     Folder folder;
@@ -713,11 +736,26 @@ public class FileSystemManager : IFileSystemManager
     CheckFolderPermissions(site, user, folder);
 
     List<FileSystemItem> items = [];
-    folder.SortFolders(folder => folder.Name, false);
-    folder.SortFiles(file => file.Name, false);
+    //folder.SortFolders( folderSortExpression, folderSortDescending);
+    //folder.SortFiles(fileSortExpression, fileSortDescending);
 
     items.AddRange(folder.Folders);
     items.AddRange(folder.Files);
+
+    if (sortDescending)
+    {
+      items = items
+        .OrderByDescending(sortExpression.Compile())
+        .ThenByDescending(item => item.Name)
+        .ToList();
+    }
+    else
+    {
+      items = items
+        .OrderBy(sortExpression.Compile())
+        .ThenBy(item => item.Name)
+        .ToList();
+    }
 
     results = new(settings,
       items
@@ -726,24 +764,6 @@ public class FileSystemManager : IFileSystemManager
     .ToList());
 
     results.TotalCount = items.Count;
-
-    // This logic was moved to GetDatabaseProperties(site, folder)
-    ////foreach (FileSystemItem item in results.Items)
-    ////{
-    ////  if (item is Folder)
-    ////  {
-    ////    Folder subfolder = item as Folder;
-    ////    subfolder.Parent = folder;
-    ////  }
-
-    ////  if (item is File)
-    ////  {
-    ////    File file = item as File;
-    ////    file.Parent = folder;
-
-    ////    await GetDatabaseProperties(site, file);
-    ////  }
-    ////}
 
     return results;
   }

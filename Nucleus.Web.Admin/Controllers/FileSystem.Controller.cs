@@ -1,5 +1,4 @@
-﻿using System.IO.Compression;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -15,6 +14,10 @@ using Nucleus.Abstractions.Search;
 using Nucleus.Extensions;
 using Nucleus.Extensions.Authorization;
 using Nucleus.Extensions.Logging;
+using Nucleus.Web.Admin.Controllers.Shared;
+using System.IO.Compression;
+using System.Linq.Expressions;
+using static Nucleus.Web.Admin.ViewModels.FileSystem;
 
 namespace Nucleus.Web.Admin.Controllers;
 
@@ -52,7 +55,7 @@ public class FileSystemController : Controller
   /// </remarks>
   [HttpGet]
   [HttpPost]
-  public async Task<ActionResult> Index(Guid folderId)
+  public async Task<ActionResult> Index(Guid folderId, ViewModels.FileSystem.SortOrders? sortKey, Boolean? sortDescending)
   {
     if (folderId == Guid.Empty)
     {
@@ -60,7 +63,15 @@ public class FileSystemController : Controller
       _ = Guid.TryParse(ControllerContext.HttpContext.Request.Cookies["nucleus-current-folder"], out folderId);
     }
 
-    return await Navigate(new(), folderId, Guid.Empty);
+    return await Navigate
+    (
+      new()
+      {
+        SelectedSortKey = sortKey ?? SortOrders.Type,
+        SelectedSortDescending = sortDescending ?? false
+      },
+      folderId, Guid.Empty
+    );
   }
 
   /// <summary>
@@ -86,7 +97,7 @@ public class FileSystemController : Controller
   public async Task<ActionResult> ViewFile(Guid id)
   {
     Nucleus.Abstractions.Models.FileSystem.File file = await this.FileSystemManager.GetFile(this.Context.Site, id);
-    
+
     if (file == null)
     {
       return BadRequest();
@@ -173,7 +184,7 @@ public class FileSystemController : Controller
     }
 
     // we have to keep re-populating the page sizes, because they aren't the default, and available page sizes aren't sent back in the response
-    viewModel.PagingSettings.PageSizes = [ 250, 500 ];
+    viewModel.PagingSettings.PageSizes = [250, 500];
 
     viewModel.Results = await searchProvider.Search(await BuildSearchQuery(viewModel.SearchTerm, viewModel.PagingSettings));
 
@@ -246,7 +257,7 @@ public class FileSystemController : Controller
   public async Task<ActionResult> EditMetaData(ViewModels.FileSystem viewModel, Guid folderId, Guid fileId)
   {
     viewModel = await BuildViewModel(viewModel, true);
-    
+
     if (folderId != Guid.Empty)
     {
       viewModel.SelectedItem = await this.FileSystemManager.GetFolder(this.Context.Site, folderId);
@@ -313,7 +324,7 @@ public class FileSystemController : Controller
   public async Task<ActionResult> SaveFolderMetaData(ViewModels.FileSystem viewModel)
   {
     Folder folder = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedItem.Id);
-    
+
     folder.Description = viewModel.SelectedItem.Description;
 
     await this.FileSystemManager.SaveFolder(this.Context.Site, folder);
@@ -351,11 +362,13 @@ public class FileSystemController : Controller
   [HttpPost]
   public async Task<ActionResult> ShowDeleteDialog(ViewModels.FileSystem viewModel)
   {
-    IEnumerable<Folder> selectedFolders = viewModel.Folders
-      .Where(folder => folder.IsSelected);
+    IEnumerable<FileSystemItem> selectedFolders = viewModel.Items
+      .Where(viewItem => viewItem.Item.IsSelected && viewItem.TypeName == typeof(Folder).AssemblyQualifiedName)
+      .Select(viewItem => viewItem.Item);
 
-    IEnumerable<Nucleus.Abstractions.Models.FileSystem.File> selectedFiles = viewModel.Files
-      .Where(file => file.IsSelected);
+    IEnumerable<FileSystemItem> selectedFiles = viewModel.Items
+      .Where(viewItem => viewItem.Item.IsSelected && viewItem.TypeName == typeof(Nucleus.Abstractions.Models.FileSystem.File).AssemblyQualifiedName)
+      .Select(viewItem => viewItem.Item);
 
     if (!selectedFolders.Any() && !selectedFiles.Any())
     {
@@ -398,11 +411,13 @@ public class FileSystemController : Controller
   [HttpPost]
   public async Task<ActionResult> Download(ViewModels.FileSystem viewModel)
   {
-    IEnumerable<Folder> selectedFolders = viewModel.Folders
-      .Where(folder => folder.IsSelected);
+    IEnumerable<FileSystemItem> selectedFolders = viewModel.Items
+      .Where(viewItem => viewItem.Item.IsSelected && viewItem.TypeName == typeof(Folder).AssemblyQualifiedName)
+      .Select(viewItem => viewItem.Item);
 
-    IEnumerable<Nucleus.Abstractions.Models.FileSystem.File> selectedFiles = viewModel.Files
-      .Where(file => file.IsSelected);
+    IEnumerable<FileSystemItem> selectedFiles = viewModel.Items
+      .Where(viewItem => viewItem.Item.IsSelected && viewItem.TypeName == typeof(Nucleus.Abstractions.Models.FileSystem.File).AssemblyQualifiedName)
+      .Select(viewItem => viewItem.Item);
 
     if (!selectedFolders.Any() && !selectedFiles.Any())
     {
@@ -427,10 +442,10 @@ public class FileSystemController : Controller
 
     foreach (var item in selectedFolders)
     {
-      await AddFolderToZip(archive, item);
+      await AddFolderToZip(archive, item.Id);
     }
 
-    foreach (Nucleus.Abstractions.Models.FileSystem.File selectedItem in selectedFiles)
+    foreach (FileSystemItem selectedItem in selectedFiles)
     {
       Nucleus.Abstractions.Models.FileSystem.File file = await this.FileSystemManager.GetFile(this.Context.Site, selectedItem.Id);
       ZipArchiveEntry entry = archive.CreateEntry(file.Name);
@@ -450,10 +465,9 @@ public class FileSystemController : Controller
     return File(output, "application/zip");
   }
 
-  private async Task AddFolderToZip(ZipArchive archive, Folder folder)
+  private async Task AddFolderToZip(ZipArchive archive, Guid folderId)
   {
-    // the folder object won't be fully populated from model binding, so we have to re-read it 
-    folder = await this.FileSystemManager.ListFolder(this.Context.Site, folder.Id, HttpContext.User, "");
+    Folder folder = await this.FileSystemManager.ListFolder(this.Context.Site, folderId, HttpContext.User, "");
 
     foreach (Nucleus.Abstractions.Models.FileSystem.File file in folder.Files)
     {
@@ -467,7 +481,7 @@ public class FileSystemController : Controller
 
     foreach (Folder subFolder in folder.Folders)
     {
-      await AddFolderToZip(archive, subFolder);
+      await AddFolderToZip(archive, subFolder.Id);
     }
   }
 
@@ -496,25 +510,25 @@ public class FileSystemController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> ShowRenameDialog(ViewModels.FileSystem viewModel)
+  public async Task<ActionResult> ShowRenameDialog(ViewModels.FileSystem input)
   {
-    FileSystemItem existing;
+    ViewModels.FileSystemRename viewModel = new();
+    FileSystemItemView existing;
+    FileSystemItem existingItem = null;
 
-    existing = viewModel.Folders.Where(folder => folder.IsSelected).FirstOrDefault();
+    existing = input.Items.Where(folder => folder.Item.IsSelected).FirstOrDefault();
     if (existing != null)
     {
-      viewModel.SelectedItem = await this.FileSystemManager.GetFolder(this.Context.Site, existing.Id);
-    }
-    else
-    {
-      existing = viewModel.Files.Where(file => file.IsSelected).FirstOrDefault();
-      if (existing != null)
+      if (existing.TypeName == typeof(Folder).AssemblyQualifiedName)
       {
-        viewModel.SelectedItem = await this.FileSystemManager.GetFile(this.Context.Site, existing.Id);
+        existingItem = await this.FileSystemManager.GetFolder(this.Context.Site, existing.Item.Id);
+      }
+      else if (existing.TypeName == typeof(Nucleus.Abstractions.Models.FileSystem.File).AssemblyQualifiedName)
+      {
+        existingItem = await this.FileSystemManager.GetFile(this.Context.Site, existing.Item.Id);
       }
     }
-
-    if (viewModel.SelectedItem == null)
+    else
     {
       return BadRequest(new ProblemDetails()
       {
@@ -523,15 +537,18 @@ public class FileSystemController : Controller
       });
     }
 
-    if (viewModel.SelectedItem != null)
+    if (existingItem != null)
     {
-      if (!viewModel.SelectedItem.Capabilities.CanRename)
+      viewModel.SelectedItemId = existingItem.Id;
+      viewModel.SelectedItemName = existingItem.Name;
+
+      if (!existingItem.Capabilities.CanRename)
       {
-        Abstractions.FileSystemProviders.FileSystemProviderInfo provider = this.FileSystemManager.ListProviders().Where(provider => provider.Key == viewModel.SelectedItem.Provider).FirstOrDefault();
+        Abstractions.FileSystemProviders.FileSystemProviderInfo provider = this.FileSystemManager.ListProviders().Where(provider => provider.Key == input.SelectedItem.Provider).FirstOrDefault();
         return BadRequest(new ProblemDetails()
         {
           Title = "Rename",
-          Detail = $"The selected item cannot be renamed because the file system provider for '{provider?.Name}' does not support renaming {(viewModel.SelectedItem is Folder ? "folders": "files")}."
+          Detail = $"The selected item cannot be renamed because the file system provider for '{provider?.Name}' does not support renaming {(input.SelectedItem is Folder ? "folders" : "files")}."
         });
       }
     }
@@ -540,19 +557,19 @@ public class FileSystemController : Controller
   }
 
   [HttpPost]
-  public async Task<ActionResult> Rename(ViewModels.FileSystem viewModel)
+  public async Task<ActionResult> Rename(ViewModels.FileSystemRename viewModel)
   {
     FileSystemItem existing;
 
     try
     {
-      existing = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedItem.Id);
+      existing = await this.FileSystemManager.GetFolder(this.Context.Site, viewModel.SelectedItemId);
     }
     catch (System.IO.FileNotFoundException)
     {
       try
       {
-        existing = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedItem.Id);
+        existing = await this.FileSystemManager.GetFile(this.Context.Site, viewModel.SelectedItemId);
       }
       catch (System.IO.FileNotFoundException)
       {
@@ -567,16 +584,14 @@ public class FileSystemController : Controller
 
     if (existing is Nucleus.Abstractions.Models.FileSystem.File)
     {
-      await this.FileSystemManager.RenameFile(this.Context.Site, existing as Nucleus.Abstractions.Models.FileSystem.File, viewModel.SelectedItem.Name);
+      await this.FileSystemManager.RenameFile(this.Context.Site, existing as Nucleus.Abstractions.Models.FileSystem.File, viewModel.SelectedItemName);
     }
     else if (existing is Folder)
     {
-      await this.FileSystemManager.RenameFolder(this.Context.Site, existing as Folder, viewModel.SelectedItem.Name);
+      await this.FileSystemManager.RenameFolder(this.Context.Site, existing as Folder, viewModel.SelectedItemName);
     }
 
-    viewModel = await BuildViewModel(new ViewModels.FileSystem() { SelectedProviderKey = existing.Provider }, viewModel.Folder, viewModel.SelectedItem.Id);
-
-    return View("Index", viewModel);
+    return View("Index", await BuildViewModel(new ViewModels.FileSystem() { SelectedProviderKey = existing.Provider }, viewModel.Folder, viewModel.SelectedItemId));
   }
 
   [HttpPost]
@@ -649,7 +664,7 @@ public class FileSystemController : Controller
       }
       if (errors.Count > 0)
       {
-        viewModel.ErrorMessage = $"{errors.Count} file{(errors.Count>1 ? "s" : "")} were blocked: <ul>" + string.Join("", errors.Select(err => $"<li>{err}</li>")) + "</ul>";
+        viewModel.ErrorMessage = $"{errors.Count} file{(errors.Count > 1 ? "s" : "")} were blocked: <ul>" + string.Join("", errors.Select(err => $"<li>{err}</li>")) + "</ul>";
       }
     }
     else
@@ -704,7 +719,7 @@ public class FileSystemController : Controller
   private async Task EnsureFolderExists(string provider, string targetFolder, string itemFolder)
   {
     string subFolderName = targetFolder;
-    foreach (string ancestorFolder in itemFolder.Split([ '\\' ]))
+    foreach (string ancestorFolder in itemFolder.Split(['\\']))
     {
       try
       {
@@ -748,7 +763,9 @@ public class FileSystemController : Controller
       SelectedProviderKey = input?.SelectedProviderKey ?? folder?.Provider,
       Providers = this.FileSystemManager.ListProviders(),
       SelectedFileId = fileId,
-      ErrorMessage = input?.ErrorMessage
+      ErrorMessage = input?.ErrorMessage,
+      SelectedSortKey = input?.SelectedSortKey ?? SortOrders.Type,
+      SelectedSortDescending = input?.SelectedSortDescending ?? false
     };
 
     if (String.IsNullOrEmpty(viewModel.SelectedProviderKey))
@@ -777,7 +794,7 @@ public class FileSystemController : Controller
         {
           settings = new()
           {
-            PageSizes = [ 250, 500 ],
+            PageSizes = [250, 500],
             PageSize = 500
           };
         }
@@ -787,18 +804,20 @@ public class FileSystemController : Controller
           settings.PageSizes = [250, 500];
         }
 
-        PagedResult<FileSystemItem> fileSystemItems = await this.FileSystemManager.ListFolder(this.Context.Site, folder.Id, HttpContext.User, "", settings);
+        viewModel.AllowedFileTypes = this.FileSystemOptions.AllowedFileTypes;
+
+        Expression<Func<FileSystemItem, object>> sortExpression = viewModel.SelectedSortKey switch
+        {
+          SortOrders.Type => item => item is Folder ? "0:folder" : $"1:{item.FriendlyName(this.FileSystemOptions.AllowedFileTypes)}",
+          SortOrders.ModifiedDate => item => item.DateModified,
+          SortOrders.Size => item => item is Folder ? 0 : ((Nucleus.Abstractions.Models.FileSystem.File)item).Size,
+          _ => item => item.Name // SortOrders.Name
+        };
+
+        PagedResult<FileSystemItem> fileSystemItems = await this.FileSystemManager.ListFolder(this.Context.Site, folder.Id, HttpContext.User, "", settings, sortExpression, viewModel.SelectedSortDescending);
+
         viewModel.PagingSettings = fileSystemItems;
-
-        viewModel.Folders = fileSystemItems.Items
-          .Where(folder => folder is Folder)
-          .Select(folder => folder as Folder)
-          .ToList();
-
-        viewModel.Files = fileSystemItems.Items
-          .Where(file => file is Nucleus.Abstractions.Models.FileSystem.File)
-          .Select(file => file as Nucleus.Abstractions.Models.FileSystem.File)
-          .ToList();
+        viewModel.Items = fileSystemItems.Items.Select(item => new FileSystemItemView(item)).ToList();
 
         // get data for breadcrumb navigation
         Folder ancestor = viewModel.Folder;
@@ -827,11 +846,11 @@ public class FileSystemController : Controller
     // https://newbedev.com/possible-bug-in-asp-net-mvc-with-form-values-being-replaced
     ModelState.Clear();
 
-    // Remember the current folder for 5 minutes.  This cookie is checked/read in Index().
+    // Remember the current folder for 10 minutes.  This cookie is checked/read in Index().
     ControllerContext.HttpContext.Response.Cookies.Delete(CURRENT_FOLDER_COOKIE_NAME);
     ControllerContext.HttpContext.Response.Cookies.Append(CURRENT_FOLDER_COOKIE_NAME, viewModel.Folder.Id.ToString(), new CookieOptions()
     {
-      Expires = DateTime.UtcNow.AddMinutes(5),
+      Expires = DateTime.UtcNow.AddMinutes(10),
       HttpOnly = true,
       Path = "/",
       Secure = ControllerContext.HttpContext.Request.IsHttps,
@@ -899,7 +918,7 @@ public class FileSystemController : Controller
       role => role.Id != this.Context.Site.AdministratorsRole?.Id && (existingPermissions == null || !existingPermissions.Where(item => item.Role.Id == role.Id).Any())
     )
     .OrderBy(role => SiteRolesSortOrder(role))
-    .ThenBy(role => role.Name); 
+    .ThenBy(role => role.Name);
 
     IEnumerable<string> roleGroups = availableRoles
       .Where(role => role.RoleGroup != null)
@@ -918,26 +937,35 @@ public class FileSystemController : Controller
 
   private async Task<ViewModels.FileSystemDelete> BuildDeleteViewModel(ViewModels.FileSystem viewModel)
   {
+    IEnumerable<FileSystemItem> selectedFolders = viewModel.Items
+     .Where(viewItem => viewItem.Item.IsSelected && viewItem.TypeName == typeof(Folder).AssemblyQualifiedName)
+     .Select(viewItem => viewItem.Item);
+
+    IEnumerable<FileSystemItem> selectedFiles = viewModel.Items
+      .Where(viewItem => viewItem.Item.IsSelected && viewItem.TypeName == typeof(Nucleus.Abstractions.Models.FileSystem.File).AssemblyQualifiedName)
+      .Select(viewItem => viewItem.Item);
+
+
     ViewModels.FileSystemDelete results = new()
     {
       Folder = viewModel.Folder,
-      SelectedFolders = viewModel.Folders
-        .Where(folder => folder.IsSelected)
-        .ToList(),
-
-      SelectedFiles = viewModel.Files
-        .Where(file => file.IsSelected)
-        .ToList()
+      SelectedFolders = [],
+      SelectedFiles = []
     };
 
-    foreach (Folder folder in results.SelectedFolders)
+    foreach (FileSystemItem folder in selectedFolders)
     {
-      (await this.FileSystemManager.GetFolder(this.Context.Site, folder.Id)).CopyTo(folder);
+      Folder item = await this.FileSystemManager.GetFolder(this.Context.Site, folder.Id);
+      item.IsSelected = true;
+
+      results.SelectedFolders.Add(item);
     }
 
-    foreach (Nucleus.Abstractions.Models.FileSystem.File file in results.SelectedFiles)
+    foreach (FileSystemItem file in selectedFiles)
     {
-      (await this.FileSystemManager.GetFile(this.Context.Site, file.Id)).CopyTo(file);
+      Nucleus.Abstractions.Models.FileSystem.File item = await this.FileSystemManager.GetFile(this.Context.Site, file.Id);
+      item.IsSelected = true;
+      results.SelectedFiles.Add(item);
     }
 
     return results;
@@ -963,7 +991,7 @@ public class FileSystemController : Controller
       Options = SearchQuery.QueryOptions.None
     };
 
-    List<Role> roles = [ this.Context.Site.AllUsersRole ];
+    List<Role> roles = [this.Context.Site.AllUsersRole];
 
     if (HttpContext.User.IsSiteAdmin(this.Context.Site))
     {
@@ -980,7 +1008,7 @@ public class FileSystemController : Controller
 
     searchQuery.Roles = roles;
 
-    searchQuery.IncludedScopes = [ Folder.URN, Abstractions.Models.FileSystem.File.URN ];
+    searchQuery.IncludedScopes = [Folder.URN, Abstractions.Models.FileSystem.File.URN];
 
     return searchQuery;
   }

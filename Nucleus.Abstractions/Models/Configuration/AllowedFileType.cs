@@ -44,6 +44,14 @@ namespace Nucleus.Abstractions.Models.Configuration
     }
 
     /// <summary>
+    /// Friendly name to describe the file type. Used for on-screen display.
+    /// </summary>
+    /// <remarks>
+    /// More than one allowed file type may have the same friendly name.
+    /// </remarks>
+    public string Name { get; private set; }
+
+    /// <summary>
     /// List of allowed file extensions for the allowed file type.
     /// </summary>
     /// <remarks>

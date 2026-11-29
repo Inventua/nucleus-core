@@ -1,11 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using Nucleus.Abstractions.FileSystemProviders;
+﻿using Nucleus.Abstractions.FileSystemProviders;
 using Nucleus.Abstractions.Models;
 using Nucleus.Abstractions.Models.FileSystem;
 using Nucleus.Abstractions.Models.Paging;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace Nucleus.Abstractions.Managers;
 
@@ -192,6 +193,20 @@ public interface IFileSystemManager
   /// <param name="settings">Paging settings.</param>
   /// <returns></returns>
   public Task<PagedResult<FileSystemItem>> ListFolder(Site site, Guid id, ClaimsPrincipal user, string pattern, PagingSettings settings);
+
+  /// <summary>
+  /// Return a paged list of <seealso cref="Nucleus.Abstractions.Models.FileSystem.FileSystemItem"/> objects for the 
+  /// specified folder, checking user permissions.
+  /// </summary>
+  /// <param name="site"></param>
+  /// <param name="id"></param>
+  /// <param name="user"></param>
+  /// <param name="pattern">Regular expression which is used to filter file names.</param>
+  /// <param name="settings">Paging settings.</param>
+  /// <param name="sortExpression"></param>
+  /// <param name="sortDescending"></param>
+  /// <returns></returns>
+  public Task<PagedResult<FileSystemItem>> ListFolder<TProperty>(Site site, Guid id, ClaimsPrincipal user, string pattern, PagingSettings settings, Expression<Func<FileSystemItem, TProperty>> sortExpression, Boolean sortDescending);
 
   /// <summary>
   /// Retrive the contents of the specified file and return as a stream.

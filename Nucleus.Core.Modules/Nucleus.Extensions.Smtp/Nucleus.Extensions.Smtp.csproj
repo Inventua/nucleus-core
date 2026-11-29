@@ -8,7 +8,6 @@
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <RazorCompileOnBuild>true</RazorCompileOnBuild>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <!--<GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>-->
   </PropertyGroup>
 
   <ItemGroup>

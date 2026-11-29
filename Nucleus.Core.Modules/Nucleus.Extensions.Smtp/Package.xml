@@ -13,8 +13,7 @@
       <folder name="bin">
         <file name="Nucleus.Extensions.Smtp.dll" />
         <file name="MailKit.dll" />
-        <file name="MimeKit.dll" />
-        <file name="BouncyCastle.Cryptography.dll" />
+				<file name="MimeKit.Core.dll" />
         <file name="System.Security.Cryptography.Pkcs.dll" />
       </folder>
       <cleanup>
@@ -22,6 +21,10 @@
           <file name="_SmtpSettings.cshtml" />
           <file name="_PickupDirectorySettings.cshtml" />
         </folder>
+				<folder name="bin">
+					<file name="MimeKit.dll" />
+					<file name="BouncyCastle.Cryptography.dll" />
+				</folder>
       </cleanup>
     </component>
   </components>

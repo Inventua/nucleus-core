@@ -1,9 +1,9 @@
 #! /bin/bash
-SHELL_SCRIPT_VERSION="2025.08"
+SHELL_SCRIPT_VERSION="2026.11"
 
 # Declare the options
-SHORT_OPTIONS=a:,o:,z:,t:,u:,d:,s:,h
-LONG_OPTIONS=auto-install:,output:,zipfile:,target-directory:,createuser:,createdirectories:,usesystemd:,help
+SHORT_OPTIONS=a:,o:,z:,s:,t:,u:,d:,s:,h
+LONG_OPTIONS=auto-install:,output:,zipfile:,source:,target-directory:,createuser:,createdirectories:,usesystemd:,help
 
 # Option default values
 CREATE_DIRECTORIES=true
@@ -18,9 +18,8 @@ DIRECTORY_APP=0
 DIRECTORY_DATA=1
 DIRECTORY_CERTS=2
 VERSION="1.0.0.0"
-INSTALL_ZIPFILE=""
+INSTALL_PACKAGE_FILE=""
 INSTALL_TYPE=""
-UNZIP_PACKAGE="unzip"
 TARGET_DIRECTORY="/home/nucleus"
 USE_SYSTEMD=true
 
@@ -31,11 +30,10 @@ OPTS=$(getopt -a -n "Nucleus Setup" --options $SHORT_OPTIONS --longoptions $LONG
 function usage()
 {
   # Print out the usage.
-  #printf "Usage: %s [-p '<Nucleus Application App path>'] [-z '<Zip file>']\n" "$0"
   printf "Usage: %s [-OPTION]...\n" "$0"
   printf "Installs Nucleus in the specified directory.\n\n"
   printf "  -t, --target-directory DIRECTORY      Home directory of Nucleus web. Defaults to '%s'.\n" "$TARGET_DIRECTORY"
-  printf "  -z, --zipfile ZIPFILE                 Override auto-detection of the Nucleus install zip file\n"
+  printf "  -s, --source PACKAGEFILE              Override auto-detection of the Nucleus install/upgrade package file\n"
   printf "                                        name and specify the file to use.\n"  
   printf "  -a, --auto-install                    Install automatically without a prompt.\n"
   printf "  -u, --createuser [true|false]         Use '--createuser false' to prevent the nucleus-service\n"
@@ -52,17 +50,16 @@ function usage()
   printf "  -h, --help                            Print this Help.\n\n"
   printf "The installation script can be executed without any options. It will install with the following\n"
   printf "defaults:\n"
-  printf "  - Uses the latest Nucleus install zip file located in the same directory as the script.\n"
+  printf "  - Uses the latest Nucleus install/upgrade package file located in the same directory as the script.\n"
   printf "  - Creates a system account ('%s') that will run Nucleus.\n" "$SERVICE_ACCOUNT"
   printf "  - Creates the directories for Nucleus: ('%s', '%s' and\n" "$TARGET_DIRECTORY" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}"
   printf "    '%s').\n" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_DATA]}"
   printf "  - Install or update ASP.NET Core Runtime.\n"
-  printf "  - Install '%s' package utility.\n" "$UNZIP_PACKAGE"
-  printf "  - Unzips the Nucleus files to the '%s' directory.\n" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}"
+  printf "  - Uncompresses the Nucleus files to the '%s' directory.\n" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}"
   printf "  - Creates and starts the service using systemd.\n"
   printf "\n"
   printf "To install an upgrade, use the -z option to specify the name of the upgrade file.  Example:"
-  printf "sudo bash ./nucleus-install.sh -z Nucleus.1.1.0.0.Upgrade.zip\n"
+  printf "sudo bash ./nucleus-install.sh -z Nucleus.4.0.0.0.Upgrade.tar.gz\n"
   printf "\n"
   exit 0
 }
@@ -128,12 +125,6 @@ function vercomp () {
     return 0
 }
 
-#[-o verbose|brief|none]
-# If options are not set, then display the usage message
-#if [ "$?" != "0" ]; then
-#  usage
-#fi
-
 eval set -- "$OPTS"
 
 while :
@@ -145,9 +136,11 @@ do
       CREATE_DIRECTORIES="$2" ; shift 2  ;;
     -a | --auto-install)
       AUTO_INSTALL="$2" ; shift 2  ;;
-    -z | --zipfile)
-      INSTALL_ZIPFILE="$2"    ; shift 2  ;;
-    -t | --target-directory)
+    -s | --source)
+      INSTALL_PACKAGE_FILE="$2"    ; shift 2  ;;
+    -z | --zipfile)  # backward compatibility. This has been replaced with -s / --source
+      INSTALL_PACKAGE_FILE="$2"    ; shift 2  ;;
+		-t | --target-directory)
       TARGET_DIRECTORY="$2"   ; shift 2  ;;
     -s | --usesystemd)
       USE_SYSTEMD="$2"   ; shift 2  ;;
@@ -165,42 +158,48 @@ do
 done
 
 
-# If zip file isn't specified then get the latest version
-if [ "$INSTALL_ZIPFILE" == "" ]; then
-  # loop through nucleus install zip files and get the latest version
-  for zipfileversion in Nucleus.*.zip;
+# If package file isn't specified then get the latest version
+if [ "$INSTALL_PACKAGE_FILE" == "" ]; then
+  # loop through nucleus install tar.gz files and get the latest version
+  for packagefileversion in Nucleus.*.gz;
   do
-    if [[ $zipfileversion =~ ^([A-Za-z_]+)\.([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.Install-{0,1}([A-Za-z_0-9]*)\.zip ]]; then
-      # default to the first zip file found
-      if [ "$INSTALL_ZIPFILE" == "" ]; then
-        INSTALL_ZIPFILE=$zipfileversion
+		# Skip if the glob didn't match any actual files
+    [ -e "$packagefileversion" ] || continue
+
+    if [[ $packagefileversion =~ ^([A-Za-z_]+)\.([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.Install-{0,1}([A-Za-z_0-9]*)\.tar.gz ]]; then
+      # default to the first .tar.gz file found
+      if [ "$INSTALL_PACKAGE_FILE" == "" ]; then
+        INSTALL_PACKAGE_FILE=$packagefileversion
       fi
 
       vercomp "$VERSION" "${BASH_REMATCH[2]}"
       if [ "$?" == 2 ]; then
-        # set the latest version of install zip file
-        INSTALL_ZIPFILE=$zipfileversion
+        # set the latest version of install package file
+        INSTALL_PACKAGE_FILE=$packagefileversion
         VERSION="${BASH_REMATCH[2]}"
         INSTALL_TYPE="Install"
       fi
     fi
   done
 
-  if [ "$INSTALL_ZIPFILE" == "" ]; then
-    # if INSTALL_ZIPFILE is blank, try an upgrade
-    # loop through nucleus upgrade zip files and get the latest version
-    for zipfileversion in Nucleus.*.zip;
+  if [ "$INSTALL_PACKAGE_FILE" == "" ]; then
+    # if INSTALL_PACKAGE_FILE is blank, try an upgrade
+    # loop through nucleus upgrade package files and get the latest version
+    for packagefileversion in Nucleus.*.gz;
     do
-      if [[ $zipfileversion =~ ^([A-Za-z_]+)\.([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.Upgrade-{0,1}([A-Za-z_0-9]*)\.zip ]]; then
-        # default to the first zip file found
-        if [ "$INSTALL_ZIPFILE" == "" ]; then
-          INSTALL_ZIPFILE=$zipfileversion
+			# Skip if the glob didn't match any actual files
+			[ -e "$packagefileversion" ] || continue
+
+      if [[ $packagefileversion =~ ^([A-Za-z_]+)\.([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.Upgrade-{0,1}([A-Za-z_0-9]*)\.tar.gz ]]; then
+        # default to the first .tar.gz file found
+        if [ "$INSTALL_PACKAGE_FILE" == "" ]; then
+          INSTALL_PACKAGE_FILE=$packagefileversion
         fi
 
         vercomp "$VERSION" "${BASH_REMATCH[2]}"
         if [ "$?" == 2 ]; then
-          # set the latest version of upgrade zip file
-          INSTALL_ZIPFILE=$zipfileversion
+          # set the latest version of upgrade package file
+          INSTALL_PACKAGE_FILE=$packagefileversion
           VERSION="${BASH_REMATCH[2]}"
           INSTALL_TYPE="Upgrade"
         fi
@@ -208,15 +207,15 @@ if [ "$INSTALL_ZIPFILE" == "" ]; then
     done
   fi
 else
-  [[ $INSTALL_ZIPFILE =~ ^([A-Za-z_]+)\.([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.(.*)\.zip ]]
+  [[ $INSTALL_PACKAGE_FILE =~ ^([A-Za-z_]+)\.([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.(.*)\.tar.gz ]]
   VERSION="${BASH_REMATCH[2]}"
   INSTALL_TYPE="${BASH_REMATCH[3]}"
 fi
 
 # Check that we have an install file otherwise we warn users and exit script.
-if [ "$INSTALL_ZIPFILE" == "" ]; then
-  printf "Unable to auto-detect a Nucleus install or upgrade zip file to install.\n"
-  printf "Please specify a Nucleus install or upgrade zip file with the -z option, or copy the file to\n"
+if [ "$INSTALL_PACKAGE_FILE" == "" ]; then
+  printf "Unable to auto-detect a Nucleus install or upgrade file to install.\n"
+  printf "Please specify a Nucleus install or upgrade .tar.gz file with the -z option, or copy the file to\n"
   printf "'%s'.\n" $(pwd)
   exit 1
 fi
@@ -232,7 +231,7 @@ if [ "$AUTO_INSTALL" == false ]; then
   # Print settings, ask for confirmation
   printf "Your settings are:\n"
   printf "  - App path: '%s'.\n" "$TARGET_DIRECTORY"
-  printf "  - Zip file: '%s'.\n\n" "$INSTALL_ZIPFILE"
+  printf "  - %s file: '%s'.\n\n" "$INSTALL_TYPE" "$INSTALL_PACKAGE_FILE"
   printf "This script will:\n"
   printf "  - Create a service account '%s', if it does not already exist.\n" "$SERVICE_ACCOUNT"
 
@@ -244,7 +243,6 @@ if [ "$AUTO_INSTALL" == false ]; then
     printf "  - Install the ASP.NET Core 6 Runtime, if it is not already installed.\n"
   fi
 
-  printf "  - Install the %s package if it is not already installed.\n" "$UNZIP_PACKAGE"
   printf "  - \033[34;47m%s\e[0m Nucleus version %s.\n" "$INSTALL_MESSAGE" "$VERSION"
   printf "  - Set file and directory owner and permissions.\n"
   
@@ -309,11 +307,13 @@ fi
 
 
 # Download and install the dotnet runtime
+
+# this case covers 4.0.0.0 as well, which uses .net 9
 if [ "$VERSION" == "3.0.0.0" ] || [ "$VERSION" \> "3.0.0.0" ]; then
   # install the .NET 9 runtime 
   if ! dpkg-query -W -f='${Status}' "aspnetcore-runtime-9.0"|grep "ok installed" > /dev/null ; then
     printf "Installing .NET 9...\n"
-    apt-get -q update && apt-get -q -y install aspnetcore-runtime-9.0
+		apt-get -q update && apt-get -q -y install aspnetcore-runtime-9.0
   else
     printf ".NET 9 is already installed.\n"
   fi
@@ -340,27 +340,21 @@ fi
 # add dotnet to the path
 echo PATH=\""$PATH":/usr/share/dotnet\" > /etc/environment
 
-# Install unzip if it hasn't been installed
-if ! dpkg-query -W -f='${Status}' "$UNZIP_PACKAGE"|grep "ok installed" > /dev/null ; then
-  printf "Installing '%s' package...\n" "$UNZIP_PACKAGE"
-  apt-get -q install $UNZIP_PACKAGE
-  printf "Installed %s.\n" "$UNZIP_PACKAGE"
-fi
-
-# Unzip the nucleus zip file to app path
-printf "Unzipping Nucleus files to %s.\n" "$TARGET_DIRECTORY"
-unzip -q -o "$INSTALL_ZIPFILE" -d "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}"
+# Uncompress the nucleus package file to app path
+printf "Uncompressing Nucleus files to %s.\n" "$TARGET_DIRECTORY"
+tar -xzf "$INSTALL_PACKAGE_FILE" -C "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}"
 
 # Copy the Ubuntu appSettings.template to appSettings.Production.json
 if [ ! -f "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/appSettings.Production.json" ]; then
   cp "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/Utils/Ubuntu/appSettings.template" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/appSettings.Production.json"
 fi
+
 # Copy the Ubuntu appSettings.template to appSettings.Production.json
 if [ ! -f "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/databaseSettings.Production.json" ]; then
   cp "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/Utils/Ubuntu/databaseSettings.template" "$TARGET_DIRECTORY/${DIRECTORIES[DIRECTORY_APP]}/databaseSettings.Production.json"
 fi
 
-# Set the group ownership of the folders/files that we just unzipped
+# Set the group ownership of the folders/files that we just uncompressed
 chown -R :$SERVICE_ACCOUNT "$TARGET_DIRECTORY"
 
 # Create /Extensions directory and set group ownership to the Nucleus service account

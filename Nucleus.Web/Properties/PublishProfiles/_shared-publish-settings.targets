@@ -7,8 +7,8 @@
     <LastUsedBuildConfiguration>Release</LastUsedBuildConfiguration>
     <LastUsedPlatform>Any CPU</LastUsedPlatform>
     <PublishProvider>FileSystem</PublishProvider>
-    <PublishUrl>Publish\</PublishUrl>  <!-- Visual studio uses this one -->
-    <PublishDir>Publish\</PublishDir>  <!-- command line (dotnet publish) uses this one -->
+    <PublishUrl>Publish/</PublishUrl>  <!-- Visual studio uses this one -->
+    <PublishDir>Publish/</PublishDir>  <!-- command line (dotnet publish) uses this one -->
     <WebPublishMethod>FileSystem</WebPublishMethod>
     <SiteUrlToLaunchAfterPublish />
     <TargetFramework>net9.0</TargetFramework>

@@ -125,14 +125,15 @@ function BuildDockerImage {
 
   # copy the install sets and the nucleus-install.sh script to the docker build path
   Copy-Item -Path "Utils\Ubuntu\nucleus-install.sh" -Destination $dockerBuildPath
-  Copy-Item -Path ("..\..\Publish\Release\Nucleus." + $version.ToString() + ".Install-linux_" + $platform + ".zip") -Destination $dockerBuildPath
+  Copy-Item -Path ("..\..\Publish\Release\Nucleus." + $version.ToString() + ".Install-linux_" + $platform + ".tar.gz") -Destination $dockerBuildPath
 
   # set the working directory to the docker build path
   Set-Location -Path $dockerBuildPath
 
   # create the image and copy it to the release directory
-  $dockerImageFileName = "Nucleus." + $version.ToString() + ".Docker-linux_" + $platform + ".tar"
-  $cmd = "docker build --quiet -f dockerfile --output type=docker,dest=" + $dockerImageFileName + " -t nucleus:" + $version + " ."
+  $dockerImageFileName = "Nucleus." + $version.ToString() + ".Docker-linux_" + $platform + ".tar.gz"
+
+  $cmd = "docker build -f dockerfile --no-cache --quiet --progress=plain --output type=docker,dest=" + $dockerImageFileName + " -t nucleus:" + $version + " ."
   Write-Host "  $cmd" -ForegroundColor DarkGray
   invoke-Expression ". $cmd"
   Copy-Item -Path ($dockerBuildPath + "\" + $dockerImageFileName) -Destination "..\..\..\..\Publish\Release\"

@@ -73,19 +73,28 @@
     <RemoveDir Directories="@(SubFoldersToRemove)"/>
   </Target>
   
-  <Target Name="PostBuildZipPackage" AfterTargets="AfterPublish">
+  <Target Name="PostBuildPrepareForArchive" AfterTargets="AfterPublish">
     <GetAssemblyIdentity AssemblyFiles="$(TargetPath)">
       <Output TaskParameter="Assemblies" ItemName="CurrentAssembly" />
     </GetAssemblyIdentity>
     <PropertyGroup>
       <VersionNumber>%(CurrentAssembly.Version)</VersionNumber>
     </PropertyGroup>
-    <message Importance="High" text="Publishing zip: $([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release\Nucleus.$(VersionNumber).$(Nucleus_PublishType)-$(RuntimeIdentifierFilenamePart).zip" />
+    <message Importance="High" text="Publishing to acthive: $([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release\Nucleus.$(VersionNumber).$(Nucleus_PublishType)-$(RuntimeIdentifierFilenamePart).[zip or tar.gz]" />
     <MakeDir Directories="$([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release" />
     <PropertyGroup>
       <RuntimeIdentifierFilenamePart>$(RuntimeIdentifier.Replace("-", "_"))</RuntimeIdentifierFilenamePart>
       <RuntimeIdentifierFilenamePart Condition="'$(RuntimeIdentifier)' == ''">portable</RuntimeIdentifierFilenamePart>
     </PropertyGroup>
-    <ZipDirectory SourceDirectory="$(PublishUrl)" DestinationFile="$([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release\Nucleus.$(VersionNumber).$(Nucleus_PublishType)-$(RuntimeIdentifierFilenamePart).zip" Overwrite="true" />
+		
+    <!--<ZipDirectory SourceDirectory="$(PublishUrl)" DestinationFile="$([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release\Nucleus.$(VersionNumber).$(Nucleus_PublishType)-$(RuntimeIdentifierFilenamePart).zip" Overwrite="true" />-->
   </Target>
+
+	<Target Name="PostBuildZipPackage" AfterTargets="PostBuildPrepareForArchive" Condition="'$(RuntimeIdentifier)' == '' or !$([System.String]::Copy('$(RuntimeIdentifier)').Contains('linux'))">
+		<ZipDirectory SourceDirectory="$(PublishUrl)" DestinationFile="$([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release\Nucleus.$(VersionNumber).$(Nucleus_PublishType)-$(RuntimeIdentifierFilenamePart).zip" Overwrite="true" />
+	</Target>
+
+	<Target Name="PostBuildTarPackage" AfterTargets="PostBuildPrepareForArchive" Condition="'$(RuntimeIdentifier)' != '' and $([System.String]::Copy('$(RuntimeIdentifier)').Contains('linux'))">
+		<Exec Command="tar -czf &quot;$([MSBuild]::EnsureTrailingSlash('$(SolutionDir)'))..\Publish\Release\Nucleus.$(VersionNumber).$(Nucleus_PublishType)-$(RuntimeIdentifierFilenamePart).tar.gz&quot; -C &quot;$(PublishUrl)&quot; ." />
+	</Target>
 </Project>

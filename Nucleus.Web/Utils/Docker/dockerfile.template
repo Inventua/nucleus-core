@@ -1,15 +1,26 @@
-﻿FROM ubuntu:24.10
+﻿FROM ubuntu:26.04
 LABEL maintainer=support@inventua.com
 
-ADD Nucleus.[version].Install-linux_[platform].zip /home/ubuntu
+ADD --unpack=false Nucleus.[version].Install-linux_[platform].tar.gz /home/ubuntu
 ADD nucleus-install.sh /home/ubuntu
 
 ENV ASPNETCORE_ENVIRONMENT=Production
 
 # install Nucleus
 WORKDIR /home/ubuntu
+
+# Ubuntu does not host .net core 9 in their main apt repository so we have to use ppa:dotnet/backports
+
+RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common \
+    && add-apt-repository -y ppa:dotnet/backports \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends dotnet-sdk-9.0 \
+    && apt-get purge -y --auto-remove software-properties-common \
+    && rm -rf /var/lib/apt/lists/*
+
+
 RUN bash nucleus-install.sh --auto-install true --usesystemd false
-RUN rm -rf /home/ubuntu/Nucleus.[version].Install-linux_[platform].zip
+RUN rm -rf /home/ubuntu/Nucleus.[version].Install-linux_[platform].tar.gz
 RUN rm /home/ubuntu/nucleus-install.sh
 
 # open ports

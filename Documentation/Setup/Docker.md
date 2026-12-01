@@ -19,7 +19,7 @@ You can download a pre-built Docker image for Nucleus, or you can create your ow
 1. Download a Docker image from https://www.nucleus-cms.com/downloads/
 2. Load the image into Docker. Substitute the version number that you downloaded for the version numbers in the command below:
 
-       docker image load -i Nucleus.3.0.0.5.Docker-linux_x64.tar
+<kbd>docker image load -i Nucleus.4.0.0.0.Docker-linux_x64.tar.gz</kbd>
 
 3. Create a container. See [Create a Container](#create-a-container) below for details.
 
@@ -28,13 +28,13 @@ If you want to customize your Nucleus installation or if you want to use a diffe
 
 1. Download the [Nucleus install set for Linux] from https://www.nucleus-cms.com/downloads/.
 2. Download the [Linux installer shell script](https://raw.githubusercontent.com/Inventua/nucleus-core/main/Nucleus.Web/Utils/Ubuntu/nucleus-install.sh).
-3. Copy both files to a folder, and create a file named `dockerfile` in the same folder. Replace the version number 3.0.0.0 in the sample docker file below 
+3. Copy both files to a folder, and create a file named `dockerfile` in the same folder. Replace the version number 4.0.0.0 in the sample docker file below 
 with the appropriate version.
 
 ```
 FROM ubuntu:24.10
 
-ADD Nucleus.3.0.0.0.Install-linux_x64.zip /home/ubuntu
+ADD --unpack=false Nucleus.4.0.0.0.Install-linux_x64.tar.gz /home/ubuntu
 ADD nucleus-install.sh /home/ubuntu
 
 # you can set your environment name here, e.g. Development, Testing, Staging, Production
@@ -53,8 +53,8 @@ CMD ["dotnet", "bin/Nucleus.Web.dll"]
 ```
 
 #### Create your Docker image
-<kbd>docker build -f dockerfile -t nucleus:3.0.0.0 .</kbd>
-> The dot at the end of the command is required. Replace "3.0.0.0" with the appropriate version number to tag your image correctly.
+<kbd>docker build -f dockerfile -t nucleus:4.0.0.0 .</kbd>
+> The dot at the end of the command is required. Replace "4.0.0.0" with the appropriate version number to tag your image correctly.
 
 Docker creates and stores your image in its own local repository.
 
@@ -62,9 +62,9 @@ Docker creates and stores your image in its own local repository.
 To run Nucleus in Docker, you need to create a container from the image you built or downloaded. Use the following command to create a container named "nucleus" from the image you created or downloaded. 
 Substitute the the version number or tag that you used to create the image:
 
-<kbd>docker run --publish 8090:5000 --detach --restart=unless-stopped --name nucleus nucleus:3.0.0.0</kbd>
+<kbd>docker run --publish 8090:5000 --detach --restart=unless-stopped --name nucleus nucleus:4.0.0.0</kbd>
 > You can change the port used to access Nucleus (8090) in the command above. Once you have created your Docker container, you can delete the installation zip file, installer script
-and dockerfile if you want to. Make sure to change the version tag "3.0.0.0" to the appropriate version number of your Nucleus image.
+and dockerfile if you want to. Make sure to change the version tag "4.0.0.0" to the appropriate version number of your Nucleus image.
 
 ## Run the Container
 The `docker run` command above will automatically start the container. If it is stopped, you can start it again with this command:

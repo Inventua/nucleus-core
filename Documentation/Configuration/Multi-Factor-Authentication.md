@@ -4,7 +4,7 @@
 Multi-Factor Authentication grants access to a web site or application after presenting two or more types of evidence of a user's claim to 
 their identity. This contrasts with simple user name/password authentication, where only the password is used as evidence of the user identity.
 
-Nucleus introduced multi-factor authentication (MFA) in version 3.1, with an extensible MFA framework, a TOTP Autheticator App provider, and an email
+Nucleus introduced multi-factor authentication (MFA) in version 3.1, with an extensible MFA framework, a TOTP Authenticator App provider, and an email
 provider.
 
 ## Setup

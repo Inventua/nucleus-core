@@ -80,8 +80,9 @@ function IsDockerRunning
     # Redirect stderr to stdout to capture potential error messages
     $result = docker info 2>&1 | Out-String
 
-    # Check if the output indicates an error (e.g., "error during connect")
-    if ($result -match "error during connect" -or $result -match "Cannot connect to the Docker daemon") 
+    # Check if the output indicates an error (e.g., "error during connect"). We check for different error messages 
+		# because they (docker) keep changing the error message.
+    if ($result -match "failed to connect" -or $result -match "error during connect" -or $result -match "Cannot connect to the Docker daemon") 
     {
         Write-Host "Docker daemon is not running." -ForegroundColor Red
         return $false
@@ -133,16 +134,29 @@ function BuildDockerImage {
   # create the image and copy it to the release directory
   $dockerImageFileName = "Nucleus." + $version.ToString() + ".Docker-linux_" + $platform + ".tar.gz"
 
-  $cmd = "docker build -f dockerfile --no-cache --quiet --progress=plain --output type=docker,dest=" + $dockerImageFileName + " -t nucleus:" + $version + " ."
+  $cmd = "docker build -f dockerfile --no-cache --quiet --output type=docker,dest=" + $dockerImageFileName + " -t nucleus:" + $version + " ."
   Write-Host "  $cmd" -ForegroundColor DarkGray
   invoke-Expression ". $cmd"
-  Copy-Item -Path ($dockerBuildPath + "\" + $dockerImageFileName) -Destination "..\..\..\..\Publish\Release\"
+	$exitCode = $LASTEXITCODE
 
-  # return to the original script directory
-  Set-Location -Path $PSScriptRoot
+	Write-Host "exit code: $exitcode"
 
-  # remove the docker build folder
-  Remove-Item -Path $dockerBuildPath -Force -Recurse -ErrorAction SilentlyContinue  
+	if ($exitcode -eq 0)
+  {
+		Copy-Item -Path ($dockerBuildPath + "\" + $dockerImageFileName) -Destination "..\..\..\..\Publish\Release\"
+
+		# remove the docker build folder
+		Remove-Item -Path $dockerBuildPath -Force -Recurse -ErrorAction SilentlyContinue  
+	}
+	else
+	{
+		Write-Host "Docker build command '$cmd' failed with exit code $exitCode" -ForegroundColor Red
+	}
+
+	# return to the original script directory
+	Set-Location -Path $PSScriptRoot
+
+	return $exitCode
 }
 
 # ----------------------------------------------------------------------------------------------------

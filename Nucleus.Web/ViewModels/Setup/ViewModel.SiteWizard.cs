@@ -9,6 +9,7 @@ namespace Nucleus.Web.ViewModels.Setup
   {
     public const string REFRESH_DATABASES = "refresh the database list ...";
     public string Url { get; set; }
+    public string HealthCheckEndpoint { get; set; }
 
     // database settings
     public Boolean IsDatabaseConfigured { get; set; }

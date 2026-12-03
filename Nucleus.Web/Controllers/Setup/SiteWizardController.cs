@@ -8,9 +8,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Abstractions.Models.Configuration;
 using Nucleus.Data.Common;
 using Nucleus.Extensions;
 using Nucleus.Web.ViewModels.Setup;
@@ -30,6 +32,7 @@ public class SiteWizardController : Controller
   private IUserManager UserManager { get; }
   private IPreflight PreFlight { get; }
   private IFileSystemManager FileSystemManager { get; }
+  private IOptions<HealthCheckOptions> HealthCheckOptions { get; }
 
   private Application Application { get; }
   private ILogger<SiteWizardController> Logger { get; }
@@ -117,10 +120,11 @@ public class SiteWizardController : Controller
     DefaultName = "SharePoint"
   };
 
-  public SiteWizardController(IWebHostEnvironment webHostEnvironment, IHostApplicationLifetime hostApplicationLifetime, Abstractions.Models.Application application, IPreflight preFlight, IExtensionManager extensionManager, ISiteManager siteManager, IFileSystemManager fileSystemManager, IUserManager userManager, ILogger<SiteWizardController> logger)
+  public SiteWizardController(IWebHostEnvironment webHostEnvironment, IHostApplicationLifetime hostApplicationLifetime, Abstractions.Models.Application application, IPreflight preFlight, IOptions<HealthCheckOptions> healthCheckOptions, IExtensionManager extensionManager, ISiteManager siteManager, IFileSystemManager fileSystemManager, IUserManager userManager, ILogger<SiteWizardController> logger)
   {
     this.WebHostEnvironment = webHostEnvironment;
     this.Logger = logger;
+    this.HealthCheckOptions = healthCheckOptions;
     this.HostApplicationLifetime = hostApplicationLifetime;
     this.Application = application;
     this.PreFlight = preFlight;
@@ -609,6 +613,8 @@ public class SiteWizardController : Controller
     List<string> otherWarnings = [];
     List<string> missingExtensionWarnings = [];
 
+    viewModel.HealthCheckEndpoint = this.HealthCheckOptions.Value.HealthCheckEndPoint;
+
     if (flags.HasFlag(ReadFlags.Extensions))
     {
       // reading extensions requires processing the template
@@ -956,11 +962,11 @@ public class SiteWizardController : Controller
     {
       viewModel = new();
     }
-
+    
     viewModel.Preflight = results;
 
     // default the "integrated security" setting to false for non-windows platforms, as setting up Kerberos
-    // in Linux 
+    // in Linux is difficult
     viewModel.DatabaseUseIntegratedSecurity = OperatingSystem.IsWindows();
 
     return viewModel;

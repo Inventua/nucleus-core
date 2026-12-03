@@ -9,7 +9,7 @@
 @Html.AddStyle("~!index.css")
 
 <Modal id="site-wizard" title="Nucleus Setup Wizard" can-close="false">
-	<h2>Restarting.</h2>
+	<h2 id="site-wizard-restarting" data-healthcheckendpoint="@Model.HealthCheckEndpoint">Restarting.</h2>
 
 	<p>
 		Your database settings have been applied, and Nucleus is restarting so that you can continue to set up your site.
@@ -32,6 +32,3 @@
     </div>
 	</div>
 </Modal>
-<script>
-  jQuery(function () { WaitForRestart(); });
-</script>

@@ -1,6 +1,16 @@
 ﻿var _progressHandle = -1;
 
+jQuery(function ()
+{
+  initializeSetupWizard();
+});
+
 jQuery(Page).on('ready', function ()
+{
+  initializeSetupWizard();
+});
+
+function initializeSetupWizard()
 {
   var wrapper = jQuery('.modal-header').first();
   var helpLink = jQuery('.nucleus-help-url').first();
@@ -121,7 +131,7 @@ jQuery(Page).on('ready', function ()
     }
   });
   Page.EnableEnhancedToolTips(true);
-});
+}
 
 function navigateTab(e)
 {
@@ -145,14 +155,17 @@ function navigateTab(e)
 
 function WaitForRestart()
 {
+  if (jQuery('#site-wizard-restarting').length === 0) return;
+
   jQuery('#site-wizard').modal('show');
   window.setTimeout(TestSiteStarted, 4000);
 }
 
 function TestSiteStarted()
 {
+  var healthCheckEndpoint = jQuery('#site-wizard-restarting').attr('data-healthcheckendpoint');
   jQuery.ajax({
-    url: document.baseURI,
+    url: document.baseURI + healthCheckEndpoint,
     async: true,
     method: 'GET',
     success: function (data, status, request)

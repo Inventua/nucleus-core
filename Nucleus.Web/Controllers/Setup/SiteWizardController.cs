@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -613,7 +614,9 @@ public class SiteWizardController : Controller
     List<string> otherWarnings = [];
     List<string> missingExtensionWarnings = [];
 
-    viewModel.HealthCheckEndpoint = this.HealthCheckOptions.Value.HealthCheckEndPoint;
+    UriBuilder healthCheck = new(HttpContext.Request.GetDisplayUrl());
+    healthCheck.Path = this.HealthCheckOptions.Value.HealthCheckEndPoint;
+    viewModel.HealthCheckEndpoint = healthCheck.Uri.ToString();
 
     if (flags.HasFlag(ReadFlags.Extensions))
     {

@@ -165,7 +165,7 @@ function TestSiteStarted()
 {
   var healthCheckEndpoint = jQuery('#site-wizard-restarting').attr('data-healthcheckendpoint');
   jQuery.ajax({
-    url: document.baseURI + healthCheckEndpoint,
+    url: healthCheckEndpoint,
     async: true,
     method: 'GET',
     success: function (data, status, request)

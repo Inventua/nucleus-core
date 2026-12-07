@@ -1,9 +1,24 @@
 ﻿@model Nucleus.Web.Admin.ViewModels.Settings
-@using Nucleus.Web.Admin.ViewModels
-@using Nucleus.ViewFeatures
-@using Nucleus.Extensions;
-@addTagHelper "*, Nucleus.ViewFeatures"
-<h1 class="nucleus-control-panel-heading">Settings</h1>
+<h2 class="nucleus-control-panel-heading">Settings</h2>
+
+@foreach (var iconGroup in Model.Icons)
+{
+  @if (iconGroup.Key == "@")
+  {
+    <h3 class="d-none nucleus-control-panel-category">Standard</h3>
+  }
+  else if (!String.IsNullOrEmpty(iconGroup.Key))
+  {
+    <h3 class="nucleus-control-panel-category">@iconGroup.Key</h3>
+  }
+  <ul class="nucleus-control-panel-items">
+    @foreach (var icon in iconGroup.Value)
+    {
+      @await Html.PartialAsync("../Manage/_ManageIcon", icon)
+    }
+  </ul>
+}
+@* 
 <ul class="nucleus-control-panel-items">
 	@await Html.PartialAsync("../Manage/_ManageIcon", new ManageIcon("System Administrators", "System Administrators", "Create and manage System Administrator users.  System Administrator users can manage all features of all sites.", "~/Admin/SystemAdministrators/Index", "A", "&#xef3d;", "SysAdminsIcon"))	
 	@await Html.PartialAsync("../Manage/_ManageIcon", new ManageIcon("Site Groups", "Site Groups", "Create and manage sites groups.  Sites can be added to a site group to share users, roles and other data.", "~/Admin/SiteGroups/Index", "G", "&#xe051;", "SiteGroupsIcon"))
@@ -25,4 +40,4 @@
       @await Html.PartialAsync("../Manage/_ManageIcon", new ManageIcon(@extension.FriendlyName, @extension.FriendlyName, @extension.Description, @Url.AreaAction("View", "Settings", "Admin", new { id = extension.Id }), @extension.FriendlyName.Substring(0, 1), extension.Icon, "ExtensionIcon"))
     }
   </ul>
-}
+} *@

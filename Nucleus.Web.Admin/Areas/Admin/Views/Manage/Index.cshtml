@@ -1,10 +1,7 @@
 ﻿@model Nucleus.Web.Admin.ViewModels.Manage
-@using Nucleus.Web.Admin.ViewModels
-@using Nucleus.ViewFeatures
 @using Nucleus.Extensions;
-@addTagHelper "*, Nucleus.ViewFeatures"
 <a class="nucleus-help-url" href="https://www.nucleus-cms.com/site-management/">&#xe887;</a>
-<h1 class="nucleus-control-panel-heading">Manage</h1>
+<h2 class="nucleus-control-panel-heading">Manage</h2>
 @if (Model.SiteGroup != null)
 {
   <div class="alert alert-info">
@@ -13,33 +10,20 @@
   </div>
 }
 
-<ul class="nucleus-control-panel-items">
-  @if (Model.SiteGroup == null)
-  {
-    @await Html.PartialAsync("_ManageIcon", new ManageIcon("Users", "Users", "Create and Manage user accounts, profile settings and user role assignments.", "~/Admin/Users/Index", "U", "&#xf02e;", "UsersIcon"))
-	  @await Html.PartialAsync("_ManageIcon", new ManageIcon("Role Groups", "Role Groups", "Create and Manage Role Groups.", "~/Admin/RoleGroups/Index", "G", "&#xf233;", "RoleGroupsIcon"))
-	  @await Html.PartialAsync("_ManageIcon", new ManageIcon("Roles", "Roles", "Create and Manage Security Roles.", "~/Admin/Roles/Index", "R", "&#xe7ef;", "UsersIcon"))
-  }
-	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Site", "Site", "Manage settings for the current site.", "~/Admin/Sites/EditCurrentSite", "S", "&#xe051;", "SiteIcon"))
-  @await Html.PartialAsync("_ManageIcon", new ManageIcon("Communications Settings", "Communications Settings", "Manage email and SMS settings.", "~/Admin/MailSettings/Index", "M", "&#xe158;", "MailSettingsIcon"))
-
-  @await Html.PartialAsync("_ManageIcon", new ManageIcon("Mail Templates", "Mail Templates", "Manage e-mail templates for the current site.", "~/Admin/MailTemplates/Index", "M", "&#xe0be;", "MailIcon"))
-	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Files", "Files", "Manage file system providers, folders and files.", "~/Admin/FileSystem/Index", "F", "&#xe2c7;", "FilesIcon"))
-	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Lists", "Lists", "Create and Manage Lists, which can be used by modules or other parts of the system.", "~/Admin/Lists/Index", "L", "&#xe7ef;", "ListsIcon"))
-	@await Html.PartialAsync("_ManageIcon", new ManageIcon("Search Settings", "Search Settings", "Manage search settings.", "~/Admin/SearchSettings/Settings", "R", "&#xe8b6;", "SearchSettingsIcon"))
-	
-</ul>
-
-@foreach (var extensionGroup in Model.GroupedExtensions)
+@foreach (var iconGroup in Model.Icons)
 {
-  @if (!String.IsNullOrEmpty(extensionGroup.Key))
+  @if (iconGroup.Key == "@")
   {
-    <h3 class="nucleus-control-panel-category">@extensionGroup.Key</h3>
+    <h3 class="d-none nucleus-control-panel-category">Standard</h3>
+  }
+  else if (!String.IsNullOrEmpty(iconGroup.Key))
+  {
+    <h3 class="nucleus-control-panel-category">@iconGroup.Key</h3>
   }
   <ul class="nucleus-control-panel-items">
-    @foreach (var extension in extensionGroup.Value)
+    @foreach (var icon in iconGroup.Value)
     {
-      @await Html.PartialAsync("_ManageIcon", new ManageIcon(@extension.FriendlyName, @extension.FriendlyName, @extension.Description, @Url.AreaAction("View", "Manage", "Admin", new { id = extension.Id }), @extension.FriendlyName.Substring(0, 1), extension.Icon, "ExtensionIcon"))
+      @await Html.PartialAsync("_ManageIcon", icon)
     }
   </ul>
 }

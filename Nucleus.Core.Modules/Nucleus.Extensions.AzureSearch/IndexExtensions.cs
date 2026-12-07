@@ -24,10 +24,7 @@ internal static class IndexExtensions
   public const int AVG_TOKEN_SIZE_CHARS = 8;
   public const int SPLITTER_OVERLAP_TOKENS = 100;
 
-  // the Azure search limit for chunk sizes is 8000. We use a smaller value because in testing, we got errors like "skill
-  // input text was 8603 tokens, which is greater than the maximum allowed '8000'...". This may be a bug in Azure Search, or
-  // it could be because we have set pageOverlapLength to a non-zero value & Azure search doesn't count those towards the limit, 
-  // or something along those lines. Either way, a smaller chunk size fixes the issue.
+  // this value is in "words" (not characters) and is used to split content into chunks for vectorization.  
   public const int SPLITTER_CHUNK_SIZE = 2000;
 
   public const int SPLITTER_OVERLAP = SPLITTER_OVERLAP_TOKENS * AVG_TOKEN_SIZE_CHARS;

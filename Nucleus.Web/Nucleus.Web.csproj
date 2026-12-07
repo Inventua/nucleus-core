@@ -22,7 +22,7 @@
 		<PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.23" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.23" />
 		<PackageReference Include="Microsoft.Extensions.Logging.AzureAppServices" Version="9.0.23" />
-		<PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.11.2-beta.1" />
+		<PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.20.1-beta.1" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="9.0.23" />
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.23" />
@@ -35,7 +35,7 @@
     -->
     <!-- https://github.com/dotnet/aspnetcore/issues/38892 (comment dated Dec 27, 2023) -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.23" GeneratePathProperty="true" />
-    <PackageReference Include="System.Formats.Asn1" Version="9.0.18" GeneratePathProperty="true" />
+    <PackageReference Include="System.Formats.Asn1" Version="9.0.23" GeneratePathProperty="true" />
   </ItemGroup>
 
   <!-- https://github.com/dotnet/aspnetcore/issues/38892 (comment dated Dec 27, 2023) -->

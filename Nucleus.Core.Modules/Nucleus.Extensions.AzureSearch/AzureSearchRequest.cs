@@ -292,8 +292,8 @@ internal partial class AzureSearchRequest
       DefaultLanguageCode = "en",
       TextSplitMode = TextSplitMode.Pages,
       MaximumPageLength = IndexExtensions.SPLITTER_CHUNK_SIZE,
-      //MaximumPagesToTake = 0,        
-      Unit = SplitSkillUnit.AzureOpenAITokens
+      //MaximumPagesToTake = 0,      
+      //Unit = SplitSkillUnit.AzureOpenAITokens
     };
 
     AzureOpenAIEmbeddingSkill contentVectorizationSkill = new

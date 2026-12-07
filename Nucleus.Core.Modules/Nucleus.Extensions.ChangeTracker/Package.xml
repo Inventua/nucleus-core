@@ -5,7 +5,7 @@
   <description>
 		Records changes to Nucleus content.
 	</description>
-  <compatibility minVersion="3.0.0.0" maxVersion="3.*" />
+  <compatibility minVersion="4.0.0.0" maxVersion="4.*" />
   <components>
     <component folderName="ChangeTracker" optional="false">
       <controlPanelExtensionDefinition id="101a00df-a9fa-40af-86da-4e7d1473a20e">

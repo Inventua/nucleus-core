@@ -14,7 +14,6 @@
         <file name="Nucleus.Extensions.Smtp.dll" />
         <file name="MailKit.dll" />
 				<file name="MimeKit.Core.dll" />
-        <file name="System.Security.Cryptography.Pkcs.dll" />
       </folder>
       <cleanup>
         <folder name="Views">
@@ -24,6 +23,7 @@
 				<folder name="bin">
 					<file name="MimeKit.dll" />
 					<file name="BouncyCastle.Cryptography.dll" />
+					<file name="System.Security.Cryptography.Pkcs.dll" />
 				</folder>
       </cleanup>
     </component>

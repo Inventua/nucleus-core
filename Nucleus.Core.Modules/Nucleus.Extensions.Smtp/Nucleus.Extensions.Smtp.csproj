@@ -49,19 +49,15 @@
     <PackageReference Include="Inventua.Nucleus.Extensions" Version="4.0.0.0" />
     <PackageReference Include="MailKit" Version="5.0.0" />
     
-    <!-- force System.Security.Cryptography.Pkcs to version 10.0.15 because earlier versions have a security vulnerability -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" GeneratePathProperty="true" />
-    <PackageReference Include="System.Formats.Asn1" Version="10.0.15" GeneratePathProperty="true" />
-
     <!-- This isn't used by our code, it is used at compile-time to make GenerateEmbeddedFilesManifest work -->
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.1" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.23" />
   </ItemGroup>
 
   <!-- https://github.com/dotnet/aspnetcore/issues/38892 (comment dated Dec 27, 2023) -->
-  <Target Name="CopySystemSecurityCryptographyPkcs" AfterTargets="PostBuildEvent">
+  <!--<Target Name="CopySystemSecurityCryptographyPkcs" AfterTargets="PostBuildEvent">
     <Copy SourceFiles="$(PkgSystem_Security_Cryptography_Pkcs)\lib\net9.0\System.Security.Cryptography.Pkcs.dll" DestinationFolder="$(OutDir)" />
     <Copy SourceFiles="$(PkgSystem_Formats_Asn1)\lib\net9.0\System.Formats.Asn1.dll" DestinationFolder="$(OutDir)" />
-  </Target>
+  </Target>-->
 
   <ItemGroup>
     <Content Update="Views\_PickupDirectorySettings.cshtml">

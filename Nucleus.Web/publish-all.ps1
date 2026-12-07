@@ -82,10 +82,10 @@ function IsDockerRunning
 
     # Check if the output indicates an error (e.g., "error during connect"). We check for different error messages 
 		# because they (docker) keep changing the error message.
-    if ($result -match "failed to connect" -or $result -match "error during connect" -or $result -match "Cannot connect to the Docker daemon") 
+    if ($result -match "failed to connect" -or $result -match "error during connect" -or $result -match "Cannot connect") 
     {
-        Write-Host "Docker daemon is not running." -ForegroundColor Red
-        return $false
+      Write-Host "Docker daemon is not running." -ForegroundColor Red
+      return $false
     }
     else 
     {
@@ -207,14 +207,20 @@ if ($publisharg.HasFlag([Components]::profiles))
 
 # ----------------------------------------------------------------------------------------------------
 
+# build Docker images
 if ($publisharg.HasFlag([Components]::docker))
 {
+	$dockerPlatforms = @("x64", "arm64")
+
+	Write-Host "`nPublishing" $dockerPlatforms.Count "Docker images..."
   if (IsDockerRunning)
   {
-    # build Docker images
-    Write-Host "`nPublishing Docker Images..."
-    BuildDockerImage -platform "x64" -version $version
-    BuildDockerImage -platform "arm64" -version $version  
+    foreach ($dockerPlatform in $dockerPlatforms)
+		{
+			Write-Host "`n  Publishing Docker image for " $dockerPlatform " ..."
+			BuildDockerImage -platform "$dockerPlatform" -version $version
+			Write-Host "Done"
+    }
     Write-Host "`nCompleted Publishing docker images."
   }  
   else

@@ -77,7 +77,7 @@
 
   <ItemGroup>
     <PackageReference Include="Inventua.Nucleus.Abstractions" Version="4.0.0.0" />
-    <PackageReference Include="Inventua.Nucleus.Data.EntityFramework" Version="3.0.0" />
+    <PackageReference Include="Inventua.Nucleus.Data.EntityFramework" Version="4.0.0.0" />
     <PackageReference Include="Inventua.Nucleus.Extensions" Version="4.0.0.0" />
     <PackageReference Include="Inventua.Nucleus.ViewFeatures" Version="4.0.0.0" />
   </ItemGroup>

@@ -12,9 +12,13 @@
 
     function _showSearchTerm()
     {      
-      let url = new URL(location);
-      url.searchParams.set("search", jQuery(selectorPrefix + '.search-term').val());
-      window.history.replaceState({}, '', url);      
+      let searchTerm = jQuery(selectorPrefix + '.search-term').val();
+      if (searchTerm !== '')
+      {
+        let url = new URL(location);
+        url.searchParams.set("search", searchTerm);
+        window.history.replaceState({}, '', url);
+      }
     }
 
     function _attachSuggestionsEventHandlers()

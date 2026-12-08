@@ -139,8 +139,6 @@ function BuildDockerImage {
   invoke-Expression ". $cmd"
 	$exitCode = $LASTEXITCODE
 
-	Write-Host "exit code: $exitcode"
-
 	if ($exitcode -eq 0)
   {
 		Copy-Item -Path ($dockerBuildPath + "\" + $dockerImageFileName) -Destination "..\..\..\..\Publish\Release\"
@@ -186,11 +184,11 @@ if ($publisharg.HasFlag([Components]::profiles))
 {
   $profiles = Get-ChildItem "Properties\PublishProfiles" -Filter *.pubxml
 
-  Write-Host "`nPublishing" $profiles.Count "Profiles..."
+  Write-Host "`nPublishing" $profiles.Count "build profiles..."
   $profiles | Foreach-Object {
     $profile = $_.Name
 
-    Write-Host "`n  Publishing $profile"
+    Write-Host "`n  Publishing $profile ..."
 
     # remove publish folder.  The DeleteExistingFiles property does not work from dotnet publish 
     Remove-Item "Publish" -Force -Recurse -ErrorAction SilentlyContinue
@@ -200,9 +198,18 @@ if ($publisharg.HasFlag([Components]::profiles))
     $cmd = "dotnet publish -f net9.0 -nologo -c Release -verbosity:quiet -warnAsMessage:NETSDK1198 -property:PublishProfile=$profile ""-property:SolutionDir=$solutionDirectory"" Nucleus.Web.csproj"
     Write-Host "  $cmd" -ForegroundColor DarkGray
     Invoke-Expression ". $cmd"
-    Write-Host "  Published $profile"
+
+		$exitCode = $LASTEXITCODE
+
+		if ($exitcode -ne 0)
+		{
+			Write-Host "`n  Failed to publish $profile" -ForegroundColor Yellow
+			exit 1
+		}
+
+    Write-Host "  Published $profile OK."
   }
-  Write-Host "`nCompleted Publishing" $profiles.Count "profiles."
+  Write-Host "`nCompleted publishing build profiles."
 }
 
 # ----------------------------------------------------------------------------------------------------
@@ -212,20 +219,27 @@ if ($publisharg.HasFlag([Components]::docker))
 {
 	$dockerPlatforms = @("x64", "arm64")
 
-	Write-Host "`nPublishing" $dockerPlatforms.Count "Docker images..."
+	Write-Host "`nPublishing" $dockerPlatforms.Count "Docker images ..."
   if (IsDockerRunning)
   {
     foreach ($dockerPlatform in $dockerPlatforms)
 		{
-			Write-Host "`n  Publishing Docker image for " $dockerPlatform " ..."
-			BuildDockerImage -platform "$dockerPlatform" -version $version
-			Write-Host "Done"
+			Write-Host "`n  Publishing Docker image for" $dockerPlatform " ..."
+			if (BuildDockerImage -platform "$dockerPlatform" -version $version)
+			{
+				Write-Host "  Published Docker image for" $dockerPlatform "OK."
+			}
+			else
+			{
+				Write-Host "  Failed to publish Docker image for" $dockerPlatform -ForegroundColor Yellow
+				exit 1
+			}
     }
     Write-Host "`nCompleted Publishing docker images."
   }  
   else
   {
-    Write-Host "Skipping Docker image build.  Docker is not running." -ForegroundColor Yellow
+    Write-Host "`nSkipping Docker image build.  Docker is not running." -ForegroundColor Yellow
   }
 }
 
@@ -241,6 +255,15 @@ if ($publisharg.HasFlag([Components]::devtools))
   Write-Host "  $devToolsCmd" -ForegroundColor DarkGray
   Invoke-Expression ". $clearMsBuildCmd" *>$null
 	Invoke-Expression ". $devToolsCmd"  
+
+	$exitCode = $LASTEXITCODE
+
+	if ($exitcode -ne 0)
+	{
+		Write-Host "  Failed to build Developer Tools" -ForegroundColor Yellow
+		exit 1
+	}
+
   Write-Host "`nCompleted Publishing Developer tools."
 }
 

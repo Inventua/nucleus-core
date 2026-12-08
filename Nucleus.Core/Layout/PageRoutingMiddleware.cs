@@ -128,7 +128,7 @@ public class PageRoutingMiddleware : IMiddleware
           .Where(alias => alias.Alias == context.Request.Host.Value + context.Request.PathBase)
           .FirstOrDefault();
 
-        if (nucleusContext.Site.Aliases.Count > 1 && nucleusContext.Site.DefaultSiteAlias != null && !nucleusContext.Site.DefaultSiteAlias.Alias.Equals(alias.Alias, StringComparison.OrdinalIgnoreCase))
+        if (nucleusContext.Site.Aliases.Count > 1 && nucleusContext.Site.DefaultSiteAlias != null && alias != null && !nucleusContext.Site.DefaultSiteAlias.Alias.Equals(alias.Alias, StringComparison.OrdinalIgnoreCase))
         {
           // requested url does not match the site's primary alias
           if (alias.MappingAction == SiteAlias.SiteAliasActions.RedirectPrimary )
@@ -144,7 +144,7 @@ public class PageRoutingMiddleware : IMiddleware
             }
             else
             {
-              this.Logger.LogWarning("Skipping primary alias redirect for '{url}' because the path is a special path.", context.Request.GetDisplayUrl() );
+              this.Logger.LogTrace("Skipping primary alias redirect for '{url}' because the path is a special path.", context.Request.GetDisplayUrl() );
             }  
           }
         }

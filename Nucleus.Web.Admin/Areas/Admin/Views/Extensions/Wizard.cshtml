@@ -12,9 +12,9 @@
       }
       @if (Model.SelectedPackages.All(package => package.IsValid))
       {
-        <button type="submit" class="btn btn-primary">Install Extension@(Model.SelectedPackages.Count > 1 ? "s" : "")</button>
+        <button type="submit" class="btn btn-primary install-button">Install Extension@(Model.SelectedPackages.Count > 1 ? "s" : "")</button>
       }
-      <a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary" data-target=".nucleus-adminpage">Cancel</a>
+      <a href="@Url.AreaAction("Index", "Extensions", "Admin")" class="btn btn-secondary cancel-button" data-target=".nucleus-adminpage">Cancel</a>
     </div>
 
     <div class="d-flex flex-1 overflow-auto">
@@ -171,6 +171,24 @@
 <script>
   jQuery(document).ready(function ()
   {
+    jQuery('.install-button').on('click', function ()
+    {
+      var targetControl = jQuery('.install-button');
+
+      if (targetControl.siblings('.nucleus-progress-spinner').length === 0)
+      {
+        var progress = jQuery('<div class="spinner-border spinner-border-sm text-primary nucleus-progress-spinner ms-3" role="status"/>');
+        progress.insertBefore(targetControl);
+      }
+    });
+
+    jQuery(Page).on('ready', function(event, data) 
+    {
+      jQuery('.install-button')
+        .siblings('.nucleus-progress-spinner')
+        .remove();
+    });
+
     jQuery('.nucleus-copy-button').on('click', function()
     {
       Page.CopyToClipboard(jQuery(this).parents('div.headingrow').siblings('.content').first());

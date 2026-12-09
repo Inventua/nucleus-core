@@ -43,6 +43,8 @@ public static class CoreServiceExtensions
     Public = true,
     MaxAge = TimeSpan.FromDays(30)
   };
+  
+  private const string SETTING_AZURE_APP_SERVICE_ALWAYSON_MIDDLEWARE_ENABLED = "Nucleus:AzureAppServiceAlwaysOnMiddleware:Enabled";
 
   /// <summary>
   /// Add and configure security headers middleware.
@@ -191,6 +193,33 @@ public static class CoreServiceExtensions
     services.AddSingleton<DefaultNoCacheMiddleware>();
     return services;
   }
+
+  /// <summary>
+  /// Add and configure default cache middleware.
+  /// </summary>
+  /// <param name="services"></param>
+  /// <param name="configuration"></param>
+  /// <returns></returns>
+  public static IServiceCollection AddAzureAppServiceAlwaysOnMiddleware(this IServiceCollection services, IConfiguration configuration)
+  {
+    if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME")) )
+    {
+      if (configuration.GetValue<bool?>(SETTING_AZURE_APP_SERVICE_ALWAYSON_MIDDLEWARE_ENABLED) == false)
+      {
+        services.Logger().LogInformation("Azure Azure App Service AlwaysOn Middleware was not added because it is disabled in the configuration [{key}].", SETTING_AZURE_APP_SERVICE_ALWAYSON_MIDDLEWARE_ENABLED);
+      }
+      else
+      { // Add middleware
+        services.AddSingleton<AzureAppServiceAlwaysOnMiddleware>();
+      }
+    }
+    else
+    {
+      services.Logger().LogInformation("Azure Azure App Service AlwaysOn Middleware was not added because Nucleus is not running in an Azure App Service [the WEBSITE_SITE_NAME environment variable is not set].");
+    }
+    return services;
+  }
+
 
   /// <summary>
   /// Add and configure Nucleus folder options

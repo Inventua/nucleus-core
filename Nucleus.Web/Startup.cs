@@ -271,6 +271,10 @@ public class Startup
       services.Logger().LogInformation("Adding Security Headers Middleware");
       services.AddSecurityHeadersMiddleware(this.Configuration);
 
+
+      services.Logger().LogInformation("Adding Azure AlwaysOn Middleware");
+      services.AddAzureAppServiceAlwaysOnMiddleware(this.Configuration);
+      
       services.Logger().LogInformation("Adding Default Cache Middleware");
       services.AddDefaultCacheMiddleware(this.Configuration);
 
@@ -372,6 +376,11 @@ public class Startup
 
       // Set default cache-control to NoCache.  This can be overridden by controllers or middleware.
       app.UseMiddleware<DefaultNoCacheMiddleware>();
+
+      if (app.ApplicationServices.GetService<AzureAppServiceAlwaysOnMiddleware>() != null)
+      {
+        app.UseMiddleware<AzureAppServiceAlwaysOnMiddleware>();
+      }
 
       app.UseAuthorizationRedirect();
 

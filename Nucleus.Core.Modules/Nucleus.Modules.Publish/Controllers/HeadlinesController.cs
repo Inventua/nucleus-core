@@ -5,12 +5,13 @@ using Microsoft.AspNetCore.Mvc;
 using Nucleus.Abstractions;
 using Nucleus.Abstractions.Managers;
 using Nucleus.Abstractions.Models;
+using Nucleus.Extensions;
+using Nucleus.Modules.Publish.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
-using Nucleus.Extensions;
-using Nucleus.Modules.Publish.Models;
 
 namespace Nucleus.Modules.Publish.Controllers
 {
@@ -110,8 +111,8 @@ namespace Nucleus.Modules.Publish.Controllers
           }
         }
 
-        viewModel.Context = new() {Site = this.Context.Site, Page = await this.PageManager.Get(linkedModule.PageId), Module = linkedModule };
-
+        viewModel.Context = new();// {Site = this.Context.Site, Page = await this.PageManager.Get(linkedModule.PageId), Module = linkedModule };
+        viewModel.Context.Set(this.Context.Site, await this.PageManager.Get(linkedModule.PageId), linkedModule);
       }
 
       viewModel.MasterLayoutPath = viewModel.HeadlineSettings.LayoutOptions.GetMasterLayoutPath(this.ViewerLayoutPath);

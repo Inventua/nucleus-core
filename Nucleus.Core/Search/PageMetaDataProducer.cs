@@ -17,14 +17,17 @@ public class PageMetaDataProducer : IContentMetaDataProducer
 {
   private ISearchIndexHistoryManager SearchIndexHistoryManager { get; }
   private IPageManager PageManager { get; }
+  private IFileSystemManager FileSystemManager { get; }
   private IApiKeyManager ApiKeyManager { get; }
   private ILogger<PageMetaDataProducer> Logger { get; }
   private HttpClient HttpClient { get; }
+  private Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider ExtensionProvider { get; } = new();
 
-  public PageMetaDataProducer(HttpClient httpClient, ISearchIndexHistoryManager searchIndexHistoryManager, IPageManager pageManager, IApiKeyManager apiKeyManager, ILogger<PageMetaDataProducer> logger)
+  public PageMetaDataProducer(HttpClient httpClient, ISearchIndexHistoryManager searchIndexHistoryManager, IPageManager pageManager, IFileSystemManager fileSystemManager, IApiKeyManager apiKeyManager, ILogger<PageMetaDataProducer> logger)
   {
     this.SearchIndexHistoryManager = searchIndexHistoryManager;
     this.PageManager = pageManager;
+    this.FileSystemManager = fileSystemManager;
     this.ApiKeyManager = apiKeyManager;
     this.HttpClient = httpClient;
     this.Logger = logger;
@@ -85,7 +88,6 @@ public class PageMetaDataProducer : IContentMetaDataProducer
     }
   }
 
-
   /// <summary>
   /// Return the page updated date or the latest page module updated date, which 
   /// </summary>
@@ -130,48 +132,75 @@ public class PageMetaDataProducer : IContentMetaDataProducer
         Roles = await GetViewRoles(page)
       };
 
-      System.Net.Http.HttpRequestMessage request = new(HttpMethod.Get, pageUri);
-      if (apiKey != null)
+      if (page.LinkType == Page.LinkTypes.File && page.LinkFileId.HasValue)
       {
-        request.Headers.Host = site.DefaultSiteAlias.Alias;
-        request.Headers.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("Nucleus-Search-Feeder", this.GetType().Assembly.GetName().Version.ToString()));
-        request.Sign(apiKey.Id, apiKey.Secret);
-      }
+        // for pages with link type=File, download the file directly from the file system. This prevents some error cases, like when
+        // the file is cloud-hosted with a different domain than the site, which causes the HttpClient to throw a certificate validation
+        // error when it follows the redirect to the cloud-hosted file. This also allows us to set the correct content type for the file.        
+        Nucleus.Abstractions.Models.FileSystem.File file = await this.FileSystemManager.GetFile(site, page.LinkFileId.Value);
 
-      // Signal Nucleus to only render module content
-      request.Headers.Add("X-Nucleus-OverrideLayout", "ContentOnly");
-
-      try
-      {
-        System.Net.Http.HttpResponseMessage response = this.HttpClient.Send(request);
-
-        if (!response.IsSuccessStatusCode)
+        if (file != null)
         {
-          // response was an error, use page meta-data only
-          Logger.LogWarning("Could not download page content for page id '{pageid}' using url '[{url}]'.  Status code: [{statusCode}].", page?.Id, request.RequestUri, response.StatusCode);
-        }
-        else
-        {
-          using (System.IO.Stream responseStream = await response.Content.ReadAsStreamAsync())
+          using (System.IO.Stream responseStream = await this.FileSystemManager.GetFileContents(site, file))
           {
-            // Kestrel doesn't return a content-length, so we have to read into a memory stream first in order to determine the 
-            // size of the content array.
-            await responseStream.CopyToAsync(htmlContent);
+            contentItem.Content = new byte[responseStream.Length];
+            await responseStream.ReadExactlyAsync(contentItem.Content.AsMemory(0, contentItem.Content.Length));
             responseStream.Close();
           }
 
-          contentItem.ContentType = "text/html";
+          if (!this.ExtensionProvider.TryGetContentType(file.Path, out string mimeType))
+          {
+            mimeType = "application/octet-stream";
+          }
 
-          contentItem.Size = htmlContent.Length;
-
-          htmlContent.Position = 0;
-          contentItem.Content = htmlContent.ToArray();
-          htmlContent.Close();
+          contentItem.ContentType = mimeType;
         }
       }
-      catch (Exception ex)
+      else
       {
-        Logger.LogError(ex, "Error downloading page content for page id '{pageid}' using url '[{url}]'.", page?.Id, request.RequestUri);
+        System.Net.Http.HttpRequestMessage request = new(HttpMethod.Get, pageUri);
+        if (apiKey != null)
+        {
+          request.Headers.Host = site.DefaultSiteAlias.Alias;
+          request.Headers.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("Nucleus-Search-Feeder", this.GetType().Assembly.GetName().Version.ToString()));
+          request.Sign(apiKey.Id, apiKey.Secret);
+        }
+
+        // Signal Nucleus to only render module content
+        request.Headers.Add("X-Nucleus-OverrideLayout", "ContentOnly");
+
+        try
+        {
+          System.Net.Http.HttpResponseMessage response = this.HttpClient.Send(request);
+
+          if (!response.IsSuccessStatusCode)
+          {
+            // response was an error, use page meta-data only
+            Logger.LogWarning("Could not download page content for page id '{pageid}' using url '[{url}]'.  Status code: [{statusCode}].", page?.Id, request.RequestUri, response.StatusCode);
+          }
+          else
+          {
+            using (System.IO.Stream responseStream = await response.Content.ReadAsStreamAsync())
+            {
+              // Kestrel doesn't return a content-length, so we have to read into a memory stream first in order to determine the 
+              // size of the content array.
+              await responseStream.CopyToAsync(htmlContent);
+              responseStream.Close();
+            }
+
+            contentItem.ContentType = "text/html";
+
+            contentItem.Size = htmlContent.Length;
+
+            htmlContent.Position = 0;
+            contentItem.Content = htmlContent.ToArray();
+            htmlContent.Close();
+          }
+        }
+        catch (Exception ex)
+        {
+          Logger.LogError(ex, "Error downloading page content for page id '{pageid}' using url '[{url}]'.", page?.Id, request.RequestUri);
+        }
       }
 
       return contentItem;

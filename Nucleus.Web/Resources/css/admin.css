@@ -1407,6 +1407,19 @@ ul.nucleus-control-panel-items button
   border-radius: 4px;
 }
 
+.LogContent table .nucleus-log-level-critical
+{
+  background-color: black !important;
+  color: white;
+  border-radius: 4px;
+}
+
+[data-bs-theme=dark] .LogContent table .nucleus-log-level-critical
+{
+  color: black;
+  background-color: white !important;
+}
+
 .LogContent table .nucleus-log-category, .LogContent table .nucleus-log-ipaddress, .LogContent table .nucleus-log-requestpath, .LogContent table .nucleus-log-user, .LogContent table .nucleus-log-referrer
 {
   color: #888;

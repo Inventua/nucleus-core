@@ -53,6 +53,17 @@ public class SignupController : Controller
   [HttpPost]
   public async Task<ActionResult> Signup(ViewModels.Signup viewModel)
   {
+    if (this.Context.Site.Disabled)
+    {
+      return BadRequest();
+    }
+
+    if (!this.Context.Site.UserRegistrationOptions.HasFlag(Site.SiteUserRegistrationOptions.SignupAllowed))
+    {
+      return BadRequest();
+    }
+
+
     this.ControllerContext.ModelState.Remove($"{nameof(ViewModels.Signup.User)}.{nameof(ViewModels.Signup.User.UserName)}");
     this.ControllerContext.ModelState.RemovePrefix($"{nameof(ViewModels.Signup.User)}.{nameof(ViewModels.Signup.User.Profile)}");
 
@@ -64,8 +75,7 @@ public class SignupController : Controller
     }
 
     if (!modelState.IsValid)
-    {
-      //return BadRequest(modelState);
+    {      
       // collate to ModelState to return all errors in one response.
       foreach (System.Collections.Generic.KeyValuePair<string, ModelStateEntry> error in modelState)
       {
@@ -146,8 +156,6 @@ public class SignupController : Controller
       }
 
       string location = String.IsNullOrEmpty(viewModel.ReturnUrl) ? Url.Content("~/") : viewModel.ReturnUrl;
-      //ControllerContext.HttpContext.Response.Headers.Add("X-Location", location);
-      //return StatusCode((int)System.Net.HttpStatusCode.Found);
       return ControllerContext.HttpContext.NucleusRedirect(location);
     }
     catch (Exception ex)
@@ -163,102 +171,11 @@ public class SignupController : Controller
       }
     }
   }
-
-  private async Task Validate(ViewModels.Signup viewModel)
-  {
-
-    // repopulate user profile properties from the database.
-    foreach (UserProfileValue profileValue in viewModel.User.Profile)
-    {
-      profileValue.UserProfileProperty = await this.SiteManager.GetUserProfileProperty(profileValue.UserProfileProperty.Id);
-    }
-
-    foreach (var item in viewModel.User.Profile.Select((value, index) => new { Property = value, Index = index }))
-    {
-      if (item.Property.UserProfileProperty.IsRequired && string.IsNullOrEmpty(item.Property.Value))
-      {
-        if (item.Property.UserProfileProperty.DataType == UserProfileProperty.DataTypes.List)
-        {
-          // If the property is a list, is required and is not a valid list, user can't select a value.
-        }
-        else
-        {
-          ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index].Value, $"{item.Property.UserProfileProperty.Name} is required.");
-        }
-      }
-      else
-      {
-        switch (item.Property.UserProfileProperty.DataType)
-        {
-          case UserProfileProperty.DataTypes.Text:
-          case UserProfileProperty.DataTypes.Multiline:
-            break;
-
-          case UserProfileProperty.DataTypes.Date:
-            // Invalid date/datetime inputs should be filtered by the browser and should not hit these errors at all.
-            // https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)
-            if (!string.IsNullOrEmpty(item.Property.Value) && !DateOnly.TryParse(item.Property.Value, out _))
-            {
-              ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a date.");
-            }
-            break;
-
-          case UserProfileProperty.DataTypes.Datetime:
-            if (!string.IsNullOrEmpty(item.Property.Value) && !DateTime.TryParse(item.Property.Value, out _))
-            {
-              ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be a datetime.");
-            }
-            break;
-
-          case UserProfileProperty.DataTypes.List:
-            break;
-
-          case UserProfileProperty.DataTypes.Checkbox:
-            break;
-
-          case UserProfileProperty.DataTypes.Integer:
-            if (item.Property.UserProfileProperty.IsRequired && !int.TryParse(item.Property.Value, out _))
-            {
-              ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} must be an integer.");
-            }
-            break;
-        }
-
-        if (!string.IsNullOrEmpty(item.Property.Value))
-        {
-          if (item.Property.UserProfileProperty.MaxLength > 0 && item.Property.Value.Length > item.Property.UserProfileProperty.MaxLength)
-          {
-            ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"{item.Property.UserProfileProperty.Name} no more than {item.Property.UserProfileProperty.MaxLength} characters.");
-          }
-
-          if (!string.IsNullOrEmpty(item.Property.UserProfileProperty.ValidationExpression))
-          {
-            try
-            {
-              // Wrap the validation expression with ^(?: and )$ to ensure it matches the entire string. This is to make 
-              // it consistent with the HTML input element pattern attribute.
-              string expression = $"^(?:{item.Property.UserProfileProperty.ValidationExpression})$";
-              if (!System.Text.RegularExpressions.Regex.IsMatch(item.Property.Value, expression))
-              {
-                ModelState.AddModelError<ViewModels.Signup>(model => model.User.Profile[item.Index], $"The format of {item.Property.UserProfileProperty.Name} is not valid.");
-              }
-
-            }
-            catch (Exception ex)
-            {
-              Logger.LogError(ex, "The validation regular expression for '{property}' is invalid.", item.Property.UserProfileProperty.Name);
-            }
-          }
-        }
-      }
-    }
-  }
-
+  
   private async Task<ViewModels.Signup> BuildViewModel(string returnUrl)
   {
     if (!Url.IsLocalUrl(returnUrl)) returnUrl = "";
 
-    //return new ViewModels.Signup()
     ViewModels.Signup viewModel = new()
     {
       ShowForm = true,
@@ -286,5 +203,4 @@ public class SignupController : Controller
 
     return viewModel;
   }
-
 }

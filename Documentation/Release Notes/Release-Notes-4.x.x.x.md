@@ -1,7 +1,7 @@
 # Release Notes
 
 ## Version 4.0.0.0
-May 2026
+December 2026
 
 ### Core Changes
 
@@ -13,8 +13,6 @@ Add SMS communication framework to Nucleus, along with test implementations for 
 `ISmsClientFactory`, `ISmsSettings`) and classes (`SmsClientBase`, `AzureSmsCommunicationsClient`, `TwilioSmsClient`) have been added to support SMS 
 functionality. The existing mail client interfaces have been modified to accommodate SMS, and the `MailSettingsController` now handles both mail 
 and SMS settings.
-
-This feature will support a future implementation of two-factor authentication using SMS.
 
 ### Docker Images
 Added pre-built x64 and amd64 docker images. These can be used for easy setup of evaluation, testing and development environments for Nucleus or could 
@@ -81,6 +79,7 @@ port (browser cookie isolation does not differentiate between sites with differe
 for system administrator users.
 
 General improvements to "new site" functionality.
+
 #### Site Groups
 Implemented Site Groups. Site groups have a "Primary" site, which hosts the site group users, roles and user profile properties. Site which are assigned 
 to the site group do not have their own users and roles, they share them with the Primary Site.
@@ -161,6 +160,10 @@ Allows you to use files stored in [Microsoft SharePoint](https://www.microsoft.c
 In most cases, the SharePoint File System Provider will be used as a secondary file system provider, with one of the other File System Providers used 
 as your main File System Provider. The SharePoint File System Provider would be used to provide access to files which are stored in SharePoint, so that 
 you are not duplicating files in multiple locations.
+
+#### Accounts Module
+fix: Added site user registration options check to Signup action.
+
 
 ### Developer Tools
 

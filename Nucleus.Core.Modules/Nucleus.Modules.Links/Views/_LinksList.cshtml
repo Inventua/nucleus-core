@@ -1,8 +1,6 @@
 ﻿@model Nucleus.Modules.Links.ViewModels.Settings
-@addTagHelper "*, Nucleus.ViewFeatures"
 @using Nucleus.ViewFeatures.HtmlHelpers
 @using Nucleus.ViewFeatures
-@using Nucleus.Abstractions.Models
 @Html.AddStyle("~!/../settings.css")
 <table class="table table-sm table-sticky-headers table-striped Links">
   <thead>
@@ -46,17 +44,17 @@
 			<td>@Model.Links[linkCount].Description</td>
 
 			<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("Editor", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe3c9;" class="nucleus-material-icon btn btn-primary" title="Edit" data-target="#LinksEditor" /></td>
-			<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("DeleteLink", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete" data-target="#LinksList" data-confirm="Delete this link?" /></td>
+			<td class="nucleus-small-cell"><input type="submit" formaction="@Url.NucleusAction("DeleteLink", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe14c;" class="nucleus-material-icon btn btn-danger" title="Delete" data-target="#links-list" data-confirm="Delete this link?" /></td>
 			<td class="nucleus-small-cell">
 				@if (linkCount != 0)
 				{
-					<input type="submit" formaction="@Url.NucleusAction("MoveUp", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe5d8;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Up" data-target="#LinksList" />
+					<input type="submit" formaction="@Url.NucleusAction("MoveUp", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe5d8;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Up" data-target="#links-list" />
 				}
 			</td>
 			<td class="nucleus-small-cell">
 				@if (linkCount < Model.Links.Count - 1)
 				{
-					<input type="submit" formaction="@Url.NucleusAction("MoveDown", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe5db;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Down" data-target="#LinksList" />
+					<input type="submit" formaction="@Url.NucleusAction("MoveDown", "Admin", "Links")?id=@Model.Links[linkCount].Id" value="&#xe5db;" class="nucleus-material-icon btn btn-outline-secondary" title="Move Down" data-target="#links-list" />
 				}
 			</td>
 		</tr>

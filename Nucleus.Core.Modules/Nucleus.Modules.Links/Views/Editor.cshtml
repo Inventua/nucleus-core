@@ -67,10 +67,10 @@
 	</fieldset>
 
 	<div class="nucleus-form-tools">
-		@Html.SubmitButton("", "Save Link", @Url.NucleusAction("SaveLink", "Admin", "Links"), new { data_target = "#LinksList" })
+		@Html.SubmitButton("", "Save Link", @Url.NucleusAction("SaveLink", "Admin", "Links"), new { data_target = "#links-list" })
 		@if (Model.Link.Id != Guid.Empty)
 		{
-			@Html.SubmitButton("", "Delete Link", @Url.NucleusAction("DeleteLink", "Admin", "Links", new { id = @Model.Link.Id }), new { @class = "btn btn-danger", data_target = "#LinksList", @data_confirm = "Delete this link?" })
+			@Html.SubmitButton("", "Delete Link", @Url.NucleusAction("DeleteLink", "Admin", "Links", new { id = @Model.Link.Id }), new { @class = "btn btn-danger", data_target = "#links-list", @data_confirm = "Delete this link?" })
 		}
     <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Close</button>
 	</div>
